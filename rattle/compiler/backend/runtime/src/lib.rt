@@ -38,6 +38,7 @@ mod report;
 pub mod slots;
 mod thread;
 mod unproved;
+mod unproved_calls;
 mod vdso;
 mod wanted;
 
@@ -55,6 +56,7 @@ pub use thread::{
     load_stack_size, place_tables, record_settings,
 };
 pub use unproved::unproved_calls;
+pub use unproved_calls::{UNPROVED_CALLS, unproved_call_named, unproved_routines};
 pub use wanted::Calls;
 
 /// Who starts a program.
