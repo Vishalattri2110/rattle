@@ -91,7 +91,15 @@ impl Iterator for Units<'_> {
         self.second = second;
         Some(first)
     }
+
+    /// Three bytes are one unit, and so is one byte.
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        let (second, bytes) = (self.second.is_some() as usize, self.bytes.len() - self.at);
+        (second + bytes / 3 + (bytes % 3 != 0) as usize, Some(second + bytes))
+    }
 }
+
+impl core::iter::FusedIterator for Units<'_> {}
 
 /// The UTF-16 units of `bytes`, with one zero unit at the end for Windows' functions. An embedded zero byte is
 /// refused (`EINVAL`), since Windows would stop at it. At most `bytes.len() + 1` units. Two halves of a pair that were
