@@ -29,6 +29,13 @@ DLLS = {
 # thread's exit code. See `docs/COVERAGE.md`.
 NOT_COVERED = {
     "CopyFileExW": "copies a whole file inside the call and can call the program back; the model has no callback",
+    "CreateProcessW": "starts, watches or ends another process; the model has one process",
+    "DeleteProcThreadAttributeList": "the attribute list of a new process; the model has one process",
+    "GetExitCodeProcess": "starts, watches or ends another process; the model has one process",
+    "GetWindowsDirectoryW": "gives a folder of the system; the model does not say what a path means",
+    "InitializeProcThreadAttributeList": "the attribute list of a new process; the model has one process",
+    "PeekNamedPipe": "asks how much a pipe holds; the model does not say what a pipe holds",
+    "UpdateProcThreadAttribute": "the attribute list of a new process; the model has one process",
     "EnumSystemLocalesEx": "calls a program callback inside the call; the model has no callback",
     "GenerateConsoleCtrlEvent": "sends a console control event; the model does not cover console control",
     "GetExitCodeThread": "gives a thread's exit code; the model does not keep exit codes",
