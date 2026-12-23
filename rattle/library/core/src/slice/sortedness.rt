@@ -21,6 +21,11 @@ impl<'a, T> RefSlice<'a, T> {
                 (λ pair answer. answer ≡ test pair.0.now pair.1.now)
             → ((result ≡ true) ↔ specs.search.AllNeighbors test self.now (length self.now))
         }
+
+        ensures {
+            specs.results.ChecksSorted (specs.iter.Lifted specs.iter.YieldsFirst) (specs.results.InOrderBy F-FnMut.post)
+                self.now is_in_order result
+        }
     {
         let Some((mut earlier, rest)) = self.split_first() else {
             return true;
@@ -50,6 +55,11 @@ impl<'a, T> RefSlice<'a, T> {
             → ((result ≡ true)
                ↔ specs.search.AllNeighbors (λ x y. specs.cmp.is_le (K-PartialOrd.partial_cmp (part x) (part y)))
                    self.now (length self.now))
+        }
+
+        ensures {
+            specs.results.ChecksSortedByKey (specs.iter.Lifted specs.iter.YieldsFirst) K-PartialOrd.partial_cmp
+                (specs.iter.AtRef F-FnMut.post) self.now key_of result
         }
     {
         let Some((first, rest)) = self.split_first() else {
