@@ -80,7 +80,7 @@ pub from Rattle.std.crate.invariants.Extending {𝓁} use
     collections-binary_heap-extending-add_items,
     collections-binary_heap-extending-add_items-loop-rest-bound,
     collections-extending-impl-LinkedList-T-extend,
-    collections-extending-impl-LinkedList-T-extend-loop-items-bound
+    collections-extending-impl-LinkedList-T-extend-loop-items-bound, process-command-impl-Command-args
 pub from Rattle.std.crate.invariants.Fmt {𝓁} use
     fmt-float-plain-write_zeros, fmt-formatter-impl-Formatter-W-put,
     fmt-formatter-impl-Formatter-W-put_each, fmt-formatter-impl-Formatter-W-repeat,
