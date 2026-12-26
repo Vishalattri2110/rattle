@@ -17,10 +17,20 @@ class Declarations(unittest.TestCase):
                      "Cursor (claude-sonnet-5-5)", "GitHub Copilot (gpt-5)"):
             self.assertIsNone(M.declaration_problem(good), good)
 
+    def test_a_versionless_model_id_passes(self):
+        for good in ("OpenCode Go (opencode-go/beam-contributor)",
+                     "Beam Contributor (opencode-go/beam-contributor)",
+                     "OpenCode (beam-contributor)", "OpenCode Go (beam contributor)"):
+            self.assertIsNone(M.declaration_problem(good), good)
+
     def test_a_bare_tool_or_a_bare_model_fails(self):
         for bad in ("Antigravity", "anti gravity", "Claude", "Claude Opus 5.5", "ChatGPT", "an LLM",
                     "Antigravity (gemini)", "Cursor (auto)", "Claude Code (opus)", "Antigravity (4.0)",
-                    "Cursor (latest)", "gemini-4-neon (gemini-4-neon)"):
+                    "Cursor (latest)", "gemini-4-neon (gemini-4-neon)",
+                    "Claude Code (claude-sonnet)", "Claude Code (claude-code)", "Cursor (claude-code)",
+                    "Claude Code (model)", "Claude Code (some-model)", "Beam Contributor (beam-contributor)",
+                    "OpenCode (opencode-go)", "OpenCode Go (opencode-go/auto)", "Cursor (auto ! ?)",
+                    "opencode-go/beam-contributor"):
             self.assertIsNotNone(M.declaration_problem(bad), bad)
 
 

@@ -2,9 +2,11 @@
 """Fail a PR whose AI disclosure does not name both the harness and the exact model.
 
 "Antigravity", "Claude", "Cursor" or "an LLM" says too little: the same tool
-runs many models, and a model name with no version says nothing about which.
-A declaration is `Harness (model-with-version)`, for example
-`Claude Code (claude-opus-5-5)` or `Antigravity (gemini-4-neon)`.
+runs many models, and a vague model name says nothing about which. A
+declaration is `Harness (model)`, for example `Claude Code (claude-opus-5-5)`
+or `Antigravity (gemini-4-neon)`. A model id without a version digit, such as
+`opencode-go/beam-contributor`, is accepted when it names a specific model
+rather than a vague word, a family or a placeholder.
 
 It judges two things:
   - The PR description: when the "An LLM helped" box is ticked, the Model(s)
@@ -27,6 +29,15 @@ ROOT = Path(__file__).resolve().parents[2]
 CUTOFF = "2026-12-22"
 DECL = re.compile(r"^(?P<harness>[A-Za-z][\w .+/-]*?)\s*\((?P<model>[^()]+)\)$")
 VAGUE = {"auto", "latest", "default", "unknown", "any", "best", "max", "fast", "thinking", "pro", "mini"}
+# Words that name no exact model by themselves, so a versionless model made only
+# of them is a placeholder, a family or a bare tool name rather than a model id.
+GENERIC = VAGUE | {
+    "model", "models", "name", "here", "example", "placeholder", "your", "some", "my",
+    "llm", "ai", "foo", "bar", "baz", "tbd", "todo", "none", "na",
+    "claude", "sonnet", "opus", "haiku", "gemini", "gpt", "chatgpt", "llama",
+    "mistral", "deepseek", "qwen", "grok", "codex", "cursor", "copilot", "antigravity",
+    "code", "cli", "agent", "opencode", "go",
+}
 # Addresses AI tools sign co-authored commits with.
 AI_MAIL = re.compile(r"<[^>]*(anthropic\.com|openai\.com|cursor\.(com|sh)|copilot|codeium|windsurf|"
                      r"antigravity|gemini|google-labs|devin|aider|cognition)[^>]*>", re.I)
@@ -34,18 +45,21 @@ EXAMPLE = "Claude Code (claude-opus-5-5) or Antigravity (gemini-4-neon)"
 
 
 def declaration_problem(text):
-    """None if text is one `Harness (model-with-version)` declaration, else why not."""
+    """None if text is one `Harness (model)` declaration, else why not."""
     text = text.strip().rstrip(".;,")
     m = DECL.match(text)
     if not m:
         return f"'{text}' is not `Harness (model)`, e.g. {EXAMPLE}"
     harness, model = m.group("harness").strip(), m.group("model").strip()
-    words = set(re.split(r"[\s._-]+", model.lower()))
-    if not re.search(r"[a-z]", model, re.I) or not re.search(r"\d", model):
-        return f"'{text}': the model '{model}' has no version; name the exact model, e.g. {EXAMPLE}"
-    if words <= VAGUE | {""} or re.fullmatch(r"[\d.\s-]+", model):
+    words = [w for w in re.split(r"[\s._/-]+", model.lower()) if w]
+    specific = [w for w in words if w not in GENERIC and re.search(r"[a-z0-9]", w)]
+    if not re.search(r"[a-z]", model, re.I) or re.fullmatch(r"[\d.\s-]+", model) or not specific:
         return f"'{text}': '{model}' is not a model"
-    if harness.lower() == model.lower():
+    if not re.search(r"\d", model) and len(set(specific)) < 2:
+        return f"'{text}': the model '{model}' has no version or exact id; name the exact model, e.g. {EXAMPLE}"
+    harness_key = re.sub(r"[\s._/-]+", "", harness.lower())
+    model_key = re.sub(r"[\s._/-]+", "", model.lower())
+    if harness_key == model_key:
         return f"'{text}': name the harness (the tool) and the model apart, e.g. {EXAMPLE}"
     return None
 
