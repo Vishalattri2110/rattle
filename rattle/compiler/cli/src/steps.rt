@@ -500,6 +500,7 @@ fn load(
     session.set_lossy_casts(arguments.has_lossy_casts(arguments.crate_name));
     session.set_edition(arguments.edition_of(arguments.crate_name));
     session.set_variables(arguments.variables_of(arguments.crate_name));
+    session.set_source_folder(arguments.source_folder_of(arguments.crate_name));
     session.set_platform(arguments.platform);
     session.set_may_be_library(has_name(&arguments.library_crates, arguments.crate_name));
     let mut outcome = session.load(&Disk, root, pool);
