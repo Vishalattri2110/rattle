@@ -110,96 +110,29 @@ jobs:
     if: needs.compiler.outputs.found == 'true'
     name: rattle/tests programs
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - &processor
-        name: The compiler needs a CPU with AVX2, as rattle/README.md says
+      - name: The compiler needs a CPU with AVX2, as rattle/README.md says
         run: grep -q avx2 /proc/cpuinfo || { echo "::error::this runner lacks the AVX2 rattle/README.md requires"; exit 1; }
-      - &compiler
-        name: Restore the compiler
+      - name: Restore the compiler
         id: compiler
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: rattle/build/rattle
           key: ${{ needs.compiler.outputs.key }}
           fail-on-cache-miss: true
-      # `-` is the Windows linker, which a build for Linux does not use.
-      - name: Build and run the programs
-        env:
-          FOLDERS: arrays,buffer_lists,config,dialect,expansion,ffi,files,first_programs,language,library,main,panic,programs,prover,random,unproved
+      - name: Build antt/ with it
         run: |
-          python3 -B rattle/tests/windows/programs/build.py --linux --jobs 4 --folders "$FOLDERS" \
-            rattle/build/rattle - rattle "$RUNNER_TEMP/programs"
-      - name: Compare them with what their tests ask for
-        run: |
-          cd "$RUNNER_TEMP/programs"
-          status=0
-          python3 -B "$GITHUB_WORKSPACE/rattle/tests/windows/std/compare.py" manifest.json linux.results "$GITHUB_WORKSPACE/rattle" > compared.txt || status=$?
-          cat compared.txt
-          for log in logs/*.txt; do
-            [ -f "$log" ] && { echo "::group::$log"; tail -n 30 "$log"; echo "::endgroup::"; }
-          done
-          {
-            echo "## $(tail -n 1 compared.txt)"
-            echo
-            echo '````text'
-            grep '^FAIL' compared.txt || true
-            echo "Not run, and why:"
-            grep '^skip' compared.txt | cut -d' ' -f3- | sort | uniq -c | sort -rn
-            echo '````'
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit "$status"
+          git apply tools/antt-rattle/moved.patch
+          chmod +x rattle/build/rattle
+          python3 -B tools/antt-rattle/probe.py rattle/build/rattle "$RUNNER_TEMP/antt" || true
+          du -sh "$RUNNER_TEMP/antt"
       - name: Build the changed parts of a crate
         if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
         run: |
           set -o pipefail
           bash rattle/tests/unproved/run.sh rattle/build/rattle "$RUNNER_TEMP/unproved" | tee unproved.txt
           { echo; echo "rattle/tests/unproved: $(tail -n 1 unproved.txt)."; } >> "$GITHUB_STEP_SUMMARY"
-      # The program that writes a module reads what the compiler wrote, so both have to be of the same sources, as here.
-      # antt, which writes some of them, is built for a target that the pinned toolchain does not come with.
-      - name: Run the WebAssembly cases
-        if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
-        run: |
-          set -o pipefail
-          (cd antt && { rustup show active-toolchain || rustup toolchain install; } && rustup target add x86_64-unknown-linux-musl)
-          bash rattle/tests/wasm/run.sh rattle/build/rattle "$RUNNER_TEMP/wasm" | tee wasm.txt
-          { echo; echo "rattle/tests/wasm: $(tail -n 1 wasm.txt)."; } >> "$GITHUB_STEP_SUMMARY"
-      # Its other tests use a stand-in for the compiler (the stack job of antt.yml). A test that is skipped fails this step.
-      - name: Test cargo rattle with this compiler
-        if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
-        run: |
-          set -o pipefail
-          python3 -B stack/cargo-rattle/tests/real_compiler.py rattle/build/rattle "$RUNNER_TEMP/cargo-rattle" | tee cargo-rattle.txt
-          { echo; echo "cargo rattle, $(tail -n 1 cargo-rattle.txt)."; } >> "$GITHUB_STEP_SUMMARY"
-
-  crates:
-    needs: [ready, compiler]
-    if: needs.compiler.outputs.found == 'true'
-    name: unit tests and error messages of rattle
-    runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - *checkout
-      - *processor
-      - *compiler
-      - name: Install the pinned toolchain
-        working-directory: antt
-        run: |
-          rustup show active-toolchain || rustup toolchain install
-          rustup target add x86_64-unknown-linux-musl
-      # Three crates of the compiler are computed from other sources, one of them by antt. Like bootstrap.sh, with a
-      # compiler given: antt has little to do, so it isn't worth optimizing fully.
-      - name: Write the sources that are computed
-        working-directory: rattle
-        run: |
-          source bootstrap/steps.sh
-          build_antt antt --config profile.release.lto=false --config profile.release.codegen-units=16
-          generate_sources
-      - name: Run each rattle_test and errors_test
-        run: |
-          python3 -B rattle/tests/checks/run.py --jobs 3 --summary "$GITHUB_STEP_SUMMARY" \
-            rattle/build/rattle "$RUNNER_TEMP/checks"

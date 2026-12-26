@@ -3,18 +3,21 @@
 # SPDX-License-Identifier: Apache-2.0
 """Builds the crates of antt/ with the Rattle compiler, as far as they go.
 
-  probe.py PACKAGE OUT [CRATE...]  each crate of antt/ (or only these and what they need), into the folder OUT
-  probe.py list                    the crates in build order: folder, name and what each needs
+  probe.py RATTLE OUT [CRATE...]  each crate of antt/ (or only these and what they need), into the folder OUT
+  probe.py list                   the crates in build order: folder, name and what each needs
 
-PACKAGE is what .github/scripts/rattle_compiler.py fetch makes: rattle and std/. Nothing is proved.
+RATTLE is the compiler. The standard library is built first, from its sources and so that a panic unwinds, then the
+crates of rattle/library/unproved that stand for what antt/ takes from others. Nothing is proved.
 
 known.txt says how far each crate gets that does not build yet, as CRATE|WHY. It has to be true in both
 directions: a crate that fails otherwise than its line says is an error, and so is a line whose crate builds.
 Whoever makes a crate go further also changes its line. For a crate that waits for another, the output also
 names the errors that its macros already show.
 """
+import functools
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
@@ -22,13 +25,38 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANTT = HERE.parent.parent / "antt"
+LIBRARY = HERE.parent.parent / "rattle/library"
 KNOWN = HERE / "known.txt"
 
-# The crates that antt/ takes from others. None is built here yet, so a crate that needs one waits for it.
-OUTSIDE = {"libc", "mimalloc", "num-bigint", "serde_json"}
-LIBRARIES = "core,os,access,heap,global,alloc,std"
+# The library's crates in build order, each with what it needs.
+OURS = {
+    "core": [], "os": ["core"], "access": ["core", "os"], "heap": ["core", "access", "os"], "global": ["core"],
+    "alloc": ["core", "global"], "std": ["core", "access", "alloc", "global", "heap", "os"],
+    "unproved/linux_calls": ["core"], "unproved/libc": ["core", "unproved/linux_calls", "std"],
+    "unproved/mimalloc": ["core", "std"], "unproved/num_bigint": ["core", "std"], "unproved/serde_json": ["core", "std"],
+}
+# What antt/ takes from others, and what stands for it.
+OUTSIDE = {"libc": "unproved/libc", "mimalloc": "unproved/mimalloc", "num-bigint": "unproved/num_bigint",
+           "serde_json": "unproved/serde_json"}
+ALWAYS = ("core", "alloc", "std")
+LIBRARIES = "core,os,access,heap,global,alloc,std,linux_calls"
 # An error is printed as "error: .." or "error[CODE]: ..", with its place on the lines below.
 ERROR = re.compile(r"^error(\[\w+\])?: .*", re.M)
+
+
+class Ours:
+    """A crate of rattle/library."""
+    def __init__(self, path):
+        self.package, self.name, self.root = path, path.rpartition("/")[2], LIBRARY / path / "src/lib.rt"
+        self.flags = ()
+
+
+@functools.cache
+def ours():
+    found = {path: Ours(path) for path in OURS}
+    for path, needs in OURS.items():
+        found[path].deps = [found[it] for it in needs]
+    return found
 
 
 class Crate:
@@ -40,6 +68,8 @@ class Crate:
                           if (folder / p).is_file()), None)
         self.library = self.root is not None and self.root.name != "main.rs"
         self.paths, self.outside = [], []
+        # Its files may include any of antt/, and read of its package what Cargo says.
+        self.version, self.flags = manifest["package"].get("version", "0.0.0"), []
         # The tables under [target] are for macOS, Windows and builds that test antt, and are left out.
         for package, how in manifest.get("dependencies", {}).items():
             if isinstance(how, dict) and "path" in how:
@@ -67,7 +97,8 @@ def crates(antt=ANTT):
             raise SystemExit(f"probe.py: {crate.package} has no src/lib.rs and no src/main.rs")
         for below in crate.paths:
             visit(below, (*above, folder))
-        crate.deps = [found[p] for p in crate.paths]
+        crate.deps = [ours()[it] for it in (*ALWAYS, *(OUTSIDE[it] for it in crate.outside))]
+        crate.deps += [found[p] for p in crate.paths]
         found[folder] = crate
         order.append(crate)
 
@@ -80,6 +111,7 @@ def crates(antt=ANTT):
     return order
 
 
+@functools.cache
 def below(crate):
     """All the crates that one needs, each once, in build order."""
     seen = []
@@ -97,7 +129,7 @@ def first_error(text):
 
 def why_it_waits(crate, failed):
     """What this crate cannot be built without, or None."""
-    lacking = crate.outside + [d.package for d in crate.deps if d.package in failed]
+    lacking = [d.package for d in crate.deps if d.package in failed]
     return "waits for " + ", ".join(lacking) if lacking else None
 
 
@@ -126,10 +158,27 @@ def read_known(text):
     return known
 
 
+def antt_env(crate, out):
+    """What build.rs and Cargo say to the crate as it is compiled."""
+    env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": crate.folder}
+    if crate.package == "antt-elab":
+        env |= {"ANTT_SOURCE_STAMP": "built-with-rattle", "ANTT_SOURCE_STAMP_CRATES": ""}
+    if crate.package == "antt-cli":
+        env["OUT_DIR"] = out
+        folder = out / "project-yaml"
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True)
+        rows = []
+        for page in sorted((crate.folder / "templates/project-yaml").glob("*.yaml")):
+            shutil.copy(page, folder)
+            rows.append(f'("{page.name}", include_str!("{page.name}")),\n')
+        (folder / "files.rs").write_text("&[" + "".join(rows) + "]\n")
+    return env
+
+
 class Build:
-    def __init__(self, package, out):
-        self.rattle, self.std = package / "rattle", package / "std"
-        self.lib, self.log = out / "lib", out / "log"
+    def __init__(self, rattle, out):
+        self.rattle, self.lib, self.log = rattle, out / "lib", out / "log"
         for folder in (self.lib, self.log):
             folder.mkdir(parents=True, exist_ok=True)
 
@@ -139,7 +188,7 @@ class Build:
         with open(log, "wb") as output:
             done = subprocess.run(
                 ["/usr/bin/time", "-o", cost, "-f", "%e s %M KiB", self.rattle, step, "--library-crates", LIBRARIES,
-                 "--crate-name", crate.name, *args], stdout=output, stderr=subprocess.STDOUT)
+                 "--panic", "unwind", "--crate-name", crate.name, *args], stdout=output, stderr=subprocess.STDOUT)
         if done.returncode == 0:
             return None
         return first_error(log.read_text(errors="replace")) or f"{step} ended with {done.returncode} and named no error"
@@ -148,50 +197,54 @@ class Build:
         return self.lib / f"{crate.name}.{kind}"
 
     def interfaces(self, deps):
-        for lib in ("core", "alloc", "std"):
-            yield from ("--interface", self.std / f"{lib}.rti", "--codegen-interface", self.std / f"{lib}.rtc")
         for dep in deps:
             yield from ("--interface", self.files(dep, "rti"), "--codegen-interface", self.files(dep, "rtc"))
 
     def ahead(self, crate, failed):
         """What a crate that waits would stop at next, each error once: its macros are written out, with what there is."""
         there = [d for d in crate.deps if d.package not in failed]
-        self.step(crate, "expand", "--output", self.files(crate, "expanded"), *self.interfaces(there), crate.root)
+        self.step(crate, "expand", "--output", self.files(crate, "expanded"), *crate.flags, *self.interfaces(there), crate.root)
         text = (self.log / f"{crate.name}.expand").read_text(errors="replace")
         errors = dict.fromkeys(found.group(0) for found in ERROR.finditer(text))
         return [e for e in errors if not e.startswith("error: nothing named ")]
 
     def build(self, crate):
-        above = list(self.interfaces(crate.deps))
-        exports = [self.std / f"{lib}.rtg" for lib in LIBRARIES.split(",")]
-        exports += [self.files(dep, "rtg") for dep in below(crate)]
+        above = (*crate.flags, *self.interfaces(crate.deps))
         return (
             self.step(crate, "interface", "--output", self.files(crate, "rti"),
                       "--codegen-output", self.files(crate, "rtc"), *above, crate.root)
             or self.step(crate, "bodies", "--output", self.files(crate, "rtb"),
                          "--export-output", self.files(crate, "rtg"), *above, crate.root)
-            or self.step(crate, "object", "--output", self.files(crate, "rto"), self.files(crate, "rtb"), *exports))
+            or self.step(crate, "object", "--output", self.files(crate, "rto"), self.files(crate, "rtb"),
+                         *(self.files(dep, "rtg") for dep in below(crate))))
 
 
 def main(args):
     order = crates()
     if args == ["list"]:
         for crate in order:
-            needs = [d.package for d in crate.deps] + crate.outside
+            needs = [d.package for d in crate.deps if d.package not in ALWAYS]
             print(f"{os.path.relpath(crate.folder, ANTT)}:{crate.package}:{','.join(needs)}")
         return 0
-    if len(args) < 2 or not (Path(args[0]) / "std/std.rti").is_file():
+    if len(args) < 2 or not Path(args[0]).is_file():
         print(__doc__, file=sys.stderr)
         return 2
     named = set(args[2:])
     if unknown := named - {c.package for c in order}:
         raise SystemExit(f"probe.py: no crate {', '.join(sorted(unknown))}")
     wanted = {c.package for top in order if top.package in named or not named for c in (*below(top), top)}
-    build, failed, tried = Build(Path(args[0]).resolve(), Path(args[1]).resolve()), {}, []
+    out = Path(args[1]).resolve()
+    build, failed, tried = Build(Path(args[0]).resolve(), out), {}, []
+    for crate in ours().values():
+        if why := build.build(crate):
+            raise SystemExit(f"probe.py: {crate.package} of the library: {why}")
     for crate in order:
         if crate.package not in wanted:
             continue
         tried.append(crate.package)
+        crate.flags += ["--source-folder", f"{crate.name}/{ANTT}"]
+        for name, value in antt_env(crate, ANTT / "target/with-rattle").items():
+            crate.flags += ["--env", f"{crate.name}/{name}={value}"]
         waits = why_it_waits(crate, failed)
         why = waits or build.build(crate)
         if why:

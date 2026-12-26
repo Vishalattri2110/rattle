@@ -25,7 +25,7 @@ class Order(unittest.TestCase):
         order = probe.crates(root)
         self.assertEqual([c.package for c in order], ["x-b", "x-a"])
         self.assertEqual(order[1].name, "x_a")
-        self.assertEqual(probe.why_it_waits(order[0], {}), "waits for libc")
+        self.assertEqual([d.package for d in order[0].deps], [*probe.ALWAYS, "unproved/libc"])
 
     def test_a_package_that_nobody_listed_is_refused(self):
         with self.assertRaisesRegex(SystemExit, "needs serde"):
