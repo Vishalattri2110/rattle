@@ -401,6 +401,9 @@ CONTROLS = [
     ("../stack/controls.py", "return sum(int(rss) * 1024 for pgid, rss in rows if int(pgid) == group)",
      "return max([int(rss) * 1024 for pgid, rss in rows if int(pgid) == group], default=0)",
      "test_stack_controls", "test_programs_that_fill_the_memory_together_are_stopped"),
+    # One slow test on a busy runner voids what a planted bug showed, and the whole part is red.
+    ("../stack/controls.py", "if last or TIMED_OUT not in log:", "if True:",
+     "test_stack_controls", "test_a_test_that_took_too_long_gets_one_more_try"),
     # The second try reads what the first said of a test.
     ("../stack/controls.py", "            shutil.rmtree(out, ignore_errors=True)  # (nothing that the try before said may count)\n", "",
      "test_stack_controls", "test_a_second_try_sees_nothing_of_the_first"),

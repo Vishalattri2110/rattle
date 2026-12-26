@@ -16314,6 +16314,7 @@ class Waiting:
 
 # How rattle.sh names a test that failed and that it does not list, and the reasons that are the verdict of the test.
 NOT_LISTED = r"^ERROR: \w+::(\S+) fails and is not listed: (.*?) \(see "
+TIMED_OUT = " fails and is not listed: timed out (see "
 HOW_A_TEST_FAILS = {"panicked", "returned an error", "did not panic"}
 
 
@@ -16409,7 +16410,8 @@ def run(control, work, clean, package):
                 log = output_of(
                     [os.path.join(work, "rattle.sh"), package, crate],
                     dict(os.environ, STACK_OUT=out, STACK_REUSE=clean, STACK_DIRTY=path.split("/")[0]))
-                break
+                if last or TIMED_OUT not in log:
+                    break  # (else one more try: on a busy runner a slow test came to no verdict)
             except TooMuchMemory:
                 return "errored: the tests took more than %d GB of memory" % (MOST_MEMORY >> 30)
             except subprocess.TimeoutExpired:

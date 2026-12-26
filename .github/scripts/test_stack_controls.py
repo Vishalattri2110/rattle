@@ -358,6 +358,15 @@ class WhatRattleShSaysJudges(unittest.TestCase):
         self.assertIsNone(self.judged("ERROR: ws::tests::a_test fails and is not listed: panicked (see x)\n"))
         self.assertEqual(self.asked, [f"{self.package} ws let a = 2;"])
 
+    def test_a_test_that_took_too_long_gets_one_more_try(self):
+        late = "ERROR: ws::tests::a_test fails and is not listed: timed out (see x)\n"
+        self.assertIn("errored: ", self.judged(late))
+        self.assertEqual(len(self.asked), 2)
+        # Late once, and then it fails as it should: the bug is caught.
+        module, said = load_controls(), [late, late.replace("timed out", "panicked")]
+        module.output_of = lambda command, env: said.pop(0)
+        self.assertIsNone(module.run(self.CONTROL, str(self.work), "/clean", str(self.package)))
+
     def test_a_bug_that_no_test_notices_is_not_caught(self):
         self.assertEqual(self.judged("rattle.sh: everything is as listed (outputs: x)\n"), "undetected: every test passed")
 

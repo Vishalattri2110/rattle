@@ -287,6 +287,8 @@ enforcement:
   old-base-blamed-the-change-for-main:
   - test:.github/scripts/test_tree_checks.py::test_a_pull_request_is_compared_with_the_main_it_is_merged_with
   - gate:.github/scripts/ci_controls.py
+  one-slow-test-voided-a-planted-bug:
+  - test:.github/scripts/test_stack_controls.py::test_a_test_that_took_too_long_gets_one_more_try
   own-pushes-crowd-out-contributors:
   - gate:.github/scripts/ci_slots.py
   - workflow:.github/workflows/ci-sweep.yml::Start the runs that wait for a slot, in a fair order
@@ -804,6 +806,10 @@ lessons:
     cause: The quick checks compared a pull request with the main its event named, which is the main it last saw, while the tree they read was merged with today's main; so on 26 Dec 2026 a proof of the wasm model was refused for issues that other commits had closed
     prevention: In a pull request's run, tree_checks.py compares with the first parent of the merge that GitHub made, which is the main the tree really has
     guards: [.github/scripts/test_tree_checks.py and its planted bug in ci_controls.py in the repo checks job]
+  one-slow-test-voided-a-planted-bug:
+    cause: 'A test that passed its 60 seconds on a busy runner gave no verdict, so the planted bug counted as not built and its whole part of the check went red, twice in one run (#2072)'
+    prevention: 'A test that times out gets one more try, as a run that takes too long already did; a second time it is still no verdict'
+    guards: [planted bug on TIMED_OUT in .github/scripts/ci_controls.py]
   own-pushes-crowd-out-contributors:
     cause: Nothing limited how many runs one account could have waiting, and GitHub starts jobs in no order we choose; on 22 Dec 2026 37 pull request test runs waited for about 7 machines, 16 of them from our own agents' pushes, so a contributor's first job waited a median 28 minutes and up to 67, and the merge bot's own run waited 30 and was pushed out of its place 355 times in a day by the run-finished events of every test run
     prevention: Every pull request test run first asks ci_slots.py (the base branch's copy) for a slot; at most pr_runs run at once, one pusher holds at most author_runs, maintainers and their agents never take the last contributor_runs, and a run that must wait ends in seconds and is restarted by the sweep in fair order, people who are not maintainers first; the sweep cancels what a pusher starts beyond their share, the owner's account included; the merge bot starts only on a passed gate run and holds its place per job
