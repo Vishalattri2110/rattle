@@ -244,6 +244,7 @@ Besides [what both dialects lack](../../docs/REFERENCE.md#what-is-missing), it r
 - **An operator after a block that starts a statement,** even if the block is a fragment in the rules of another crate's macro.
 - **`derive(Debug)` beside a constant or a unit struct named `__formatter` or `__field_0`.**
 - **An impl of a trait for `dyn A`,** and `str`, a slice or a `dyn` as the argument of a trait such as `PartialEq`. Write them for a reference or a `Box`.
+- **An alias of a slice anywhere but right after `&` or `&mut`,** such as in a `Box`, or as another alias's type. Write the slice.
 - **A method's `where I: Iterator<Item = u8>` that has to reach `Self`.** Under its impl's or its trait's `I: Iterator`, that is a second impl, so a field of type `I::Item` isn't a `u8`. Give the method an impl of its own.
 - **Calling a closure that passes on a `Pin<&mut T>` from outside it,** unless the closure's variable is `mut` or the closure is `move`.
 - **Sending a future whose variable isn't `Send`,** if it was moved before each `await`, but is filled again and borrowed after one.
