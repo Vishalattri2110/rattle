@@ -1,0 +1,32 @@
+# Copyright 2026 Open Rattle contributors
+# SPDX-License-Identifier: Apache-2.0
+
+files:
+  - {"path": "rattle/compiler/backend/link/versions/src/lib.rt", "change": "edited", "why": "Each file says whether its crate was built with `--panic unwind` (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/bodies.rt", "change": "edited", "why": "Refuse to compile over files of the other `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/build.rt", "change": "edited", "why": "Refuse to link files of the other `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/build/crates.rt", "change": "edited", "why": "A crate of a build knows its `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/build/fresh.rt", "change": "edited", "why": "Refuse to link files of the other `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/build/jobs.rt", "change": "edited", "why": "Give `--panic` to a crate's session (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/build/kept.rt", "change": "edited", "why": "A kept crate's files say its `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/rattle/src/build/round.rt", "change": "edited", "why": "Refuse to link files of the other `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/src/arguments.rt", "change": "edited", "why": "Option `--panic`, which a step for a proof refuses (#1162)"}
+  - {"path": "rattle/compiler/cli/src/disk.rt", "change": "edited", "why": "`check_unwinding`: refuse a file of the other `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/src/messages.rt", "change": "edited", "why": "The message for a file of the other `--panic` (#1162)"}
+  - {"path": "rattle/compiler/cli/src/steps.rt", "change": "edited", "why": "Write, read and compare the `--panic` of files (#1162)"}
+  - {"path": "rattle/compiler/driver/src/modules.rt", "change": "edited", "why": "`set_unwinding`, for `cfg(panic)` (#1162)"}
+  - {"path": "rattle/compiler/syntax/expand/src/conditions.rt", "change": "edited", "why": "`cfg(panic = \"unwind\")` holds in a build that unwinds (#1162)"}
+  - {"path": "rattle/tests/unproved/BUILD.bazel", "change": "edited", "why": "Test `--panic unwind` (#1162)"}
+  - {"path": "rattle/docs/REFERENCE.md", "change": "edited", "why": "Say what `--panic unwind` does (#1162)"}
+  - {"path": "rattle/compiler/driver/src/evaluate/program.rt", "change": "edited", "why": "A thread-local static that MIR reads is a dependency (#1162)"}
+  - {"path": "rattle/compiler/driver/src/modules/again.rt", "change": "edited", "why": "`NAME.unwind.rt` takes the place of `NAME.rt` (#1162)"}
+  - {"path": "rattle/compiler/elaborate/src/context.rt", "change": "edited", "why": "Know whether a crate unwinds (#1162)"}
+  - {"path": "rattle/compiler/elaborate/src/drops.rt", "change": "edited", "why": "A panic may lose a linear value in a build that unwinds (#1162)"}
+  - {"path": "rattle/compiler/elaborate/src/walk.rt", "change": "edited", "why": "What a panic drops on its way out (#1162)"}
+  - {"path": "rattle/compiler/elaborate/src/walk/calls.rt", "change": "edited", "why": "Test for a panic after a call (#1162)"}
+  - {"path": "rattle/compiler/elaborate/src/walk/functions.rt", "change": "edited", "why": "How a panic leaves each kind of function (#1162)"}
+  - {"path": "rattle/library/core/src/lib.rt", "change": "edited", "why": "The module `unwinding` (#1162)"}
+  - {"path": "rattle/library/std/src/panic.rt", "change": "edited", "why": "`catch_unwind` has a twin for a build that unwinds (#1162)"}
+  - {"path": "rattle/library/std/src/panic/hook.rt", "change": "edited", "why": "A hook stays set if the program goes on (#1162)"}
+  - {"path": "rattle/library/std/src/rt.rt", "change": "edited", "why": "How a program ends has a twin for a build that unwinds (#1162)"}
+  - {"path": "rattle/library/std/README.md", "change": "edited", "why": "Say when `catch_unwind` gives an `Err` (#1162)"}

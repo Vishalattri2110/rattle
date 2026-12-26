@@ -45,7 +45,7 @@ pub fn interface(arguments: &Arguments<'_>, pool: &Pool) -> Result<(), String> {
 
     // The process is about to exit, so freeing this would only waste time.
     std::mem::forget(session);
-    disk::write_interface(arguments.output, &interface, file)
+    disk::write_interface(arguments.output, &interface, file, arguments.unwinds)
 }
 
 #[unconfined]
@@ -71,7 +71,7 @@ fn write_layouts(
     let outcome = both_interfaces(session, pool);
     check_layouts(arguments, session)?;
     let (interface, layouts) = outcome?;
-    let mut versions = Versions::none();
+    let mut versions = Versions::with_unwinding(arguments.unwinds);
     add_layouts(&mut versions, &interface, &layouts);
     let checksum = match written {
         Some(file) => encoding::stored_checksum(file),
@@ -193,11 +193,18 @@ pub fn imports(arguments: &Arguments<'_>, pool: &Pool) -> Result<(), String> {
 #[unconfined]
 pub fn link(arguments: &Arguments<'_>, pool: &Pool) -> Result<(), String> {
     let (versions, inputs) = open_objects(arguments, pool)?;
-    check_versions(&versions)?;
+    check_versions(&versions, arguments.unwinds)?;
     link_inputs(arguments, inputs, &DebugInfo::new(), pool)
 }
 
-pub fn check_versions(objects: &[Versions]) -> Result<(), String> {
+/// Fails unless the objects fit together, and all were built with this step's `--panic`.
+pub fn check_versions(objects: &[Versions], unwinds: bool) -> Result<(), String> {
+    for object in objects {
+        if object.unwinds() != unwinds {
+            let name = format!("`{}`", object.krate().as_str());
+            return Err(format!("error: {}", messages::other_panic(&name, unwinds)));
+        }
+    }
     link_versions::check(objects).map_err(
         |error| format!("error: {}", messages::version_error(&error)),
     )
@@ -306,7 +313,7 @@ fn link_hosted(
 #[unconfined]
 pub fn archive(arguments: &Arguments<'_>, pool: &Pool) -> Result<(), String> {
     let (versions, objects) = read_objects(arguments, pool)?;
-    check_versions(&versions)?;
+    check_versions(&versions, arguments.unwinds)?;
     let boundary = boundary_of(arguments, &objects)?;
     let (limits, config) = (arguments.limits, arguments.runtime());
     let failed = |error: hosted::Error| image_error(arguments.output, &error);
@@ -470,7 +477,10 @@ fn load(
         return Err(String::from("error: expected one source file"));
     };
 
-    let (mut used, mut sums) = (Versions::none(), Vec::new());
+    let (mut used, mut sums) = (
+        Versions::with_unwinding(arguments.unwinds),
+        Vec::new(),
+    );
     let interfaces = read_interfaces(arguments, decoding, &mut used, &mut sums, pool)?;
     let layouts = read_codegen_interfaces(arguments, decoding, &mut used, &mut sums)?;
     let loaded = match decoding {
@@ -498,6 +508,7 @@ fn load(
     session.set_features(arguments.features_of(arguments.crate_name));
     session.set_debug_assertions(arguments.has_debug_assertions(arguments.crate_name));
     session.set_lossy_casts(arguments.has_lossy_casts(arguments.crate_name));
+    session.set_unwinding(arguments.unwinds);
     session.set_edition(arguments.edition_of(arguments.crate_name));
     session.set_variables(arguments.variables_of(arguments.crate_name));
     session.set_source_folder(arguments.source_folder_of(arguments.crate_name));
@@ -525,6 +536,7 @@ fn read_interfaces(
     let outcomes = pool.map(&arguments.interfaces, |path| read_interface(path, decoding));
     for (outcome, path) in outcomes.into_iter().zip(&arguments.interfaces) {
         let (versions, interface, sum) = outcome?;
+        disk::check_unwinding(path, &versions, arguments.unwinds)?;
         used.add_dependency(&versions);
         sums.extend(sum);
         interfaces.push(match decoding {
@@ -572,6 +584,7 @@ fn read_codegen_interfaces(
         let file = disk::read(path)?;
         sums.extend(sum_if_asked(path, &file, Kind::CodegenInterface, decoding)?);
         let (versions, layouts) = layouts_in(path, file, decoding)?;
+        disk::check_unwinding(path, &versions, arguments.unwinds)?;
         used.add_dependency(&versions);
         interfaces.push(layouts);
     }

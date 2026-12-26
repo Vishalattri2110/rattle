@@ -1,0 +1,24 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Catching a panic.
+
+use crate::boxed::Box;
+use crate::panic::UnwindSafe;
+use core::any::Any;
+use core::unwinding;
+
+/// Gives the panic's payload if `f` panics.
+#[partial]
+pub fn catch_unwind<F: FnOnce() -> R + UnwindSafe, R>(f: F) -> Result<R, Box<dyn Any + Drop + Send>>
+    requires { F-FnOnce.pre f tt }
+{
+    match unwinding::attempt(f) {
+        Ok(value) => Ok(value),
+        Err(word) => {
+            // `rt::resume` made it.
+            let payload: Box<Box<dyn Any + Drop + Send>> = unsafe { Box::from_raw(word as *mut Box<dyn Any + Drop + Send>) };
+            Err(*payload)
+        }
+    }
+}

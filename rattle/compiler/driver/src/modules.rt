@@ -5,7 +5,7 @@
 //! unless a `#[path]` says otherwise.
 //!
 //! For Windows, a file `a/b.windows.rt` stands in for `a/b.rt`, if it is there, and for WebAssembly a file
-//! `a/b.wasm.rt`. See [`file_for`].
+//! `a/b.wasm.rt`. For a program that may survive a panic, a file `a/b.unwind.rt` does. See [`file_for`].
 //!
 //! The files are read before any macro runs. So a `mod name;` in a macro's text is *uncertain*, as is all
 //! below it. Its file is read if it can be, and counts only if an expansion declares it. Where a macro
@@ -350,6 +350,11 @@ impl Session {
         self.configuration.has_lossy_casts = are_on;
     }
 
+    /// And here. It is whether a panic unwinds, so that `cfg(panic = "unwind")` holds.
+    pub fn set_unwinding(&mut self, unwinds: bool) {
+        self.configuration.unwinds = unwinds;
+    }
+
     /// And here.
     pub fn set_edition(&mut self, year: Option<u16>) {
         if let Some(year) = year {
@@ -395,7 +400,6 @@ impl Session {
             is_certain: true,
         }];
         let (old, configuration) = (contents_by_id(&self.modules), self.configuration.clone());
-        let platform = configuration.platform;
         let (mut loaded, mut edited, mut ids) = (Vec::new(), Vec::new(), HashSet::new());
         let (mut declared, mut wanted, asked) = (Declared::new(), 1usize, &self.asked_modules);
 
@@ -438,7 +442,7 @@ impl Session {
             next.clear();
             for child in pool.map(
                 &children,
-                |child| excused(child.is_certain, locate(files, child, platform)),
+                |child| excused(child.is_certain, locate(files, child, &configuration)),
             ) {
                 next.extend(child?);
             }
@@ -527,11 +531,11 @@ fn excused<T>(
 fn locate<F: Files>(
     files: &F,
     child: &Child,
-    platform: Platform,
+    configuration: &Configuration,
 ) -> Result<Place, (String, LoadError)> {
     let path = match &child.file {
         Some(path) => path.clone(),
-        None => file_for(files, child.folder.as_str(), platform)?,
+        None => file_for(files, child.folder.as_str(), configuration)?,
     };
     // A macro could lose a module's contracts, just as it could those in its arguments.
     if (child.route != Route::ByName || !child.is_certain) && path.as_str().ends_with(".rt") {
@@ -570,28 +574,37 @@ fn file_in<F: Files>(files: &F, folder: &str) -> Result<String, (String, LoadErr
 }
 
 /// The file of a submodule. It is the platform's twin, such as `NAME.windows.rt`, if that is there, in place of
-/// `NAME.rt`, and otherwise [`file_in`]'s. Nothing else changes: the submodules of either file are in the folder
+/// `NAME.rt`, and otherwise [`file_in`]'s. Where a panic unwinds, `NAME.unwind.rt` is a twin too, and a module
+/// that has both twins has two files. Nothing else changes: the submodules of either file are in the folder
 /// `NAME/`, and a `NAME.rs` or `NAME/mod.rs` beside the twin is a second file, as it is beside `NAME.rt`. A
 /// `#[path]` and the crate's root file never come here. No module's `.rt` file can be spelled like a twin: a
 /// module's name is an identifier, which has no `.`.
 fn file_for<F: Files>(
     files: &F,
     folder: &str,
-    platform: Platform,
+    configuration: &Configuration,
 ) -> Result<String, (String, LoadError)> {
-    let chosen = file_in(files, folder)?;
-    let Some(suffix) = platform.twin_suffix() else {
-        return Ok(chosen);
-    };
-    let twin = format!("{folder}.{suffix}.rt");
-    if !exists(files, &twin)? {
-        return Ok(chosen);
-    }
-    if chosen == names_in(folder).0 {
-        Ok(twin)
+    let plain = names_in(folder).0;
+    let mut chosen = file_in(files, folder)?;
+    let unwinding = if configuration.unwinds {
+        Some("unwind")
     } else {
-        Err((twin, LoadError::TwoFiles))
+        None
+    };
+    for suffix in [configuration.platform.twin_suffix(), unwinding] {
+        let Some(suffix) = suffix else {
+            continue;
+        };
+        let twin = format!("{folder}.{suffix}.rt");
+        if !exists(files, &twin)? {
+            continue;
+        }
+        if chosen != plain {
+            return Err((twin, LoadError::TwoFiles));
+        }
+        chosen = twin;
     }
+    Ok(chosen)
 }
 
 fn exists<F: Files>(files: &F, path: &str) -> Result<bool, (String, LoadError)> {

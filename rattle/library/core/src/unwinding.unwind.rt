@@ -1,0 +1,80 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! What a panic that unwinds needs.
+//!
+//! A panic sets this thread's word and returns. After each call the compiler reads the word, and if it is set, drops
+//! what the function holds and returns too. So it adds no such test to what is in this file.
+
+use crate::intrinsics;
+use crate::sync::atomic::AtomicUsize;
+
+/// It is 0 unless a panic is unwinding. Then it is a pointer to the panic's payload, whose type `std` knows.
+#[thread_local]
+static WORD: AtomicUsize;
+
+#[inline]
+fn replace(new: *mut u8) -> *mut u8 {
+    unsafe {
+        let cell = &raw const WORD as *mut *mut u8;
+        let old = *cell;
+        *cell = new;
+        old
+    }
+}
+
+#[inline]
+pub fn is_unwinding() -> bool {
+    unsafe { *(&raw const WORD as *const usize) != 0 }
+}
+
+/// Starts to unwind once its caller returns. The pointer may not be null.
+#[inline]
+pub fn begin(payload: *mut u8) {
+    replace(payload);
+}
+
+/// Stops the unwinding, and gives the pointer to the payload.
+#[inline]
+pub fn take() -> *mut u8 {
+    replace(0 as *mut u8)
+}
+
+/// A panic that waits while a function drops what it holds. It goes on once this is dropped.
+pub struct Suspended(*mut u8);
+
+#[inline]
+pub fn suspend() -> Suspended {
+    Suspended(take())
+}
+
+impl Drop for Suspended {
+    #[inline]
+    fn drop(&mut self) {
+        replace(self.0);
+    }
+}
+
+/// What a panic calls if it would leave a function that can't unwind.
+#[inline(never)]
+#[partial]
+pub fn end_program() {
+    take();
+    crate::panicking::abort("panic in a function that cannot unwind")
+}
+
+/// Gives the pointer to the payload if the function panics.
+#[inline]
+#[partial]
+pub fn attempt<F: FnOnce() -> R, R>(function: F) -> Result<R, *mut u8>
+    requires { F-FnOnce.pre function tt }
+{
+    let value = function();
+    if is_unwinding() {
+        // Nothing has made this value.
+        intrinsics::forget(value);
+        Err(take())
+    } else {
+        Ok(value)
+    }
+}

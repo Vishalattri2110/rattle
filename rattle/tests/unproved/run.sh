@@ -17,6 +17,11 @@ mkdir -p "$2"
 out=$(realpath "$2")
 mkdir -p "$out/library/core" "$out/tests/unproved" "$out/scratch"
 core=$out/library/core/core
+# Some of them build `core` or the whole library themselves.
+for it in core os access heap global alloc std; do
+    mkdir -p "$out/library/$it"
+    ln -sfn "$here/../../library/$it/src" "$out/library/$it/src"
+done
 
 options=(--library-crates core --crate-name core)
 "$RATTLE" interface "${options[@]}" --output "$core.rti" --codegen-output "$core.rtc" "$root"
@@ -48,7 +53,7 @@ for script in incremental sessions entries; do
     test_script "$script"
     test_script "$script" --baseline
 done
-for script in by_item few_files kernel_calls libc macro_modules num_bigint pointers serde_json; do
+for script in by_item few_files kernel_calls libc macro_modules num_bigint pointers serde_json unwinding unwinding_std; do
     test_script "$script"
 done
 echo "$passed of $((passed + ${#failed[@]})) scripts passed"

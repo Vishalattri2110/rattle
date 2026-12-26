@@ -41,6 +41,17 @@ fn a_setting_that_is_off_is_left_out() {
 }
 
 #[test]
+fn a_build_that_unwinds_says_so() {
+    let mut configuration = Configuration::without_features(Tests::Erased);
+    assert!(holds(&configuration, "panic=\"abort\"") && !holds(&configuration, "panic=\"unwind\""));
+    configuration.unwinds = true;
+    assert!(holds(&configuration, "panic=\"unwind\"") && !holds(&configuration, "panic=\"abort\""));
+    let settings = configuration.settings();
+    assert!(settings.contains(&String::from("panic=\"unwind\"")));
+    assert!(!settings.contains(&String::from("panic=\"abort\"")));
+}
+
+#[test]
 fn the_target_decides_which_system_holds() {
     let mut configuration = Configuration::without_features(Tests::Erased);
     let linux = ["unix", "target_os=\"linux\"", "target_family=\"unix\"", "target_arch=\"x86_64\""];
