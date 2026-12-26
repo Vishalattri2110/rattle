@@ -36,7 +36,7 @@ GENERIC = VAGUE | {
     "llm", "ai", "foo", "bar", "baz", "tbd", "todo", "none", "na",
     "claude", "sonnet", "opus", "haiku", "gemini", "gpt", "chatgpt", "llama",
     "mistral", "deepseek", "qwen", "grok", "codex", "cursor", "copilot", "antigravity",
-    "code", "cli", "agent",
+    "code", "cli", "agent", "opencode", "go",
 }
 # Addresses AI tools sign co-authored commits with.
 AI_MAIL = re.compile(r"<[^>]*(anthropic\.com|openai\.com|cursor\.(com|sh)|copilot|codeium|windsurf|"
@@ -52,7 +52,7 @@ def declaration_problem(text):
         return f"'{text}' is not `Harness (model)`, e.g. {EXAMPLE}"
     harness, model = m.group("harness").strip(), m.group("model").strip()
     words = [w for w in re.split(r"[\s._/-]+", model.lower()) if w]
-    specific = [w for w in words if w not in GENERIC]
+    specific = [w for w in words if w not in GENERIC and re.search(r"[a-z0-9]", w)]
     if not re.search(r"[a-z]", model, re.I) or re.fullmatch(r"[\d.\s-]+", model) or not specific:
         return f"'{text}': '{model}' is not a model"
     if not re.search(r"\d", model) and len(set(specific)) < 2:

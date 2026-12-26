@@ -29,6 +29,7 @@ class Declarations(unittest.TestCase):
                     "Cursor (latest)", "gemini-4-neon (gemini-4-neon)",
                     "Claude Code (claude-sonnet)", "Claude Code (claude-code)", "Cursor (claude-code)",
                     "Claude Code (model)", "Claude Code (some-model)", "Beam Contributor (beam-contributor)",
+                    "OpenCode (opencode-go)", "OpenCode Go (opencode-go/auto)", "Cursor (auto ! ?)",
                     "opencode-go/beam-contributor"):
             self.assertIsNotNone(M.declaration_problem(bad), bad)
 
