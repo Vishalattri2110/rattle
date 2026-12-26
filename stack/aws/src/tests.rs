@@ -86,7 +86,7 @@ fn an_answer_with_nothing_in_it_is_for_tell_only() {
     let api = Api::at(&address, "sqs", KIND, "eu-central-1", keys(None), Arc::new(Roots::new())).unwrap();
     std::thread::scope(|scope| {
         scope.spawn(move || [200, 200, 400].map(|status| serve(&listener, status, "")));
-        let asked = Value::Object(Vec::new());
+        let asked = Value::Object(Vec::new().into());
         assert_eq!(api.call(ACTION, &asked), Err(Error::Unreadable));
         assert_eq!(api.tell(ACTION, &asked), Ok(()));
         assert_eq!(api.tell(ACTION, &asked), Err(Error::Refused(400, String::new())));
@@ -209,4 +209,10 @@ fn base64_is_written_and_read_strictly() {
     for text in ["Zg=", "Zg", "Z===", "====", "Zh==", "Zm9=", "Zg==Zg==", "Zm-v", "Zm_v", "Zm9 ", "Zm9v\n"] {
         assert_eq!(base64::decode(text), None, "{text:?}");
     }
+}
+
+#[test]
+fn fragment_in_address_is_refused() {
+    let err = Api::at("https://dynamodb.example.com#x", "dynamodb", KIND, "us-east-1", keys(None), Arc::new(Roots::new())).unwrap_err();
+    assert!(matches!(err, Error::BadAddress(_)), "{err:?}");
 }
