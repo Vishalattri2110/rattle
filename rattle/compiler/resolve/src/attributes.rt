@@ -59,6 +59,7 @@ fn check_known(attribute: Attribute<'_>) -> Outcome<()> {
         )),
         "ignore" => check_ignore(attribute),
         "should_panic" => check_should_panic(attribute),
+        "target_feature" => check_target_feature(attribute),
         _ if attribute.changes_contracts() || declares_form(attribute) => Ok(()),
         _ => Err((
             attribute.name().span(),
@@ -146,7 +147,7 @@ pub(crate) fn check_on_item(attribute: Attribute<'_>, kind: Kind, derives: bool)
             kind == Kind::Function
         }
         "non_exhaustive" => kind == Kind::Type,
-        "ignore" | "should_panic" | "test" => kind == Kind::Function,
+        "ignore" | "should_panic" | "target_feature" | "test" => kind == Kind::Function,
         "must_use" => matches!(kind, Kind::Function | Kind::Type | Kind::Trait),
         "default_in_dyn" => kind == Kind::Trait,
         "derived" | "long_tuples" => return check_mark(attribute, kind == Kind::Impl),
@@ -578,6 +579,29 @@ fn expected_message(attribute: Attribute<'_>) -> Option<Vec<u8>> {
         ExprKind::Literal(token) if token.string().is_some() => bytes_of(token.value().ok()?),
         _ => None,
     }
+}
+
+/// `#[target_feature(enable = "..")]` lets a compiler use more of the CPU's instructions. This one uses none
+/// of them, so the function means the same without it, and any code may call it.
+fn check_target_feature(attribute: Attribute<'_>) -> Outcome<()> {
+    let malformed = (attribute.name().span(), Error::MalformedAttribute);
+    if attribute.value().is_some() || attribute.arguments().is_empty() {
+        return Err(malformed);
+    }
+    for index in 0..attribute.arguments().len() {
+        let ExprKind::Assign {
+            op: None,
+            place,
+            value,
+        } = attribute.arguments().element(index).kind()
+        else {
+            return Err(malformed);
+        };
+        if !is_word(place, "enable") || string_in(value).is_none() {
+            return Err(malformed);
+        }
+    }
+    Ok(())
 }
 
 fn check_should_panic(attribute: Attribute<'_>) -> Outcome<()> {

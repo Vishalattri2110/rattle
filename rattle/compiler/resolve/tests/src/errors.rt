@@ -393,6 +393,30 @@ fn cyclic_constants_through_types() {
 }
 
 #[test]
+fn features_of_the_cpu_change_nothing() {
+    for text in [
+        "#[target_feature(enable = \"sha,sse2\")] fn f() {} fn g() { f() }",
+        "#[target_feature(enable = \"sha\", enable = r\"sse2\")] unsafe fn f() {}",
+        "struct S; impl S { #[target_feature(enable = \"avx2\")] fn f(&self) {} }",
+    ] {
+        assert_accepted(text);
+    }
+    for text in [
+        "#[target_feature] fn f() {}",
+        "#[target_feature()] fn f() {}",
+        "#[target_feature = \"sha\"] fn f() {}",
+        "#[target_feature(\"sha\")] fn f() {}",
+        "#[target_feature(enable)] fn f() {}",
+        "#[target_feature(enable = 1)] fn f() {}",
+        "#[target_feature(disable = \"sha\")] fn f() {}",
+        "#[target_feature(enable = \"sha\", junk)] fn f() {}",
+    ] {
+        assert_refused(text, Error::MalformedAttribute);
+    }
+    assert_refused("#[target_feature(enable = \"sha\")] struct S;", Error::MisplacedAttribute);
+}
+
+#[test]
 fn raw_strings_in_attributes_and_abis() {
     for text in [
         "unsafe extern \"C\" { #[link_name = r\"C\"] fn puts(p: *const u8) -> i32; }",

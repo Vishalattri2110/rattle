@@ -167,7 +167,7 @@ rows:
     rust: "asm!, core::arch"
     openrattle: "No"
     issue: 230
-    reason: "REFERENCE.md lists both as missing. SIMD and GPU work want core::arch."
+    reason: "REFERENCE.md lists both as missing. std::arch has a few x86-64 functions in portable code, so that code with a path for them builds (#2077). SIMD and GPU work want core::arch."
   - id: lang-include-bytes
     area: language
     feature: "include_bytes! and include_str!"
