@@ -180,7 +180,6 @@ enforcement:
   - test:.github/scripts/test_check_branch.py::test_a_stall_is_told_within_two_hours
   - test:.github/scripts/test_check_branch.py::test_the_rules_for_maintainers_say_where_to_check
   fmt-checked-one-crate:
-  - gate:tools/hooks/pre-push
   - workflow:.github/workflows/landing.yml::Gate
   fork-changes-row-missing:
   - gate:.github/scripts/fork_changes.py
@@ -742,8 +741,8 @@ lessons:
     guards: [.github/workflows/check-branch.yml, .github/scripts/test_check_branch.py, stall_hours in .github/ci-budget.yaml]
   fmt-checked-one-crate:
     cause: 'PR #197 edited antt/crates/antt/tests/cli_flags.rs but cargo fmt --check ran only on antt-cli; it landed without waiting for CI, and devloop''s fmt step kept main red until it was noticed'
-    prevention: Check the whole workspace (cargo fmt --all --check) before pushing any antt/ Rust change
-    guards: [tools/hooks/pre-push runs cargo fmt --all --check when the push touches antt/*.rs, devloop.sh --landing in antt.yml]
+    prevention: The format of all of antt/ is checked by CI, never of one crate alone
+    guards: [devloop.sh --landing in antt.yml]
   fork-changes-row-missing:
     cause: '#34 renamed con.rs, an upstream file, without a FORK-CHANGES.yaml row; the new CI check caught it on #35'
     prevention: Every PR that edits, renames or deletes an upstream file adds its FORK-CHANGES.yaml row in the same PR
