@@ -582,20 +582,22 @@ class RichText extends HTMLElement {
         if (pending.started || pending.stale) return;
         const start = removed == null ? 0 : first;
         const previous = removed ?? this.#blocks.length;
-        const next = this.#readBlocks(blocks);
-        let firstDifference = start + Math.min(previous, next.length);
-        for (let index = 0; index < previous; index++) {
-            const at = start + index;
-            // A delayed typing paint can describe what was already visible
-            // when composition began. Native preview edits do not change that snapshot.
-            const before = pending.saved[at - pending.first] ?? this.#blocks[at]?.outerHTML;
-            if (next[index]?.outerHTML !== before) {
-                pending.changedBlocks.add(at);
-                firstDifference = Math.min(firstDifference, at);
-            }
+        const next = this.#readBlocks(blocks).map(block => block.outerHTML);
+        // A delayed typing paint can describe what was already visible
+        // when composition began. Native preview edits do not change that snapshot.
+        const before = index => pending.saved[start + index - pending.first] ?? this.#blocks[start + index]?.outerHTML;
+        const both = Math.min(previous, next.length);
+        let head = 0, tail = 0;
+        while (head < both && next[head] === before(head)) head++;
+        while (tail < both - head && next[next.length - 1 - tail] === before(previous - 1 - tail)) tail++;
+        for (let index = head; index < previous - tail; index++) {
+            if (next[index] !== before(index)) pending.changedBlocks.add(start + index);
         }
+        // With another count of blocks, the same ones at the end have moved, and so has all that follows this paint.
+        // A block before them that is the same at the same place has not, whatever changed around it. Of two equal
+        // blocks nobody can say here which one is new: the first counts as the old one, so that no typed text is lost.
         if (previous !== next.length) {
-            pending.shiftedFrom = Math.min(pending.shiftedFrom, removed == null ? firstDifference : start);
+            pending.shiftedFrom = Math.min(pending.shiftedFrom, start + previous - tail);
         }
         // The browser may supply a wider or different target on its first preview.
         pending.stale = targetChanged(pending, pending.selection);

@@ -7,6 +7,7 @@ Each component is a plain state value, with a `key` method for the keyboard on t
 | File | Owns |
 |---|---|
 | [`src/dialog.rs`](src/dialog.rs) | A modal dialog: Tab and Shift+Tab stay inside, Escape closes, focus goes back to the opener |
+| [`src/sheet.rt`](src/sheet.rt) | A modal panel from an edge: Tab and Shift+Tab stay inside, Escape or a click outside or a drag closes it, a close button always does the same, and no movement for people who ask for less motion |
 | [`src/alert_dialog.rs`](src/alert_dialog.rs) | A question that must be answered: starts on the cancel button, Tab stays on the buttons, Escape cancels only if there is a cancel button, a click outside leaves it open |
 | [`src/popover.rs`](src/popover.rs) | A button and a panel; Escape or a click outside closes it |
 | [`src/menu.rs`](src/menu.rs) | A menu button: arrows go round the items, Home/End, typeahead, Enter chooses, Escape and Tab close, even with every item disabled |
@@ -35,6 +36,7 @@ Each component is a plain state value, with a `key` method for the keyboard on t
 | [`src/virtual_list.rs`](src/virtual_list.rs) | A list of any length that builds only the rows near the visible part and the focused one; rows of different heights, measured as they show |
 | [`src/scroll_area.rs`](src/scroll_area.rs) | A part that scrolls, with a scroll bar to style: the thumb is dragged, a press beside it moves a page, and the area takes the keys |
 | [`src/pull_to_refresh.rs`](src/pull_to_refresh.rs) | A list that loads again when a finger pulls it down from its top, or by its button |
+| [`src/file_drop.rt`](src/file_drop.rt) | A drop zone with a real file button: drag or choose files, checked against type, count and size limits, with a remove button for each chosen file |
 | [`src/rating.rs`](src/rating.rs) | A star-rating radio group with arrow keys, and a read-only display with half stars |
 | [`src/resizable_panels.rs`](src/resizable_panels.rs) | Panels with dividers moved by dragging or the arrow keys, never below each panel's smallest size; another window size shares the room as before |
 | [`src/carousel.rs`](src/carousel.rs) | Slides that move on by themselves, but not under the pointer or focus, nor for people who ask for less motion; a slide the user goes to stays |
@@ -98,6 +100,7 @@ The components hold state and markup; the app passes them what happened. For tho
 | Virtual list | How far it is scrolled (`scroll`), the height of the visible part (`set_view`) and of each row built (`measured`); after each change, scroll to `top` |
 | Scroll area | The lengths of the content and the view (`resize`), the position when it scrolls (`scroll`), and the pointer on the bar: `press`, `drag`, `release`; after each change, scroll to `position` |
 | Pull to refresh | The position when it scrolls (`scroll`), and the first finger: `press`, `drag`, `release`, or `cancel` when the platform takes the touch over. Load when `release` or `refresh` (the button) returns true, then call `done` |
+| File drop | `drag_over` when a drag enters, `leave` or `cancel` when it leaves, and `drop` or `choose` with the files; `remove` for the button on a chosen file |
 | Resizable panels | `drag` with the position of the pointer, and `resize` with the room for the panels, without the dividers |
 | Carousel | Pointer and focus going in and out, the time that passed (`tick`), whether the user asks for less motion, and clicks: `press_play`, `previous`, `next`, `show` |
 | Tree view | A click on a name (`click`) or beside it, where the stylesheet draws the open or closed mark (`toggle`) |

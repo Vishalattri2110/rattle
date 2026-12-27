@@ -81,6 +81,16 @@ impl App for Example {
                     })
                 }
                 "insert-before-target" => browser::receive(&mut state.first, "enter 0 2 0 2").unwrap(),
+                "repaint-inserted-block" => {
+                    browser::receive(&mut state.first, "enter 0 2 0 2").unwrap();
+                    Some(browser::Patch::repaint(&state.first))
+                }
+                "append-block" => browser::receive(&mut state.first, "enter 98 17 98 17").unwrap(),
+                "edit-and-append-block" => {
+                    browser::receive(&mut state.first, "enter 98 17 98 17").unwrap();
+                    state.first.delete_range(Position::new(0, 0), Position::new(0, 1));
+                    Some(browser::Patch::repaint(&state.first))
+                }
                 _ => None,
             };
             if let Some(patch) = patch {
@@ -114,7 +124,10 @@ impl App for Example {
             section = section.attr("data-on-test-edit", "edit-other-block").unwrap()
                 .attr("data-on-test-same", "edit-same-block").unwrap()
                 .attr("data-on-test-repaint", "repaint-same-block").unwrap()
-                .attr("data-on-test-insert", "insert-before-target").unwrap();
+                .attr("data-on-test-insert", "insert-before-target").unwrap()
+                .attr("data-on-test-insert-repaint", "repaint-inserted-block").unwrap()
+                .attr("data-on-test-append", "append-block").unwrap()
+                .attr("data-on-test-edit-append", "edit-and-append-block").unwrap();
         }
         Element::node(section.child(Element::node(patch)).unwrap()
             .child(slot("first", &format!("First document ({})", state.count))).unwrap()

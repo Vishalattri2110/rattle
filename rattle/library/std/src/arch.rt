@@ -14,4 +14,4 @@ macro_rules! is_x86_feature_detected {
     ($feature:literal $(,)?) => { false };
 }
 
-pub use is_x86_feature_detected;
+pub use crate::is_x86_feature_detected;

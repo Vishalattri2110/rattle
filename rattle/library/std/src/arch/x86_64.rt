@@ -11,14 +11,17 @@
 #![dialect(Rust)]
 
 /// The hint that asks for every level of the cache.
-pub const _MM_HINT_T0: i32 = 3;
+pub const _MM_HINT_T0: usize = 3;
 
 /// A hint that `p` is read soon. It does nothing here, which a hint may.
+///
+/// Rust's `STRATEGY` is an `i32`. The reference, which reads this library first, has no const parameter but `usize`.
+/// A call with one of the names above is written as in Rust.
 ///
 /// # Safety
 ///
 /// None is needed: nothing is read. It is unsafe as Rust's is.
-pub unsafe fn _mm_prefetch<const STRATEGY: i32>(_p: *const i8) {}
+pub unsafe fn _mm_prefetch<const STRATEGY: usize>(_p: *const i8) {}
 
 /// 128 bits: two, four or sixteen integers. The first of them is in the lowest bits.
 #[derive(Clone, Copy)]

@@ -133,11 +133,11 @@ pub(crate) struct Plot {
     pub(crate) scale: Scale,
     /// The room of one label.
     pub(crate) band: f64,
-    left: f64,
-    below: f64,
-    edge: f64,
-    width: f64,
-    height: f64,
+    pub(crate) left: f64,
+    pub(crate) below: f64,
+    pub(crate) edge: f64,
+    pub(crate) width: f64,
+    pub(crate) height: f64,
 }
 
 impl Plot {

@@ -2,9 +2,9 @@
 //! card, menu, context menu, tabs, accordion, slider, switch, tooltip,
 //! select, combobox, number field, calendar, date picker, colour picker,
 //! toggle group, toolbar, navigation menu, sidebar, data table, tree view,
-//! virtual list, scroll area, pull to refresh, resizable panels, carousel,
+//! virtual list, scroll area, pull to refresh, file drop, resizable panels, carousel,
 //! toast, progress, loading, avatar, badge, separator, breadcrumb,
-//! pagination, and the document of a rich text editor. Each
+//! pagination, sheet, and the document of a rich text editor. Each
 //! is a plain state value, with a `key` method for the keyboard on the ones
 //! that are operated, and a view that builds an element tree with the roles,
 //! states and relations a screen reader needs, so an app gets keyboard use,
@@ -32,6 +32,7 @@ pub mod context_menu;
 pub mod data_table;
 pub mod date_picker;
 pub mod dialog;
+pub mod file_drop;
 pub mod hover_card;
 pub mod key;
 pub mod loading;
@@ -54,6 +55,7 @@ pub mod scroll_area;
 pub mod search_field;
 pub mod select;
 pub mod separator;
+pub mod sheet;
 pub mod sidebar;
 pub mod slider;
 pub mod switch;

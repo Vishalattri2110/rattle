@@ -149,7 +149,7 @@ fn browser_paste_rejects_bad_coordinates_and_excess_html() {
 
 #[test]
 fn browser_paste_falls_back_only_when_the_html_has_no_supported_blocks() {
-    let html = "<svg><text>drawing</text></svg>";
+    let html = "<svg><text>drawing</text></svg><div><div></div></div>";
     for (text, expected) in [("", "abc"), ("fallback", "afallbackc")] {
         let mut edit = paragraph("abc");
         patch(&mut edit, &format!("paste-html 0 2 0 1 {}\n{html}{text}", html.len()), 0, 1, 1);
@@ -171,6 +171,25 @@ fn browser_paste_keeps_explicit_empty_blocks() {
         patch(&mut edit, &format!("paste-html 0 3 0 0 {}\n{html}plain", html.len()), 0, 1, 1);
         assert_eq!(edit.kind(), kind);
         assert!(edit.document().blocks()[0].is_empty());
+    }
+}
+
+#[test]
+fn browser_paste_keeps_an_empty_item_that_holds_an_empty_block() {
+    for (html, expected) in [
+        ("<ol><li><div></div></li></ol>", "1. "),
+        ("<ol><li><div><section></section></div></li></ol>", "1. "),
+        ("<ol><li><p></p></li></ol>", "1. "),
+        ("<ol><li><div></div><li><div>b</div></li></ol>", "1. \n1. b"),
+        ("<ol><li>a<div></div></li></ol>", "1. a"),
+        ("<li><div></div></li>", "- "),
+        ("<li><div>a</div></li><li><p>b</p></li><div>c</div>", "- a\n- b\nc"),
+        ("<ol><li><div></div><ul><li>b</li></ul></li></ol>", "- b"),
+        ("<ol><li><ul>b</ul></li></ol>", "- b"),
+    ] {
+        let mut edit = editor(Vec::new());
+        receive(&mut edit, &format!("paste-html 0 0 0 0 {}\n{html}plain", html.len())).unwrap();
+        assert_eq!(shown(&edit), expected, "{html}");
     }
 }
 

@@ -440,6 +440,8 @@ def stale_composition_target(chrome, url):
         ("test-same", 0, 0, ["old😀tail", "", "שלום", "Another paragraph"]),
         ("test-repaint", 0, 0, ["old😀tail", "", "שלום", "Another paragraph"]),
         ("test-insert", 3, 3, ["bo", "ld😀tail", "", "שלום", "Another paragraph"]),
+        # The block that is now in the target's place has the same text.
+        ("test-insert-repaint", 5, 5, ["bo", "ld😀tail", "", "שלום", "Another paragraph", "Another paragraph"]),
         ("test-edit", 0, 2, ["bold😀tail", "", "לום", "Another paragraph"]),
     ):
         chrome.page("Page.navigate", {"url": url})
@@ -465,6 +467,32 @@ def stale_composition_target(chrome, url):
         check(chrome, f"Array.from(document.querySelector('#first > div').children)"
               f".slice(0, {len(expected)}).map(node => node.textContent)", expected)
     print("rich text: changed selection and target blocks discarded stale composition text")
+
+
+def composition_beside_other_changes(chrome, url):
+    # The app changes other blocks and adds one, before the first preview. The composed block stays as and where it was.
+    for action, block, first, count in (("test-edit-append", 2, "old😀tail", 100), ("test-append", 98, "bold😀tail", 100)):
+        chrome.page("Page.navigate", {"url": url})
+        chrome.wait("document.querySelector('#first strong')?.textContent", "bold", "append fixture ready")
+        check(chrome, f"""(() => {{
+            const slot = document.getElementById('first'), surface = slot.firstElementChild;
+            surface.focus(); getSelection().collapse(surface.children[{block}].firstChild, 2);
+            window.imeMessages = [];
+            slot.addEventListener('rich-text', e => imeMessages.push(e.detail.split(/[ \\n]/)[0]));
+            surface.dispatchEvent(new CompositionEvent('compositionstart'));
+            slot.dispatchEvent(new CustomEvent('{action}', {{bubbles:true}}));
+            surface.dispatchEvent(new InputEvent('beforeinput',
+                {{inputType:'insertCompositionText', data:'x', isComposing:true}}));
+            surface.dispatchEvent(new CompositionEvent('compositionend', {{data:'z'}}));
+            return true;
+        }})()""", True)
+        text = {2: "שלzום", 98: "Anzother paragraph"}[block]
+        chrome.wait(f"document.querySelector('#first > div').children[{block}].textContent", text, f"{action} kept the text")
+        check(chrome, "imeMessages.filter(name => name.startsWith('compose-'))",
+              ["compose-start", "compose-update", "compose-end"])
+        check(chrome, "(all => [all[0].textContent, all.length])(document.querySelector('#first > div').children)",
+              [first, count])
+    print("rich text: a composition is kept when the app changes and adds other blocks")
 
 
 def late_paint_before_composition_preview(chrome, url):
@@ -588,6 +616,7 @@ if __name__ == "__main__":
                 input_methods(chrome, f"http://127.0.0.1:{server.server_port}/")
                 model_paint_during_composition(chrome, f"http://127.0.0.1:{server.server_port}/")
                 stale_composition_target(chrome, f"http://127.0.0.1:{server.server_port}/")
+                composition_beside_other_changes(chrome, f"http://127.0.0.1:{server.server_port}/")
                 late_paint_before_composition_preview(chrome, f"http://127.0.0.1:{server.server_port}/")
                 deletion_during_composition(chrome, f"http://127.0.0.1:{server.server_port}/")
             finally:
