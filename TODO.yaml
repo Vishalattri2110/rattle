@@ -4,6 +4,11 @@ row_shapes:
   items: [id, task, done_when, refs]
 rule: Each row is open work with one done_when probe and live refs.
 items:
+- id: community-rules-on-github
+  task: The community rules page for GitHub (#2176) lands on main with the same words as the Discord channel
+  done_when:
+    command: test -f .github/CODE_OF_CONDUCT.md
+  refs: ['#2176']
 - id: linux-ci-green
   task: Get the Linux devloop --landing job green three runs in a row on a free runner, then add landing to ci-ok's needs (#1194). Under Rosetta in the VM 282 of 287 test programs pass; the 5 address-space tests need native x86-64
   done_when:
