@@ -23,9 +23,16 @@ fn replace(new: *mut u8) -> *mut u8 {
     }
 }
 
+/// A private function, since a public `const fn` may not name a thread local.
 #[inline]
-pub fn is_unwinding() -> bool {
+const fn is_set() -> bool {
     unsafe { *(&raw const WORD as *const usize) != 0 }
+}
+
+/// A constant runs this too, after the calls in a `const fn`. There the word is always 0.
+#[inline]
+pub const fn is_unwinding() -> bool {
+    is_set()
 }
 
 /// Starts to unwind once its caller returns. The pointer may not be null.
