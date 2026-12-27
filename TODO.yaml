@@ -20,7 +20,7 @@ items:
     command: "grep -A3 'id: proofs-arm64-model$' FUNCTIONALITY-CHECKLIST.yaml | grep -q 'openrattle: \"Yes\"'"
   refs: [arm64-model, x86-model/x86/lean]
 - id: merge-queue-live
-  task: Reviewer's change request on the merge queue (#2042) is still open; it can't land until they take another look. Then switch the queue on in the rules of main and try it with one pull request
+  task: The merge queue's code (#2042) is on main. Switch the queue on in the rules of main once main's checks are green, and try it with one pull request of a person and one of the bot
   done_when:
     command: gh api repos/openrattleorg/rattle/rulesets/30051623 -q '.rules[].type' | grep -qx merge_queue
   refs: ['#2042']
@@ -29,13 +29,28 @@ items:
   done_when:
     command: "! grep -q '^EXEMPT' .github/scripts/rustc_uses.py"
   refs: [.github/scripts/rustc_uses.py, antt/README.md]
-- id: stuck-runs-prevention
-  task: Runs that GitHub loses in its queue (#793 was the first report). GitHub Support cleared 71 of the 336 runs of 20 December; the other 265 need its help. The sweep has to notice a lost run early and name the cause and the route that worked
+- id: stuck-runs-last-265
+  task: 265 runs of 20 December are still lost in GitHub's queue (#793 was the first report). Support cleared 71 of 336 and has the list of the rest; wait for its answer. The check that notices a lost run early is on main
   done_when:
-    command: "grep -q 'out of sync' .github/scripts/ci_queue.py"
-  refs: [.github/scripts/ci_queue.py, GC.yaml, MISTAKES.yaml]
+    command: "test $(gh api 'repos/openrattleorg/rattle/actions/runs?status=queued&created=2026-12-20' -q .total_count) -eq 0"
+  refs: ['#793', .github/scripts/ci_queue.py]
 - id: own-review-bot
   task: Our own review bot as a workflow on GitHub's runners (#2118). It checks by program what the review guide lists, keeps one comment per pull request, and is compared with the bought-in bot on 30 pull requests
   done_when:
     command: "test -f .github/workflows/review-bot.yml"
   refs: [.github/workflows, CONTRIBUTING.yaml]
+- id: rust-files-become-rattle
+  task: Every .rs file outside antt/ becomes a Rattle file (#2138). 928 files of stack/ are in #2142; the last 102 wait for the line #![conditional] (#2149) and a newer pinned compiler; then the examples and tests in rattle/; antt/ last
+  done_when:
+    command: "! git ls-files stack rattle/examples rattle/tests/library | grep -q '[.]rs$'"
+  refs: ['#2138']
+- id: plain-rattle-without-dialect
+  task: After the files are Rattle files, the line #![dialect(Rust)] goes away crate by crate (#2138), with explicit drops, checked arithmetic and proofs. Long work, one crate at a time
+  done_when:
+    command: "! git grep -q 'dialect(Rust)' -- 'stack/*.rt'"
+  refs: ['#2138']
+- id: rattle-plugin-for-claude
+  task: A small public Claude Code plugin that starts our language server stack/lsp for .rt files and carries the Rattle skill (#1163), the counterpart of the rust-analyzer plugin. Needs a built server for the reader's system
+  done_when:
+    command: "git ls-files | grep -q 'plugin.json$'"
+  refs: ['#1163', skills/rattle, stack/lsp]
