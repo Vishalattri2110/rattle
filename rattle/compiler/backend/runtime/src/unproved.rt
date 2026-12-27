@@ -1,7 +1,7 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
 
-//! System calls that only a program with no verdict may make, such as `mmap`.
+//! System calls that only a program with no verdict may make, such as `mmap` or `fork`.
 //!
 //! The logic says nothing of them: they can take memory away from the program, end it from outside or
 //! change what a signal does. So they aren't in [`crate::CALLS`], which has to be the logic's
@@ -20,6 +20,9 @@ const CALLS: &[(&str, u16, u8)] = &[
     ("rt_sigaction", 13, 1),
     ("ioctl_tiocgpgrp", 16, 3),
     ("madvise", 28, 4),
+    ("fork", 57, 0),
+    ("execve", 59, 0),
+    ("wait4", 61, 5),
     ("kill", 62, 3),
     ("sysinfo", 99, 0),
     ("prctl", 157, 1),

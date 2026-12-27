@@ -1,0 +1,6 @@
+# Copyright 2026 Open Rattle contributors
+# SPDX-License-Identifier: Apache-2.0
+
+files:
+  - {"path": "rattle/library/std/proofs/System/Linux.antt", "change": "edited", "why": "Import the proofs of the calls that read a child's two pipes (#1604)"}
+  - {"path": "rattle/library/std/src/io/pipe.rt", "change": "edited", "why": "The start of a program takes the ends of a pipe (#1604)"}

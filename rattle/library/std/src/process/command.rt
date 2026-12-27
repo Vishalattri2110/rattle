@@ -1,23 +1,23 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
 
-//! A program to run, built up as Rust's `Command` is. Nothing here makes a system call: `spawn.rt` is the one file
-//! that starts a process, so a Windows twin of that file is all that another platform needs.
+//! A program to run, built up as Rust's `Command` is. `child.rt` starts it and sets up its
+//! streams. Only `spawn.rt` differs between platforms.
 //!
 //! Every function is partial: no contract says what it does yet.
 
 use crate::ffi::{AsOsStr, RefOsStr};
-use crate::fs::AsPath;
-use crate::io::{self, Error, message};
+use crate::fs::{AsPath, File};
+use crate::io::{self, Error, PipeReader, PipeWriter, message};
+use crate::os::fd::OwnedFd;
 use crate::path::RefPath;
-use crate::process::child::Child;
-use crate::process::spawn;
+use crate::process::child::{self, Child};
 use crate::process::status::ExitStatus;
+use crate::process::streams::{ChildStderr, ChildStdin, ChildStdout};
 use crate::slice::ToVec;
 use crate::vec::Vec;
 
 /// What a child's standard stream is joined to.
-#[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Joined {
     /// The parent's own stream.
     Inherit,
@@ -25,11 +25,47 @@ pub(crate) enum Joined {
     Null,
     /// A pipe, of which the parent keeps the other end.
     Piped,
+    /// This open file. The command owns it and gives each child a copy, so it can start more than one.
+    Given(OwnedFd),
 }
 
-/// How to set up one of a child's standard streams.
-#[derive(Drop)]
-pub struct Stdio(pub(crate) Joined);
+/// How to set up one of a child's standard streams. It may own a descriptor, so only an unconfined function can
+/// drop one, or a `Command`.
+pub struct Stdio(Joined);
+
+macro_rules! closing_drop {
+    ($T:ident) => {
+        impl Drop for $T {
+            #[partial]
+            #[never_panics]
+            #[unconfined]
+            fn drop(&mut self);
+        }
+    };
+}
+
+closing_drop!(Joined);
+closing_drop!(Stdio);
+closing_drop!(Command);
+
+impl From<OwnedFd> for Stdio {
+    /// The child uses this open file.
+    fn from(descriptor: OwnedFd) -> Stdio {
+        Stdio(Joined::Given(descriptor))
+    }
+}
+
+macro_rules! stdio_from {
+    ($($T:ident)*) => {
+        $(impl From<$T> for Stdio {
+            fn from(owner: $T) -> Stdio {
+                Stdio::from(OwnedFd::from(owner))
+            }
+        })*
+    };
+}
+
+stdio_from!(File PipeReader PipeWriter ChildStdin ChildStdout ChildStderr);
 
 impl Stdio {
     /// The parent gets one end of a new pipe.
@@ -64,7 +100,6 @@ pub(crate) struct Change {
     pub(crate) value: Option<Vec<u8>>,
 }
 
-#[derive(Drop)]
 pub struct Command {
     pub(crate) program: Vec<u8>,
     pub(crate) arguments: Vec<Vec<u8>>,
@@ -194,20 +229,26 @@ impl Command {
     }
 
     #[partial]
-    pub fn stdin(&mut self, stream: Stdio) -> &mut Command {
-        self.input = Some(stream.0);
+    #[unconfined]
+    pub fn stdin<T: Into<Stdio>>(&mut self, stream: T) -> &mut Command {
+        let Stdio(joined) = stream.into();
+        self.input = Some(joined);
         self
     }
 
     #[partial]
-    pub fn stdout(&mut self, stream: Stdio) -> &mut Command {
-        self.output = Some(stream.0);
+    #[unconfined]
+    pub fn stdout<T: Into<Stdio>>(&mut self, stream: T) -> &mut Command {
+        let Stdio(joined) = stream.into();
+        self.output = Some(joined);
         self
     }
 
     #[partial]
-    pub fn stderr(&mut self, stream: Stdio) -> &mut Command {
-        self.errors = Some(stream.0);
+    #[unconfined]
+    pub fn stderr<T: Into<Stdio>>(&mut self, stream: T) -> &mut Command {
+        let Stdio(joined) = stream.into();
+        self.errors = Some(joined);
         self
     }
 
@@ -238,24 +279,27 @@ impl Command {
 
     /// Starts the program, with the streams as set, and those not set inherited.
     #[partial]
+    #[unconfined]
     pub fn spawn(&mut self) -> io::Result<Child> {
         self.check()?;
-        spawn::start(self, false)
+        child::start(self, false)
     }
 
     /// Runs the program to its end, and gives what it wrote to its standard output and error. A stream not set is a
     /// pipe, but an input not set is `/dev/null`.
     #[partial]
+    #[unconfined]
     pub fn output(&mut self) -> io::Result<Output> {
         self.check()?;
-        spawn::start(self, true)?.wait_with_output()
+        child::start(self, true)?.wait_with_output()
     }
 
     /// Runs the program to its end. A stream not set is the parent's.
     #[partial]
+    #[unconfined]
     pub fn status(&mut self) -> io::Result<ExitStatus> {
         self.check()?;
-        spawn::start(self, false)?.wait()
+        child::start(self, false)?.wait()
     }
 
     /// Linux takes a string up to its first zero, so a zero inside one would start another program than the one
