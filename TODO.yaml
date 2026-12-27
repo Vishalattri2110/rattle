@@ -29,6 +29,11 @@ items:
   done_when:
     command: "! grep -q '^EXEMPT' .github/scripts/rustc_uses.py"
   refs: [.github/scripts/rustc_uses.py, antt/README.md]
+- id: stuck-runs-prevention
+  task: Runs that GitHub loses in its queue (#793 was the first report). GitHub Support cleared 71 of the 336 runs of 20 December; the other 265 need its help. The sweep has to notice a lost run early and name the cause and the route that worked
+  done_when:
+    command: "grep -q 'out of sync' .github/scripts/ci_queue.py"
+  refs: [.github/scripts/ci_queue.py, GC.yaml, MISTAKES.yaml]
 - id: own-review-bot
   task: Our own review bot as a workflow on GitHub's runners (#2118). It checks by program what the review guide lists, keeps one comment per pull request, and is compared with the bought-in bot on 30 pull requests
   done_when:
