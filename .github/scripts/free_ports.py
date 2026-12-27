@@ -18,7 +18,8 @@ read back the port it reports. The port where nobody ever answers is port 0:
 connection is not: Linux can pick it for a connection to itself. A URL cannot
 have port 0; a test that needs one takes port 1, which the system gives nobody.
 
-Usage: python3 -B .github/scripts/free_ports.py [FILE...]  (default: tracked *.rs)
+Usage: python3 -B .github/scripts/free_ports.py [FILE...]  (default: tracked *.rs, and stack/**/*.rt:
+elsewhere a .rt file is a program of its own, which may show what a closed port does)
 """
 from __future__ import annotations
 
@@ -102,7 +103,7 @@ def problems(path: str, text: str) -> list[str]:
 def main(argv: list[str]) -> int:
     # (run from any folder: a relative one would list nothing and pass)
     paths = argv or [str(ROOT / p) for p in subprocess.run(
-        ["git", "ls-files", "-z", "*.rs"], cwd=ROOT, capture_output=True, check=True, text=True).stdout.split("\0") if p]
+        ["git", "ls-files", "-z", "*.rs", "stack/*.rt"], cwd=ROOT, capture_output=True, check=True, text=True).stdout.split("\0") if p]
     found = []
     for path in filter(None, paths):
         try:

@@ -18,7 +18,8 @@ fn main() {
     assert!(map.range(&high..).count() == 1 && map.range(..&low).count() == 0);
     assert!(map.range(..=&low).count() == 1);
 
-    let set = BTreeSet::from([1, 5]);
+    let mut set = BTreeSet::from([1]);
+    set.extend(&[5, 1]);
     assert!(count(&set, 2..) == 1 && count(&set, ..) == 2 && count(&set, &1..) == 2);
     assert!(count(&set, (Excluded(&1), Unbounded)) == 1 && count(&set, (Included(1), Included(5))) == 2);
 

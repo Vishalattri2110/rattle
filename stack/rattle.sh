@@ -17,7 +17,7 @@
 #
 # For each crate, in the order of test.sh: its library, then its tests, then each test in a process of its
 # own (the harness of rattle/bazel/harness, as the Bazel rule rattle_test runs it), and the programs
-# (src/main.rs) of the crates that have one. notes is also started and asked for /health.
+# (src/main.rt or src/main.rs) of the crates that have one. notes is also started and asked for /health.
 #
 # controls.py tests one planted change at a time, and uses the three variables of test.sh to rebuild only what the
 # change can reach. STACK_BUILD_ONLY=1 builds every library and runs no tests (the clean build).
@@ -192,6 +192,9 @@ below_walk() {
 }
 below() { below_seen=; below_walk "$1"; local c; for c in $below_seen; do [ "$c" = "$1" ] || echo "$c"; done; }
 
+# A crate root's file: BASE.rt if there is one, else BASE.rs.
+root_of() { if [ -f "$1.rt" ]; then echo "$1.rt"; else echo "$1.rs"; fi; }
+
 # build_crate NAME ROOT WHERE [--tests]: interface, bodies and object of one crate into WHERE
 build_crate() {
   local name=$1 root=$2 where=$3 tests=${4:-} dep
@@ -278,7 +281,7 @@ for spec in "${CRATES[@]}"; do
   # change the clean build.
   rm -f "$out/lib/$name".rt?
   if [ "$folder" = "$only_tests" ]; then echo ok > "$out/log/$name.lib"; echo "  $folder: built with its tests"; continue; fi
-  if build_crate "$name" "$here/$folder/src/lib.rs" "$out/lib" > "$out/log/$name.lib.log" 2>&1; then
+  if build_crate "$name" "$(root_of "$here/$folder/src/lib")" "$out/lib" > "$out/log/$name.lib.log" 2>&1; then
     echo ok > "$out/log/$name.lib"; echo "  $folder: ok"
   else
     echo failed > "$out/log/$name.lib"; echo "  $folder: FAILED: $(first_error "$out/log/$name.lib.log")"
@@ -310,11 +313,11 @@ run_crate() {
   local folder=$1 name=$2 deps=$3 id test expected text
   local log=$out/log/$name
   [ "$(cat "$out/log/$name.lib")" = ok ] || { echo "no library" > "$log.tests"; return; }
-  if ! build_crate "$name" "$here/$folder/src/lib.rs" "$out/tests" --tests > "$log.tests.log" 2>&1; then
+  if ! build_crate "$name" "$(root_of "$here/$folder/src/lib")" "$out/tests" --tests > "$log.tests.log" 2>&1; then
     echo "failed to build" > "$log.tests"; first_error "$log.tests.log" >> "$log.tests"; return
   fi
   local opts=(); mapfile -t opts < <(interfaces "$name" "$out/lib")
-  if ! "$rattle" test-list --library-crates "$libraries" --crate-name "$name" --tests --output "$log.list" "${opts[@]}" "$here/$folder/src/lib.rs" > "$log.list.log" 2>&1; then
+  if ! "$rattle" test-list --library-crates "$libraries" --crate-name "$name" --tests --output "$log.list" "${opts[@]}" "$(root_of "$here/$folder/src/lib")" > "$log.list.log" 2>&1; then
     # A crate whose tests are all for other systems (foreign) has none to run.
     if grep -qxF "error: \`$name\` has no tests" "$log.list.log"; then : > "$log.results"; echo ran > "$log.tests"; return; fi
     echo "failed to list" > "$log.tests"; first_error "$log.list.log" >> "$log.tests"; return
@@ -353,10 +356,10 @@ for spec in "${CRATES[@]}"; do
   IFS=: read -r folder name deps <<< "$spec"
   with_program "$folder" || continue
   [ "$folder" != "$only_tests" ] || continue
-  [ -f "$folder/src/main.rs" ] || continue
+  [ -f "$folder/src/main.rs" ] || [ -f "$folder/src/main.rt" ] || continue
   [ "$(cat "$out/log/$name.lib")" = ok ] || continue
   direct="$name ${deps//,/ }"
-  if link_program "${name}_main" "$here/$folder/src/main.rs" "$direct" > "$out/log/$name.main.log" 2>&1; then
+  if link_program "${name}_main" "$(root_of "$here/$folder/src/main")" "$direct" > "$out/log/$name.main.log" 2>&1; then
     echo ok > "$out/log/$name.main"; echo "  $folder: built"
   else
     echo failed > "$out/log/$name.main"; echo "  $folder: FAILED: $(first_error "$out/log/$name.main.log")"

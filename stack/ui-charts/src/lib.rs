@@ -1,4 +1,4 @@
-//! Line, bar, pie, histogram, area and sparkline charts, drawn as SVG from plain data. A chart is an
+//! Line, bar, pie, histogram, area, sparkline and scatter charts, drawn as SVG from plain data. A chart is an
 //! element tree, so a page made on a server has it without any script, and
 //! every renderer shows it.
 //!
@@ -17,6 +17,7 @@ mod draw;
 mod histogram;
 mod line;
 mod pie;
+mod scatter;
 mod sparkline;
 pub mod scale;
 
@@ -24,7 +25,7 @@ use draw::{el, swatch, Swatch};
 use ui::element::{BuildError, Element};
 
 /// The largest number a chart shows: beyond it, sums could overflow.
-const LARGEST: f64 = 1e300;
+pub(crate) const LARGEST: f64 = 1e300;
 
 /// Hidden from the eye but not from a screen reader.
 pub(crate) const UNSEEN: &str =
@@ -173,9 +174,11 @@ impl Chart {
     }
 }
 
-fn number(value: Option<f64>, words: &Words) -> String {
+pub(crate) fn number(value: Option<f64>, words: &Words) -> String {
     value.map_or_else(|| words.missing.to_string(), |value| (words.number)(value))
 }
+
+pub use scatter::Scatter;
 
 #[cfg(test)]
 mod tests;

@@ -52,7 +52,7 @@ whoever wrote it, and the owner lands it. Everything else, AGENTS.md,
 CLAUDE.md, skills, SECURITY.yaml, LICENSE, NOTICE, build files and
 toolchain pins included, is the core team's; outside the prose lines at the
 end of CODEOWNERS a change there still needs a Soundness section.
-Core maintainers: @THEMANnt @ethaenall @DavidNiessen @PrivacyOnion @liamlharris @KunjMaheshwari @simnJS @papaonlegs @olekspa @ABOY-lm @Schnuffel356 @mitre88 @bayrameker @Zdgsd @Blucky-jpg @Mohitsharma-2007 @ShuoRaa @saromanov @ggerasimenkov @Sprayer115 @sizzlins @manelsen @JaytheEternal
+Core maintainers: @papaonlegs @liamlharris @DavidNiessen @THEMANnt @ethaenall @PrivacyOnion @KunjMaheshwari @simnJS @olekspa @ABOY-lm @mitre88 @bayrameker @Zdgsd @Blucky-jpg @Mohitsharma-2007 @ShuoRaa @saromanov @ggerasimenkov @Sprayer115 @sizzlins @Schnuffel356 @JaytheEternal @manelsen @qsaiwolf @ivan-magda @pangpang778 @DJL1n
 
 THE WHOLE TREE (fallback)
 M:	@noler-projects

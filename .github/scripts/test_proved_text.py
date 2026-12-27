@@ -1,5 +1,7 @@
 """proved_text.py: the shipped text of a proved file is the proved one without its contracts."""
 
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -78,6 +80,12 @@ class ProvedTextTests(unittest.TestCase):
     def test_too_few_marks_fail(self):
         self.wrong(SHIPPED)
         self.assertEqual(P.main([str(self.crate.parent.parent)]), 1)
+
+    def test_a_shipped_file_of_rattle_is_read_too(self):
+        (self.crate / "src/a.rt").write_text(SHIPPED.replace("    x + x", "    x * 2"))
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(P.main([str(self.crate.parent.parent)]), 1)
+        self.assertIn("a.rt:5: differs", out.getvalue())
 
     @unittest.skipUnless((P.ROOT / "stack/crypto/src").is_dir(), "a copy without the sources (ci_controls.py)")
     def test_this_tree_passes(self):

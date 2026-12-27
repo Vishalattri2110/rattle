@@ -32,7 +32,7 @@ orm::update(notes::table.find(1)).set((notes::body.eq("coffee"), notes::folder.s
 orm::delete(notes::table.find(1)).execute(&mut db)?;
 ```
 
-The compiler catches common mistakes: comparing a column with a value of the wrong type, using a column of another table, or calling `update` or `delete` without a filter. Values are always sent separately from the SQL, so they can't inject anything. The code that writes the SQL is [proved correct](#what-is-proved).
+The compiler catches common mistakes: comparing a column with a value of the wrong type, using a column of another table, or calling `update` or `delete` without a filter. Values are always sent separately from the SQL, so they can't inject anything. The code that writes the SQL is [proved correct](#what-is-proved). For a whole app that uses it, see [`notes/src/store.rs`](../notes/src/store.rs).
 
 | Part | What it does |
 |---|---|

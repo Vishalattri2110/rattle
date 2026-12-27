@@ -362,6 +362,10 @@ class Gate(Judging):
                      '#[path = "notes.md"] mod notes;', '#[path="notes.md"] mod notes;'):
             self.held("unsafe", edits={"docs/x.rs": line + "\n"})
 
+    def test_a_file_of_rattle_is_read_like_one_of_rust(self):
+        self.held("unsafe", edits={"docs/x.rt": "#![dialect(Rust)]\nfn f() { unsafe { g() } }\n"})
+        self.assertEqual(self.judge({"docs/x.rt": "#![dialect(Rust)]\nfn f() { g() }\n"}), ("auto", []))
+
     def test_a_crate_that_no_longer_forbids_unsafe_code_is_held(self):
         self.held("unsafe", edits={"docs/sealed.rs": "pub fn f() {}\n"})
         self.held("unsafe", edits={"docs/sealed.rs": None})

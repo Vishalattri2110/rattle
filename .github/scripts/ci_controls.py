@@ -310,7 +310,7 @@ CONTROLS = [
      "test_free_ports", "test_a_listener_from_a_helper_that_is_dropped_is_refused"),
     # A bound kept in a variable goes unseen.
     ("scripts/flaky_tests.py", "if not elapsed and not re.search(", "if not elapsed or not re.search(",
-     "test_flaky_tests", "test_a_tight_elapsed_bound_is_refused"),
+     "test_flaky_tests", ("test_a_tight_elapsed_bound_is_refused", "test_a_new_file_ends_in_rt_and_is_read_too")),
     # Every function counts as a test, so a helper that several tests call may share its folder.
     ("scripts/flaky_tests.py", 'if line == "#[test]":', 'if line.startswith("#["):',
      "test_flaky_tests", "test_a_helper_with_only_the_process_id_is_refused"),
@@ -502,9 +502,10 @@ CONTROLS = [
      "CARGO = (",
      "test_source_language", ("test_a_crate_that_rattle_would_never_build_is_refused", "test_a_module_with_two_files_is_refused", "test_a_new_cargo_crate_is_refused_and_upstreams_are_not", "test_a_rust_file_in_a_new_place_is_refused", "test_a_rust_file_that_nothing_builds_is_refused", "test_cargo_never_builds_the_stack", "test_upstreams_rust_and_the_stack_of_today_pass")),
     # A crate that Rattle never builds passes.
-    ("scripts/source_language.py", "if rest in ROOTS and crate not in built:",
+    ("scripts/source_language.py", "if rest in ROOTS and crate not in built and crate not in PROVED_ALONE:",
      "if rest in ROOTS and not crate:",
-     "test_source_language", "test_a_crate_that_rattle_would_never_build_is_refused"),
+     "test_source_language", ("test_a_crate_that_rattle_would_never_build_is_refused",
+                              "test_a_crate_whose_root_is_rattle_has_to_be_built_too")),
     # A Rust file that nothing builds passes.
     ("scripts/source_language.py", "if f.endswith(\".rs\") and name != \"build.rs\" and not rest",
      "if not f and not rest",
@@ -530,9 +531,21 @@ CONTROLS = [
      "        if now >= was:\n",
      "test_source_language", ("test_a_mark_that_moves_inside_its_crate_is_no_news", "test_one_more_test_hidden_from_rattle_is_refused")),
     # The hidden tests are counted for each file, so moving one is refused.
-    ("scripts/source_language.py", "            count[crate_of(path)] = count.get(crate_of(path), 0) + text.count(HIDDEN)\n",
-     "            count[path] = text.count(HIDDEN)\n",
-     "test_source_language", "test_a_mark_that_moves_inside_its_crate_is_no_news"),
+    ("scripts/source_language.py", "            count[crate_of(path)] = count.get(crate_of(path), 0) + len(HIDES.findall(text))\n",
+     "            count[path] = len(HIDES.findall(text))\n",
+     "test_source_language", ("test_a_mark_that_moves_inside_its_crate_is_no_news",
+                              "test_a_file_of_rattle_is_counted_like_one_of_rust",
+                              "test_controls_py_and_this_check_find_the_same_marks",
+                              "test_every_spelling_of_the_mark_is_counted", "test_the_marks_are_read_from_a_commit")),
+    # Only one spelling of the mark is counted.
+    ("scripts/source_language.py", "len(HIDES.findall(text))", "text.count(HIDDEN)",
+     "test_source_language", ("test_controls_py_and_this_check_find_the_same_marks",
+                              "test_every_spelling_of_the_mark_is_counted", "test_the_marks_are_read_from_a_commit")),
+    # A mark in a Rattle file is not counted.
+    ("scripts/source_language.py", 'if path.endswith((".rs", ".rt")) and crate_of(path)', 'if path.endswith(".rs") and crate_of(path)',
+     "test_source_language", ("test_a_file_of_rattle_is_counted_like_one_of_rust", "test_the_marks_are_read_from_a_commit")),
+    ("scripts/source_language.py", '"stack/*.rs", "stack/*.rt")', '"stack/*.rs")',
+     "test_source_language", "test_the_marks_are_read_from_a_commit"),
     # A proved file may lose its contracts.
     ("scripts/source_language.py", "and f[:-3] + \".rs\" in new:",
      "and f in new:",
@@ -541,12 +554,23 @@ CONTROLS = [
     ("scripts/source_language.py", "block.group(1), re.M)",
      "test_sh, re.M)",
      "test_source_language", "test_the_crates_are_read_from_test_sh"),
+    # A new Rust file comes in.
+    ("scripts/source_language.py", "    for f in sorted(set(new_files) - known):\n", "    for f in ():\n",
+     "test_source_language", ("test_no_new_rust_file_comes_in", "test_a_rust_file_that_moves_is_new")),
+    # The weekly merge of upstream is refused for upstream's own files.
+    ("scripts/source_language.py", "{*old_files, *upstream, *BEFORE_THE_BAN}", "{*old_files, *BEFORE_THE_BAN}",
+     "test_source_language", "test_upstreams_files_and_the_open_pull_requests_of_that_day_come_in"),
     # A call of rustc or cargo is found, and the check is green all the same.
     ("scripts/rustc_uses.py", "    if found:\n", "    if False:\n",
      "test_rustc_uses", "test_one_call_anywhere_fails_and_is_named"),
     # Shipped text that is no longer the proved one passes.
     ("scripts/proved_text.py", "        if a != b:\n", "        if False:\n",
-     "test_proved_text", "test_a_changed_line_is_named"),
+     "test_proved_text", ("test_a_changed_line_is_named", "test_a_shipped_file_of_rattle_is_read_too")),
+    # Only the Rust files are read, though new ones are .rt files.
+    ("scripts/proved_text.py", "**/*.r[st]", "**/*.rs",
+     "test_proved_text", "test_a_shipped_file_of_rattle_is_read_too"),
+    (G, 'path.endswith((".rs", ".rt")) and any(UNSAFE', 'path.endswith(".rs") and any(UNSAFE',
+     "test_automerge_gate", "test_a_file_of_rattle_is_read_like_one_of_rust"),
     # Browser tests are planned before Rattle builds for the browser.
     ("scripts/stack_scope.py", '    browser = [] if browser_waits(rows) else ', "    browser = ",
      "test_stack_scope", "test_main_prints_the_five_outputs"),
@@ -689,15 +713,107 @@ CONTROLS = [
     # The merge bot's dispatched run on main is treated as a push.
     (Q, 'return None if event == "workflow_dispatch" else "main"', 'return "main"',
      "test_ci_queue", "test_other_runs_on_main_are_left_alone"),
+    # The merge queue: a review of the pull request cancels the queue's own run of its gate.
+    ("workflows/trusted-base.yml", "startsWith(github.ref, 'refs/heads/gh-readonly-queue/') && github.ref || ", "",
+     "test_merge_queue", "test_each_entry_has_a_group_of_its_own"),
+    # The queue merges a head that nobody judged.
+    ("workflows/trusted-base.yml", "EVENT=workflow_dispatch; QUEUED=1 ;;\n", "QUEUED=1 ;;\n",
+     "test_merge_queue", "test_an_entry_for_an_older_head_is_refused"),
+    # A red gate tells the queue that it passed.
+    ("workflows/antt.yml", "needs.ci-ok.result == 'success' && 'success' || 'failure'", "'success'",
+     "test_merge_queue", "test_a_run_the_bot_started_tells_the_queue_its_verdict"),
+    # The queue tests everything for a change of one crate, on machines that all pull requests share.
+    ("workflows/antt.yml", "gh-readonly-queue/*) BASE=${REF: -40}; HEAD", "no-such-queue/*) BASE=${REF: -40}; HEAD",
+     "test_ci_queue", "test_the_merge_queue_runs_what_its_pull_request_ran"),
+    # The runs for a commit the queue dropped go on.
+    (Q, 'run.get("head_sha") not in queued:', 'False:',
+     "test_ci_queue", "test_a_run_for_a_commit_the_merge_queue_dropped_is_cancelled"),
+    # A commit that fails in the queue is queued again on every pass of the bot.
+    ("scripts/automerge_bot.py", '    if merge_queue.tried(bodies).get(facts["head_sha"], 0) >= merge_queue.TRIES:\n', "    if False:\n",
+     "test_merge_queue", "test_a_commit_that_failed_in_the_queue_is_not_queued_for_ever"),
+    # Going back to an older commit gives it new tries: the comment holds only the newest.
+    ("scripts/merge_queue.py", "    counts = tried(bodies)\n", "    counts = {s: n for s, n in tried(bodies).items() if s == sha}\n",
+     "test_merge_queue", "test_the_tries_of_one_commit_are_counted"),
+    # A gate that could not be started is never tried again: the thanks said that nothing is owed.
+    ("scripts/automerge_bot.py", "    if owed:\n        dispatch_main_gates(", "    if owed and [thank(i[\"number\"], \"x\", \"x\") for i in owed]:\n        dispatch_main_gates(",
+     "test_merge_queue", ("test_the_thanks_wait_until_mains_gates_have_started",
+                          "test_what_the_queue_merged_is_thanked_and_starts_mains_gates")),
+    # What waits in the queue is not in the day's allowance.
+    ("scripts/automerge_bot.py", "    for number in by_bot:\n", "    for number in []:\n",
+     "test_merge_queue", ("test_what_waits_in_the_queue_is_in_the_days_allowance",
+                          "test_what_merges_while_the_bot_counts_is_in_the_days_allowance")),
+    # A hold that a person has just taken off still takes the pull request out of the queue.
+    ("scripts/automerge_bot.py", "if not on_hold(gh(", "if False and not on_hold(gh(",
+     "test_merge_queue", "test_a_hold_taken_off_since_the_list_was_read_takes_nothing_out"),
+    # A hold does not stop what the bot has queued.
+    ("scripts/automerge_bot.py", "if not (number in held and acting()):", "if True:",
+     "test_merge_queue", ("test_a_hold_takes_what_the_bot_queued_out_again",
+                          "test_a_hold_takes_out_what_anyone_queued_as_soon_as_it_is_put_on")),
+    # A hold stops only what the bot has queued.
+    ("scripts/automerge_bot.py", "if not (number in held and acting()):", "if not (entry[\"by_bot\"] and number in held and acting()):",
+     "test_merge_queue", "test_a_hold_takes_out_what_anyone_queued_as_soon_as_it_is_put_on"),
+    # A hold put on after the pass of the bot does not stop the merge.
+    ("workflows/trusted-base.yml", "if [ -n \"${QUEUED:-}\" ] && jq", "if false && jq",
+     "test_merge_queue", "test_a_hold_put_on_in_the_queue_fails_the_required_check"),
+    ("workflows/antt.yml", '.name | ascii_downcase != "hold")', '.name | ascii_downcase != "held")',
+     "test_merge_queue", "test_a_hold_put_on_while_the_checks_run_fails_the_last_of_them"),
+    # The verdict that the queue merges on says nothing of a hold put on since the check.
+    ("workflows/antt.yml", '(.name | ascii_downcase) != "hold")', '(.name | ascii_downcase) != "held")',
+     "test_merge_queue", "test_a_hold_put_on_after_the_checks_is_in_the_verdict"),
+    ("workflows/trusted-base.yml", '(.name | ascii_downcase) != "hold")', '(.name | ascii_downcase) != "held")',
+     "test_merge_queue", "test_a_hold_put_on_after_the_checks_is_in_the_verdict"),
+    # A gate of main that can't be started keeps those of the queue from starting.
+    ("scripts/automerge_bot.py", "    start_queued(entries)\n    # Last", "    finish(owed)\n    start_queued(entries)\n    # Last",
+     "test_merge_queue", ("test_the_thanks_wait_until_mains_gates_have_started",
+                          "test_what_the_queue_merged_is_thanked_and_starts_mains_gates")),
+    # A hold waits for the next pass of the bot.
+    ("workflows/automerge.yml", "    workflows: [antt, trusted-base, queue-hold]\n", "    workflows: [antt, trusted-base]\n",
+     "test_merge_queue", "test_the_label_hold_starts_the_job_that_takes_it_out"),
+    # One that merges while the bot counts is in no count.
+    ("scripts/automerge_bot.py", "    total += len(by_bot)\n", "    total += len({p[\"number\"] for p in prs} & by_bot)\n",
+     "test_merge_queue", "test_what_merges_while_the_bot_counts_is_in_the_days_allowance"),
+    # A change that undoes the owner's change ahead of it looks as if it touched nothing.
+    ("scripts/trusted_base.py", "filter(None, (base, os.environ.get(\"AHEAD\")))", "(base,)",
+     "test_trusted_base", ("test_a_change_that_undoes_the_one_ahead_in_the_queue_is_seen",
+                           "test_the_owners_paths_are_judged_on_what_is_ahead")),
+    ("scripts/trusted_base.py", "files = files_to_judge(argv[0], argv[1])", "files = changed_files(argv[0], argv[1])",
+     "test_trusted_base", "test_the_owners_paths_are_judged_on_what_is_ahead"),
+    # A theorem that the change ahead adds is dropped unseen.
+    ("scripts/trusted_base.py", "    base = os.environ.get(\"AHEAD\") or base\n", "",
+     "test_trusted_base", "test_the_proofs_are_judged_on_top_of_what_is_ahead"),
+    ("workflows/trusted-base.yml", """          AHEAD: ${{ steps.pr.outputs.ahead }}
+          GH_TOKEN: ${{ github.token }}
+""", "          GH_TOKEN: ${{ github.token }}\n",
+     "test_merge_queue", "test_what_the_change_ahead_changed_is_judged_too"),
+    # A proof that ran before the pull request was opened runs again.
+    ("../tools/maintainer/land-queue.py", "if made.isdigit():", "if False:",
+     "test_land_queue", "test_a_proof_that_ran_before_the_pull_request_was_opened_is_read"),
+    # A check that someone started by hand on a queue branch is cancelled.
+    (Q, ' and (event != "workflow_dispatch" or path in BRANCH_GATES):', ":",
+     "test_ci_queue", "test_a_run_for_a_commit_the_merge_queue_dropped_is_cancelled"),
+    # The checks of the tree have no base in a run that the bot started.
+    ("workflows/antt.yml", 'case "$REF" in gh-readonly-queue/*) BASE=${REF: -40} ;; esac', "true",
+     "test_merge_queue", "test_the_checks_of_the_tree_know_what_the_queue_built_on"),
+    # A path that a change ahead gives an owner is judged as if it had none.
+    ("workflows/trusted-base.yml", "for f in .github/CODEOWNERS MAINTAINERS; do", "for f in MAINTAINERS; do",
+     "test_merge_queue", "test_the_owners_are_those_of_the_change_ahead"),
+    # What the queue merged starts no gate of main and thanks nobody.
+    ("scripts/automerge_bot.py", "                owed.append(item)\n", "                pass\n",
+     "test_merge_queue", "test_a_merge_of_the_queue_is_owed_until_it_is_thanked"),
+    # A person's merge counts as the queue's, because the note of an earlier try still stands.
+    ("scripts/automerge_bot.py", "    return by_bot and any(", "    return any(",
+     "test_merge_queue", "test_a_merge_of_the_queue_is_owed_until_it_is_thanked"),
+    ("scripts/automerge_bot.py", "    return by_bot and any(merge_queue.tried([b]).get(pr[\"head\"][\"sha\"]) for b in notes)", "    return by_bot",
+     "test_merge_queue", "test_a_merge_of_the_queue_is_owed_until_it_is_thanked"),
     # A branch run is cancelled with no grace period.
     (Q, "if run[\"head_branch\"] not in branches and now - made > BRANCH_GRACE:",
         "if run[\"head_branch\"] not in branches:",
      "test_ci_queue", "test_a_branch_without_an_open_pull_request_runs_nothing"),
     # A run started by hand is cancelled because its branch has no pull request, before it can finish.
-    (Q, '.split("@")[0] not in BRANCH_GATES:', '.split("@")[0] is None:',
+    (Q, 'and path not in BRANCH_GATES:', 'and path is None:',
      "test_ci_queue", "test_a_run_started_by_hand_on_a_branch_is_never_cancelled"),
     # A gate whose branch lost its pull request runs on.
-    (Q, '.split("@")[0] not in BRANCH_GATES:', '.split("@")[0]:',
+    (Q, 'and path not in BRANCH_GATES:', 'and path:',
      "test_ci_queue", "test_a_branch_without_an_open_pull_request_runs_nothing"),
     # A push to main is judged from a commit whose run was red, so what broke there is not run again.
     (Q, 'return sha if said == "green" else None', 'return sha',
@@ -771,8 +887,9 @@ CONTROLS = [
     ("scripts/automerge_bot.py", "if set(reasons) <= G.BY_APPROVAL else", "if True else",
      "test_automerge_bot", "test_the_comment_offers_an_approval_only_where_one_is_enough"),
     # The merge bot merges unsafe Rust that a crate's own ban on it does not see.
-    (G, '    if path.endswith(".rs") and any(', '    if False and any(',
+    (G, '    if path.endswith((".rs", ".rt")) and any(', '    if False and any(',
      "test_automerge_gate", ("test_a_line_of_rust_that_a_ban_on_unsafe_code_does_not_see_is_held",
+                             "test_a_file_of_rattle_is_read_like_one_of_rust",
                              "test_a_crate_that_no_longer_forbids_unsafe_code_is_held")),
     # It reads only the lines a pull request adds, so the ban itself can go.
     (G, "for line in added_lines(f) + removed_lines(f))", "for line in added_lines(f))",
@@ -797,6 +914,15 @@ CONTROLS = [
     (Q, "forced = {run_id for run_id, _, force in todo if force is True}",
         "forced = {run_id for run_id, _, _ in todo}",
      "test_ci_queue", "test_a_run_on_main_is_never_force_cancelled"),
+    # A run with no job at all counts as one that waits for a machine, so the sweep says nothing for a day.
+    (Q, '.get("total_count") == 0]', '.get("total_count") is None]',
+     "test_ci_queue", "test_a_run_queued_for_an_hour_with_no_jobs_fails_the_sweep"),
+    # The runs of 20 December 2026 are excused for ever.
+    (Q, " < LOST_KNOWN_BEFORE and now < LOST_KNOWN_UNTIL]", " < LOST_KNOWN_BEFORE]",
+     "test_ci_queue", "test_the_known_batch_fails_the_sweep_after_its_end_date"),
+    # The list for GitHub Support lacks the check suites, which are what it can end.
+    (Q, 'str(r.get("check_suite_id"))', 'str(r.get("workflow_id"))',
+     "test_ci_queue", "test_the_report_lists_each_lost_run_with_its_check_suite"),
     # The merge bot inlines its run filter and forgets that a cancelled run
     # tested nothing, so a cancelled run decides whether main is red.
     (G, "    for run in runs:\n        if not says_something(run, repo):\n",
@@ -976,7 +1102,8 @@ CONTROLS = [
     ("scripts/trusted_base.py", "if not approved(statuses(head)):", "if False:",
      "test_trusted_base", ("test_the_owners_paths_fail_whoever_wrote_the_pr",
                            "test_an_approval_by_anyone_but_the_owner_counts_for_nothing",
-                           "test_the_owner_takes_an_approval_back_with_a_newer_status")),
+                           "test_the_owner_takes_an_approval_back_with_a_newer_status",
+                           "test_the_owners_paths_are_judged_on_what_is_ahead")),
     # The owner's approval stands in for the reason the rest of the trusted base needs.
     ("scripts/trusted_base.py", "trusted(f, pats) and f not in alone]", "trusted(f, pats) and not alone]",
      "test_trusted_base", "test_an_approval_does_not_excuse_the_rest_of_the_trusted_base"),
@@ -1033,7 +1160,15 @@ CONTROLS = [
      "test_land_queue", "test_a_pull_request_that_waits_never_holds_a_ready_one"),
     # An old red run beside a newer green one is left, and GitHub refuses the merge.
     ("../tools/maintainer/ci_ok.py", 'if now == "passed" and old:', "if False:",
-     "test_land_pr", "test_an_old_red_run_beside_a_green_one_judges_again"),
+     "test_land_pr", ("test_an_old_red_run_beside_a_green_one_judges_again",
+                      "test_a_run_that_never_starts_is_started_again",
+                      "test_a_rerun_that_github_refused_is_asked_for_again")),
+    # An old red run whose second start GitHub refused is never asked for again.
+    ("../tools/maintainer/ci_ok.py", "                refused += 1\n", '                judged.add(old[0]["check_suite"]["id"])\n',
+     "test_land_pr", "test_a_rerun_that_github_refused_is_asked_for_again"),
+    # A run that GitHub failed to start is waited for until the landing's time is over.
+    ("../tools/maintainer/ci_ok.py", "if started and tries < 2 and", "if False and",
+     "test_land_pr", "test_a_run_that_never_starts_is_started_again"),
     # A refused landing says that something is red, and not what.
     ("../tools/maintainer/land-pr.sh", 'is not green: $(python3 -B "$aside/why_red.py" "$head"', 'is not green: $(true',
      "test_land_pr", "test_a_refused_landing_ends_with_the_reason"),
@@ -1278,6 +1413,9 @@ CONTROLS = [
      "    found = {posixpath.basename(f) for f in ERROR.findall(said)}\n"
      "    return sorted(f for f in found if not f.endswith(planted) and not planted.endswith(f))",
      "test_model_checks", "test_an_error_in_another_folder_with_the_same_name_is_seen"),
+    # A pull request assigned to a person counts as one of their open claims.
+    ("scripts/claim.py", 'if item.get("pull_request") is None:', 'if True:',
+     "test_claim", "test_open_claims_counts_only_open_claimed_issues_for_the_person"),
 ]
 
 

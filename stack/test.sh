@@ -65,7 +65,7 @@ CRATES=(
   "orm:orm:postgres,db"
   "auth:auth:http,json,crypto,session,no_panic"
   "openid:openid:json,http,crypto,x509,server,https,client,session,auth,tls"
-  "notes:notes:ui,http,json,server,crypto,session,db,auth,middleware,https,no_panic"
+  "notes:notes:ui,http,json,server,crypto,session,db,orm,auth,middleware,https,no_panic"
   "cloud-save:cloud_save:http,json,crypto,server,client,session"
   "rpc:rpc:http,json,ws,server,client,session"
   "ai-models:ai_models:json,client,rpc"

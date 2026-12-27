@@ -47,7 +47,7 @@ Open Rattle's libraries for building apps in Rattle: front end, back end and clo
 | [`lsp`](lsp/README.md) | The `lsp` command: a language server for `.rt` files. It shows the compiler's errors as you type, and answers hover, go to definition and completion by name | `json` | [#1163](https://github.com/openrattleorg/rattle/issues/1163) |
 | [`middleware`](middleware/README.md) | Layers around handlers (a function from handler to handler), CORS, gzip and a rate limit with `429` and `Retry-After` | `http`, `server`, `compress` | [#276](https://github.com/openrattleorg/rattle/issues/276) |
 | [`no-panic`](no-panic/README.md) | A scan of a source file for what can panic (`unwrap`, `expect`, panicking macros, indexing), to keep request handlers free of it: a panic aborts a program built with Rattle | | |
-| [`notes`](notes/README.md) | Example app with accounts: sign up, sign in and out, notes of each account in a database file, a page and a JSON API, a binary | `ui`, `http`, `json`, `server`, `crypto`, `session`, `db`, `auth`, `middleware` | [#69](https://github.com/openrattleorg/rattle/issues/69) |
+| [`notes`](notes/README.md) | Example app with accounts: sign up, sign in and out, notes of each account in a database file, a page and a JSON API, a binary | `ui`, `http`, `json`, `server`, `crypto`, `session`, `db`, `orm`, `auth`, `middleware` | [#69](https://github.com/openrattleorg/rattle/issues/69) |
 | [`cloud`](cloud/README.md) | A container image of `notes`, smoke-tested in CI on x86-64 and arm64, and example workflows that push and deploy an image | `notes` | [#70](https://github.com/openrattleorg/rattle/issues/70) |
 | [`deploy`](deploy/README.md) | Deploy files for Fly.io, Cloud Run, Amazon ECS, Oracle Cloud and Kubernetes from one app description, and a whole setup on Google Cloud | | [#286](https://github.com/openrattleorg/rattle/issues/286) |
 | [`cbindgen`](cbindgen/README.md) | The `cbindgen` command: a C header for the functions that a crate exports, which compiles alone as C and as C++ | | [#1157](https://github.com/openrattleorg/rattle/issues/1157) |
@@ -81,7 +81,7 @@ Open Rattle's libraries for building apps in Rattle: front end, back end and clo
 
 | Rule | Why |
 |---|---|
-| Rattle's Rust dialect (`.rs`), standard library only | Rattle builds it, unproved; with contracts added, Rattle can prove it later |
+| Rattle (`.rt`), plain or in its Rust dialect (`#![dialect(Rust)]`), standard library only; no new `.rs` file | Rattle builds it, unproved; with contracts added, Rattle can prove it later |
 | A crate uses only the crates listed before it in `test.sh` | Dependencies go one way, with no cycles |
 | Pure code apart from I/O, and I/O kept in its own crate | Pure code can be proved; I/O is stated as trusted |
 | Each claim in a module's doc has a test in `tests.rs` | Tests now, contracts later |

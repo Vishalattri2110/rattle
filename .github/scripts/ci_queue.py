@@ -20,8 +20,11 @@ still waits to start.
                   the pull request gates (BRANCH_GATES);
                4. runs of code scanning's default setup, which is off
                   (force-cancelled at once);
+               5. runs in the merge queue for a commit it has dropped;
                and deletes the Actions caches of pull requests that are no
                longer open. GC.yaml lists these rules and sets the limits.
+  lost         print the runs GitHub has lost track of, with their check
+               suites, as a table to send to GitHub Support.
   passed-base WORKFLOW
                print the commit of the newest finished run of WORKFLOW
                on main if its ci-ok passed, or exit 1. A push to main is
@@ -77,12 +80,22 @@ MAX_CANCELS = LIMITS["max_cancels"]
 MAX_JOB_READS = LIMITS["max_job_reads"]
 MAX_CACHE_DELETES = LIMITS["max_cache_deletes"]
 SETTLE_SECONDS = LIMITS["settle_seconds"]
+ORPHAN_AFTER = dt.timedelta(minutes=LIMITS["orphan_after_minutes"])
+MAX_ORPHAN_READS = LIMITS["max_orphan_reads"]
+MAX_REPORT_ROWS = 50
 DEFAULT_SCAN = "dynamic/github-code-scanning/"
 # Runs made before this that are still queued are the known ones of 20 December 2026, reported to GitHub.
 LOST_KNOWN_BEFORE = dt.datetime(2026, 12, 21, tzinfo=dt.timezone.utc)
+# From this day they fail the sweep like any other: a run may wait 35 days at most, so by then they are gone or need a push.
+LOST_KNOWN_UNTIL = dt.datetime(2027, 1, 25, tzinfo=dt.timezone.utc)
 # The checks that our workflows start on a branch for its pull request. Without
 # one nobody waits for them. Any other dispatched run was started by someone who
 # waits for it, such as check-branch.yml or bootstrap.yml.
+# A branch the merge queue makes for a commit it tests, and what is in the queue now (merge_queue.py).
+QUEUE_BRANCH = "gh-readonly-queue/"
+QUEUE_ENTRIES = """query($owner: String!, $name: String!) {
+  repository(owner: $owner, name: $name) { mergeQueue(branch: "main") { entries(first: 100) { nodes {
+    enqueuer { login } headCommit { oid } pullRequest { number } } } } } }"""
 BRANCH_GATES = (".github/workflows/antt.yml", ".github/workflows/trusted-base.yml")
 
 
@@ -91,7 +104,7 @@ def when(stamp: str) -> dt.datetime:
 
 
 def kind(run: dict, repo: str) -> str | None:
-    """`pull`, `main`, `branch`, or None for a run the sweep leaves alone.
+    """`pull`, `main`, `queue`, `branch`, or None for a run the sweep leaves alone.
 
     Scheduled runs, runs started by another run, and runs for issues and
     comments are never swept: each has a group of its own or is one small job.
@@ -101,17 +114,20 @@ def kind(run: dict, repo: str) -> str | None:
     """
     event = run.get("event")
     branch = run.get("head_branch") or ""
-    if event == "dynamic" and (run.get("path") or "").startswith(DEFAULT_SCAN):
+    path = (run.get("path") or "").split("@")[0]
+    if event == "dynamic" and path.startswith(DEFAULT_SCAN):
         return "scan"
     if event in ("pull_request", "pull_request_target"):
         return "pull"
+    if branch.startswith(QUEUE_BRANCH) and (event != "workflow_dispatch" or path in BRANCH_GATES):
+        return "queue"
     # A workflow from outside the repository's files (code scanning) runs for
     # a pull request on refs/pull/N/head and for main on `main`.
     if event == "dynamic" and PULL_REF.match(branch):
         return "pull"
     if event not in ("push", "dynamic", "workflow_dispatch"):
         return None
-    if event == "workflow_dispatch" and (run.get("path") or "").split("@")[0] not in BRANCH_GATES:
+    if event == "workflow_dispatch" and path not in BRANCH_GATES:
         return None
     if (run.get("head_repository") or {}).get("full_name") != repo or not branch:
         return None
@@ -131,13 +147,14 @@ def started(jobs: list[dict]) -> bool:
     return False
 
 
-def plan(runs, open_prs, closed_prs, repo, now, has_started, own=None):
+def plan(runs, open_prs, closed_prs, repo, now, has_started, own=None, queued=None):
     """The runs to cancel, oldest first: a list of (run id, reason, force).
 
     runs: active workflow runs; open_prs: every open pull request;
     closed_prs: the pull requests closed most recently; has_started(run) says
     whether any job of a run has started; own: the id of the run doing the
-    sweep. `force` marks a run that may be force-cancelled if it still waits
+    sweep; queued: the commits in the merge queue, or None if not known.
+    `force` marks a run that may be force-cancelled if it still waits
     after a plain cancel (only runs no open pull request needs); `now`
     marks one a plain cancel does nothing to.
     """
@@ -174,6 +191,10 @@ def plan(runs, open_prs, closed_prs, repo, now, has_started, own=None):
                 out.append((run["id"], "its pull request is closed", True))
             elif now - made > PULL_GRACE:
                 out.append((run["id"], "no open pull request has this commit as its head", True))
+        elif what == "queue":
+            # The queue builds a new commit when a change ahead leaves it, and nobody reads the old one's checks.
+            if queued is not None and run.get("head_sha") not in queued:
+                out.append((run["id"], "the merge queue dropped this commit", True))
         elif what == "branch":
             if run["head_branch"] not in branches and now - made > BRANCH_GRACE:
                 out.append((run["id"], "its branch has no open pull request", False))
@@ -183,6 +204,32 @@ def plan(runs, open_prs, closed_prs, repo, now, has_started, own=None):
             if not has_started(run):
                 out.append((run["id"], "a newer run of this workflow waits on main", False))
     return out
+
+
+def orphans(runs, now, jobs_of, own=None):
+    """The queued runs that GitHub made no job for, oldest first: their check suite is out of sync and nothing starts them.
+
+    A run that waits for a machine has a queued job, so an old run with none is lost. jobs_of(run_id) is the API's
+    answer or None; what cannot be read counts as waiting. Only the oldest MAX_ORPHAN_READS runs are read.
+    """
+    waiting = sorted((r for r in runs if r.get("status") == "queued" and r["id"] != own
+                      and now - when(r["created_at"]) > ORPHAN_AFTER and when(r["created_at"]) >= LOST_KNOWN_BEFORE),
+                     key=lambda r: (r["created_at"], r["id"]))
+    return [r for r in waiting[:MAX_ORPHAN_READS] if (jobs_of(r["id"]) or {}).get("total_count") == 0]
+
+
+def lost_report(runs):
+    """A row for each lost run with what GitHub Support needs to end it."""
+    return [(str(r["id"]), str(r.get("check_suite_id")), r["created_at"], r.get("path") or "", r.get("head_branch") or "")
+            for r in sorted(runs, key=lambda r: (r["created_at"], r["id"]))]
+
+
+def lost_message(runs, how):
+    return (f"::error::{len(runs)} run(s) queued for over {how}, such as {runs[0]['id']}: GitHub has lost track of their "
+            "check suites, so cancel, force-cancel and delete are refused. Stop pushing and re-running until a job starts "
+            "again. Send GitHub Support the list below: answer on a ticket where an engineer has already helped, or open "
+            "one that names ticket 5187676, and ask them to mark the check suites completed. A new ticket alone is closed "
+            "on the Free plan (MISTAKES.yaml stuck-scan-runs-left-unsaid)")
 
 
 def passed_base(runs, repo, jobs_of):
@@ -293,6 +340,14 @@ def sweep(repo, dry_run, own=None, now=None, api=gh, pages=gh_pages, sleep=time.
     runs = active_runs(repo, pages)
     open_prs = pages(f"repos/{repo}/pulls?state=open&per_page=100")
     closed_prs = api(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100") or []
+    # Read after the runs, too: the commit of each run in the list was in the queue before this answer.
+    owner, _, name = repo.partition("/")
+    answer = api("graphql", "-f", f"query={QUEUE_ENTRIES}", "-f", f"owner={owner}", "-f", f"name={name}", check=False)
+    try:
+        queue = answer["data"]["repository"]["mergeQueue"] or {"entries": {"nodes": []}}
+        queued = {(n["headCommit"] or {}).get("oid") for n in queue["entries"]["nodes"]}
+    except (KeyError, TypeError):
+        queued = None   # not known, so not cancelled
     reads = 0
 
     def has_started(run):
@@ -306,24 +361,32 @@ def sweep(repo, dry_run, own=None, now=None, api=gh, pages=gh_pages, sleep=time.
         return True if jobs is None else started(jobs.get("jobs", []))
 
     now = now or dt.datetime.now(dt.timezone.utc)
-    todo = plan(runs, open_prs, closed_prs, repo, now, has_started, own)
+    todo = plan(runs, open_prs, closed_prs, repo, now, has_started, own, queued)
     # Said every time: a run that nothing can end must not be left to be found by someone counting the queue.
     # Any workflow's run can be lost that way: one still queued after GHOST_AFTER fails the sweep that same day.
     old = [r for r in runs if r.get("status") == "queued" and r["id"] != own and now - when(r["created_at"]) > GHOST_AFTER]
-    known = [r for r in old if when(r["created_at"]) < LOST_KNOWN_BEFORE]
+    known = [r for r in old if when(r["created_at"]) < LOST_KNOWN_BEFORE and now < LOST_KNOWN_UNTIL]
     if known:
-        log(f"::warning::{len(known)} old run(s) cannot be cancelled or deleted: GitHub was asked to remove them")
+        log(f"::warning::{len(known)} run(s) of 20 December 2026 wait for GitHub (ticket 5187676)")
     lost = [r for r in old if r not in known]
     if lost:
-        log(f"::error::{len(lost)} run(s) queued for over {GHOST_AFTER}, such as {lost[0]['id']}: cancel them now; "
-            "if GitHub refuses, report them in the Actions category of GitHub Community discussions "
-            "(MISTAKES.yaml stuck-scan-runs-left-unsaid)")
+        log(lost_message(lost, f"{LIMITS['ghost_after_hours']} hours"))
+    # Seen within the hour, before more pushes add to them: a run that has no job at all is not waiting for a machine.
+    jobless = [r for r in orphans(runs, now, lambda run_id: api(
+        f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=1", check=False), own) if r not in lost]
+    if jobless:
+        log(lost_message(jobless, f"{LIMITS['orphan_after_minutes']} minutes with no jobs"))
+    if lost or jobless:
+        rows = lost_report(lost + jobless)
+        log("| run | check suite | made | workflow | branch |\n|---|---|---|---|---|\n"
+            + "\n".join("| " + " | ".join(row) + " |" for row in rows[:MAX_REPORT_ROWS])
+            + f"\n\n{len(rows)} in all; `ci_queue.py lost` prints every one")
     back_on = sum(1 for r in runs if r.get("status") != "completed" and kind(r, repo) == "scan"
                   and now - when(r["created_at"]) <= GHOST_AFTER)
     if back_on:
         log(f"::error::{back_on} new run(s) of code scanning's default setup: turn it off in Settings, Code security "
             "(MISTAKES.yaml stuck-scan-runs-left-unsaid)")
-    failed = 1 if back_on or lost else 0
+    failed = 1 if back_on or lost or jobless else 0
     by_id = {r["id"]: r for r in runs}
     log(f"sweep: {len(runs)} run(s) waiting or running, {len(todo)} nobody waits for"
         + (f"; cancelling the first {MAX_CANCELS}" if len(todo) > MAX_CANCELS else ""))
@@ -363,6 +426,14 @@ def main(argv):
     if argv[1:] == ["sweep"]:
         own = os.environ.get("GITHUB_RUN_ID", "")
         return sweep(repo, os.environ.get("DRY_RUN") == "true", int(own) if own.isdigit() else None)
+    if argv[1:] == ["lost"]:
+        now, runs = dt.datetime.now(dt.timezone.utc), active_runs(repo)
+        old = [r for r in runs if r.get("status") == "queued" and now - when(r["created_at"]) > GHOST_AFTER]
+        young = orphans([r for r in runs if r not in old], now, lambda run_id: gh(
+            f"repos/{repo}/actions/runs/{run_id}/jobs?per_page=1", check=False))
+        print("\n".join("\t".join(row) for row in [
+            ("run_id", "check_suite_id", "created_at", "workflow", "branch"), *lost_report(old + young)]))
+        return 0
     if len(argv) == 3 and argv[1] == "passed-base":
         import automerge_gate as G
         # Most finished runs of main are ones a newer push replaced while

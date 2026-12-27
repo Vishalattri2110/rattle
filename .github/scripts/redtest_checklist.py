@@ -61,6 +61,7 @@ CI_AUTOMATION = {
     ".github/scripts/automerge_bot.py",
     ".github/workflows/antt.yml",
     ".github/workflows/pr-closed.yml",
+    ".github/workflows/queue-hold.yml",
     ".github/workflows/ci-sweep.yml",
     ".github/workflows/automerge.yml",
 }
@@ -183,7 +184,7 @@ CHECKS = [
 ]
 
 TEST_PART = re.compile(r"(^|/)(tests?|fixtures|testdata|test-data)(/|$)")
-TEST_NAME = re.compile(r"(^|/)(test_[^/]*\.py|[^/]*_test\.(py|rs|go)|[^/]*\.test\.[jt]s|tests\.rs)$")
+TEST_NAME = re.compile(r"(^|/)(test_[^/]*\.py|[^/]*_test\.(py|rs|rt|go)|[^/]*\.test\.[jt]s|tests\.r[st])$")
 DOC_NAME = re.compile(r"(\.md|\.txt|\.rst|\.adoc|(^|/)(LICENSE|NOTICE|MAINTAINERS)[^/]*)$")
 TOOLING = re.compile(
     r"^(\.github/|skills/|site/|rfcs/|\.gitignore$|[A-Z-]+\.yaml$)"

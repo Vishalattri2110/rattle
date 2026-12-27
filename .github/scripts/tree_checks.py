@@ -83,7 +83,7 @@ CHECKS = (
     Check("FORK-CHANGES.yaml", script("fork_changes.py", "{upstream}")),
     Check("floor documents", script("floor_docs.py")),
     Check("MISTAKES.yaml", script("mistakes.py"), ("--commits", "{base}..HEAD")),
-    Check("language of each source file", script("source_language.py"), ("--base", "{base}")),
+    Check("language of each source file", script("source_language.py"), ("--base", "{base}", "--upstream={upstream}")),
     Check("calls of rustc and cargo", script("rustc_uses.py")),
     Check("shipped text of the proved files", script("proved_text.py")),
     Check("REDTEST-CHECKLIST.yaml", script("redtest_checklist.py", "--check"), warns=True),

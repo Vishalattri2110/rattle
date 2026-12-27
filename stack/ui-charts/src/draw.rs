@@ -22,6 +22,7 @@ pub(crate) fn num(value: f64) -> String {
 pub(crate) enum Swatch {
     Line,
     Fill,
+    Mark,
 }
 
 pub(crate) fn swatch(kind: Swatch, id: &str, series: usize) -> Result<Element, BuildError> {
@@ -30,6 +31,7 @@ pub(crate) fn swatch(kind: Swatch, id: &str, series: usize) -> Result<Element, B
         Swatch::Fill => {
             vec![el("rect", &[("width", "32"), ("height", "16"), ("fill", &fill(id, series))], Vec::new())?]
         }
+        Swatch::Mark => vec![mark(series, 16.0, 8.0)?],
     };
     el("svg", &[("data-part", "swatch"), ("viewBox", "0 0 32 16"), ("width", "32"), ("height", "16")], drawn)
 }

@@ -74,7 +74,7 @@ case "$(git rev-parse "$before")" in
 esac
 
 clean=1
-if ! git merge -q --no-edit origin/main; then
+if ! git -c merge.conflictStyle=merge merge -q --no-edit origin/main; then
   clean=
   # Three files resolve themselves: FORK-CHANGES.yaml keeps both sides' rows,
   # MISTAKES.yaml keeps both sides' lessons (mistakes.py --resolve stops when
@@ -180,7 +180,7 @@ echo "land-pr: #$pr merged"
 # anything the page is built from. This is pages.yml's path list (test_land_pr.py
 # keeps the two in step): the GitHub workflow only builds, so a publish
 # happens here or not at all.
-page_paths='^(site/|\.github/workflows/pages\.yml$|\.github/wrangler/|\.github/scripts/(build_site\.sh|fork_table\.py|support_matrix\.py|table_svg\.py)$|FUNCTIONALITY-CHECKLIST\.yaml$|tools/site-stats/numbers\.json$)'
-if git diff --name-only "$main_before" HEAD | grep -qE "$page_paths"; then
+page_paths='^(site/|\.github/workflows/pages\.yml$|\.github/wrangler/|\.github/scripts/(build_site\.sh|fork_table\.py|functionality_checklist\.py|support_matrix\.py|table_svg\.py)$|FUNCTIONALITY-CHECKLIST\.yaml$|tools/site-stats/numbers\.json$)'
+if git -c core.quotePath=false diff --name-only "$main_before" HEAD | grep -qE "$page_paths"; then
   tools/maintainer/deploy-site.sh || echo "land-pr: #$pr landed but the site did not publish; run tools/maintainer/deploy-site.sh" >&2
 fi
