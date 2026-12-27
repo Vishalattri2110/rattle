@@ -70,6 +70,12 @@ impl Drawn {
     }
 }
 
+impl std::fmt::Debug for Drawn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} place(s)", self.jobs())
+    }
+}
+
 impl Places for Drawn {
     fn jobs(&self) -> usize {
         self.2.0

@@ -417,7 +417,7 @@ fn gives_by_name(tc: &Tc, text: TmId, name: &str) -> bool {
         let syntax::Tm::App(_, args) = tree[t] else {
             continue;
         };
-        for it in &tree[args] {
+        for it in tree.list(args) {
             match it.kind {
                 ArgKind::Named(label, _) if tree.name(label.label.name) == name => return true,
                 ArgKind::Named(_, t) | ArgKind::Explicit(t) => todo.push(t),

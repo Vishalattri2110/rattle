@@ -317,15 +317,22 @@ impl MayRest {
 
     /// For the module's line, under `mark`.
     pub(super) fn saying(&self, mark: u128) -> String {
-        let said = serde_json::to_string(&(mark, &self.items)).expect("names and numbers");
+        let hex = |it: &u128| format!("{it:x}");
+        let items = Vec::from_iter(self.items.iter().map(|(name, holes)| (name, hex(holes))));
+        let said = serde_json::to_string(&(hex(&mark), items)).expect("names and numbers");
         format!("{BEHIND_THE_ROWS}{said}")
     }
 
     /// What `line` says of a module, with the rows, and the mark under which it was said.
     pub(super) fn as_said(line: &str) -> Option<(MayRest, &str)> {
         let (rows, said) = line.split_once(BEHIND_THE_ROWS)?;
-        let (mark, items) = serde_json::from_str(said).ok()?;
-        let said = Some(mark);
+        let (mark, all): (String, Vec<(String, String)>) = serde_json::from_str(said).ok()?;
+        let hex = |it: &str| u128::from_str_radix(it, 16).ok();
+        let mut items = std::collections::BTreeMap::new();
+        for (name, holes) in all {
+            items.insert(name, hex(&holes)?);
+        }
+        let said = Some(hex(&mark)?);
         Some((MayRest { items, said }, rows))
     }
 

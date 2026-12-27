@@ -82,7 +82,7 @@ impl El<'_, '_> {
 
     /// `X p̄ ē`, where `X` is sort number `of` and the parameters are those of sort number `under` (s4 §4.9): the indices.
     pub fn target(&mut self, sig: &Sig, cx: Cx, (under, of): (u32, u32), t: TmId) -> Res<Vec<Out>> {
-        let (mut args, at) = (&self.tree[self.head_and_args(t).1], self.tree.at(t));
+        let (mut args, at) = (self.tree.list(self.head_and_args(t).1), self.tree.at(t));
         let (it, own) = (&sig.sorts[of as usize], &sig.sorts[under as usize].params);
         let (sort, indices) = (
             Thing::Decl(it.d),
@@ -195,7 +195,7 @@ impl El<'_, '_> {
         let mut doms = Tele::new();
         while let Text::Pi(binders, cod) = self.tree[t] {
             self.mark_read(t);
-            for &b in &self.tree[binders] {
+            for &b in self.tree.list(binders) {
                 let at = self.tree.at(b.ty);
                 if b.kind != BinderKind::Explicit {
                     let (binder, written) = (
@@ -236,7 +236,9 @@ impl El<'_, '_> {
             });
         }
         let negative = |t| match self.tree[t] {
-            Text::Pi(binders, _) => self.tree[binders]
+            Text::Pi(binders, _) => self
+                .tree
+                .list(binders)
                 .iter()
                 .find(|b| self.names_a_member(b.ty)),
             _ => None,
@@ -271,14 +273,15 @@ impl El<'_, '_> {
         use NotASignature::*;
         let (first, dim) = (later[0], |b: &Binder| matches!(self.tree[b.ty], Text::I));
         let names = |all: &[Var]| Vec::from_iter(all.iter().map(|&x| Thing::Var(x)));
-        let named = Vec::from_iter(later.iter().flat_map(|b| names(&self.tree[b.vars])));
+        let named = Vec::from_iter(later.iter().flat_map(|b| names(self.tree.list(b.vars))));
         let (dimension, dimension_at) = (
-            names(&self.tree[first.vars]).first().copied(),
-            (self.tree[first.vars].first()).map_or(self.tree.at(first.ty), |&i| self.tree[i].at),
+            names(self.tree.list(first.vars)).first().copied(),
+            (self.tree.list(first.vars).first())
+                .map_or(self.tree.at(first.ty), |&i| self.tree[i].at),
         );
         if let Some(b) = later.iter().find(|b| b.kind != BinderKind::Explicit) {
             let (binder, written) = (
-                names(&self.tree[b.vars]).first().copied(),
+                names(self.tree.list(b.vars)).first().copied(),
                 not_explicit(b.kind),
             );
             return DimensionNotExplicit {
@@ -303,7 +306,7 @@ impl El<'_, '_> {
             _ if first.vars.is_empty() => DimensionNotNamed { dimension_at },
             Text::Ext(inner, ..) => DimensionsInSeveralTelescopes {
                 outer: named,
-                inner: names(&self.tree[inner]),
+                inner: names(self.tree.list(inner)),
             },
             Text::Sub(..) => BoundaryInParentheses { dimensions: named },
             _ => DimensionsWithoutABoundary { dimensions: named },
@@ -333,9 +336,9 @@ impl El<'_, '_> {
         let declared = Thing::Decl(sig.sorts[sort as usize].d);
         while let Text::Pi(binders, cod) = self.tree[t] {
             self.mark_read(t);
-            for (k, &b) in self.tree[binders].iter().enumerate() {
+            for (k, &b) in self.tree.list(binders).iter().enumerate() {
                 if let Text::I = self.tree[b.ty] {
-                    return Err(self.misplaced_dimension(&self.tree[binders][k..], cod));
+                    return Err(self.misplaced_dimension(&self.tree.list(binders)[k..], cod));
                 }
                 let (names, mut last) = (self.names_of_binder(b), None::<First>);
                 if !self.names_a_member(b.ty) {
@@ -380,10 +383,10 @@ impl El<'_, '_> {
                         .at(self.tree[x].at));
                     }
                 }
-                for &x in &self.tree[b.vars] {
+                for &x in self.tree.list(b.vars) {
                     self.hover(cx, || crate::hover::Noted::Bound(x));
                 }
-                cx = self.with_no_entry(cx, &self.tree[b.vars]);
+                cx = self.with_no_entry(cx, self.tree.list(b.vars));
             }
             self.add_places(binders, &mut con.places);
             t = cod;
@@ -400,7 +403,7 @@ impl El<'_, '_> {
         if let (Text::Ext(dims, a, _), Some(Text::Pi(..))) =
             (self.tree[t], target.map(|a| self.tree[a]))
         {
-            let first = self.tree[dims][0];
+            let first = self.tree.list(dims)[0];
             let (dimension, dimension_at) = (Some(Thing::Var(first)), self.tree[first].at);
             return Err(NotASignature::FieldAfterADimension {
                 dimension,
@@ -409,12 +412,12 @@ impl El<'_, '_> {
             .at(self.tree.at(a)));
         }
         if let Text::Ext(dims, ..) = self.tree[t] {
-            cx = self.with_no_entry(cx, &self.tree[dims]);
+            cx = self.with_no_entry(cx, self.tree.list(dims));
         }
         self.lands(sig, cx, &mut con, target, path)?;
         if let Text::Ext(dims, _, faces) = self.tree[t] {
             self.mark_read(t);
-            let dims = Vec::from_iter(self.tree[dims].iter().map(|&i| Called::Var(i)));
+            let dims = Vec::from_iter(self.tree.list(dims).iter().map(|&i| Called::Var(i)));
             self.boundary_of(
                 (sig, cx),
                 &mut con,
@@ -534,7 +537,7 @@ impl El<'_, '_> {
         let sort = &sig.sorts[con.sort as usize];
         let declared = Thing::Decl(sort.d);
         let (head, args) = self.head_and_args(t);
-        let (mut args, mut written_at) = (&self.tree[args], None);
+        let (mut args, mut written_at) = (self.tree.list(args), None);
         let passes = match self.tree[head] {
             Text::Global(_, passes) => Some(passes),
             _ => None,
@@ -589,7 +592,7 @@ impl El<'_, '_> {
                 .at(upto));
             }
             let mut blank = None;
-            level = self.level_over(cx, self.tree[ls][0], upto, Some(&mut blank))?;
+            level = self.level_over(cx, self.tree.list(ls)[0], upto, Some(&mut blank))?;
             if blank.is_some() {
                 return Err(CannotInfer::LevelLeftBlank.at(upto));
             }

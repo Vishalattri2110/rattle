@@ -12,33 +12,33 @@ impl Tree {
         match self[t] {
             Tm::App(head, args) => {
                 each(head);
-                self[args].iter().for_each(|arg| match arg.kind {
+                self.list(args).iter().for_each(|arg| match arg.kind {
                     ArgKind::Explicit(e) | ArgKind::Named(_, e) => each(e),
                     ArgKind::Levels(_) => {}
                 });
             }
             Tm::Section(head, places) => {
                 each(head);
-                self[places].iter().flatten().for_each(|&e| each(e));
+                self.list(places).iter().flatten().for_each(|&e| each(e));
             }
             Tm::Lam(binders, body) => {
-                self[binders].iter().for_each(|binder| match *binder {
+                self.list(binders).iter().for_each(|binder| match *binder {
                     LamBinder::Typed(_, ty) | LamBinder::Pattern(_, Some(ty)) => each(ty),
                     _ => {}
                 });
                 each(body);
             }
             Tm::Pi(binders, end) => {
-                self[binders].iter().for_each(|b| each(b.ty));
+                self.list(binders).iter().for_each(|b| each(b.ty));
                 each(end);
             }
-            Tm::Times(binders) => self[binders].iter().for_each(|b| each(b.ty)),
-            Tm::RecTy(fields) => self[fields].iter().for_each(|f| each(f.ty)),
+            Tm::Times(binders) => self.list(binders).iter().for_each(|b| each(b.ty)),
+            Tm::RecTy(fields) => self.list(fields).iter().for_each(|f| each(f.ty)),
             Tm::Ext(_, ty, faces) | Tm::Sub(ty, faces) => {
                 each(ty);
-                self[faces].iter().for_each(|f| each(f.body));
+                self.list(faces).iter().for_each(|f| each(f.body));
             }
-            Tm::Sys(faces) => self[faces].iter().for_each(|f| each(f.body)),
+            Tm::Sys(faces) => self.list(faces).iter().for_each(|f| each(f.body)),
             Tm::Let { ty, val, body, .. } => ty.into_iter().chain([val, body]).for_each(each),
             Tm::Hole { contents, .. } => contents.into_iter().for_each(each),
             Tm::Proj(e, _)
@@ -47,18 +47,18 @@ impl Tree {
             | Tm::InS(e)
             | Tm::OutS(e)
             | Tm::Back(e) => each(e),
-            Tm::Tuple(all) | Tm::Brought(_, all) => self[all].iter().for_each(|&e| each(e)),
-            Tm::RecordLit(fields) => self[fields].iter().for_each(|f| each(f.1)),
+            Tm::Tuple(all) | Tm::Brought(_, all) => self.list(all).iter().for_each(|&e| each(e)),
+            Tm::RecordLit(fields) => self.list(fields).iter().for_each(|f| each(f.1)),
             Tm::RecordUpdate(r, fields) => {
                 each(r);
-                self[fields].iter().for_each(|f| each(f.1));
+                self.list(fields).iter().for_each(|f| each(f.1));
             }
             Tm::Coe {
                 r, s, line, body, ..
             } => [r, s, line, body].into_iter().for_each(each),
             Tm::Hcom { r, s, cap, tubes } => {
                 [r, s, cap].into_iter().for_each(&mut each);
-                self[tubes].iter().for_each(|t| each(t.body));
+                self.list(tubes).iter().for_each(|t| each(t.body));
             }
             Tm::Com {
                 r,
@@ -69,13 +69,13 @@ impl Tree {
                 ..
             } => {
                 [r, s, line, cap].into_iter().for_each(&mut each);
-                self[tubes].iter().for_each(|t| each(t.body));
+                self.list(tubes).iter().for_each(|t| each(t.body));
             }
             Tm::V(all) => all.into_iter().for_each(each),
             Tm::Vin(all) | Tm::Vproj(all) => all.into_iter().for_each(each),
             Tm::Call(call) => {
                 let call = self[call];
-                self[call.args]
+                self.list(call.args)
                     .iter()
                     .copied()
                     .chain(call.own)
@@ -87,11 +87,11 @@ impl Tree {
                 cases,
             } => {
                 subject.into_iter().for_each(&mut each);
-                self[motives].iter().for_each(|&e| each(e));
-                self[cases].iter().for_each(|c| each(c.body));
+                self.list(motives).iter().for_each(|&e| each(e));
+                self.list(cases).iter().for_each(|c| each(c.body));
             }
             Tm::Global(_, passes) | Tm::Derived { passes, .. } => {
-                if let [Step::Let(x, _), ..] = self[passes.steps] {
+                if let [Step::Let(x, _), ..] = *self.list(passes.steps) {
                     each(x);
                 }
             }

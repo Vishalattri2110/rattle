@@ -379,9 +379,7 @@ impl Search<'_, '_, '_> {
         kept!(self.statements.parts, it, {
             let head = self.former(it);
             let all = self.each_entry(head, FIELDS);
-            self.as_brought(it, |s| {
-                Rc::from_iter(all.into_iter().map(|ty| s.stated(ty)))
-            })
+            self.as_brought(it, |s| all.into_iter().map(|ty| s.stated(ty)).collect())
         })
     }
 
@@ -402,10 +400,10 @@ impl Search<'_, '_, '_> {
             let side = |(c, info): (u32, &antt_values::data::ConInfo)| {
                 (!info.dependent.contains(&true)).then_some(())?;
                 let all = self.each_entry(head, c);
-                let each = |s: &mut Self| Rc::from_iter(all.into_iter().map(|ty| s.stated(ty)));
+                let each = |s: &mut Self| all.into_iter().map(|ty| s.stated(ty)).collect();
                 Some(self.as_brought(it, each))
             };
-            Rc::from_iter((0..).zip(cons).map(side))
+            (0..).zip(cons).map(side).collect()
         })
     }
 

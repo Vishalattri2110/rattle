@@ -192,27 +192,34 @@ impl El<'_, '_> {
     fn outermost(&self, all: &mut Vec<TmId>) {
         let (tree, mut left) = (self.tree, vec![self.tree.root()]);
         while let Some(d) = left.pop() {
-            let mut types = |binders: List<Binder>| all.extend(tree[binders].iter().map(|b| b.ty));
+            let mut types =
+                |binders: List<Binder>| all.extend(tree.list(binders).iter().map(|b| b.ty));
             match tree[d].kind {
                 DeclKind::Function { ty, clauses } => {
                     all.push(ty);
                     let whole = self.mode.ask == Ask::Whole && !self.sketch;
-                    for it in tree[clauses].iter().filter(|_| whole) {
-                        left.extend(&tree[it.wheres]);
+                    for it in tree.list(clauses).iter().filter(|_| whole) {
+                        left.extend(tree.list(it.wheres));
                         all.push(it.body);
                     }
                 }
                 DeclKind::Data { params, ty, cons } => {
                     types(params);
-                    all.extend([ty].into_iter().chain(tree[cons].iter().map(|it| it.ty)));
+                    all.extend(
+                        [ty].into_iter()
+                            .chain(tree.list(cons).iter().map(|it| it.ty)),
+                    );
                 }
                 DeclKind::Record {
                     params, ty, fields, ..
                 } => {
                     types(params);
-                    all.extend([ty].into_iter().chain(tree[fields].iter().map(|it| it.ty)));
+                    all.extend(
+                        [ty].into_iter()
+                            .chain(tree.list(fields).iter().map(|it| it.ty)),
+                    );
                 }
-                DeclKind::Mutual(members) => left.extend(&tree[members]),
+                DeclKind::Mutual(members) => left.extend(tree.list(members)),
                 DeclKind::Open { value, .. } => all.extend((!self.sketch).then_some(value)),
                 DeclKind::Ruleset(_) => {}
             }
@@ -230,7 +237,10 @@ impl El<'_, '_> {
         }
         let lost = self.read.each.iter().position(|it| it & LOST != 0);
         work.extend(lost.filter(|_| !self.sketch).map(TmId::new));
-        let blocks = tree[tree.blocks].iter().flat_map(|it| &tree[it.params]);
+        let blocks = tree
+            .list(tree.blocks)
+            .iter()
+            .flat_map(|it| tree.list(it.params));
         work.extend(blocks.map(|b| b.ty));
         self.outermost(&mut work);
         let mut seen = vec![false; tree.tms()];

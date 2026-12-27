@@ -1253,7 +1253,7 @@ impl El<'_, '_> {
     /// A clause's block, member by member; returns the context of its right side (s4 §4.12).
     pub fn where_block(&mut self, mut cx: Cx, members: List<DeclId>) -> Res<Cx> {
         self.m.meter.probe();
-        for &g in &self.tree[members] {
+        for &g in self.tree.list(members) {
             let here = self.ambient(cx);
             let outer = (here.in_where, here.calls, here.case_outside, here.reading);
             self.lifts.readings += 1;
@@ -1315,9 +1315,9 @@ impl El<'_, '_> {
     /// The name of the function to whose clause `g` belongs.
     fn lifted_under(&self, g: DeclId) -> String {
         let tree = self.tree;
-        let has = |d: &&DeclId| matches!(tree[**d].kind, DeclKind::Function { clauses, .. } if tree[clauses].iter().any(|c| tree[c.wheres].contains(&g)));
+        let has = |d: &&DeclId| matches!(tree[**d].kind, DeclKind::Function { clauses, .. } if tree.list(clauses).iter().any(|c| tree.list(c.wheres).contains(&g)));
         let member = match tree[tree.root()].kind {
-            DeclKind::Mutual(members) => tree[members].iter().find(has),
+            DeclKind::Mutual(members) => tree.list(members).iter().find(has),
             _ => None,
         };
         member.map_or_else(|| self.lifts.path.clone(), |&d| self.whole_name(d))
@@ -1417,10 +1417,10 @@ impl El<'_, '_> {
         let of_an_open = decl.origin == Origin::Generated
             && matches!(self.tree[written], Text::Blank)
             // (a reading up to a later line has the function without its own)
-            && (self.mode.ask == Ask::UpToTheOpen || self.tree[block].iter().any(opens_it));
+            && (self.mode.ask == Ask::UpToTheOpen || self.tree.list(block).iter().any(opens_it));
         let inside = self.with_ambient(cx, |it| it.in_a_value = true);
         let (ty, tm) = if of_an_open {
-            let value = self.tree[clauses][0].body;
+            let value = self.tree.list(clauses)[0].body;
             let (out, ty) = self.synth(inside, value, false)?;
             self.text_ends(mark)?;
             if let Some((open, at)) = self.first_unsolved(mark) {

@@ -122,7 +122,7 @@ impl El<'_, '_> {
     pub fn names_of_binder(&self, b: Binder) -> Vec<Option<Var>> {
         match b.vars.is_empty() {
             true => vec![None],
-            false => self.tree[b.vars].iter().copied().map(Some).collect(),
+            false => self.tree.list(b.vars).iter().copied().map(Some).collect(),
         }
     }
 
@@ -225,7 +225,7 @@ impl El<'_, '_> {
             };
             return Err(found.at(at));
         }
-        for &b in &self.tree[written] {
+        for &b in self.tree.list(written) {
             let (mut known, place) = (None, self.tree.at(b.ty));
             for x in self.names_of_binder(b) {
                 self.no_member(b.ty)?;
@@ -369,7 +369,7 @@ impl El<'_, '_> {
         while let Text::Pi(binders, cod) = self.tree[ty] {
             self.mark_read(ty);
             self.add_places(binders, &mut places);
-            for &b in &self.tree[binders] {
+            for &b in self.tree.list(binders) {
                 self.no_member(b.ty)?;
                 let refuse = |index, index_is, ty| ExpectedType::IndexInNoUniverse {
                     index,
@@ -449,7 +449,7 @@ impl El<'_, '_> {
             }
         }
         for (&d, sort) in sorts.iter().zip(0..) {
-            let all = &self.tree[cons_of(self, d)];
+            let all = self.tree.list(cons_of(self, d));
             let (cx, mut last) = (sig.sorts[sort as usize].params.cx, None::<(TmId, First)>);
             for con in all {
                 let first = last.filter(|it| it.0 == con.ty).map(|it| it.1);

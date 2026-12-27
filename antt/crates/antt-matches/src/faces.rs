@@ -288,7 +288,7 @@ pub fn behind_a_cube<S: Sem>(
     }
     // x is carried along each of the dimensions: whether its type varies along one is a question whose no an instance could turn. Not along the reach's, before
     // which x's parameters live (11.5, 1): each hypothesis is stated at every one of those.
-    let reach = node.map_or(&[][..], |node| &node.reach);
+    let reach = node.map_or(Default::default(), |node| &node.reach[..]);
     let cubes = before.iter().filter_map(Entry::as_cube);
     let cubes = cubes.filter(|cube| !reach.contains(&cube.dims[0].0));
     let along = cubes.flat_map(|c| c.dims.iter().map(|i| i.0)).collect();

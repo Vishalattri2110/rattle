@@ -627,7 +627,7 @@ impl El<'_, '_> {
     pub(super) fn seen(&mut self, met: &Met, it: &Reading, named: &NamedOutside) -> Seen {
         let lets = match it.subject || met.tactic(self).matches {
             true => self.open_lets(met.cx),
-            false => Rc::default(),
+            false => Default::default(),
         };
         let (k, tm) = (met.cx.k, self.computed_ahead(met.cx, it.tm));
         let tm = self.m.zonk(k, tm);
@@ -736,7 +736,8 @@ impl El<'_, '_> {
         let declared = self.ambient(met.cx).declared_type;
         let apart = |t| match self.tree[t] {
             Text::Lam(all, _) => {
-                declared && (self.tree[all].iter()).any(|it| matches!(it, LamBinder::Typed(..)))
+                declared
+                    && (self.tree.list(all).iter()).any(|it| matches!(it, LamBinder::Typed(..)))
             }
             it => matches!(it, Text::Unfold(..)),
         };
@@ -780,7 +781,7 @@ impl El<'_, '_> {
         let (tree, mut types, mut seen) = (self.tree, Vec::new(), Set::default());
         tree.walk(it.text, |t| {
             if let Text::Lam(all, _) = tree[t] {
-                types.extend(tree[all].iter().filter_map(|it| match *it {
+                types.extend(tree.list(all).iter().filter_map(|it| match *it {
                     LamBinder::Typed(_, ty) | LamBinder::Pattern(_, Some(ty)) => Some(ty),
                     _ => None,
                 }));

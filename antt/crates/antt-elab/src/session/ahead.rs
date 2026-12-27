@@ -182,6 +182,13 @@ thread_local! {
 struct Always(AtomicUsize);
 
 #[cfg(test)]
+impl std::fmt::Debug for Always {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} place(s)", self.jobs())
+    }
+}
+
+#[cfg(test)]
 impl Places for Always {
     fn jobs(&self) -> usize {
         1

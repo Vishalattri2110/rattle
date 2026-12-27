@@ -1499,7 +1499,7 @@ fn write_parts(
     for (name, path) in here.into_iter().flatten() {
         let over_a_hole = |&k: &usize| (graph.reaches(k).iter().zip(&graph.mods)).any(holed);
         let left = (graph.index.get(&name))
-            .filter(|k| !idle[**k] && graph.left_for_other_limits.contains(k));
+            .filter(|k| !idle[**k] && graph.left_for_other_limits.contains(*k));
         if own.holds(&name) && !stated.contains(name.as_str()) && !left.is_some_and(over_a_hole) {
             std::fs::remove_file(&path).map_err(|e| format!("{}: {e}", path.display()))?;
         }
@@ -2701,7 +2701,7 @@ pub(crate) fn check_entry_file(
         block_uses: opts.for_a_report.then(Default::default),
         in_a_trial: None,
         most_levels: 0,
-        opened_here: std::sync::Arc::new([]),
+        opened_here: Default::default(),
         stands_here: Default::default(),
         judging_a_probe: None,
         shares: Default::default(),

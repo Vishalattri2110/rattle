@@ -100,7 +100,7 @@ impl El<'_, '_> {
     }
 
     pub(super) fn synth_cap(&mut self, cx: Cx, e: TmId, call: CallId) -> Res<(Out, Val)> {
-        let u = self.tree[self.tree[call].args][0];
+        let u = self.tree.list(self.tree[call].args)[0];
         let (v, ty) = self.taken_apart(cx, u)?;
         self.at_the_head_of(cx, e, ty, move |el| {
             let (v, ty) = el.unwrapped(cx, el.tree.at(u), v, ty)?;
@@ -142,7 +142,11 @@ impl El<'_, '_> {
 
     /// The texts that are not read before the task: the last terms, and the entries of a tactic that asks for them.
     pub(super) fn read_on_demand(&self, met: &Met) -> Vec<TmId> {
-        let written = self.tree[self.tree[met.call].args].iter().zip(&met.args);
+        let written = self
+            .tree
+            .list(self.tree[met.call].args)
+            .iter()
+            .zip(&met.args);
         let last = written.filter(|it| matches!(it.1, Arg::Rest));
         let on_demand = met.tactic(self).reads == antt_tree::call::Reads::OnDemand;
         let entries = met.listed().filter(|_| on_demand).map(|it| it.text);

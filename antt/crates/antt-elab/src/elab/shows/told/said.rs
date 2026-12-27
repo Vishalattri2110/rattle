@@ -151,7 +151,7 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
     fn declared(&self) -> nr::Declared {
         let (tree, root) = (self.tree, self.tree.root());
         let all = match tree[root].kind {
-            DeclKind::Mutual(all) => tree[all].to_vec(),
+            DeclKind::Mutual(all) => tree.list(all).to_vec(),
             _ => vec![root],
         };
         nr::Declared(all.into_iter().map(|d| self.bare(Thing::Decl(d))).collect())
@@ -380,9 +380,11 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
     fn who_shares(&self, at: Place) -> ny::ReadAgain {
         use antt_tree::syntax::{DeclId, Tm as Text, TmId as Node};
         let (tree, holds) = (self.tree, |e| span(self.tree.at(e)).covers(span(at)));
-        let names = |e| matches!(tree[Node::new(e)], Text::Pi(all, _) if tree[all].iter().any(|it| it.vars.len() > 1 && holds(it.ty)));
+        let names = |e| matches!(tree[Node::new(e)], Text::Pi(all, _) if tree.list(all).iter().any(|it| it.vars.len() > 1 && holds(it.ty)));
         let shared = |d| match tree[DeclId::new(d)].kind {
-            DeclKind::Data { cons, .. } => tree[cons].iter().filter(|it| holds(it.ty)).count() > 1,
+            DeclKind::Data { cons, .. } => {
+                tree.list(cons).iter().filter(|it| holds(it.ty)).count() > 1
+            }
             _ => false,
         };
         match () {
@@ -851,10 +853,10 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
             };
             let each = |it: &B| match *it {
                 B::Var(x) | B::Implicit(_, x) => vec![Some(x)],
-                B::Typed(xs, _) => tree[xs].iter().copied().map(Some).collect(),
+                B::Typed(xs, _) => tree.list(xs).iter().copied().map(Some).collect(),
                 B::Pattern(..) => vec![None],
             };
-            let all = Vec::from_iter(tree[binders].iter().flat_map(each));
+            let all = Vec::from_iter(tree.list(binders).iter().flat_map(each));
             let nth = match *binder {
                 p::AtBinder::Name { written } => {
                     (all.iter()).position(|x| x.map(Thing::Var) == Some(written))?
@@ -1002,7 +1004,7 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
         ) = (it, tree[tree.root()].kind)
         {
             let (name, ts) = (self.text(*field), self.el.terms());
-            let listed = tree[lines].iter().filter_map(|it| it.opened);
+            let listed = tree.list(lines).iter().filter_map(|it| it.opened);
             // (a name that is no field's own was given by a list further in)
             let fields = match self.kernel(*record) {
                 Some(KernelRef::Record(r)) => self.el.record_read(r).map(|it| it.fields),
@@ -1011,7 +1013,8 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
             let lent = fields.is_some_and(|all| {
                 (0..all.len()).all(|k| *ts.name_str(ts.field(all, k).0) != *name)
             });
-            if lent || (listed.flat_map(|it| &tree[it.1])).any(|it| tree.name(it.name.name) == name)
+            if lent
+                || (listed.flat_map(|it| tree.list(it.1))).any(|it| tree.name(it.name.name) == name)
             {
                 refusal.message.add_aside(&format!("(`{}` stands in the list of an `open` line, where `as` can give it another name)", names::shown(&name)));
             }
@@ -1025,7 +1028,7 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
         let tree = self.tree;
         let within = |e: &TmId| tree.at(*e).start <= at.start && at.end <= tree.at(*e).end;
         let annotates = |k| match tree[TmId::new(k)] {
-            Tm::Lam(binders, _) => tree[binders].iter().any(
+            Tm::Lam(binders, _) => tree.list(binders).iter().any(
                 |it| matches!(*it, B::Typed(_, a) | B::Pattern(_, Some(a)) if tree.at(a) == at),
             ),
             _ => false,
@@ -1034,7 +1037,7 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
             return "this binder's annotation".into();
         }
         let calls = (0..tree.calls()).map(|k| tree[CallId::new(k)]);
-        let around = calls.filter(|it| tree[it.args].iter().any(within));
+        let around = calls.filter(|it| tree.list(it.args).iter().any(within));
         let Some(call) = around.max_by_key(|it| it.name_at.start) else {
             let calls_back = |k| match tree[TmId::new(k)] {
                 Tm::App(head, _) if let Tm::Sibling(f) | Tm::Where(f) = tree[head] => {
@@ -1061,7 +1064,7 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
         };
         let holds = |d: &antt_tree::syntax::DeclId| match tree[*d].kind {
             DeclKind::Function { clauses, .. } => {
-                (tree[clauses].iter()).any(|c| tree[c.wheres].contains(&g))
+                (tree.list(clauses).iter()).any(|c| tree.list(c.wheres).contains(&g))
             }
             _ => false,
         };
@@ -1087,15 +1090,18 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
         let tree = self.tree;
         let here = |a: &antt_tree::syntax::Arg| matches!(a.kind, ArgKind::Named(it, _) if it.label.at == at);
         let shared = (0..tree.tms()).find_map(|k| match tree[TmId::new(k)] {
-            Tm::App(head, args) if tree[args].iter().any(here) => match tree[head] {
+            Tm::App(head, args) if tree.list(args).iter().any(here) => match tree[head] {
                 Tm::Global(g, _) => self.el.module_prefix_of(&self.el.seen.row(GlobalId(g.0))),
                 _ => None,
             },
             _ => None,
         });
-        let params = tree[tree.blocks].iter().flat_map(|b| &tree[b.params]);
+        let params = tree
+            .list(tree.blocks)
+            .iter()
+            .flat_map(|b| tree.list(b.params));
         let names = params
-            .flat_map(|b| &tree[b.vars])
+            .flat_map(|b| tree.list(b.vars))
             .take(shared.map_or(0, |it| n(it.1)));
         names.into_iter().any(|x| tree.name(tree[*x].name) == name)
     }
@@ -1125,11 +1131,11 @@ impl<'a, 'g, 'v> T<'_, 'a, 'g, 'v> {
         let tree = self.tree;
         let root = tree.root();
         let members = match tree[root].kind {
-            DeclKind::Mutual(all) => tree[all].to_vec(),
+            DeclKind::Mutual(all) => tree.list(all).to_vec(),
             _ => vec![root],
         };
         // (the parameters of the blocks around stand before the first member)
-        let inside = tree[tree.blocks].is_empty()
+        let inside = tree.list(tree.blocks).is_empty()
             || members
                 .first()
                 .is_some_and(|d| tree[*d].name.at.start <= at.start);
@@ -3968,9 +3974,12 @@ fn case(t: &mut T<'_, '_, '_, '_>, it: &p::Case) -> Box<si::Case> {
     use antt_tree::syntax::{Tm as Text, TmId as Node};
     let tree = t.tree;
     let cases = (0..tree.tms()).map(Node::new).flat_map(|e| match tree[e] {
-        Text::Elim { cases, .. } => {
-            Vec::from_iter(tree[cases].iter().enumerate().map(|(k, case)| (e, k, case)))
-        }
+        Text::Elim { cases, .. } => Vec::from_iter(
+            tree.list(cases)
+                .iter()
+                .enumerate()
+                .map(|(k, case)| (e, k, case)),
+        ),
         _ => Vec::new(),
     });
     // (a host may give several cases one place)
@@ -4438,16 +4447,16 @@ fn by_the_text(t: &mut T<'_, '_, '_, '_>, it: &Finding, mut refusal: ElabError) 
         match tree[k] {
             Tm::Elim { motives, cases, .. } => {
                 let data = |c: &antt_tree::syntax::Case| match tree[c.pat] {
-                    Pat::Con(PatHead::Con(all), _) => tree[all].first().copied(),
+                    Pat::Con(PatHead::Con(all), _) => tree.list(all).first().copied(),
                     _ => None,
                 };
-                let of = tree[cases].iter().find_map(data).map(Thing::Item);
+                let of = tree.list(cases).iter().find_map(data).map(Thing::Item);
                 let indices = match of.and_then(|c| t.kernel(c)) {
                     Some(KernelRef::Con(c)) => (t.el.data_read(c.data))
                         .map_or(0, |d| d.sorts[d.con(c).sort as usize].nindices as usize),
                     _ => 0,
                 };
-                let motive = tree[motives].iter().find(|m| within(**m));
+                let motive = tree.list(motives).iter().find(|m| within(**m));
                 if let Some(motive) = motive.map(|m| t.node_of(*m)) {
                     use crate::elab::shows::matches_sem::forms::with_what_a_motive_binds;
                     refusal = with_what_a_motive_binds(t.el, motive, indices, refusal);
@@ -4471,9 +4480,9 @@ fn by_the_text(t: &mut T<'_, '_, '_, '_>, it: &Finding, mut refusal: ElabError) 
                 end = cod;
             }
             let here = |a: &antt_tree::syntax::Arg| matches!(a.kind, ArgKind::Explicit(e) if tree.at(e) == at);
-            matches!(tree[end], Tm::App(_, args) if !is_a_member(tree, end) && tree[args].iter().any(here))
+            matches!(tree[end], Tm::App(_, args) if !is_a_member(tree, end) && tree.list(args).iter().any(here))
         };
-        if tree[cons].iter().any(is_an_end) {
+        if tree.list(cons).iter().any(is_an_end) {
             refusal = crate::elab::shows::decl::perhaps_a_square(refusal, t.bare(Thing::Decl(d)));
         }
     }

@@ -79,10 +79,11 @@ fn on_unix(code: u8, says: &'static str) {
             libc::raise(libc::SIGABRT);
         }
     }
-    set_signal(
-        libc::SIGABRT,
-        on_abort as extern "C" fn(libc::c_int) as libc::sighandler_t,
-    );
+    // SAFETY: the system takes the handler's address as a number of the same width.
+    #[allow(clippy::transmutes_expressible_as_ptr_casts)]
+    let handler =
+        unsafe { std::mem::transmute::<extern "C" fn(libc::c_int), libc::sighandler_t>(on_abort) };
+    set_signal(libc::SIGABRT, handler);
 }
 
 /// From now on the system gives this process no transparent huge pages, even where its allocator asks for them.

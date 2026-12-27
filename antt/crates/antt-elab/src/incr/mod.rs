@@ -851,7 +851,7 @@ impl Recorder {
         if !self.keeps_reads() {
             return;
         }
-        let tag = (Arc::as_ptr(name) as *const u8 as usize, kind);
+        let tag = (name.as_ptr() as usize, kind);
         if !self.seen.borrow().contains(&tag) {
             // (marked once it is hashed: hashing can stop at a body that is not loaded, and a later call must still list the read)
             let hash = hash();
@@ -868,10 +868,7 @@ impl Recorder {
         if !self.keeps_reads() {
             return;
         }
-        let tag = (
-            std::sync::Arc::as_ptr(&r.name) as *const u8 as usize,
-            r.kind,
-        );
+        let tag = (r.name.as_ptr() as usize, r.kind);
         if self.seen.borrow_mut().insert(tag) {
             self.reads.borrow_mut().push(r);
         }

@@ -277,7 +277,7 @@ impl<'h> El<'_, 'h> {
             (Pat::Tuple(parts), Some(s)) if self.is_product(s) && s.tele.len() == parts.len() => {
                 let tree = self.tree;
                 let each = |(k, &pat)| part(self, s, pat, k);
-                Ok(tree[parts].iter().enumerate().map(each).collect())
+                Ok(tree.list(parts).iter().enumerate().map(each).collect())
             }
             (Pat::Tuple(parts), _) => {
                 let expected = self.show(cx, ty);
@@ -303,7 +303,7 @@ impl<'h> El<'_, 'h> {
                 }
                 let (mut found, mut met) = (Vec::new(), vec![false; s.tele.len()]);
                 let mut binds = None;
-                for &(label, pat) in &self.tree[parts] {
+                for &(label, pat) in self.tree.list(parts) {
                     let (name, field) = (self.name(label.name), Thing::Text(label.name));
                     let Some(k) = s.names.iter().position(|&l| l == name) else {
                         return Err(TypeMismatch::HasNoField {
@@ -429,7 +429,7 @@ impl<'h> El<'_, 'h> {
             Some(order) => {
                 self.may_be_built(s, at)?;
                 self.fields((cx, e), s, |el, k, goal| {
-                    Ok(el.check(cx, el.tree[parts][order[k]], goal))
+                    Ok(el.check(cx, el.tree.list(parts)[order[k]], goal))
                 })?
             }
             _ => {
@@ -499,7 +499,7 @@ impl<'h> El<'_, 'h> {
         };
         self.may_be_built(s, at)?;
         let (mut given, mut extra) = (vec![None; s.tele.len()], None);
-        for (j, &(label, text)) in self.tree[fields].iter().enumerate() {
+        for (j, &(label, text)) in self.tree.list(fields).iter().enumerate() {
             let name = self.name(label.name);
             let k = match s.names.get(j) {
                 Some(&l) if l == name => Some(j),
@@ -621,7 +621,7 @@ impl<'h> El<'_, 'h> {
         (cx, old, ty): (Cx, Out, Val),
         fields: List<(Label, TmId)>,
     ) -> Res<Option<BlankId>> {
-        for &(label, _) in &self.tree[fields] {
+        for &(label, _) in self.tree.list(fields) {
             let (mut at, by) = ((old, ty), FieldNamedBy::Projection);
             for step in self.tree.name(label.name).split('.') {
                 let head = self.m.former(at.1);
@@ -651,7 +651,7 @@ impl<'h> El<'_, 'h> {
                 .map(|l| self.m.name(l));
             (way.collect(), label, text)
         };
-        let given: Vec<Given> = self.tree[fields].iter().map(each).collect();
+        let given: Vec<Given> = self.tree.list(fields).iter().map(each).collect();
         // a path is one that can be projected
         let noted = self.told.hovers.len();
         for (way, label, _) in given.iter().filter(|it| it.0.len() > 1) {

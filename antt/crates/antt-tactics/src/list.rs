@@ -480,7 +480,7 @@ impl<'a> Tc<'a, '_> {
             let explicit = |it: &&syntax::Arg| matches!(it.kind, syntax::ArgKind::Explicit(_));
             (text, given) = (
                 head,
-                given + self.tree[args].iter().filter(explicit).count(),
+                given + self.tree.list(args).iter().filter(explicit).count(),
             );
         }
         while let Node::Let(.., it) | Node::The(_, it) | Node::App(it, _) = self.m.node(term) {
@@ -490,7 +490,7 @@ impl<'a> Tc<'a, '_> {
         let (syntax::Tm::Con(all), Node::Con(c, _)) = (self.tree[text], end) else {
             return None;
         };
-        let mut rows = self.tree[all].iter().map(|&it| self.looks.row(it));
+        let mut rows = self.tree.list(all).iter().map(|&it| self.looks.row(it));
         let row = rows
             .find(|it| matches!(it.kernel, Kernel::Con(k) if self.m.con_id(k.data, k.con) == c))?;
         let (Kind::Con { sort }, fields) = (row.kind, &row.telescope) else {
@@ -542,7 +542,7 @@ impl<'a> Tc<'a, '_> {
         };
         match &self.tree[text] {
             syntax::Tm::Global(item, _) | syntax::Tm::FromOutside(item) => vec![plain(item)],
-            syntax::Tm::Con(all) => self.tree[*all].iter().map(plain).collect(),
+            syntax::Tm::Con(all) => self.tree.list(*all).iter().map(plain).collect(),
             _ => Vec::new(),
         }
     }

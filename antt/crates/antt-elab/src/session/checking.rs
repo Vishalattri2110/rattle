@@ -3342,7 +3342,7 @@ impl<'a> Checking<'a, '_> {
                 .then(Default::default),
             in_a_trial: None,
             most_levels: 0,
-            opened_here: std::sync::Arc::new([]),
+            opened_here: Default::default(),
             stands_here: Default::default(),
             judging_a_probe: None,
             shares: Default::default(),
@@ -3700,11 +3700,12 @@ impl<'a> Checking<'a, '_> {
     fn makes_its_lines(
         &mut self,
         graph: &mut DepGraph,
-        mut closing: Box<walks::Closing>,
+        mut whole: Box<walks::Closing>,
         reply: task::Reply<task::Lined>,
     ) -> Goes<Option<task::Ask>> {
         self.lend_the_loader();
         self.now_on(SpentOn::Lines);
+        let closing = &mut *whole;
         let walks::Turn {
             import_names,
             met,
@@ -3972,7 +3973,7 @@ impl<'a> Checking<'a, '_> {
                         .collect(),
                     saw: {
                         let mut saw: Vec<_> = (looked_at.iter())
-                            .filter(|(j, _)| !met.contains(j))
+                            .filter(|(j, _)| !met.contains(*j))
                             .map(|(&j, &views)| {
                                 let views = views.map(|it| it && !in_name_only);
                                 (
@@ -4047,13 +4048,13 @@ impl<'a> Checking<'a, '_> {
                         let first = cache.path_of(&to_write.name);
                         (first, graph.has_second_places.then(second))
                     });
-                    let file = Box::new((closing, to_write, at));
+                    let file = Box::new((whole, to_write, at));
                     reply.set(Some(task::Lined::ToWrite(file)));
                     self.goes_on(graph, k);
                     return Err(Stop::TheTurn);
                 }
                 Ok(to_write) => walks::write(
-                    &closing,
+                    closing,
                     to_write,
                     (&self.globals, &self.table, self.scope_globals),
                 ),
@@ -4062,7 +4063,7 @@ impl<'a> Checking<'a, '_> {
         } else {
             (closing.looked_at, closing.read.unowned) = (looked_at, unowned);
         }
-        reply.set(Some(task::Lined::Written(closing, written)));
+        reply.set(Some(task::Lined::Written(whole, written)));
         Ok(self.goes_on(graph, k))
     }
 

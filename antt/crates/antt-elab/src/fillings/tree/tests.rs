@@ -528,7 +528,7 @@ fn tree_size(ts: &Terms, root: TmId, known: &mut Map<TmId, u64>) -> u64 {
     while let Some(&t) = todo.last() {
         let kids = ts.children(t);
         let before = todo.len();
-        todo.extend(kids.iter().filter(|k| !known.contains_key(k)));
+        todo.extend(kids.iter().filter(|k| !known.contains_key(*k)));
         if todo.len() == before {
             let size = kids.iter().fold(1u64, |n, k| n.saturating_add(known[k]));
             known.insert(t, size);

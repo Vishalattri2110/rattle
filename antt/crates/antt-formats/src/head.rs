@@ -718,7 +718,7 @@ impl Stated {
             let name = |row: &Value| row["name"].as_str().map(str::to_string);
             let owner = ["con", "field"]
                 .iter()
-                .find_map(|k| row["kind"].get(k)?.as_u64());
+                .find_map(|k| row["kind"].get(*k)?.as_u64());
             let declared = match owner {
                 Some(at) => rows.get(at as usize).and_then(name),
                 None => name(row),

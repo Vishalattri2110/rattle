@@ -8,6 +8,12 @@ pub trait Kernel: Send + Sync {
     fn connect(&self) -> Box<dyn Door>;
 }
 
+impl Kernel for Box<dyn Kernel> {
+    fn connect(&self) -> Box<dyn Door> {
+        (**self).connect()
+    }
+}
+
 pub trait Door: Send {
     /// `false`: the bytes are no frame.
     fn exchange(&mut self, frame: &[u8], floor: usize, answer: &mut Vec<u8>) -> bool;

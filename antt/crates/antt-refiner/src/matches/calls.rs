@@ -189,10 +189,14 @@ impl<'h> El<'_, 'h> {
             syntax::Pat::Var(x) => names.push(x),
             syntax::Pat::Blank => {}
             syntax::Pat::Hyp(x, h) => names.extend([x, h]),
-            syntax::Pat::Tuple(parts) => self.tree[parts]
+            syntax::Pat::Tuple(parts) => self
+                .tree
+                .list(parts)
                 .iter()
                 .for_each(|&p| self.bound_by(p, names)),
-            syntax::Pat::Record { parts, .. } => self.tree[parts]
+            syntax::Pat::Record { parts, .. } => self
+                .tree
+                .list(parts)
                 .iter()
                 .for_each(|p| self.bound_by(p.1, names)),
             syntax::Pat::Con(_, args) => self.bound_by_all(args, names),
@@ -201,7 +205,7 @@ impl<'h> El<'_, 'h> {
 
     fn bound_by_all(&self, args: List<ArgPat>, names: &mut Vec<Var>) {
         self.m.meter.probe();
-        self.tree[args].iter().for_each(|&arg| match arg {
+        self.tree.list(args).iter().for_each(|&arg| match arg {
             ArgPat::Explicit(p) | ArgPat::Named(_, p) => self.bound_by(p, names),
             ArgPat::PassedOver { var, .. } => names.push(var),
         })
@@ -306,7 +310,7 @@ impl<'h> El<'_, 'h> {
         let mut local = Vec::new();
         for (x, cases) in splits {
             if matches!(tree[x], Written::Var(x) if names.contains(&x) || local.contains(&x)) {
-                tree[cases]
+                tree.list(cases)
                     .iter()
                     .for_each(|c| self.bound_by(c.pat, &mut local));
             }
@@ -340,11 +344,11 @@ impl<'h> El<'_, 'h> {
         let tree = self.tree;
         let written = match tree[e] {
             Written::App(_, args) => {
-                let all = tree[args].iter().map(|it| Some(it.kind));
+                let all = tree.list(args).iter().map(|it| Some(it.kind));
                 Vec::from_iter(all.filter(|it| !matches!(it, Some(ArgKind::Levels(_)))))
             }
             Written::Section(_, places) => {
-                Vec::from_iter(tree[places].iter().map(|it| it.map(ArgKind::Explicit)))
+                Vec::from_iter(tree.list(places).iter().map(|it| it.map(ArgKind::Explicit)))
             }
             _ => Vec::new(),
         };
@@ -378,7 +382,7 @@ impl<'h> El<'_, 'h> {
         self.m.meter.probe();
         let tree = self.tree;
         let (head, args) = match tree[e] {
-            Written::App(head, args) => (head, &tree[args]),
+            Written::App(head, args) => (head, tree.list(args)),
             _ => (e, &[][..]),
         };
         Ok(match tree[head] {
@@ -388,7 +392,7 @@ impl<'h> El<'_, 'h> {
             }
             Written::Var(x) if names[1].contains(&x) => CallArg::Local,
             Written::Con(items) => {
-                let (items, cons) = self.candidates(&tree[items]);
+                let (items, cons) = self.candidates(tree.list(items));
                 let (mut explicit, mut named) = (Vec::new(), Vec::new());
                 for arg in args {
                     match arg.kind {
@@ -437,16 +441,19 @@ impl<'h> El<'_, 'h> {
                 }
             }
             Written::Tuple(parts) if args.is_empty() => {
-                let parts = tree[parts].iter().map(|&a| self.call_arg(a, names));
+                let parts = tree.list(parts).iter().map(|&a| self.call_arg(a, names));
                 CallArg::Tuple(parts.collect::<Result<_, _>>()?, Labels::places())
             }
             Written::RecordLit(fields) if args.is_empty() => {
-                let labels = tree[fields].iter().map(|(f, _)| {
+                let labels = tree.list(fields).iter().map(|(f, _)| {
                     let name = self.name(f.name);
                     (label(self, name), f.at)
                 });
                 let labels = labels.collect();
-                let parts = tree[fields].iter().map(|&(_, a)| self.call_arg(a, names));
+                let parts = tree
+                    .list(fields)
+                    .iter()
+                    .map(|&(_, a)| self.call_arg(a, names));
                 CallArg::Tuple(parts.collect::<Result<_, _>>()?, labels)
             }
             _ => CallArg::Other,
@@ -466,7 +473,7 @@ impl<'h> El<'_, 'h> {
     fn has_faces_to_meet(&mut self) -> bool {
         let tree = self.tree;
         (0..tree.pats()).any(|p| match tree[PatId::new(p)] {
-            Pat::Con(PatHead::Con(all), _) => (self.candidates(&tree[all]).1.into_iter())
+            Pat::Con(PatHead::Con(all), _) => (self.candidates(tree.list(all)).1.into_iter())
                 .any(|c| self.m.con_of(c).1.cons.iter().any(|it| it.dims > 0)),
             it => matches!(it, Pat::Con(PatHead::Def(_), _)),
         })
@@ -526,9 +533,9 @@ impl<'h> El<'_, 'h> {
         let Written::App(head, args) = tree[e] else {
             return Ok(());
         };
-        let shared: u32 = tree[tree.blocks].iter().map(|b| b.levels).sum();
+        let shared: u32 = tree.list(tree.blocks).iter().map(|b| b.levels).sum();
         let own = shared..tree[f].levels.len() as u32;
-        if let Some(arg) = tree[args].first()
+        if let Some(arg) = tree.list(args).first()
             && let ArgKind::Levels(ls) = arg.kind
         {
             if self.ambient(cx).in_where {
@@ -539,7 +546,7 @@ impl<'h> El<'_, 'h> {
                 syntax::Level::Param(p) => Some(p),
                 _ => None,
             };
-            if !tree[ls].iter().map(param).eq(own.clone().map(Some)) {
+            if !tree.list(ls).iter().map(param).eq(own.clone().map(Some)) {
                 let function = Thing::Decl(f);
                 return Err(NotStructural::RecursiveCallAtOtherLevels { function }.at(arg.upto));
             }
@@ -594,7 +601,7 @@ impl<'h> El<'_, 'h> {
             let DeclKind::Function { clauses, .. } = tree[member.decl].kind else {
                 unreachable!("a function")
             };
-            for &written in &tree[clauses] {
+            for &written in tree.list(clauses) {
                 calls.push(self.calls_in(&these, written, (&mut next, unread)));
             }
         }
@@ -1019,7 +1026,7 @@ impl<'h> El<'_, 'h> {
     /// The functions that are being compiled around this place, each with the level of its variable.
     pub fn functions_around(&self, cx: Cx) -> Rc<[(DeclId, u32)]> {
         self.serving(cx)
-            .map_or(Rc::new([]), |it| it.block.levels.clone())
+            .map_or(Default::default(), |it| it.block.levels.clone())
     }
 
     pub fn has_calls(&self, cx: Cx) -> bool {
@@ -1318,7 +1325,7 @@ impl<'h> El<'_, 'h> {
         let named = |it: &syntax::Arg| matches!(it.kind, ArgKind::Named(..));
         tree.walk(arg, |t| {
             let (head, args) = match tree[t] {
-                Written::App(head, args) => (head, &tree[args]),
+                Written::App(head, args) => (head, tree.list(args)),
                 _ => (t, &[][..]),
             };
             match tree[head] {

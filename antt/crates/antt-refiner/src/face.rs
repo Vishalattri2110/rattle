@@ -747,7 +747,7 @@ impl El<'_, '_> {
     ) -> Res<(Vec<[Tm; 2]>, Vec<Val>)> {
         goal.want = faces.len() > 1;
         let (mut pieces, mut rows) = (Vec::new(), Vec::new());
-        for &face in &self.tree[faces] {
+        for &face in self.tree.list(faces) {
             let (phi, at) = (formula(self, face)?, self.tree.at(face.body));
             let here = self.m.cof_and(psi, phi.val);
             let u = Out::term(self.check_under(cx, here, face.body, Dead::Term, ty, goal)?);
@@ -1104,7 +1104,7 @@ impl El<'_, '_> {
             )?;
         }
         let own = self.m.terms.dimensions(self.m.text_in(ty));
-        let lam = |t, (k, &name)| {
+        let lam = |t, (k, &name): (usize, &Called)| {
             let name = match name {
                 Called::Hint(Name(0)) => own.get(k).copied().unwrap_or(Name(0)),
                 _ => self.binder_name(name),

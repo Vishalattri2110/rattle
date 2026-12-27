@@ -53,7 +53,7 @@ impl Listed {
 }
 
 /// 1 if the kernel's trust report is clean, with the word of a `K` for the kernel's own, else 0.
-pub fn session_byte<K: 'static>(g: &Globals) -> u8 {
+pub fn session_byte<K: std::any::Any>(g: &Globals) -> u8 {
     u8::from(g.trust_report().is_clean_under::<K>())
 }
 

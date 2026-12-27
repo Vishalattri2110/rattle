@@ -79,7 +79,7 @@ mod unread {
 
     pub fn marked(tree: &Tree, header: u32) -> InScope {
         let of = |all: antt_tree::syntax::Instances| match header.checked_sub(1) {
-            Some(k) => tree[all.above_blocks][k as usize],
+            Some(k) => tree.list(all.above_blocks)[k as usize],
             None => all.here,
         };
         tree.instances.map(of).unwrap_or_default()
@@ -91,7 +91,7 @@ mod unread {
             Tm::Where(d) => Some((name, d)),
             _ => None,
         };
-        tree[marked(tree, header).names].iter().filter_map(own)
+        tree.list(marked(tree, header).names).iter().filter_map(own)
     }
 }
 
@@ -289,7 +289,7 @@ impl El<'_, '_> {
                 Ok(Some(self.keys_of_type(self.m.type_at(cx.k, level)))),
             ));
         }
-        for (&name, &class) in self.tree[marked.names].iter().zip(&self.glanced(cx).0) {
+        for (&name, &class) in self.tree.list(marked.names).iter().zip(&self.glanced(cx).0) {
             let keys = match self.tree[name] {
                 _ if let Some(class) = class => Err(class),
                 Text::Where(d) => match self.helper_in_sight(cx, d, at) {
@@ -486,7 +486,10 @@ impl El<'_, '_> {
     }
 
     fn glanced(&mut self, cx: Cx) -> Rc<(Vec<Option<Kernel>>, Vec<TmId>)> {
-        let (names, header) = (&self.tree[self.marked(cx).names], self.ambient(cx).header);
+        let (names, header) = (
+            self.tree.list(self.marked(cx).names),
+            self.ambient(cx).header,
+        );
         let found = self.looked.glanced.entry(header).or_insert_with(|| {
             let global = |name| match self.tree[name] {
                 Text::Global(g, _) => Some(g),
@@ -511,7 +514,7 @@ impl El<'_, '_> {
     /// Those that a look-up may have taken so far.
     pub fn instances_by_name(&mut self, cx: Cx) -> Vec<TmId> {
         match self.looked.read.contains(&self.ambient(cx).header) {
-            true => self.tree[self.marked(cx).names].to_vec(),
+            true => self.tree.list(self.marked(cx).names).to_vec(),
             false => Vec::new(),
         }
     }
@@ -773,7 +776,7 @@ impl El<'_, '_> {
             }
         }
         let (mut parents, shown) = (Vec::new(), self.quote(cx, goal));
-        for &name in &self.tree[names] {
+        for &name in self.tree.list(names) {
             let Text::Global(g, passes) = self.tree[name] else {
                 continue;
             };
@@ -893,7 +896,7 @@ impl El<'_, '_> {
                 Some(why) => why,
             },
             Answer::Apart(premise) => {
-                if let Some(&name) = self.tree[self.marked(cx).not_admitted].first() {
+                if let Some(&name) = self.tree.list(self.marked(cx).not_admitted).first() {
                     let item = self.thing_named(name);
                     return Err(DependsOnUnadmitted::NotAdmitted { item }.at(at));
                 }
@@ -975,7 +978,7 @@ impl El<'_, '_> {
 
     fn looked_up(&mut self, cx: Cx, ty: Val, at: Place) -> Res<Answer> {
         // (nobody knows what a set that was refused would bring)
-        for &name in &self.tree[self.marked(cx).not_admitted] {
+        for &name in self.tree.list(self.marked(cx).not_admitted) {
             if let Text::Global(g, _) = self.tree[name]
                 && matches!(self.looks.row(g).kind, antt_tree::rows::Kind::Set)
             {
@@ -1316,7 +1319,7 @@ impl El<'_, '_> {
             }
             Err(name) => {
                 // (the name stands in no text)
-                let prefix = self.head(cx, name, &mut { List::EMPTY }, true);
+                let prefix = self.head(cx, name, &mut { List::empty() }, true);
                 let prefix = prefix.map_err(|no| no.moved_to(at))?;
                 Ok(Prefix { at, ..prefix })
             }

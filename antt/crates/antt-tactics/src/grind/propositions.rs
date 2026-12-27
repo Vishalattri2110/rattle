@@ -105,7 +105,7 @@ impl Search<'_, '_, '_> {
             let here = s.tc.m.shift(f.term, cx.depth - call.cx.depth);
             (
                 Lemma::Term(here),
-                Rc::from(&f.in_brackets[..]),
+                Rc::<[bool]>::from(&f.in_brackets[..]),
                 at_0,
                 f.levels.len(),
             )
@@ -114,7 +114,7 @@ impl Search<'_, '_, '_> {
         let listed = entries.len();
         for (value, its) in at_hand {
             let term = (self.tc.reading(cx, value)).filter(|_| self.tc.reading(cx, its).is_some());
-            entries.extend(term.map(|t| (Lemma::Term(t), Rc::default(), its, 0)));
+            entries.extend(term.map(|t| (Lemma::Term(t), Default::default(), its, 0)));
         }
         let says_one = |s: &mut Self, it: &(Lemma, Rc<[bool]>, Val, usize)| {
             hlevel::says_a_level(s.tc, cx, it.2)

@@ -1849,7 +1849,7 @@ impl<'a> Elab<'a> {
             level_bounds: (ast.levels_at_least(level_names.len())).unwrap_or_default(),
             level_names,
             modules: ModulePrefix::default(),
-            opened: std::sync::Arc::new([]),
+            opened: Default::default(),
             signature_pis: Set::default(),
             spans: Spans::default(),
             goals: Vec::new(),
@@ -1920,9 +1920,9 @@ impl<'a> Elab<'a> {
             opened_in_clauses: Vec::new(),
             helpers_bodies: Default::default(),
             unfolds: None,
-            where_names: std::sync::Arc::new([]),
+            where_names: Default::default(),
             where_arenas: Vec::new(),
-            declared: std::sync::Arc::new([]),
+            declared: Default::default(),
             a_hole_in_the_group: false,
         }
     }

@@ -4,7 +4,8 @@
 """Keep the project YAML templates, their samples and antt's copy of them in step.
 
 1. Keep antt/crates/antt-cli/templates/project-yaml the same as
-   docs/templates/project-yaml/*.yaml (with --check, fail if it differs).
+   docs/templates/project-yaml/*.yaml, and the table in its src/project_yaml/files.rs,
+   which embeds them (with --check, fail if one differs).
 2. Check that docs/templates/project-yaml/samples follows every template, with
    the same check_project_yaml.py a project runs on its own root.
 """
@@ -17,11 +18,27 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "docs/templates/project-yaml"
 SAMPLES = TEMPLATES / "samples"
 CRATE = ROOT / "antt/crates/antt-cli/templates/project-yaml"
+TABLE = ROOT / "antt/crates/antt-cli/src/project_yaml/files.rs"
 
 
 def texts(folder):
     """Each *.yaml in folder, its name to its bytes."""
     return {p.name: p.read_bytes() for p in folder.glob("*.yaml")}
+
+
+def table(templates=TEMPLATES):
+    """The text of files.rs: each template's name, and its text from antt's copy."""
+    rows = "".join(f'    ("{name}", include_str!("../../templates/project-yaml/{name}")),\n' for name in sorted(texts(templates)))
+    return f"""// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Written by `.github/scripts/project_yaml.py`: a row for each file of `templates/project-yaml`.
+
+/// Each file's name and its text.
+#[rustfmt::skip]
+pub const FILES: &[(&str, &str)] = &[
+{rows}];
+"""
 
 
 def synced(templates=TEMPLATES, crate=CRATE):
@@ -64,7 +81,10 @@ def main(argv=None):
     args = ap.parse_args(argv)
     if not args.check:
         write()
+        TABLE.write_text(table())
     errors = [f"antt's copy: {e}" for e in synced()]
+    if TABLE.read_text() != table():
+        errors.append(f"{TABLE.relative_to(ROOT)} lacks a template, or has one too many: run .github/scripts/project_yaml.py")
     errors += [f"samples: {e}" for e in checker().problems(TEMPLATES, SAMPLES)]
     for e in errors:
         print(e, file=sys.stderr)

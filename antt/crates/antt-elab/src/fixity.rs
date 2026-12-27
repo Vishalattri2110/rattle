@@ -319,7 +319,7 @@ pub(crate) fn closing_among<O: Operators>(ops: &O, uses: &[(OpId, Vec<Span>)]) -
             ([PatElem::Part(_), .., PatElem::Part(_)], [_, .., last]) => Some(last.start),
             _ => None,
         });
-    let mut closing = Box::from_iter(closing);
+    let mut closing: Box<[_]> = closing.collect();
     closing.sort_unstable();
     closing
 }

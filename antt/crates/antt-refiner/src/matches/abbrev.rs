@@ -342,8 +342,8 @@ impl El<'_, '_> {
         let (arguments, tree) = (it.takes as u32, self.tree);
         let hypothesis = |(k, arg): (usize, &ArgPat)| matches!(*arg, ArgPat::Explicit(p) if matches!(tree[p], syntax::Pat::Hyp(..)) && it.shape.has_in_a_tuple(k));
         match args.len() == it.takes
-            && tree[args].iter().all(explicit)
-            && !tree[args].iter().enumerate().any(hypothesis)
+            && tree.list(args).iter().all(explicit)
+            && !tree.list(args).iter().enumerate().any(hypothesis)
         {
             true => Ok(it),
             false => Err(no(item, NoPattern::Takes { arguments }, at)),

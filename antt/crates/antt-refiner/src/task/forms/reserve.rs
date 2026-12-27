@@ -20,7 +20,7 @@ impl El<'_, '_> {
         call: CallId,
         goal: Goal,
     ) -> Res<Out> {
-        let &[first, reserve] = &self.tree[self.tree[call].args] else {
+        let &[first, reserve] = self.tree.list(self.tree[call].args) else {
             let what = "a tactic with a term in reserve takes two terms";
             return Err(Finding::internal(self.tree.at(e), what));
         };
@@ -119,7 +119,10 @@ impl El<'_, '_> {
         let tree = self.tree;
         let left = Vec::from_iter(self.read.in_reserve().filter(|&t| self.has_a_hole(t)));
         let holds = |t: TmId| match tree[t] {
-            Text::Call(call) => tree[tree[call].args].iter().any(|it| left.contains(it)),
+            Text::Call(call) => tree
+                .list(tree[call].args)
+                .iter()
+                .any(|it| left.contains(it)),
             _ => false,
         };
         for call in (0..tree.tms()).map(TmId::new).filter(|&t| holds(t)) {

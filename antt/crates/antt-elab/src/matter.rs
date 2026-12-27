@@ -134,6 +134,7 @@ macro_rules! shaped {
         }
 
         // (a finding is built by value in the frame of the function that finds it, at the size of the LARGEST variant of its home)
+        #[cfg(test)]
         const _: () = assert!(std::mem::size_of::<$name>() <= $crate::matter::LARGEST_FINDING);
     };
     // (the kernel's kind of a variant of the arm below: the one that it names, or for `ItsOwn` the one that it holds)
@@ -189,6 +190,7 @@ macro_rules! shaped {
         }
 
         // (a finding is built by value in the frame of the function that finds it, at the size of the LARGEST variant of its home)
+        #[cfg(test)]
         const _: () = assert!(std::mem::size_of::<$name>() <= $crate::matter::LARGEST_FINDING);
     };
     // what a tactic's code finds: each variant names, after its code, the kind of the error that is made of it and what sort of failure it is
@@ -262,6 +264,7 @@ macro_rules! shaped {
         // (No `From<$name> for Matter`: [`$crate::tactic::At::found`] and its second form, `At::told_anew`, alone make an error of it.)
 
         // (a finding is built by value in the frame of the function that finds it, at the size of the LARGEST variant)
+        #[cfg(test)]
         const _: () = assert!(::std::mem::size_of::<$name>() <= $crate::matter::LARGEST_FINDING);
     };
     // a home in which nothing is converted yet: it stands, so that `Matter` has an arm for every kind from the first day
@@ -424,7 +427,7 @@ pub trait Makes {
 }
 
 impl dyn Makes + '_ {
-    pub fn other<T: 'static>(&mut self, part: &Part) -> Option<T> {
+    pub fn other<T: std::any::Any>(&mut self, part: &Part) -> Option<T> {
         let it = self.made(part, std::any::TypeId::of::<T>())?;
         it.downcast().ok().map(|it| *it)
     }
@@ -2839,22 +2842,31 @@ impl Wording {
 
     /// [`Self::braced_given`] of the author's own text: `{name = …}`, with the brace kept from the name as in [`Self::braced_quoted`].
     pub fn braced_quoted_given(&mut self, text: &Quoted, instance: bool) -> &mut Wording {
-        let given = format_args!("{} = …", text.text().unwrap_or("…"));
-        self.text.push_str(&crate::names::brackets(instance, given));
+        let name = text.text().unwrap_or("…");
+        self.text.push_str(&crate::names::brackets(
+            instance,
+            format_args!("{name} = …"),
+        ));
         self
     }
 
     /// `{name = …}`, as an implicit argument is given by its name.
     pub fn braced_given(&mut self, item: &NamedItem) -> &mut Wording {
-        let given = format_args!("{} = …", item.spelled());
-        (self.text).push_str(&crate::names::brackets(item.instance, given));
+        let name = item.spelled();
+        (self.text).push_str(&crate::names::brackets(
+            item.instance,
+            format_args!("{name} = …"),
+        ));
         self
     }
 
     /// `{name = _}`
     pub fn braced_blank(&mut self, item: &NamedItem) -> &mut Wording {
-        let given = format_args!("{} = _", item.spelled());
-        (self.text).push_str(&crate::names::brackets(item.instance, given));
+        let name = item.spelled();
+        (self.text).push_str(&crate::names::brackets(
+            item.instance,
+            format_args!("{name} = _"),
+        ));
         self
     }
 

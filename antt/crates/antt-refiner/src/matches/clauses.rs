@@ -247,7 +247,7 @@ impl El<'_, '_> {
             let all = Vec::from_iter(self.matches.clauses.noted.extract_if(.., mine));
             let direct = all.is_empty() && self.is_direct(d);
             if let (DeclKind::Function { clauses, .. }, false) = (self.tree[d].kind, direct) {
-                self.each_is_there(self.tree[clauses].iter().map(|c| c.body), &all)?;
+                self.each_is_there(self.tree.list(clauses).iter().map(|c| c.body), &all)?;
             }
             if let Some(first) = all.first() {
                 let cx = self.with_values(outer, self.m.outer(first.cx.k, first.base));
@@ -332,7 +332,7 @@ impl El<'_, '_> {
         else {
             unreachable!("an elim")
         };
-        self.each_is_there(self.tree[cases].iter().map(|c| c.body), all)
+        self.each_is_there(self.tree.list(cases).iter().map(|c| c.body), all)
     }
 
     /// The body, and whether it has a `where` block.
@@ -341,13 +341,13 @@ impl El<'_, '_> {
         match whose {
             Whose::Function(d, k) => match tree[d].kind {
                 DeclKind::Function { clauses, .. } => {
-                    let it = tree[clauses][k as usize];
+                    let it = tree.list(clauses)[k as usize];
                     (it.body, !it.wheres.is_empty())
                 }
                 _ => unreachable!("a function"),
             },
             Whose::Form(form, k, _) => match tree[self.text_of_a_form(form)] {
-                Written::Elim { cases, .. } => (tree[cases][k as usize].body, false),
+                Written::Elim { cases, .. } => (tree.list(cases)[k as usize].body, false),
                 _ => unreachable!("an elim"),
             },
         }
@@ -357,7 +357,8 @@ impl El<'_, '_> {
     fn bare_elim(&self, mut body: TmId) -> Option<TmId> {
         let tree = self.tree;
         while let Written::Lam(xs, inner) = tree[body]
-            && tree[xs]
+            && tree
+                .list(xs)
                 .iter()
                 .all(|x| matches!(x, LamBinder::Implicit(..)))
         {
@@ -446,14 +447,15 @@ impl El<'_, '_> {
         let tree = self.tree;
         let all = self.matches.clauses.whole_bodies.get_or_insert_with(|| {
             let clauses = (0..tree.decls()).flat_map(|d| match tree[DeclId::new(d)].kind {
-                DeclKind::Function { clauses, .. } => &tree[clauses],
+                DeclKind::Function { clauses, .. } => tree.list(clauses),
                 _ => &[],
             });
             let (mut work, mut all) = (Vec::from_iter(clauses.map(|c| c.body)), Set::default());
             while let Some(t) = work.pop() {
                 match tree[t] {
                     Written::Lam(xs, body)
-                        if tree[xs]
+                        if tree
+                            .list(xs)
                             .iter()
                             .all(|x| matches!(x, LamBinder::Implicit(..))) =>
                     {
@@ -463,7 +465,7 @@ impl El<'_, '_> {
                         subject: None,
                         cases,
                         ..
-                    } if all.insert(t) => work.extend(tree[cases].iter().map(|c| c.body)),
+                    } if all.insert(t) => work.extend(tree.list(cases).iter().map(|c| c.body)),
                     _ => {}
                 }
             }
@@ -972,7 +974,7 @@ impl El<'_, '_> {
                 let row = |c: &syntax::Clause| {
                     Left::of_a_clause(self, d, c.pats.unwrap_or_default(), columns)
                 };
-                tree[clauses].iter().map(row).collect()
+                tree.list(clauses).iter().map(row).collect()
             }
             Whose::Form(form, ..) => {
                 let Written::Elim { cases, .. } = tree[self.matches.clauses.forms[form as usize].e]
@@ -982,7 +984,7 @@ impl El<'_, '_> {
                 let row = |c: &syntax::Case| {
                     [vec![Wanted::Nothing; opens], vec![Wanted::Pat(c.pat)]].concat()
                 };
-                tree[cases].iter().map(row).collect()
+                tree.list(cases).iter().map(row).collect()
             }
         }
     }

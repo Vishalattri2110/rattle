@@ -1583,6 +1583,7 @@ impl Loader {
         let entered = (|| {
             for (k, items) in shares {
                 if let Some(part) = self.parts.get_mut(&k) {
+                    let part = &mut **part;
                     table.items_are(Some(k));
                     let (shelf, numbers) = (&*part.shelf, (part.it.rank, after));
                     let file = ((&shelf.part.0).into(), &shelf.part.1);
@@ -1938,18 +1939,20 @@ impl Loader {
         // (The types of one module enter in their order.)
         let mut declared = crate::hash::TextMap::default();
         shares.iter().any(|&(k, ref items)| {
-            let mut is_taken = |name| {
+            // (`None`: no other may have it. Else whether another is known to)
+            let meets = |name: &str| {
                 let those = begin(name);
-                those.contains(&k)
-                    && (those.iter().any(|j| has(*j, name).is_some())
-                        || *declared.entry(name).or_insert(k) != k)
+                (those.contains(&k)).then(|| those.iter().any(|j| has(*j, name).is_some()))
             };
             let Some(part) = self.parts.get(&k) else {
                 let entry = |it: &u32| by_need.listed(k).entry(*it);
                 let is_data = |it| entry(it).is_ok_and(|it| it.kind == Kind::Data);
                 let names = self.files[k].iter().filter(|_| items.iter().any(is_data));
                 let names = names.flat_map(|it| it.body.own_names());
-                return names.filter(|it| has(k, it).is_none()).any(is_taken);
+                let mut others = names.filter(|it| has(k, it).is_none());
+                return others.any(|it| {
+                    meets(it).is_some_and(|met| met || *declared.entry(it).or_insert(k) != k)
+                });
             };
             let index = part.shelf.index();
             let mut types = (items.iter()).filter(|c| index.holds(**c as usize) == Holds::Types);
@@ -1960,7 +1963,9 @@ impl Loader {
                         return true;
                     };
                     let others = names.into_iter();
-                    (others.filter(|it| has(k, it) != Some(c))).any(&mut is_taken)
+                    (others.filter(|it| has(k, it) != Some(c))).any(|it| {
+                        meets(it).is_some_and(|met| met || *declared.entry(it).or_insert(k) != k)
+                    })
                 })
         })
     }
@@ -1973,7 +1978,7 @@ impl Loader {
         use crate::artifact::Refused;
         let nodes_before = globals.terms().nodes_written();
         for (d, (k, item)) in std::mem::take(&mut self.due) {
-            let file = self.files[k].as_mut().expect("opened with its directory");
+            let file = &mut **self.files[k].as_mut().expect("opened with its directory");
             let body = (&mut file.body, item as usize);
             crate::artifact::give_on_trust(globals, d, body, &file.name)
                 .map_err(|why| (k, Refused::PartWay(why)))?;

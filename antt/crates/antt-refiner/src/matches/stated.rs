@@ -126,7 +126,7 @@ impl Wanted {
                         Some(Form::Record(parts.collect()))
                     }
                     (Node::Arg(k, false), _)
-                        if let Some(&ArgPat::Explicit(p)) = tree[args].get(k) =>
+                        if let Some(&ArgPat::Explicit(p)) = tree.list(args).get(k) =>
                     {
                         Wanted::Pat(p).form(el)
                     }
@@ -139,13 +139,13 @@ impl Wanted {
             Pat::Var(x) => Form::Whole(Some(x), None),
             Pat::Hyp(x, h) => Form::Whole(Some(x), Some(h)),
             Pat::Tuple(parts) => Form::Record(
-                tree[parts]
+                tree.list(parts)
                     .iter()
                     .map(|&p| (None, Wanted::Pat(p)))
                     .collect(),
             ),
             Pat::Record { parts, .. } => Form::Record(
-                tree[parts]
+                tree.list(parts)
                     .iter()
                     .map(|it| (Some(el.name(it.0.name)), Wanted::Pat(it.1)))
                     .collect(),
@@ -155,7 +155,7 @@ impl Wanted {
                     Kernel::Con(c) => Some(el.m.con_id(c.data, c.con)),
                     _ => None,
                 };
-                Form::Con(tree[items].iter().filter_map(each).collect())
+                Form::Con(tree.list(items).iter().filter_map(each).collect())
             }
             Pat::Con(PatHead::Def(_), _) => return Wanted::Spelled(p, 0).form(el),
             Pat::Con(PatHead::Own(..), _) => return None,
@@ -179,7 +179,7 @@ impl Wanted {
         if let Some((whole, args)) = Wanted::spelled(el, p) {
             let (node, parts) = parts_of(&whole, at);
             if let Node::Arg(k, _) = node
-                && let Some(&ArgPat::Explicit(p)) = tree[args].get(k)
+                && let Some(&ArgPat::Explicit(p)) = tree.list(args).get(k)
             {
                 return Wanted::Pat(p).fields(el, c);
             }
@@ -515,7 +515,7 @@ impl<'c> Left<'c> {
         if let Wanted::Spelled(p, at) = wanted
             && let Some((whole, args)) = Wanted::spelled(el, p)
             && let (Node::Arg(k, false), _) = parts_of(&whole, at)
-            && let ArgPat::Explicit(arg) = el.tree[args][k]
+            && let ArgPat::Explicit(arg) = el.tree.list(args)[k]
         {
             met.push((p, Some(k)));
             own = Wanted::Pat(arg);
@@ -613,7 +613,7 @@ impl<'c> Left<'c> {
         args: List<ArgPat>,
         con: Option<ConId>,
     ) -> Vec<Wanted> {
-        let (tree, mut rest, mut all) = (el.tree, &el.tree[args], Vec::new());
+        let (tree, mut rest, mut all) = (el.tree, el.tree.list(args), Vec::new());
         let explicit = |it: &ArgPat| matches!(it, ArgPat::Explicit(_));
         while all.len() < names.len() || rest.iter().any(explicit) {
             let (k, run) = (
@@ -638,7 +638,7 @@ impl<'c> Left<'c> {
                 }
                 _ => None,
             });
-            let passed = tree[args].iter().find_map(|&it| match it {
+            let passed = tree.list(args).iter().find_map(|&it| match it {
                 ArgPat::PassedOver {
                     con: of,
                     field,

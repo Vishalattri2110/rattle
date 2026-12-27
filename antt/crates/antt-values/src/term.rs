@@ -447,7 +447,7 @@ impl Terms {
         let mut met = crate::Set::default();
         while let Some(&t) = todo.last() {
             let (before, all) = (todo.len(), self.children(t));
-            todo.extend(all.iter().filter(|it| !known.contains_key(it)));
+            todo.extend(all.iter().filter(|it| !known.contains_key(*it)));
             if met.insert(t) && met.len() as u64 > most {
                 return (most, None);
             }

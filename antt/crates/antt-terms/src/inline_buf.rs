@@ -40,7 +40,7 @@ impl<T: Clone, const N: usize> InlineBuf<T, N> {
     /// The one-element sequence `[x]` (`x` also fills the unused slots).
     #[inline]
     pub(crate) fn with_first(x: T) -> Self {
-        const { assert!(N > 0) };
+        assert!(N > 0);
         InlineBuf::Inline {
             len: 1,
             buf: std::array::from_fn(|_| x.clone()),

@@ -376,7 +376,7 @@ impl Search<'_, '_, '_> {
         let mut all = self.all_within(&tops);
         let first = Set::from_iter(all.iter().copied());
         all.retain(|&n| self.is_seen(n));
-        all.extend(self.equal.seen.iter().filter(|n| !first.contains(n)));
+        all.extend(self.equal.seen.iter().filter(|n| !first.contains(*n)));
         all
     }
 

@@ -29,11 +29,11 @@ fn places(
                 return None;
             };
             while let syntax::Tm::Pi(binders, rest) = tree[ty] {
-                for it in &tree[binders] {
+                for it in tree.list(binders) {
                     let implicit = matches!(it.kind, BinderKind::Implicit | BinderKind::Instance);
                     let name =
                         |&x: &syntax::Var| implicit.then(|| tree.name(tree[x].name).to_string());
-                    own.extend(tree[it.vars].iter().map(name));
+                    own.extend(tree.list(it.vars).iter().map(name));
                     own.extend(it.vars.is_empty().then_some(None));
                 }
                 ty = rest;
@@ -87,13 +87,13 @@ pub fn shows_what_was_compared(tc: &mut Tc, entry: &Opened, off: usize, right: b
         return false;
     }
     let is_explicit = |it: &&syntax::Arg| matches!(it.kind, ArgKind::Explicit(_));
-    let explicit = tree[written].iter().filter(is_explicit).count();
+    let explicit = tree.list(written).iter().filter(is_explicit).count();
     let (places, passed) = places(tc, (text, head), [explicit, own]).unwrap_or_default();
     let name = |j: usize| places.get(j).and_then(Option::as_deref);
     let open_places = Vec::from_iter((0..own).filter(|&j| name(j).is_none()));
     let mut paired = open_places[open_places.len().saturating_sub(explicit)..].iter();
     let (mut omitted, mut from) = (Vec::from_iter((0..own).map(|j| name(j).is_some())), passed);
-    for it in &tree[written] {
+    for it in tree.list(written) {
         let (place, t) = match it.kind {
             ArgKind::Explicit(t) => (paired.next().inspect(|&&j| from = j + 1).copied(), t),
             ArgKind::Named(label, t) => {

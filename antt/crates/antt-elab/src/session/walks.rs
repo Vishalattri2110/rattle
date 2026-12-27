@@ -253,6 +253,13 @@ pub(super) fn drawn_for_all_tests() -> Option<Arc<dyn Places>> {
 pub(crate) struct Drawn(pub usize, pub u64);
 
 #[cfg(test)]
+impl std::fmt::Debug for Drawn {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} place(s)", self.jobs())
+    }
+}
+
+#[cfg(test)]
 impl Places for Drawn {
     fn jobs(&self) -> usize {
         self.0

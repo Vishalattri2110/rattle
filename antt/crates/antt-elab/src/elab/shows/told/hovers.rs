@@ -25,7 +25,7 @@ fn shown_by_their_types(tree: &Tree) -> Set<Var> {
     };
     for e in (0..tree.tms()).map(TmId::new) {
         match tree[e] {
-            s::Tm::Lam(binders, _) => (tree[binders].iter()).for_each(|b| match *b {
+            s::Tm::Lam(binders, _) => (tree.list(binders).iter()).for_each(|b| match *b {
                 s::LamBinder::Var(x) | s::LamBinder::Implicit(_, x) => _ = all.insert(x),
                 s::LamBinder::Typed(..) => {}
                 s::LamBinder::Pattern(p, _) => pats.push(p),
@@ -33,14 +33,14 @@ fn shown_by_their_types(tree: &Tree) -> Set<Var> {
             s::Tm::Let { pat, ty, .. } if ty.is_none() || !matches!(tree[pat], s::Pat::Var(_)) => {
                 pats.push(pat)
             }
-            s::Tm::Elim { cases, .. } => pats.extend(tree[cases].iter().map(|it| it.pat)),
+            s::Tm::Elim { cases, .. } => pats.extend(tree.list(cases).iter().map(|it| it.pat)),
             _ => {}
         }
     }
     for d in (0..tree.decls()).map(DeclId::new) {
         if let DeclKind::Function { clauses, .. } = tree[d].kind {
-            let lists = tree[clauses].iter().filter_map(|it| it.pats);
-            pats.extend(lists.flat_map(|it| &tree[it]).filter_map(arg));
+            let lists = tree.list(clauses).iter().filter_map(|it| it.pats);
+            pats.extend(lists.flat_map(|it| tree.list(it)).filter_map(arg));
         }
     }
     while let Some(p) = pats.pop() {
@@ -48,9 +48,9 @@ fn shown_by_their_types(tree: &Tree) -> Set<Var> {
             s::Pat::Var(x) => _ = all.insert(x),
             s::Pat::Blank => {}
             s::Pat::Hyp(x, h) => all.extend([x, h]),
-            s::Pat::Tuple(parts) => pats.extend(&tree[parts]),
-            s::Pat::Record { parts, .. } => pats.extend(tree[parts].iter().map(|it| it.1)),
-            s::Pat::Con(_, args) => pats.extend(tree[args].iter().filter_map(arg)),
+            s::Pat::Tuple(parts) => pats.extend(tree.list(parts)),
+            s::Pat::Record { parts, .. } => pats.extend(tree.list(parts).iter().map(|it| it.1)),
+            s::Pat::Con(_, args) => pats.extend(tree.list(args).iter().filter_map(arg)),
         }
     }
     all
@@ -121,7 +121,7 @@ impl Teller<'_, '_, '_, '_> {
         let (tree, typed) = (self.tree, shown_by_their_types(self.tree));
         let state = self.el.signature_state;
         let fields = (0..tree.decls()).flat_map(|d| match tree[DeclId::new(d)].kind {
-            DeclKind::Record { fields, .. } => &tree[fields],
+            DeclKind::Record { fields, .. } => tree.list(fields),
             _ => &[],
         });
         let its_label =
@@ -151,7 +151,7 @@ impl Teller<'_, '_, '_, '_> {
         };
         // (`(← m)` becomes a `>>=` call and a λ at its own place: their types are left out, so that the place shows what `m` gave)
         let an_action = |e| match tree[TmId::new(e)] {
-            s::Tm::Lam(binders, _) if let [s::LamBinder::Var(x)] = tree[binders] => {
+            s::Tm::Lam(binders, _) if let [s::LamBinder::Var(x)] = *tree.list(binders) => {
                 (self.el.toks.generated(self.tok(x)))
                     .is_some_and(|it| crate::scope::nested_action_of(&it.1.by).is_some())
             }

@@ -802,7 +802,7 @@ pub(super) fn own_library<'r>(resolve: &'r Resolve<'_>) -> Option<&'r str> {
 }
 
 /// How many threads may work at once, and whether one is free ([`CheckOptions::places`]). [`Threads`] are those of the `antt` binary.
-pub trait Places: Send + Sync {
+pub trait Places: std::fmt::Debug + Send + Sync {
     /// How many there are.
     fn jobs(&self) -> usize;
 
@@ -846,12 +846,6 @@ pub trait Places: Send + Sync {
     /// How long a module's walk runs before it asks for help.
     fn alone_for(&self) -> std::time::Duration {
         std::time::Duration::from_millis(30)
-    }
-}
-
-impl std::fmt::Debug for dyn Places {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} place(s)", self.jobs())
     }
 }
 
@@ -927,6 +921,12 @@ impl Threads {
                 self.left() >> 20
             ));
         }
+    }
+}
+
+impl std::fmt::Debug for Threads {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} place(s)", self.jobs())
     }
 }
 

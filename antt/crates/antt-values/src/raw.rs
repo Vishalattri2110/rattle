@@ -624,10 +624,10 @@ impl Drop for Cells {
 /// A zeroed table whose pages are committed as they are touched.
 pub struct Table<T>(*mut T, usize);
 
-// SAFETY: it holds atomics.
-unsafe impl<T: Atomic> Sync for Table<T> {}
+// SAFETY: it holds atomics, since only a `T: Atomic` has a table made.
+unsafe impl<T: Send + Sync> Sync for Table<T> {}
 // SAFETY: it owns its mapping.
-unsafe impl<T: Atomic> Send for Table<T> {}
+unsafe impl<T: Send + Sync> Send for Table<T> {}
 
 /// # Safety
 /// All zeros is a value of the type, which threads may share.
@@ -707,7 +707,7 @@ impl Tied {
 
 /// A borrow that is handed to a value which lives longer, for the time of one call.
 #[derive(Default)]
-pub struct Lent(Option<*const (dyn crate::need::Source + 'static)>);
+pub struct Lent(Option<&'static (dyn crate::need::Source + 'static)>);
 
 impl Lent {
     /// `slot` finds the place in `on`, which holds the borrow while `work` runs and no longer.
@@ -723,11 +723,11 @@ impl Lent {
                 self.1(self.0).0 = None;
             }
         }
-        // SAFETY: only the lifetime changes, and `Back` takes the pointer away before the borrow ends.
+        // SAFETY: only the lifetime changes, and `Back` takes the reference away before the borrow ends.
         slot(on).0 = Some(unsafe {
             std::mem::transmute::<
-                *const (dyn crate::need::Source + '_),
-                *const (dyn crate::need::Source + 'static),
+                &(dyn crate::need::Source + '_),
+                &'static (dyn crate::need::Source + 'static),
             >(it)
         });
         let back = Back(on, slot);
@@ -741,8 +741,8 @@ impl Lent {
         with: impl FnOnce(&mut On, &dyn crate::need::Source) -> T,
     ) -> T {
         let it = slot(on).0.expect("a task has a source");
-        // SAFETY: the pointer is there only while `lend` holds the borrow, and that call is below this one.
-        with(on, unsafe { &*it })
+        // It is there only while `lend` holds the borrow, and that call is below this one.
+        with(on, it)
     }
 }
 

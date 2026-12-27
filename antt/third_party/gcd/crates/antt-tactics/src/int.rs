@@ -178,6 +178,7 @@ pub(super) fn gcd_u128(mut a: u128, mut b: u128) -> u128 {
 
 impl Int {
     pub const ZERO: Int = Int(Small(0));
+    pub const ZERO_REF: &'static Int = &Int::ZERO;
     pub const ONE: Int = Int(Small(1));
 
     fn from_mag(neg: bool, mut m: Vec<u64>) -> Int {

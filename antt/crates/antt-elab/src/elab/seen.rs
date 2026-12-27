@@ -4397,7 +4397,8 @@ impl<'a> Seen<'a> {
             // (first what this declaration unfolds by its own line, then what this module or one above it declares, then what the header brings)
             let home = super::at_home(&def.name, row.name, own_prefix);
             // (the very item, and not only its spelling: what is written whole is not brought)
-            let brought = !std::ptr::eq(self.written(&def.name), &*def.name);
+            let (whole, written) = (&*def.name, self.written(&def.name));
+            let brought = (written.as_ptr(), written.len()) != (whole.as_ptr(), whole.len());
             // (one that the module's text does not let it name is written by its whole name, or as a mark if it is private, as every such item is)
             Some(match (def.body, home, brought) {
                 (DefBody::Sealed, _, _) => 0,

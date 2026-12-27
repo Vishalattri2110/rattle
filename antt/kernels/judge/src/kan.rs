@@ -421,7 +421,10 @@ impl<'h> Machine<'h> {
                 self.mk(Kind::Rec, labels.0, self.pushed(from).iter())
             }
             Some(Kind::V) => {
-                let [a, b, e] = [1, 2, 3].map(|k| along(self, self.part(ty, k)));
+                let [a, b, e] = [1, 2, 3].map(|k| {
+                    let part = self.part(ty, k);
+                    along(self, part)
+                });
                 match self.part(ty, 0) {
                     j if j == Val::dim(z) => {
                         let rule = if s == Val::ONE && !cfg!(antt_plain_way) {

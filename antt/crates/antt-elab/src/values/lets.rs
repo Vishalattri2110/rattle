@@ -89,11 +89,17 @@ pub(crate) struct LetsHere<'a> {
     pub(crate) fit: &'a dyn Fn(u32) -> bool,
 }
 
+static EVERY_LEVEL: fn(u32) -> bool = every_level;
+
+fn every_level(_: u32) -> bool {
+    true
+}
+
 impl<'a> LetsHere<'a> {
     fn all(lets: &'a Lets) -> Self {
         LetsHere {
             lets,
-            fit: &|_| true,
+            fit: &EVERY_LEVEL,
         }
     }
 

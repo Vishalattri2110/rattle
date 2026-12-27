@@ -165,7 +165,8 @@ pub(crate) fn chain(head: &str, bare: bool, labels: &[impl AsRef<str>]) -> Strin
     // (the labels with which `head` ends count too)
     let own = text[text.rfind(')').unwrap_or(0)..].split('.').skip(1);
     let mut chain = own.fold(Chain::default(), |chain, label| chain.then(label).0);
-    for label in labels.iter().map(AsRef::as_ref) {
+    for label in labels {
+        let label: &str = label.as_ref();
         let anew;
         (chain, anew) = chain.then(label);
         if anew {
@@ -278,10 +279,27 @@ pub(crate) fn no_level_name(name: &str) -> Option<crate::message::Message> {
     matches!(name, "+" | "⊔" | "≥").then(|| told(name))
 }
 
-/// [`written`] of a name held any way a string is held: how a message states a name in its prose,
+/// A name, held any way a string is held.
+pub trait Held<'a> {
+    fn name(self) -> &'a str;
+}
+
+impl<'a> Held<'a> for &'a str {
+    fn name(self) -> &'a str {
+        self
+    }
+}
+
+impl<'a, S: AsRef<str>> Held<'a> for &'a S {
+    fn name(self) -> &'a str {
+        self.as_ref()
+    }
+}
+
+/// [`written`] of a name: how a message states a name in its prose,
 /// `` format!("`{}` is not in scope", shown(&name)) ``.
-pub fn shown<S: AsRef<str> + ?Sized>(name: &S) -> Cow<'_, str> {
-    written(name.as_ref())
+pub fn shown<'a>(name: impl Held<'a>) -> Cow<'a, str> {
+    written(name.name())
 }
 
 /// `{inside}`, for text that is read back. `{-` opens a comment and `{!` a probe, and `-}` and `!}` close them, so a space separates a brace from a
@@ -312,7 +330,7 @@ pub(crate) fn brace_pair(inside: &str) -> (&'static str, &'static str) {
 
 /// [`braces`] around `name` as a message states it ([`shown`]): how a message mentions an implicit binder or field, `{A}`, `{ -A}`.
 /// A reader may copy a mention into a file too. (Public for a tactic that is written outside this crate.)
-pub fn braced<S: AsRef<str> + ?Sized>(name: &S) -> String {
+pub fn braced<'a>(name: impl Held<'a>) -> String {
     braces(shown(name))
 }
 

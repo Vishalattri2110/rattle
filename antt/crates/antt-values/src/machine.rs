@@ -114,8 +114,11 @@ impl<const N: usize> Default for Exact<N> {
 }
 
 impl<const N: usize> Exact<N> {
-    const FREE: ([u64; N], u64) = ([0; N], 0);
     const FIRST: usize = 64;
+
+    fn free() -> ([u64; N], u64) {
+        ([0; N], 0)
+    }
 
     pub fn new() -> Self {
         Exact {
@@ -128,7 +131,7 @@ impl<const N: usize> Exact<N> {
     pub fn clear(&mut self) {
         match self.last {
             _ if self.taken == 0 => {}
-            ..0x4000 => self.rows[..=self.last].fill(Self::FREE),
+            ..0x4000 => self.rows[..=self.last].fill(Self::free()),
             _ => *self = Exact::new(),
         }
         (self.last, self.taken) = (Self::FIRST - 1, 0);
@@ -172,7 +175,7 @@ impl<const N: usize> Exact<N> {
     #[inline]
     pub fn put(&mut self, key: [u64; N], value: u64) {
         if self.rows.is_empty() {
-            self.rows.resize(Self::FIRST, Self::FREE);
+            self.rows.resize(Self::FIRST, Self::free());
         }
         let at = self.row(key);
         self.taken += usize::from(self.rows[at].0[0] == 0);
@@ -187,12 +190,12 @@ impl<const N: usize> Exact<N> {
     fn grow(&mut self) {
         let old = self.last + 1;
         let new = old << if old < 1 << 18 { 2 } else { 1 };
-        lengthen(&mut self.rows, new + old, Self::FREE);
+        lengthen(&mut self.rows, new + old, Self::free());
         self.rows.copy_within(..old, new);
-        self.rows[..old].fill(Self::FREE);
+        self.rows[..old].fill(Self::free());
         self.last = new - 1;
         for k in new..new + old {
-            let row = std::mem::replace(&mut self.rows[k], Self::FREE);
+            let row = std::mem::replace(&mut self.rows[k], Self::free());
             if row.0[0] != 0 {
                 let at = self.row(row.0);
                 self.rows[at] = row;

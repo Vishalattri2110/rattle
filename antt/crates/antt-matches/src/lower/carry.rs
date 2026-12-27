@@ -112,13 +112,19 @@ pub(super) fn index_variables<S: Sem>(
 }
 
 /// s̄, t̄ and ē (9.2), by position. Where an outer J has taken a position's equation, `to` holds s there. At a position on which F does not rest, `to` need not be well typed. An equation that is not yet made, or that a J has taken, is `None`.
-struct Between<'a, T: Types> {
+struct Between<'a, T: Types>
+where
+    T::V: 'a,
+{
     from: &'a [T::V],
     to: Vec<T::V>,
     eqs: Vec<Option<T::V>>,
 }
 
-impl<'a, T: Types> Between<'a, T> {
+impl<'a, T: Types> Between<'a, T>
+where
+    T::V: 'a,
+{
     /// With `to` and `eq` at `first`, and new binders z̄ and ε̄ for the index and the equation at each of `bound`. `along`: the positions whose equations no J has taken.
     fn binding<S: Sem<T = T>>(
         &self,

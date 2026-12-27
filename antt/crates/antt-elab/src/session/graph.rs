@@ -1395,7 +1395,7 @@ impl DepGraph {
     fn under<'g>(&'g self, prefix: &'g str) -> impl Iterator<Item = usize> + 'g {
         use std::ops::Bound::{Included, Unbounded};
         let sorted = &self.index.sorted;
-        (sorted.range::<str, _>((Included(prefix), Unbounded)))
+        (sorted.range::<String, _>((Included(prefix.to_string()), Unbounded)))
             .take_while(move |(name, _)| name.starts_with(prefix))
             .map(|(_, &k)| k)
     }

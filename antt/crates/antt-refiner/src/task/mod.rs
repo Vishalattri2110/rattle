@@ -584,9 +584,11 @@ impl El<'_, '_> {
             _ => self.body_has_a_hole(d),
         };
         match self.tree[d].kind {
-            DeclKind::Function { clauses, .. } => self.tree[clauses]
-                .iter()
-                .any(|it| self.has_a_hole(it.body) || self.tree[it.wheres].iter().any(whole)),
+            DeclKind::Function { clauses, .. } => {
+                self.tree.list(clauses).iter().any(|it| {
+                    self.has_a_hole(it.body) || self.tree.list(it.wheres).iter().any(whole)
+                })
+            }
             DeclKind::Open { value, .. } => self.has_a_hole(value),
             _ => true,
         }
@@ -615,8 +617,8 @@ impl El<'_, '_> {
         let holes = || match self.tree[here.decl].kind {
             _ if !self.sketch => false,
             DeclKind::Function { ty, .. } if here.declared_type && !here.in_where => {
-                let blocks = self.tree[self.tree.blocks].iter();
-                let params = blocks.flat_map(|it| &self.tree[it.params]);
+                let blocks = self.tree.list(self.tree.blocks).iter();
+                let params = blocks.flat_map(|it| self.tree.list(it.params));
                 (params.map(|it| it.ty).chain([ty])).any(|t| self.has_a_hole(t))
             }
             _ => self.body_has_a_hole(here.decl),
@@ -633,12 +635,12 @@ impl El<'_, '_> {
     fn listed(&self, list: TmId) -> Vec<(TmId, Option<TmId>)> {
         let one = [list];
         let all = match self.tree[list] {
-            Text::Tuple(parts) => &self.tree[parts],
+            Text::Tuple(parts) => self.tree.list(parts),
             _ => &one[..],
         };
         let each = |&t: &TmId| match self.tree[t] {
             Text::Brought(set, members) => {
-                Vec::from_iter(self.tree[members].iter().map(|&it| (it, Some(set))))
+                Vec::from_iter(self.tree.list(members).iter().map(|&it| (it, Some(set))))
             }
             _ => vec![(t, None)],
         };
@@ -733,7 +735,7 @@ impl El<'_, '_> {
                 (vec![g], passes)
             }
             Text::Con(all) if !(blocks.is_empty() || self.is_apart_from_its_blocks(e)) => {
-                (self.tree[all].to_vec(), Passes::default())
+                (self.tree.list(all).to_vec(), Passes::default())
             }
             _ => return Ok(Vec::new()),
         };
@@ -899,7 +901,7 @@ impl El<'_, '_> {
             && reads != Reads::OnDemand
         {
             let unadmitted = |&g: &Item| self.looks.row(g).kernel == Kernel::Unadmitted;
-            if self.tree[all].iter().all(unadmitted) {
+            if self.tree.list(all).iter().all(unadmitted) {
                 let call = self.tree.at(text);
                 let it = DependsOnUnadmitted::DataTypeOfAConstructorNotAdmitted { call };
                 return Err(it.at(call));
@@ -916,7 +918,7 @@ impl El<'_, '_> {
             Text::Global(..) => true,
             Text::FromOutside(_) => constructors.is_none(),
             // (a square is no lemma)
-            Text::Con(all) if constructors == Some(true) => self.tree[all].iter().any(|&g| {
+            Text::Con(all) if constructors == Some(true) => self.tree.list(all).iter().any(|&g| {
                 let Kernel::Con(c) = self.looks.row(g).kernel else {
                     return true;
                 };
@@ -977,7 +979,9 @@ impl El<'_, '_> {
         let (mut args, mut lists, served) = (Vec::new(), Vec::new(), self.tasks.served.len());
         let (begun, outer, owed) = (self.mark(), self.open_now(), self.owed().len());
         let own = it.own.map(|own| (own, Takes::List));
-        let all = self.tree[it.args]
+        let all = self
+            .tree
+            .list(it.args)
             .iter()
             .copied()
             .zip(shape.takes.iter().copied());
@@ -1028,7 +1032,7 @@ impl El<'_, '_> {
         let all = match tree[list] {
             Text::Tuple(parts) => {
                 self.mark_read(list);
-                &tree[parts]
+                tree.list(parts)
             }
             _ => &one[..],
         };
@@ -1836,7 +1840,7 @@ impl El<'_, '_> {
                 Text::Global(g, _) | Text::FromOutside(g) if missing(&g) => NotAdmitted {
                     item: Thing::Item(g),
                 },
-                Text::Con(all) if self.tree[all].iter().any(missing) => {
+                Text::Con(all) if self.tree.list(all).iter().any(missing) => {
                     DataTypeOfAConstructorNotAdmitted { call }
                 }
                 _ => return None,

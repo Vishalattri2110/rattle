@@ -169,7 +169,7 @@ fn takes_nothing_apart(tree: &syntax::Tree, p: syntax::PatId) -> bool {
 fn beneath_plain_binders(tree: &syntax::Tree, t: TmId) -> Option<TmId> {
     let plain = |it: &syntax::LamBinder| !matches!(it, syntax::LamBinder::Pattern(..));
     match tree[t] {
-        Text::Lam(all, body) => tree[all].iter().all(plain).then_some(body),
+        Text::Lam(all, body) => tree.list(all).iter().all(plain).then_some(body),
         Text::Let { pat, body, .. } => takes_nothing_apart(tree, pat).then_some(body),
         _ => None,
     }
@@ -237,7 +237,7 @@ impl El<'_, '_> {
     )]
     pub fn guard(&mut self, names: List<syntax::Named>) -> Res<Vec<SymId>> {
         let mut all = Vec::new();
-        for &syntax::Named { item: g, at } in &self.tree[names] {
+        for &syntax::Named { item: g, at } in self.tree.list(names) {
             let (row, item) = (self.looks.row(g), Thing::Item(g));
             match row.kernel {
                 Kernel::Unadmitted => {
@@ -805,7 +805,7 @@ impl El<'_, '_> {
                 (self.m.node(constant), self.tree[text])
                 && it == form
             {
-                named.extend(self.tree[list].iter().map(|it| it.item));
+                named.extend(self.tree.list(list).iter().map(|it| it.item));
             }
         }
         while let Some(t) = todo.pop() {
@@ -867,8 +867,8 @@ impl El<'_, '_> {
         let long = |t| matches!(tree[t], Text::Let { .. } | Text::Elim { .. });
         let short =
             |c: &syntax::Clause| c.wheres.is_empty() && self.find_text(c.body, long).is_none();
-        (self.is_direct(d) || matches!(tree[clauses], [it] if !self.names_a_member(it.body)))
-            && tree[clauses].iter().all(short)
+        (self.is_direct(d) || matches!(*tree.list(clauses), [it] if !self.names_a_member(it.body)))
+            && tree.list(clauses).iter().all(short)
     }
 
     /// A closed term of a group that may have a twin, with its solutions computed.
@@ -1615,7 +1615,7 @@ impl El<'_, '_> {
         let tree = self.tree;
         let texts = (0..tree.decls()).flat_map(|d| match tree[DeclId::new(d)].kind {
             DeclKind::Function { ty, clauses } => {
-                Vec::from_iter(tree[clauses].iter().map(|c| c.body).chain([ty]))
+                Vec::from_iter(tree.list(clauses).iter().map(|c| c.body).chain([ty]))
             }
             _ => Vec::new(),
         });
@@ -1728,14 +1728,18 @@ impl El<'_, '_> {
             let DeclKind::Function { clauses, .. } = root.kind else {
                 return None;
             };
-            let [clause] = &tree[clauses] else {
+            let [clause] = tree.list(clauses) else {
                 return None;
             };
             let plain = |it: &ArgPat| match *it {
                 ArgPat::Explicit(p) | ArgPat::Named(_, p) => takes_nothing_apart(tree, p),
                 ArgPat::PassedOver { .. } => false,
             };
-            (owed && clause.pats.is_none_or(|all| tree[all].iter().all(plain))).then_some(())?;
+            (owed
+                && clause
+                    .pats
+                    .is_none_or(|all| tree.list(all).iter().all(plain)))
+            .then_some(())?;
             let mut t = clause.body;
             while let Some(on) = beneath_plain_binders(tree, t) {
                 t = on;
@@ -1777,9 +1781,9 @@ impl El<'_, '_> {
                         _ => Vec::new(),
                     };
                 }
-                Text::Tuple(all) => todo.extend(&tree[all]),
+                Text::Tuple(all) => todo.extend(tree.list(all)),
                 Text::RecordLit(all) | Text::RecordUpdate(_, all) => {
-                    todo.extend(tree[all].iter().map(|it| it.1));
+                    todo.extend(tree.list(all).iter().map(|it| it.1));
                 }
                 _ => todo.extend(beneath_plain_binders(tree, t)),
             }
@@ -1887,7 +1891,7 @@ impl El<'_, '_> {
                     && let DeclKind::Function { ty, clauses } = tree[d].kind
                     && helpers.insert(d)
                 {
-                    texts.extend(tree[clauses].iter().map(|it| it.body).chain([ty]));
+                    texts.extend(tree.list(clauses).iter().map(|it| it.body).chain([ty]));
                 }
             }
         }
@@ -1900,7 +1904,10 @@ impl El<'_, '_> {
         let (mut terms, mut shared) = (vec![c.terms[0]], 0);
         let var = |el: &mut Self, l| el.m.out().var(cx.index(l));
         terms.extend(form.parameters.iter().map(|&l| var(self, l)));
-        let params = tree[tree.blocks].iter().flat_map(|b| &tree[b.params]);
+        let params = tree
+            .list(tree.blocks)
+            .iter()
+            .flat_map(|b| tree.list(b.params));
         let all = params.map(|it| it.vars.len() as u32).sum();
         let around = &self.looks.around().blocks;
         let takes = |el: &Self, g| el.looks.row(g).shared_with(around).unwrap_or_default().1;
@@ -1910,10 +1917,10 @@ impl El<'_, '_> {
                 Text::Var(x) => vars.push(x),
                 Text::Prf(it) | Text::Cof(it) => variables_of(tree, it, &mut vars),
                 Text::Ext(_, _, faces) | Text::Sub(_, faces) | Text::Sys(faces) => {
-                    (tree[faces].iter()).for_each(|it| variables_of(tree, it.cof, &mut vars));
+                    (tree.list(faces).iter()).for_each(|it| variables_of(tree, it.cof, &mut vars));
                 }
                 Text::Hcom { tubes, .. } | Text::Com { tubes, .. } => {
-                    (tree[tubes].iter()).for_each(|it| variables_of(tree, it.cof, &mut vars));
+                    (tree.list(tubes).iter()).for_each(|it| variables_of(tree, it.cof, &mut vars));
                 }
                 Text::Global(g, by)
                     if by.steps.is_empty()
@@ -1933,7 +1940,7 @@ impl El<'_, '_> {
                     shared = shared.max(takes(self, g));
                 }
                 Text::Con(cons) => {
-                    for &g in &tree[cons] {
+                    for &g in tree.list(cons) {
                         let row = self.looks.row(g);
                         if let Kind::Con { sort } = row.kind
                             && takes(self, sort) > shared

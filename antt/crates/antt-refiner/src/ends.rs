@@ -268,7 +268,7 @@ impl El<'_, '_> {
             Some((.., all)) => vec![OnceCell::new(); all],
             None => Vec::from_iter(self.premises_read(cx, name, at).into_iter().map(Into::into)),
         };
-        let found = Rc::from_iter(all.into_iter().zip(0..).map(|(text, k)| Premise {
+        let found = all.into_iter().zip(0..).map(|(text, k)| Premise {
             of: (name, k),
             item,
             here: Cell::new(false),
@@ -277,7 +277,8 @@ impl El<'_, '_> {
             shape: OnceCell::new(),
             level: OnceCell::new(),
             seen: OnceCell::new(),
-        }));
+        });
+        let found: Rc<[Premise]> = found.collect();
         self.ends.premises.insert(key, found.clone());
         found
     }

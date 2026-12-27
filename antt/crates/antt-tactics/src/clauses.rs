@@ -58,7 +58,7 @@ impl Tc<'_, '_> {
             let equation = self.beneath_binders(equation, &mut binders);
             self.clause(d, lv, &binders, equation)
         };
-        let all = Rc::from_iter(all.iter().enumerate().filter_map(clause));
+        let all: Rc<[_]> = all.iter().enumerate().filter_map(clause).collect();
         self.clauses.insert((d, lv), all.clone());
         all
     }

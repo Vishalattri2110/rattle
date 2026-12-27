@@ -33,7 +33,10 @@ pub(super) fn named_with_no_line(
 /// The tactics that `Prim` exports, each under its name there, and the forms that are read as a tactic's call is.
 pub fn prim_tactics()
 -> impl Iterator<Item = (&'static str, std::sync::Arc<dyn crate::tactic::Tactic>)> {
-    let form = |(name, form)| (name, std::sync::Arc::new(form) as std::sync::Arc<_>);
+    let form = |(name, form): (&'static str, crate::tactic::Former)| {
+        let form: std::sync::Arc<dyn crate::tactic::Tactic> = std::sync::Arc::new(form);
+        (name, form)
+    };
     (crate::elab::forms::prim().into_iter()).chain(crate::tactic::Former::ALL.map(form))
 }
 

@@ -394,10 +394,10 @@ impl<'h> Call<'_, '_, 'h> {
         if let [it] = factors[..] {
             return it;
         }
-        if let Some(&known) = self.known.atoms.monomials.get(&factors[..]) {
+        let factors = Rc::<[Atom]>::from(factors);
+        if let Some(&known) = self.known.atoms.monomials.get(&factors) {
             return known;
         }
-        let factors = Rc::<[Atom]>::from(factors);
         let it = self.new_class(Is::Monomial(factors.clone()), Val::NONE, Val::NONE);
         self.known.atoms.monomials.insert(factors, it);
         it

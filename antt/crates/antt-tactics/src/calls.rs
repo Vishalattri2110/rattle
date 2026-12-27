@@ -360,15 +360,15 @@ impl Shown {
         Shown {
             v,
             call: None,
-            through: Rc::new([]),
+            through: Default::default(),
             opened: false,
-            passed: Rc::new([]),
+            passed: Default::default(),
             may_hide: false,
             kept: None,
             fired: false,
             stuck: false,
             calls: 0,
-            names: Rc::new([]),
+            names: Default::default(),
             rest: None,
         }
     }

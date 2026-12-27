@@ -494,7 +494,7 @@ pub const NO_ROWS: &str = r#"{"derived":[],"exports":[],"globals":[],"modules":[
 
 /// Whether the part shows a table with something in it.
 pub fn shows_a_table(part: &Stated, bytes: &[u8]) -> bool {
-    let some_row = || Index::of(bytes, part).shown().next().is_some();
+    let some_row = || Index::of(Held(bytes, None), part).shown().next().is_some();
     !part.tables[0].ends_with(':')
         && (part.interface_line.as_deref() != Some(NO_ROWS.as_bytes()) || some_row())
 }

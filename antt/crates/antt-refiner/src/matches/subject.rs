@@ -54,7 +54,7 @@ impl El<'_, '_> {
                 return false;
             }
             if let (Written::App(_, args), true) = (tree[t], self.is_printed_blank(t)) {
-                unread.extend(tree[args].iter().map(|it| it.kind));
+                unread.extend(tree.list(args).iter().map(|it| it.kind));
             }
             if let Written::Var(x) = tree[t]
                 && !unread
@@ -83,9 +83,9 @@ impl El<'_, '_> {
     fn text_at(&mut self, e: TmId, step: PatStep<K>) -> Option<TmId> {
         let tree = self.tree;
         match (tree[e], step) {
-            (Written::Tuple(parts), PatStep::Tuple(k, _)) => tree[parts].get(k).copied(),
+            (Written::Tuple(parts), PatStep::Tuple(k, _)) => tree.list(parts).get(k).copied(),
             (Written::RecordLit(fields), PatStep::Tuple(_, label)) => {
-                let it = tree[fields].iter().find(|it| {
+                let it = tree.list(fields).iter().find(|it| {
                     let name = self.name(it.0.name);
                     super::pats::label(self, name) == label
                 });
@@ -95,7 +95,8 @@ impl El<'_, '_> {
                 let (Written::Con(items), own) = (tree[head], Kernel::Con(self.wire_con(c))) else {
                     return None;
                 };
-                let row = tree[items]
+                let row = tree
+                    .list(items)
                     .iter()
                     .map(|&it| self.looks.row(it))
                     .find(|it| it.kernel == own)?;
@@ -103,7 +104,7 @@ impl El<'_, '_> {
                     .filter(|&j| !matches!(row.telescope.get(j), Some(Some(_))))
                     .count();
                 let mut explicit = 0..;
-                tree[args]
+                tree.list(args)
                     .iter()
                     .find_map(|arg| match (arg.kind, row.telescope.get(k)) {
                         (ArgKind::Named(by, a), Some(Some(it))) => {
@@ -335,7 +336,7 @@ impl Judge<'_, '_, '_> {
         // (what the call leaves open is for later text to tell, but not through the type of an argument)
         let (mut tied, mut own) = (Vec::new(), cx.depth());
         if let (Written::Section(_, places), false) = (tree[e], checked) {
-            own -= tree[places].iter().filter(|it| it.is_none()).count() as u32;
+            own -= tree.list(places).iter().filter(|it| it.is_none()).count() as u32;
         }
         for it in (args[..args.len() - given.binders.len()].iter()).chain(&further) {
             let value = self.el.m.open(it.value.val);
@@ -351,7 +352,7 @@ impl Judge<'_, '_, '_> {
         let ahead = self.el.past(ahead, member.columns.len() as u32);
         let mut named = Vec::new();
         if let Written::App(_, args) = tree[e] {
-            for it in &tree[args] {
+            for it in tree.list(args) {
                 if let ArgKind::Named(by, _) = it.kind {
                     named.push(self.el.name(by.label.name));
                 }

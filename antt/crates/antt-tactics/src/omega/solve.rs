@@ -246,7 +246,7 @@ impl Call<'_, '_, '_> {
         }
         let atoms = match all.len() {
             1 => all.swap_remove(0),
-            _ => Rc::from(all.concat()),
+            _ => all.iter().flat_map(|it| it.iter().copied()).collect(),
         };
         self.toil(1 + atoms.len() as u64 / 2);
         Read { hyp, atoms, own }
@@ -411,7 +411,7 @@ impl Call<'_, '_, '_> {
         }
         match failed {
             Found::Values(mut values) => {
-                let ours = |x: &&Atom| rooms[0].atoms.contains(x) && !self.class(**x).own;
+                let ours = |x: &&Atom| rooms[0].atoms.contains(*x) && !self.class(**x).own;
                 let shown = Vec::from_iter(seen.atoms.iter().filter(ours).copied());
                 let value = |x| (x, self.value_shown(&run, &mut values, x));
                 let shown = shown.into_iter().map(value).collect();
@@ -933,7 +933,7 @@ impl Call<'_, '_, '_> {
                         return false;
                     };
                     let atoms = self.closure(run.cx, says, run.how);
-                    let idle = atoms.iter().filter(|x| !run.is_active.contains(x));
+                    let idle = atoms.iter().filter(|x| !run.is_active.contains(*x));
                     let mut brought = Vec::new();
                     for &x in idle {
                         let value = self.comes_to(run, values, x).unwrap_or(Int::ZERO);

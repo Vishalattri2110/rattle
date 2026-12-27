@@ -142,12 +142,14 @@ impl El<'_, '_> {
             Text::Call(call) => {
                 let shape = self.tree[call].shape as usize;
                 let takes = self.tactic_of(call).map(|it| &it.shapes[shape].takes);
-                let mut args = self.tree[self.tree[call].args]
+                let mut args = self
+                    .tree
+                    .list(self.tree[call].args)
                     .iter()
                     .zip(takes.into_iter().flatten());
                 args.any(|it| it == (&pair[1], &Takes::List))
             }
-            Text::Elim { cases, .. } => self.tree[cases].iter().any(|it| it.body == pair[1]),
+            Text::Elim { cases, .. } => self.tree.list(cases).iter().any(|it| it.body == pair[1]),
             _ => false,
         };
         let open = self.tasks.for_a_goal.get(&it.heard.answer);

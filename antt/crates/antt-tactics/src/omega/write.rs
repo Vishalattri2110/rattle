@@ -486,7 +486,7 @@ impl<'w, 'a, 'h> Writer<'w, 'a, 'h> {
                 let mut claims = Vec::from_iter(claims.map(|(f, k)| (f - it.given, k)));
                 let own = (numbered.len() - lets.len()).checked_sub(1);
                 let unused = |at: &usize| !bound[*b] && claims.iter().all(|it| it.0 != *at);
-                claims.extend(own.filter(unused).map(|at| (at, &Int::ZERO)));
+                claims.extend(own.filter(unused).map(|at| (at, Int::ZERO_REF)));
                 for (at, k) in claims {
                     all.push((Way::Le, self.tc.numeral(k), numbered[at].0, numbered[at].1));
                 }

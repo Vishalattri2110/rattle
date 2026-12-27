@@ -42,7 +42,10 @@ pub fn write(g: &Globals, header: &Header<'_>) -> Result<Vec<u8>, Arc<str>> {
 
 /// The same of a session that is clean if a `K` checked it. `Err`: the name of a definition whose
 /// body the session was not given.
-pub fn write_under<K: 'static>(g: &Globals, header: &Header<'_>) -> Result<Vec<u8>, Arc<str>> {
+pub fn write_under<K: std::any::Any>(
+    g: &Globals,
+    header: &Header<'_>,
+) -> Result<Vec<u8>, Arc<str>> {
     let mut out = Vec::new();
     out.str("antt stored items 2");
     out.str(header.build);

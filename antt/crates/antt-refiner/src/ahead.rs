@@ -100,13 +100,17 @@ impl El<'_, '_> {
             Text::Lam(binders, body) => self.lambda_needs(binders, (depth, body, ty), work),
             Text::Tuple(_) | Text::RecordLit(_) if open => Needs::Yes,
             Text::Tuple(parts) => {
-                let parts = Vec::from_iter(self.tree[parts].iter().map(|&part| Some(part)));
+                let parts = Vec::from_iter(self.tree.list(parts).iter().map(|&part| Some(part)));
                 self.parts_need(depth, &parts, (ty, FIELDS), work)
             }
             Text::RecordLit(fields) if self.m.record_fields(ty).is_some() => {
                 let labels = self.m.terms.labels(self.m.labels(ty));
                 let written = |&l| {
-                    let found = self.tree[fields].iter().find(|f| self.name(f.0.name) == l);
+                    let found = self
+                        .tree
+                        .list(fields)
+                        .iter()
+                        .find(|f| self.name(f.0.name) == l);
                     found.map(|f| f.1)
                 };
                 let parts = Vec::from_iter(labels.iter().map(written));
@@ -162,7 +166,7 @@ impl El<'_, '_> {
             }
         };
         let each = |b| std::iter::repeat_n(b, count(b));
-        let (mut all, mut asks) = (self.tree[binders].iter().flat_map(each), Needs::No);
+        let (mut all, mut asks) = (self.tree.list(binders).iter().flat_map(each), Needs::No);
         while let Some(binder) = all.next() {
             let next = match self.m.view(ty) {
                 View::Pi(dom, _) if !matches!(self.m.node(dom), Node::PrfSort(_)) => {
@@ -247,7 +251,7 @@ impl El<'_, '_> {
             return false;
         };
         // the omitted implicit arguments that nothing has settled, as indices
-        let (mut open, mut args) = (BitSet::NONE, self.tree[args].iter().peekable());
+        let (mut open, mut args) = (BitSet::NONE, self.tree.list(args).iter().peekable());
         args.next_if(|a| matches!(a.kind, ArgKind::Levels(_)));
         while let Node::Pi(dom, cod) = self.m.node(ty) {
             let (place, next) = self.place(skeleton);
@@ -300,7 +304,7 @@ impl El<'_, '_> {
             (Text::Let { body, .. }, _) => self.needs_as_written(body, (ty, under), open),
             (Text::Lam(binders, body), _) => {
                 let (mut ty, mut under) = (ty, under);
-                for binder in &self.tree[binders] {
+                for binder in self.tree.list(binders) {
                     let count = if let LamBinder::Typed(xs, _) = binder {
                         xs.len()
                     } else {
@@ -322,7 +326,7 @@ impl El<'_, '_> {
                 !self.is_plain_con(cons) && ends_open()
             }
             (Text::Tuple(parts), Node::RecTy(_, fields)) => {
-                (self.tree[parts].iter().zip(fields).zip(0..)).any(|((&part, &field), k)| {
+                (self.tree.list(parts).iter().zip(fields).zip(0..)).any(|((&part, &field), k)| {
                     self.needs_as_written(part, (field, under + k), open)
                 })
             }

@@ -36,6 +36,19 @@ impl BigUint {
         bytes
     }
 
+    /// Its digits of 32 bits, the lowest first, without zeros at the top. Zero has none.
+    pub fn to_u32_digits(&self) -> Vec<u32> {
+        let mut digits = Vec::with_capacity(self.data.len() * 2);
+        for digit in self.data.iter() {
+            digits.push(*digit as u32);
+            digits.push((*digit >> 32) as u32);
+        }
+        if digits.last() == Some(&0) {
+            digits.pop();
+        }
+        digits
+    }
+
     /// The number that the text is in this base, which is at most 36. Underscores between digits are skipped.
     pub fn parse_bytes(text: &[u8], radix: u32) -> Option<BigUint> {
         from_text(text, radix).ok()

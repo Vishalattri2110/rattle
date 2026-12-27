@@ -488,10 +488,10 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         for e in (0..tree.tms()).map(antt_tree::syntax::TmId::new) {
             match tree[e] {
                 antt_tree::syntax::Tm::App(_, args) => {
-                    beginnings.extend(tree[args].iter().map(|it| (it.upto, e)))
+                    beginnings.extend(tree.list(args).iter().map(|it| (it.upto, e)))
                 }
                 antt_tree::syntax::Tm::Elim { motives: its, .. } => {
-                    motives.extend(tree[its].iter().copied())
+                    motives.extend(tree.list(its).iter().copied())
                 }
                 _ => {}
             }
@@ -763,7 +763,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
     fn own_con(&self, d: DeclId, k: u32) -> &'t str {
         let tree = self.tree;
         match tree[d].kind {
-            DeclKind::Data { cons, .. } => tree.name(tree[cons][k as usize].name.name),
+            DeclKind::Data { cons, .. } => tree.name(tree.list(cons)[k as usize].name.name),
             _ => "_",
         }
     }
@@ -1320,9 +1320,11 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         let (mut named, mut has_forms) = (Vec::new(), false);
         // (the instances in scope are listed in the tree, and are no part of the text)
         let mut listed = crate::hash::Set::new();
-        let lists =
-            (tree.instances.iter()).flat_map(|it| tree[it.above_blocks].iter().chain([&it.here]));
-        for &name in lists.flat_map(|it| tree[it.names].iter().chain(&tree[it.not_admitted])) {
+        let lists = (tree.instances.iter())
+            .flat_map(|it| tree.list(it.above_blocks).iter().chain([&it.here]));
+        for &name in
+            lists.flat_map(|it| tree.list(it.names).iter().chain(tree.list(it.not_admitted)))
+        {
             tree.walk(name, |it| listed.insert(it));
         }
         for e in (0..tree.tms())
@@ -1348,7 +1350,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
                 self.el.met_sealed(c);
             }
         }
-        for it in lines.into_iter().flat_map(|line| &tree[line]) {
+        for it in lines.into_iter().flat_map(|line| tree.list(line)) {
             if let Some(c) = self.el.seen.row(GlobalId(it.item.0)).opens_by() {
                 let its = self.el.guard_of(c);
                 (self.el.named_to_unfold).extend(its.iter().map(|d| (*d, c, span(it.at))));
@@ -1390,16 +1392,17 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         for d in (0..tree.decls()).map(DeclId::new) {
             // (a `where` function's clause is no case of the match around it)
             let of_the_group = d == tree.root()
-                || matches!(tree[tree.root()].kind, DeclKind::Mutual(all) if tree[all].contains(&d));
+                || matches!(tree[tree.root()].kind, DeclKind::Mutual(all) if tree.list(all).contains(&d));
             if let DeclKind::Function { clauses, .. } = tree[d].kind
                 && (of_the_group || clauses.len() > 1)
             {
-                (tree[clauses].iter()).for_each(|c| self.el.metas.a_clause_is_read(span(c.at)));
+                (tree.list(clauses).iter())
+                    .for_each(|c| self.el.metas.a_clause_is_read(span(c.at)));
             }
         }
         for e in (0..tree.tms()).map(Node::new) {
             if let Text::Elim { cases, .. } = tree[e] {
-                for it in &tree[cases] {
+                for it in tree.list(cases) {
                     let (start, end) = (tree.pat_at(it.pat).start, tree.at(it.body).end);
                     self.el.metas.a_clause_is_read(Span { start, end });
                 }
@@ -1416,21 +1419,22 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
             unreachable!("an open line")
         };
         let clauses = (0..tree.decls()).flat_map(|d| match tree[DeclId::new(d)].kind {
-            DeclKind::Function { clauses, .. } => &tree[clauses],
+            DeclKind::Function { clauses, .. } => tree.list(clauses),
             _ => &[],
         });
-        let Some(clause) = { clauses }.find(|c| tree[c.wheres].contains(&line)) else {
+        let Some(clause) = { clauses }.find(|c| tree.list(c.wheres).contains(&line)) else {
             return;
         };
         let (mut whole, mut blocks) = (span(clause.at), vec![clause.wheres]);
         whole.end = whole.end.max(tree.at(text).end);
         while let Some(block) = blocks.pop() {
-            for &g in &tree[block] {
+            for &g in tree.list(block) {
                 if let DeclKind::Function { clauses, .. } = tree[g].kind {
-                    whole.end = tree[clauses]
+                    whole.end = tree
+                        .list(clauses)
                         .iter()
                         .fold(whole.end, |end, c| end.max(c.at.end));
-                    blocks.extend(tree[clauses].iter().map(|c| c.wheres));
+                    blocks.extend(tree.list(clauses).iter().map(|c| c.wheres));
                 }
             }
         }
@@ -1469,7 +1473,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         let DeclKind::Record { fields, .. } = self.tree[self.tree.root()].kind else {
             return None;
         };
-        let ty = self.tree[fields].iter().find(|f| f.var == x)?.ty;
+        let ty = self.tree.list(fields).iter().find(|f| f.var == x)?.ty;
         let skeleton = self.el.skeleton(self.back.nodes[ty.ix()].1);
         skeleton.iter().any(Option::is_some).then_some(skeleton)
     }
@@ -1480,9 +1484,10 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         let DeclKind::Record { fields, lines, .. } = tree[tree.root()].kind else {
             return all;
         };
-        let line = tree[fields]
+        let line = tree
+            .list(fields)
             .iter()
-            .zip(&tree[lines])
+            .zip(tree.list(lines))
             .find(|it| it.0.var == x);
         let star = line
             .and_then(|it| it.1.opened)
@@ -1522,7 +1527,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         self.el.back_to(around);
         let (tree, root) = (self.tree, self.tree.root());
         let member = match tree[root].kind {
-            DeclKind::Mutual(all) => tree[all].iter().position(|it| *it == decl),
+            DeclKind::Mutual(all) => tree.list(all).iter().position(|it| *it == decl),
             _ => (decl == root).then_some(0),
         };
         let row = member.and_then(|k| self.made.rows.get(k));
@@ -1535,8 +1540,8 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         // (what gets smaller at a call is read off the call's text, so a print writes each implicit argument on which a clause matches)
         if let DeclKind::Function { clauses, .. } = tree[decl].kind {
             use antt_tree::syntax::{ArgPat, Pat};
-            let lists = tree[clauses].iter().filter_map(|it| it.pats);
-            for pat in lists.flat_map(|it| &tree[it]) {
+            let lists = tree.list(clauses).iter().filter_map(|it| it.pats);
+            for pat in lists.flat_map(|it| tree.list(it)) {
                 if let ArgPat::Named(label, p) = *pat
                     && !matches!(tree[p], Pat::Var(_) | Pat::Blank)
                     && let name = tree.name(label.label.name)
@@ -1553,7 +1558,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         };
         let mut arguments = Vec::new();
         while let antt_tree::syntax::Tm::Pi(binders, cod) = tree[rest] {
-            let named = tree[binders].iter().flat_map(|b| &tree[b.vars]);
+            let named = tree.list(binders).iter().flat_map(|b| tree.list(b.vars));
             arguments.extend(named.map(|x| self.kernel_name(tree.name(tree[*x].name))));
             rest = cod;
         }
@@ -2092,7 +2097,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         let tree = self.tree;
         let written_first = |e: Node| {
             match tree[e] {
-            Text::App(_, args) if tree.at(e).start == site.start => (tree[args].iter())
+            Text::App(_, args) if tree.at(e).start == site.start => (tree.list(args).iter())
                 .take_while(|it| !matches!(it.kind, ArgKind::Explicit(_)))
                 .any(|it| matches!(it.kind, ArgKind::Named(by, _) if tree.name(by.label.name) == binder.name)),
             _ => false,
@@ -2191,18 +2196,19 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         let tree = self.tree;
         let applies = |e: Node| match tree[e] {
             Text::App(h, args) => {
-                let written = tree[args]
+                let written = tree
+                    .list(args)
                     .iter()
                     .filter(|a| matches!(a.kind, ArgKind::Explicit(_)));
                 (h, written.count())
             }
-            Text::Section(h, places) => (h, tree[places].iter().flatten().count()),
+            Text::Section(h, places) => (h, tree.list(places).iter().flatten().count()),
             _ => (e, 0),
         };
         let here = |e: &Node| tree.at(*e) == at || tree.at(applies(*e).0) == at;
         let all = (0..tree.tms()).map(Node::new).filter(here).map(applies);
         let one = |(h, written)| match tree[h] {
-            Text::Con(all) if all.len() == 1 => Some((Thing::Item(tree[all][0]), written)),
+            Text::Con(all) if all.len() == 1 => Some((Thing::Item(tree.list(all)[0]), written)),
             _ => None,
         };
         all.filter_map(one).max_by_key(|it| it.1)
@@ -3000,7 +3006,7 @@ impl<'t, 'a, 'g, 'v> Teller<'t, 'a, 'g, 'v> {
         };
         let in_a_form = |k| match self.tree[antt_tree::syntax::TmId::new(k)] {
             antt_tree::syntax::Tm::Unfold(names, _) => {
-                self.tree[names].iter().any(|name| name.at == it.place)
+                self.tree.list(names).iter().any(|name| name.at == it.place)
             }
             _ => false,
         };
@@ -3060,7 +3066,7 @@ fn holds_otherwise(tree: &antt_tree::Tree) -> bool {
             continue;
         };
         while let Text::Pi(binders, cod) = tree[rest] {
-            tree[binders]
+            tree.list(binders)
                 .iter()
                 .for_each(|it| assumed[it.ty.ix()] = true);
             rest = cod;
@@ -3069,7 +3075,7 @@ fn holds_otherwise(tree: &antt_tree::Tree) -> bool {
     for e in (0..tree.tms()).map(Node::new) {
         match tree[e] {
             Text::Prf(it) | Text::Cof(it) if !assumed[e.ix()] => todo.push((it, false)),
-            Text::Sub(_, all) => todo.extend(tree[all].iter().map(|it| (it.cof, false))),
+            Text::Sub(_, all) => todo.extend(tree.list(all).iter().map(|it| (it.cof, false))),
             _ => {}
         }
     }

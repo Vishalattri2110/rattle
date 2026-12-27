@@ -22,7 +22,7 @@ impl<T, const N: usize> Default for InPieces<T, N> {
 impl<T, const N: usize> From<Vec<T>> for InPieces<T, N> {
     fn from(mut rest: Vec<T>) -> Self {
         crate::hash::fit(&mut rest);
-        let (whole, rest) = (Box::default(), rest.into());
+        let (whole, rest) = (Default::default(), rest.into());
         InPieces { whole, rest }
     }
 }

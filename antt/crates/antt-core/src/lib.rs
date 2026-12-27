@@ -273,7 +273,7 @@ fn begin(asked: &Asked, stack: StackBudget, kernel: &str, more: More) -> Result<
     Ok((g, Pool::new(helpers), far, proved))
 }
 
-fn before(g: Globals, client: Client<dyn door::Kernel>) -> Globals {
+fn before(g: Globals, client: Client<Box<dyn door::Kernel>>) -> Globals {
     Session::with_globals(g.before(TrustedAdmission::granted_by_the_user(), client)).into_globals()
 }
 
@@ -286,7 +286,7 @@ fn text_of(file: &str) -> Result<String, Failed> {
 fn in_order(asked: &Asked, (g, pool, far, proved): Begun) -> Result<(), Failed> {
     // (its helpers have the usual stack)
     let pool = asked.stack.map_or(pool, |_| Pool::new(0));
-    let client = Client::of(far);
+    let client = Client::of(Box::new(far));
     let client = if proved.is_some() {
         client.whole()
     } else {
@@ -323,7 +323,10 @@ fn check(
         false => files::input(file, threads, &mut missing).map(Ok),
     });
     let inputs = inputs.collect::<Result<Vec<_>, _>>().map_err(Fell::Said)?;
-    let mut g = before(g, Client::of(Box::new(Yes)));
+    let mut g = before(
+        g,
+        Client::of(Box::new(Box::new(Yes) as Box<dyn door::Kernel>)),
+    );
     // (room for the bytes of each text; fewer than 32 are built in)
     let texts = Vec::from_iter((0..inputs.len() + 32).map(|_| OnceCell::new()));
     let (mut all, mut here, mut texts) = (All::default(), Here::default(), texts.iter());

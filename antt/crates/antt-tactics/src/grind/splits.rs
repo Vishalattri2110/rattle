@@ -408,7 +408,7 @@ impl Search<'_, '_, '_> {
             matches!(self.head(head), Head::Elim(_)).then_some((n, head))
         });
         let all = had.iter().copied().chain(new);
-        let all = Rc::from_iter(all.filter(|it| self.form(self.kid(it.1, 0)).is_none()));
+        let all: Rc<[_]> = (all.filter(|it| self.form(self.kid(it.1, 0)).is_none())).collect();
         if all != had {
             self.splits.matches.set(all.clone());
         }

@@ -103,7 +103,7 @@ impl El<'_, '_> {
                 continue;
             }
             let from = work.len();
-            for &list in &self.tree[self.tree[call].args] {
+            for &list in self.tree.list(self.tree[call].args) {
                 self.takes_apart(list);
                 work.extend(self.listed(list).into_iter().map(|it| (it.0, depth + 1)));
             }
@@ -116,7 +116,7 @@ impl El<'_, '_> {
     }
 
     fn lists_names_alone(&self, call: CallId) -> bool {
-        let all = self.tree[self.tree[call].args].iter();
+        let all = self.tree.list(self.tree[call].args).iter();
         all.flat_map(|&list| self.listed(list))
             .all(|(t, _)| match self.tree[t] {
                 Text::Back(t) => self.is_a_bare_name(t),

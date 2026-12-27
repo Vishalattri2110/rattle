@@ -6190,7 +6190,7 @@ fn a_constructor_behind_a_type_that_has_an_as_name_is_laid_out_in_both_formats()
             written: Spelling::As(alias.into()),
             a_part: false,
         };
-        let con = Node::Con(Item::BySort(sort, "lib.Low.z".into()), Box::new([]));
+        let con = Node::Con(Item::BySort(sort, "lib.Low.z".into()), Default::default());
         let term = Term::new(vec![con], NodeId(0), None, home);
         let written = format!("{alias}.z");
         assert_eq!(layout(&term, None, None), written);
@@ -6217,7 +6217,7 @@ fn a_name_that_is_taken_goes_with_the_term_that_asks_for_it() {
             written: Spelling::ByName,
             a_part: false,
         };
-        let con = Node::Con(Item::BySort(sort, "lib.App.z".into()), Box::new([]));
+        let con = Node::Con(Item::BySort(sort, "lib.App.z".into()), Default::default());
         let term = Term::new(vec![con], NodeId(0), None, home);
         let bytes = crate::wire::bytes_of(&term).expect("carried");
         let back: Term = crate::wire::value_of(&bytes).expect("read back");

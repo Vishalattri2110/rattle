@@ -329,7 +329,7 @@ mod common {
                         shape: 2 * u32::from(*only) + u32::from(list.is_none()),
                         name_at: Place::default(),
                         args: self.tree.add_list(args),
-                        options: List::EMPTY,
+                        options: List::empty(),
                         own: None,
                         slots: depth as u32,
                     };
@@ -425,7 +425,7 @@ mod common {
             let clauses = tree.add_list([s::Clause {
                 at,
                 pats: None,
-                wheres: List::EMPTY,
+                wheres: List::empty(),
                 body,
             }]);
             tree.add_decl(s::Decl {
@@ -437,8 +437,8 @@ mod common {
                     opaque: self.opaque,
                     ..Default::default()
                 },
-                levels: List::EMPTY,
-                bounds: List::EMPTY,
+                levels: List::empty(),
+                bounds: List::empty(),
                 slots: 0,
             });
             tree

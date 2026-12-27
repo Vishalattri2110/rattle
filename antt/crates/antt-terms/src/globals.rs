@@ -162,7 +162,7 @@ impl TrustReport {
     }
 
     /// For a caller who takes the word of a `K`: nothing was assumed or taken on trust, and no native code runs.
-    pub fn is_clean_under<K: 'static>(&self) -> bool {
+    pub fn is_clean_under<K: std::any::Any>(&self) -> bool {
         (self.decided_by).is_none_or(|it| it.0 == std::any::TypeId::of::<K>())
             && self.assumed.is_empty()
             && self.on_trust.is_empty()
@@ -1621,7 +1621,7 @@ impl Globals {
     }
 
     /// This session with `kernel` behind it ([`crate::behind`]). Its yes is taken unchecked, so this asks for the grant, and the trust report names its type.
-    pub fn before<K: Behind + 'static>(mut self, _: TrustedAdmission, kernel: K) -> Globals {
+    pub fn before<K: Behind + std::any::Any>(mut self, _: TrustedAdmission, kernel: K) -> Globals {
         assert!(self.holds_only_prelude(), "Globals::before: items are in");
         let t = self.tables_mut();
         assert!(
@@ -2235,13 +2235,10 @@ impl Globals {
     /// The display's question, with [`Self::name_taken`]: a binder so named is told apart, or
     /// its context line would read `Nat : Nat.ℕ`.
     pub fn name_heads_an_item(&self, name: &str) -> bool {
-        let head = format!("{name}.");
-        let from = (
-            std::ops::Bound::Included(&*head),
-            std::ops::Bound::Unbounded,
-        );
+        let head: Arc<str> = format!("{name}.").into();
+        let from = (std::ops::Bound::Included(&head), std::ops::Bound::Unbounded);
         let some_under = |names: &Names| {
-            (names.range::<str, _>(from).next()).is_some_and(|(n, _)| n.starts_with(&head))
+            (names.range::<Arc<str>, _>(from).next()).is_some_and(|(n, _)| n.starts_with(&*head))
         };
         let shelves = &self.own.tables.named;
         !(name.is_empty() || name.contains('.'))

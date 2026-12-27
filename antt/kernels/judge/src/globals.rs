@@ -175,13 +175,14 @@ impl Mentions {
 const _: () = assert!(size_of::<OnceLock<Item>>() <= 88);
 
 pub struct Item {
-    /// its id on the wire
-    pub outer: AtomicU32,
+    // (the widest first, so that it is as small where a compiler keeps the order that is written)
     /// the items that its type (of a declaration: any of its terms) and its body mention
     pub mentions: Mentions,
+    pub decl: Decl,
+    /// its id on the wire
+    pub outer: AtomicU32,
     /// of all its terms
     pub flags: u8,
-    pub decl: Decl,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

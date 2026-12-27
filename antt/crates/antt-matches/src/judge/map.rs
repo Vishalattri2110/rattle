@@ -75,6 +75,11 @@ impl<T: Types> Taken<T> {
         (taken, here)
     }
 
+    /// Only why.
+    pub fn into_why(self) -> Why<T> {
+        self.why
+    }
+
     /// The same among `U`'s data.
     pub fn mapped<U: Types>(&self, m: &mut dyn Map<T, U>) -> Taken<U> {
         self.to(m)

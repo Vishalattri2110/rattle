@@ -773,7 +773,7 @@ impl<'a, 'h> El<'a, 'h> {
         made.opened = (self.lifts.opened.take()).filter(|_| matches!(root, DeclKind::Open { .. }));
         // (text behind an `open` line may be refused for that line's fault, which is then told)
         let opens = |d| matches!(self.tree[DeclId::new(d)].kind, DeclKind::Open { .. });
-        let a_field_opens = matches!(root, DeclKind::Record { lines, .. } if self.tree[lines].iter().any(|it| it.opened.is_some()));
+        let a_field_opens = matches!(root, DeclKind::Record { lines, .. } if self.tree.list(lines).iter().any(|it| it.opened.is_some()));
         let passed_over = match (found.is_ok(), made.unsolved.len()) {
             // (a run that guesses ends with the body, and never stands)
             (true, 0) if !self.guessing => self.nothing_is_passed_over(),
@@ -825,7 +825,7 @@ impl<'a, 'h> El<'a, 'h> {
             DeclKind::Function { .. } => self.declare_functions(d, &[d], made),
             DeclKind::Data { .. } => self.data(&[d], made),
             DeclKind::Record { .. } => self.record(d, made),
-            DeclKind::Mutual(members) => self.mutual(d, &self.tree[members], made),
+            DeclKind::Mutual(members) => self.mutual(d, self.tree.list(members), made),
             DeclKind::Open { .. } => self.open_line(d, made),
             DeclKind::Ruleset(_) => Ok(()),
         }

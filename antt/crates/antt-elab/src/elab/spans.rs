@@ -51,10 +51,10 @@ impl Spans {
     /// `anew`: whether `span` replaces a place that `t` has.
     fn put(&mut self, t: TmId, span: Span, anew: bool) {
         if self.rising.last().is_none_or(|last| last.0 < t) {
-            return self.rising.push((t, span));
+            return LazyCell::force_mut(&mut self.rising).push((t, span));
         }
         let had = match self.rising.binary_search_by_key(&t, |it| it.0) {
-            Ok(at) => &mut self.rising[at].1,
+            Ok(at) => &mut LazyCell::force_mut(&mut self.rising)[at].1,
             Err(_) => self.others.entry(t).or_insert(span),
         };
         if anew {
@@ -71,7 +71,7 @@ impl Spans {
 
     /// As [`Map::rekeyed`].
     pub fn rekeyed(mut self, turn: impl Fn(TmId) -> Option<TmId>) -> Spans {
-        let mut kept = std::mem::take(&mut *self.rising);
+        let mut kept = std::mem::take(LazyCell::force_mut(&mut self.rising));
         if !self.others.is_empty() {
             kept.extend(self.others.into_sorted());
             kept.sort_by_key(|it| it.0);

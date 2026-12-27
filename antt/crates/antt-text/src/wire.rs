@@ -9,6 +9,7 @@
 
 use crate::hashed::{Map, TextMap};
 use antt_bytes::span::{Handle, Span};
+use std::any::Any;
 use std::sync::Arc;
 
 /// What can be written as bytes and read back.
@@ -102,17 +103,17 @@ impl Out {
     }
 
     /// A value that several holders share is written once, and is shared again where it is read.
-    fn shared<T: ?Sized + 'static>(
+    fn shared<P: Any + Clone>(
         &mut self,
         address: usize,
-        keep: Box<dyn std::any::Any>,
+        holder: &P,
         put: impl FnOnce(&mut Out) -> Option<()>,
     ) -> Option<()> {
-        let address = (address, std::any::TypeId::of::<T>());
+        let address = (address, std::any::TypeId::of::<P>());
         if let Some(&number) = self.shared.get(&address) {
             return number.put(self);
         }
-        self.kept.push(keep);
+        self.kept.push(Box::new(holder.clone()));
         0u64.put(self)?;
         put(self)?;
         self.shared.insert(address, self.shared.len() as u64 + 1);
@@ -153,15 +154,12 @@ impl<'b> In<'b> {
         })
     }
 
-    fn shared<T: ?Sized + 'static>(
-        &mut self,
-        take: impl FnOnce(&mut Self) -> Option<Arc<T>>,
-    ) -> Option<Arc<T>> {
+    fn shared<P: Any + Clone>(&mut self, take: impl FnOnce(&mut Self) -> Option<P>) -> Option<P> {
         if let Some(at) = usize::take(self)?.checked_sub(1) {
             return self.shared.get(at)?.downcast_ref().cloned();
         }
         let value = take(self)?;
-        self.shared.push(Box::new(Arc::clone(&value)));
+        self.shared.push(Box::new(value.clone()));
         Some(value)
     }
 }
@@ -246,9 +244,9 @@ as_a_text!(String, Box<str>, std::borrow::Cow<'static, str>);
 
 impl Wire for Arc<str> {
     fn put(&self, to: &mut Out) -> Option<()> {
-        let address = Arc::as_ptr(self).cast::<u8>().addr();
+        let address = self.as_bytes().as_ptr().addr();
         let first = *to.texts.entry(Arc::clone(self)).or_insert(address);
-        to.shared::<str>(first, Box::new(Arc::clone(self)), |to| to.text(self))
+        to.shared(first, self, |to| to.text(self))
     }
 
     fn take(from: &mut In<'_>) -> Option<Arc<str>> {
@@ -266,13 +264,9 @@ impl Wire for antt_bytes::reads::ReadKind {
     }
 }
 
-impl<T: Wire + 'static> Wire for Arc<[T]> {
+impl<T: Wire + Any> Wire for Arc<[T]> {
     fn put(&self, to: &mut Out) -> Option<()> {
-        to.shared::<[T]>(
-            Arc::as_ptr(self).cast::<u8>().addr(),
-            Box::new(Arc::clone(self)),
-            |to| to.list(self),
-        )
+        to.shared(<[T]>::as_ptr(self).addr(), self, |to| to.list(self))
     }
 
     fn take(from: &mut In<'_>) -> Option<Arc<[T]>> {
@@ -280,9 +274,9 @@ impl<T: Wire + 'static> Wire for Arc<[T]> {
     }
 }
 
-impl<T: Wire + 'static> Wire for Arc<T> {
+impl<T: Wire + Any> Wire for Arc<T> {
     fn put(&self, to: &mut Out) -> Option<()> {
-        to.shared::<T>(Arc::as_ptr(self).addr(), Box::new(Arc::clone(self)), |to| {
+        to.shared(Arc::as_ptr(self).addr(), self, |to| {
             to.one_deeper(|to| T::put(self, to))
         })
     }

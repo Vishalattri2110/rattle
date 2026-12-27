@@ -587,7 +587,7 @@ impl<T: Types> PatPlace<T> {
     pub fn column(column: usize) -> PatPlace<T> {
         PatPlace {
             column,
-            path: Rc::new([]),
+            path: std::iter::empty().collect(),
         }
     }
 

@@ -638,7 +638,7 @@ impl Reader<'_, '_> {
     pub(crate) fn ext_names(&mut self, ext: Val) -> Vec<Name> {
         let names = self.m.terms.dimensions(self.m.text_in(ext));
         let n = self.m.binds(ext);
-        let name = |k| self.name(names.get(k).copied().unwrap_or_default());
+        let name = |k: usize| self.name(names.get(k).copied().unwrap_or_default());
         (0..n).map(name).collect()
     }
 

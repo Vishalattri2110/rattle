@@ -587,7 +587,10 @@ impl Former {
 
     /// The one whose shapes these are.
     pub(crate) fn of(shapes: &'static [Shape]) -> Option<Former> {
-        (Former::ALL.into_iter().map(|(_, f)| f)).find(|f| std::ptr::eq(f.shapes(), shapes))
+        (Former::ALL.into_iter().map(|(_, f)| f)).find(|f| {
+            let own = f.shapes();
+            own.as_ptr() == shapes.as_ptr() && own.len() == shapes.len()
+        })
     }
 }
 

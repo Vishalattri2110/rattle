@@ -75,10 +75,10 @@ impl<'a> El<'a, '_> {
     pub fn level_names(&self) -> Vec<&'a str> {
         let (tree, root) = (self.tree, self.tree.root());
         let d = match tree[root].kind {
-            DeclKind::Mutual(members) => tree[members][0],
+            DeclKind::Mutual(members) => tree.list(members)[0],
             _ => root,
         };
-        tree[tree[d].levels]
+        tree.list(tree[d].levels)
             .iter()
             .map(|l| tree.name(l.name))
             .collect()

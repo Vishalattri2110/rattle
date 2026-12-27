@@ -13,7 +13,10 @@ use antt_terms::trust::TrustedAdmission;
 use antt_text::door::client::Client;
 
 fn behind(g: Globals) -> Globals {
-    g.before(TrustedAdmission::granted_by_the_user(), Client::of(judge()))
+    g.before(
+        TrustedAdmission::granted_by_the_user(),
+        Client::of(Box::new(judge())),
+    )
 }
 
 /// Whether anything came from the cache, and whether the session is clean.

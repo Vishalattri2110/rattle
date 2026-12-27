@@ -113,8 +113,8 @@ fn named_bare(tree: &antt_tree::Tree) -> Option<Vec<GlobalId>> {
     let (mut named, mut listed) = (Vec::new(), crate::hash::Set::new());
     // (the instances in scope are no part of the text)
     let lists =
-        (tree.instances.iter()).flat_map(|it| tree[it.above_blocks].iter().chain([&it.here]));
-    for &name in lists.flat_map(|it| tree[it.names].iter().chain(&tree[it.not_admitted])) {
+        (tree.instances.iter()).flat_map(|it| tree.list(it.above_blocks).iter().chain([&it.here]));
+    for &name in lists.flat_map(|it| tree.list(it.names).iter().chain(tree.list(it.not_admitted))) {
         tree.walk(name, |it| listed.insert(it));
     }
     for e in (0..tree.tms())
@@ -129,7 +129,7 @@ fn named_bare(tree: &antt_tree::Tree) -> Option<Vec<GlobalId>> {
             } => return None,
             Tm::Con(_) if tree.marks(e).has(Marks::WHOLE_PATH) => return None,
             Tm::Global(g, _) | Tm::Derived { sort: g, .. } => named.push(g),
-            Tm::Con(all) => named.extend(&tree[all]),
+            Tm::Con(all) => named.extend(tree.list(all)),
             _ => {}
         }
     }
@@ -369,7 +369,7 @@ impl Elaborating {
         for e in (0..tree.tms()).map(Node::new) {
             let called = match tree[e] {
                 Text::Global(g, _) | Text::FromOutside(g) => g,
-                Text::Con(all) if let [g] = tree[all] => g,
+                Text::Con(all) if let [g] = *tree.list(all) => g,
                 _ => continue,
             };
             calls.entry(called.0).or_default().push(span(tree.at(e)));
@@ -432,10 +432,10 @@ fn lets_with_no_type(tree: &antt_tree::Tree) -> Option<Note> {
             pat, ty: None, val, ..
         } if let Pat::Var(x) = tree[pat] => Some((e, x, val)),
         Tm::App(_, all)
-            if let [val, rest] = tree[all]
+            if let [val, rest] = *tree.list(all)
                 && let (Explicit(val), Explicit(rest)) = (val.kind, rest.kind)
                 && let Tm::Lam(bound, _) = tree[rest]
-                && let [LamBinder::Var(x)] = tree[bound] =>
+                && let [LamBinder::Var(x)] = *tree.list(bound) =>
         {
             Some((e, x, val))
         }

@@ -4137,7 +4137,10 @@ impl<'a> Pen<'a> {
             Head::Con(candidates) => candidates,
             _ => &[],
         };
-        for g in applied.iter().filter(|g| !self.p.operators.contains_key(g)) {
+        for g in applied
+            .iter()
+            .filter(|g| !self.p.operators.contains_key(*g))
+        {
             self.p.noted.operators.insert(*g);
             if args.contains(&None) {
                 self.p.noted.in_sections.insert(*g);

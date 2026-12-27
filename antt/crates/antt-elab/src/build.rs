@@ -1024,7 +1024,7 @@ impl Module<'_> {
 pub struct Misuse {
     pub kind: MisuseKind,
     pub at: Span,
-    pub caller: &'static std::panic::Location<'static>,
+    pub caller: std::panic::Location<'static>,
 }
 
 /// What a front end did wrong.
@@ -1290,7 +1290,7 @@ impl<'t> Builder<'t> {
                         false => MisuseKind::OtherEntry,
                     },
                     at: Span::default(),
-                    caller: std::panic::Location::caller(),
+                    caller: std::panic::Location::caller().to_owned(),
                 });
                 break;
             }
@@ -1776,7 +1776,7 @@ impl<'t> Group<'t> {
             self.misuse = Some(Misuse {
                 kind,
                 at,
-                caller: std::panic::Location::caller(),
+                caller: std::panic::Location::caller().to_owned(),
             });
         }
     }
@@ -4087,7 +4087,7 @@ pub fn mutual<'t>(
                 "`mutual` blocks do not nest: a member of this one is itself a `mutual` block; give the outer block the inner one's members",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     if members.iter().any(|m| m.scoped().sealing.axiom) {
@@ -4096,7 +4096,7 @@ pub fn mutual<'t>(
                 "a member of this `mutual` block is an axiom: an axiom stands by itself, so submit it before the block",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     if (members.iter()).any(|m| m.scoped().sealing.speaks_of_a_body()) {
@@ -4105,7 +4105,7 @@ pub fn mutual<'t>(
                 "`set_abstract`, `set_unfoldable`, `unfold` or `no_unfolding_help` was called on a member of a `mutual` block: a block unfolds as a whole, so say it of the block (`mutual_with`); a block gets no unfolding help",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     if members.iter().any(|m| m.scoped().ast.derives_nothing()) {
@@ -4114,7 +4114,7 @@ pub fn mutual<'t>(
                 "`derives_nothing` was called on a member of a `mutual` block: say it of the block",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     // (the block is its members' entry's; one of no member is nobody's)
@@ -4123,7 +4123,7 @@ pub fn mutual<'t>(
         return Err(Misuse {
             kind: MisuseKind::OtherEntry,
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     let blocks = |m: &Built<'t>| -> Vec<ModuleId> {
@@ -4137,7 +4137,7 @@ pub fn mutual<'t>(
                 "the members of a mutual block list different module blocks: build a block's header once and give it to every group of its body",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     let block = Scoped {
@@ -4177,7 +4177,7 @@ pub fn mutual_with<'t>(
                 "`mutual_with` was told that the block is an axiom or an instance: close an axiom by `Group::axiom`, and mark a member by `Group::set_instance`",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     let functions = |m: &Built<'t>| matches!(m.scoped().kind, ScopedKind::Function { .. });
@@ -4187,7 +4187,7 @@ pub fn mutual_with<'t>(
                 "`mutual_with` was given something to say of unfolding for a block that holds a data declaration; only functions have bodies to unfold: use `mutual`",
             ),
             at: Span::default(),
-            caller: std::panic::Location::caller(),
+            caller: std::panic::Location::caller().to_owned(),
         });
     }
     let entry = members.first().and_then(Built::entry).cloned();

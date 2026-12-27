@@ -1340,7 +1340,7 @@ impl Elaborating {
             block_uses: None,
             in_a_trial: None,
             most_levels: 0,
-            opened_here: std::sync::Arc::new([]),
+            opened_here: Default::default(),
             stands_here: Default::default(),
             judging_a_probe: None,
             shares: Default::default(),

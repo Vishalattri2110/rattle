@@ -109,7 +109,7 @@ impl El<'_, '_> {
     pub fn has_the_levels(&self, cx: Cx) -> DeclId {
         let d = self.ambient(cx).decl;
         match self.tree[d].kind {
-            DeclKind::Mutual(members) => self.tree[members][0],
+            DeclKind::Mutual(members) => self.tree.list(members)[0],
             _ => d,
         }
     }
@@ -145,14 +145,14 @@ impl El<'_, '_> {
     }
 
     pub fn add_places(&mut self, binders: List<Written>, to: &mut Places) {
-        for b in &self.tree[binders] {
+        for b in self.tree.list(binders) {
             let instance = b.kind == BinderKind::Instance;
             let hidden = instance || b.kind == BinderKind::Implicit;
             if b.vars.is_empty() {
                 to.implicit.push(None);
                 to.at.push(self.tree.at(b.ty));
             }
-            for &x in &self.tree[b.vars] {
+            for &x in self.tree.list(b.vars) {
                 let name = self.name(self.tree[x].name);
                 to.implicit
                     .push(hidden.then_some(Implicit { name, instance }));
@@ -259,7 +259,10 @@ impl El<'_, '_> {
         self.may_be_a_pattern(group, !alone)?;
         // (signatures with no hole may stand, so they are read as finished text)
         let (tree, sketch) = (self.tree, self.sketch);
-        let params = tree[tree.blocks].iter().flat_map(|it| &tree[it.params]);
+        let params = tree
+            .list(tree.blocks)
+            .iter()
+            .flat_map(|it| tree.list(it.params));
         let types = members.iter().filter_map(|&d| match tree[d].kind {
             DeclKind::Function { ty, .. } => Some(ty),
             _ => None,
@@ -463,7 +466,10 @@ impl El<'_, '_> {
             Kernel::Def(id) => self.looks.stands_by_its_signature(id),
             _ => false,
         };
-        self.tree[self.tree[d].sealing.unfolding].iter().any(holed)
+        self.tree
+            .list(self.tree[d].sealing.unfolding)
+            .iter()
+            .any(holed)
     }
 
     /// `unfolding K = (f, g)`: the symbol alone (s4 §4.14).
@@ -518,14 +524,15 @@ impl El<'_, '_> {
         let mut bounds = |d: DeclId| {
             let cx = self.with_ambient(cx, |it| it.decl = d);
             let each = |&(k, l)| Ok((k, self.level(cx, l, at)?));
-            tree[tree[d].bounds]
+            tree.list(tree[d].bounds)
                 .iter()
                 .map(each)
                 .collect::<Res<Vec<(u32, _)>>>()
         };
         let same = d == first || bounds(d)? == bounds(first)?;
         let names = |d: DeclId| {
-            self.tree[self.tree[d].levels]
+            self.tree
+                .list(self.tree[d].levels)
                 .iter()
                 .map(|l| Thing::Text(l.name))
         };
@@ -586,10 +593,10 @@ impl El<'_, '_> {
         let DeclKind::Function { clauses, .. } = self.tree[d].kind else {
             unreachable!("a function")
         };
-        let &[clause] = &self.tree[clauses] else {
+        let &[clause] = self.tree.list(clauses) else {
             return false;
         };
-        let pats = &self.tree[clause.pats.unwrap_or_default()];
+        let pats = self.tree.list(clause.pats.unwrap_or_default());
         let name = |p: &ArgPat| match *p {
             ArgPat::Explicit(p) | ArgPat::Named(_, p) => Some(self.tree[p]),
             ArgPat::PassedOver { .. } => None,
@@ -627,7 +634,7 @@ impl El<'_, '_> {
         let outer = std::mem::replace(&mut self.lifts.path, whole.into());
         let found = match self.tree[d].kind {
             DeclKind::Function { clauses, .. } if self.is_direct(d) => {
-                let (clause, ahead) = (self.tree[clauses][0], self.skeleton_of(d));
+                let (clause, ahead) = (self.tree.list(clauses)[0], self.skeleton_of(d));
                 let goal = Goal {
                     ahead,
                     ..Goal::part(ty)
@@ -637,7 +644,7 @@ impl El<'_, '_> {
                 found.map(|it| it.tm)
             }
             DeclKind::Function { clauses, .. } => {
-                let all = self.tree[clauses].iter().map(|it| it.at);
+                let all = self.tree.list(clauses).iter().map(|it| it.at);
                 self.told.stands_at = all.reduce(crate::told::up_to);
                 self.clauses(cx, d, ty)
             }
@@ -665,7 +672,7 @@ impl El<'_, '_> {
             if let (None, Some((at, t))) = (shown, rest) {
                 goal.ty = self.m.eval_in(at, t);
             }
-            let Some(&pat) = self.tree[pats].first() else {
+            let Some(&pat) = self.tree.list(pats).first() else {
                 let cx = self.where_block(cx, clause.wheres)?;
                 goal.ty = self.goal_by_the_names(cx, goal.ty);
                 break self.check(cx, clause.body, goal)?.tm;
@@ -696,7 +703,7 @@ impl El<'_, '_> {
             }
             if let (View::Ext(n, ..), ArgPat::Explicit(_)) = (self.m.view(goal.ty), pat) {
                 let names = self.dimensions_named(cx, pats, n, goal.ty)?;
-                for (level, &pat) in (cx.depth()..).zip(&self.tree[pats][..n as usize]) {
+                for (level, &pat) in (cx.depth()..).zip(&self.tree.list(pats)[..n as usize]) {
                     if let (ArgPat::Explicit(p), true) = (pat, self.tells())
                         && let Pat::Blank = self.tree[p]
                     {
@@ -767,10 +774,10 @@ impl El<'_, '_> {
 
     fn block_out_of_reach(&mut self, cx: Cx, phi: Val, members: List<DeclId>) {
         self.m.meter.probe();
-        for &g in &self.tree[members] {
+        for &g in self.tree.list(members) {
             if let DeclKind::Function { ty, clauses } = self.tree[g].kind {
                 self.holes_out_of_reach(cx, phi, ty);
-                for clause in &self.tree[clauses] {
+                for clause in self.tree.list(clauses) {
                     self.block_out_of_reach(cx, phi, clause.wheres);
                     self.holes_out_of_reach(cx, phi, clause.body);
                 }
@@ -814,7 +821,7 @@ impl El<'_, '_> {
         let (written, of, all) = (
             Thing::Label(label.label.name, label.instance),
             Thing::Decl(d),
-            &self.tree[clause.pats.unwrap_or_default()],
+            self.tree.list(clause.pats.unwrap_or_default()),
         );
         let earlier = &all[..all.len() - pats.len()];
         let again =
@@ -883,7 +890,7 @@ impl El<'_, '_> {
         ty: Val,
     ) -> Res<Vec<Called>> {
         let mut names = Vec::new();
-        for &pat in self.tree[pats].iter().take(arity as usize) {
+        for &pat in self.tree.list(pats).iter().take(arity as usize) {
             names.push(match pat {
                 ArgPat::Explicit(p) => match self.tree[p] {
                     Pat::Var(x) => Called::Var(x),
@@ -899,7 +906,7 @@ impl El<'_, '_> {
                 ArgPat::PassedOver { .. } => unreachable!("beneath a constructor"),
             });
         }
-        match self.tree[pats][0] {
+        match self.tree.list(pats)[0] {
             ArgPat::Explicit(first) if pats.len() < arity as usize => {
                 let found = ExpectedFunctionType::ClauseBindsTooFewDimensions {
                     writes: pats.len() as u32,

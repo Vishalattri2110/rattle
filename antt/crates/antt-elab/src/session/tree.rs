@@ -991,8 +991,10 @@ impl ReaderAhead {
         for path in header.paths.iter().map(|it| &it.whole) {
             let ends = path.match_indices('.').map(|it| it.0).chain([path.len()]);
             let beginnings = ends.map(|end| &path[..end]);
-            let there = |it| looked.entry(it).or_insert_with(|| look(it)).clone();
-            let longest = beginnings.map_while(there).flatten().last();
+            let longest = beginnings
+                .map_while(|it| looked.entry(it).or_insert_with(|| look(it)).clone())
+                .flatten()
+                .last();
             all.extend(longest.filter(|it| met.insert(it.clone())));
         }
         all

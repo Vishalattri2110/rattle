@@ -174,7 +174,7 @@ impl El<'_, '_> {
     }
 
     pub fn is_plain_con(&mut self, cons: List<Item>) -> bool {
-        matches!(self.tree[cons], [g] if self.known_con(g).is_some_and(|it| it.plain))
+        matches!(*self.tree.list(cons), [g] if self.known_con(g).is_some_and(|it| it.plain))
     }
 
     /// The constructor of the data type `ty`, by its place there, and what is written for each field.
@@ -187,10 +187,10 @@ impl El<'_, '_> {
         let View::Data(d, sort, ..) = self.m.view(ty) else {
             return None;
         };
-        let all = self.tree[cons].iter();
+        let all = self.tree.list(cons).iter();
         let known = (all.filter_map(|&g| self.known_con(g)))
             .find(|it| it.sort == (d, sort) && it.dims == 0)?;
-        let mut written = self.tree[args].iter().filter_map(|a| match a.kind {
+        let mut written = self.tree.list(args).iter().filter_map(|a| match a.kind {
             ArgKind::Explicit(e) => Some(e),
             _ => None,
         });
@@ -202,19 +202,23 @@ impl El<'_, '_> {
 
     /// One constructor, at all its fields and dimensions, to which no block around gives parameters.
     pub fn is_applied_whole(&mut self, cons: List<Item>, args: List<Arg>) -> bool {
-        let written = self.tree[args]
+        let written = self
+            .tree
+            .list(args)
             .iter()
             .filter(|a| matches!(a.kind, ArgKind::Explicit(_)));
         let whole =
             |it: Known| it.shared == (0, 0) && written.count() as u32 == it.explicit + it.dims;
-        matches!(self.tree[cons], [g] if self.known_con(g).is_some_and(whole))
+        matches!(*self.tree.list(cons), [g] if self.known_con(g).is_some_and(whole))
     }
 
     pub fn con_infers(&mut self, cons: List<Item>, args: List<Arg>) -> Infers {
         if !self.is_applied_whole(cons, args) {
             return Infers::No;
         }
-        let it = self.known_con(self.tree[cons][0]).expect("one constructor");
+        let it = self
+            .known_con(self.tree.list(cons)[0])
+            .expect("one constructor");
         match it.levels + it.params == 0 && !self.may_leave_out(it.skeleton) {
             true => Infers::Yes,
             false => Infers::ByItsGoal,
@@ -238,12 +242,12 @@ impl El<'_, '_> {
                 antt_tree::finding::Unsupported::RefersToItsOwnDeclarationGroup { member }.at(name),
             );
         };
-        let text = &self.tree[gives.text];
+        let text = self.tree.list(gives.text);
         if let Some(first) = text
             .first()
             .filter(|a| matches!(a.kind, ArgKind::Levels(_)))
         {
-            if let [g] = self.tree[cons]
+            if let [g] = *self.tree.list(cons)
                 && self.known_con(g).is_some_and(|it| it.fields + it.dims == 0)
             {
                 let (constructor, call) = (Thing::Item(g), self.tree.at(e));
@@ -309,7 +313,7 @@ impl El<'_, '_> {
 
     /// The one constructor of that name.
     fn only_con(&mut self, w: &Written) -> Res<Option<Known>> {
-        let (all, call) = (&self.tree[w.cons], self.tree.at(w.e));
+        let (all, call) = (self.tree.list(w.cons), self.tree.at(w.e));
         let known = all
             .iter()
             .map(|&g| self.known_con(g))
@@ -395,14 +399,15 @@ impl El<'_, '_> {
                 _ => self.m.open(ty),
             };
             let known = match (self.tree[h], self.m.view(form)) {
-                (Text::Con(cons), View::Data(d, sort, ..)) => (self.tree[cons].iter())
+                (Text::Con(cons), View::Data(d, sort, ..)) => (self.tree.list(cons).iter())
                     .filter_map(|&g| self.known_con(g))
                     .find(|it| it.sort == (d, sort) && it.dims == 0 && it.explicit == it.fields),
                 _ => None,
             };
             let written = |a: &Arg| matches!(a.kind, ArgKind::Explicit(_));
-            let whole =
-                |it: &Known| args.len() as u32 == it.fields && self.tree[args].iter().all(written);
+            let whole = |it: &Known| {
+                args.len() as u32 == it.fields && self.tree.list(args).iter().all(written)
+            };
             let known =
                 known.filter(|it| it.fields > 0 && whole(it) && self.m.indices(form).is_empty());
             let Some(known) = known else {
@@ -426,7 +431,7 @@ impl El<'_, '_> {
             );
             let (mut values, mut terms, call, own) =
                 (self.m.params(form).to_vec(), Vec::new(), e, ty);
-            for (k, arg) in self.tree[args].iter().enumerate() {
+            for (k, arg) in self.tree.list(args).iter().enumerate() {
                 let ArgKind::Explicit(field) = arg.kind else {
                     unreachable!()
                 };
@@ -515,7 +520,7 @@ impl El<'_, '_> {
             let expected = self.show(cx, goal.ty);
             return Err(ConstructorOfWrongType::AtNoDataType { expected }.at(at));
         };
-        let mut all = self.tree[w.cons].iter();
+        let mut all = self.tree.list(w.cons).iter();
         let of_it = |&g| (self.known_con(g).filter(|it| it.sort == (d, sort))).map(|it| w.here(it));
         let Some(known) = all.find_map(of_it) else {
             let (call, expected) = (at, self.show(cx, goal.ty));
@@ -801,7 +806,9 @@ impl El<'_, '_> {
                 ArgKind::Explicit(e) => Some(self.tree.at(e)),
                 _ => None,
             };
-            let first = self.tree[w.gives.text]
+            let first = self
+                .tree
+                .list(w.gives.text)
                 .iter()
                 .filter_map(explicit)
                 .nth(known.explicit as usize);
@@ -855,7 +862,7 @@ impl El<'_, '_> {
             }
         }
         if let (Text::Section(_, places), true) = (self.tree[w.e], more.is_empty()) {
-            more.extend(self.tree[places].iter().map(|place| {
+            more.extend(self.tree.list(places).iter().map(|place| {
                 match place {
                     Some(e) => (Give::Text(*e), at),
                     None => bound
@@ -935,7 +942,7 @@ impl El<'_, '_> {
             let data = matches!(el.m.view(ty), View::Data(d, sort, ..) if (d, sort) == known.sort);
             (data && el.m.open_in(ty) == Open::Nothing).then_some(ty)
         };
-        let mut args = self.tree[w.gives.text].iter();
+        let mut args = self.tree.list(w.gives.text).iter();
         let chooses = args.any(|a| matches!(a.kind, ArgKind::Explicit(e) if self.may_choose(e)));
         let apart = match behind.terms {
             0 if chooses && !dims.clone().all(free) => {
@@ -1030,7 +1037,7 @@ impl El<'_, '_> {
             }
             View::Ext(n, ..) => {
                 let own = self.m.terms.dimensions(self.m.text_in(ty));
-                let name = |k| Called::Hint(own.get(k).copied().unwrap_or(Name(0)));
+                let name = |k: usize| Called::Hint(own.get(k).copied().unwrap_or(Name(0)));
                 let names = Vec::from_iter((0..n as usize).map(name));
                 let (goal, what) = (
                     Goal { ty, ..goal },
@@ -1061,7 +1068,7 @@ impl El<'_, '_> {
                         thing: Thing::Item(known.item),
                         at,
                     };
-                    let (text, more) = (List::EMPTY, &[(Give::Have(x, a), at)][..]);
+                    let (text, more) = (List::empty(), &[(Give::Have(x, a), at)][..]);
                     let next = self.apply(cx, e, prefix, Gives { text, more }, End::Keep, true);
                     let next = next.map_err(|no| match no.matter {
                         Matter::TypeMismatch(TypeMismatch::ConstructorUsedAsAFunction {
@@ -1444,8 +1451,13 @@ impl El<'_, '_> {
         let Text::Section(_, places) = self.tree[e] else {
             unreachable!()
         };
-        let open = self.tree[places].iter().filter(|it| it.is_none()).count() as u32;
-        let (text, more) = (List::EMPTY, &[][..]);
+        let open = self
+            .tree
+            .list(places)
+            .iter()
+            .filter(|it| it.is_none())
+            .count() as u32;
+        let (text, more) = (List::empty(), &[][..]);
         let mut w = self.written_con(e, h, Gives { text, more }, open)?;
         w.explicit = places.len() as u32 - open;
         self.check_written(cx, w, goal)
@@ -1453,9 +1465,9 @@ impl El<'_, '_> {
 
     /// The head over which a section of the constructor `h` states its type.
     pub fn con_function(&mut self, cx: Cx, e: TmId, h: TmId) -> Res<Prefix> {
-        let (text, more) = (List::EMPTY, &[][..]);
+        let (text, more) = (List::empty(), &[][..]);
         let w = self.written_con(e, h, Gives { text, more }, 0)?;
-        if let [g] = self.tree[w.cons]
+        if let [g] = *self.tree.list(w.cons)
             && let (None, Kind::Con { sort }) = (self.known_con(g), self.looks.row(g).kind)
         {
             let item = Thing::Item(sort);

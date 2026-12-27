@@ -84,7 +84,7 @@ impl Elaborating {
             block_uses: opts.for_a_report.then(Default::default),
             in_a_trial: None,
             most_levels: 0,
-            opened_here: std::sync::Arc::new([]),
+            opened_here: Default::default(),
             stands_here: Default::default(),
             judging_a_probe: None,
             shares: Default::default(),

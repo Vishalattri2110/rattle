@@ -294,7 +294,7 @@ impl El<'_, '_> {
         values.push(Val::STAR);
         let (silent, mut slots) = (values.len() - fields.len(), Vec::new());
         while let Node::Pi(dom, rest) = self.m.node(cod) {
-            let arg = (slots.len().checked_sub(silent)).map(|k| self.tree[args][k]);
+            let arg = (slots.len().checked_sub(silent)).map(|k| self.tree.list(args)[k]);
             let (is, at) = match arg.map(|it| (it.kind, it.upto)) {
                 Some((ArgKind::Explicit(e), upto)) => (At::Text(e), upto),
                 _ => (At::Found, self.tree.at(of)),
@@ -495,6 +495,7 @@ impl El<'_, '_> {
         let mut all = Vec::new();
         for (cx, it) in std::mem::take(&mut self.told.hovers) {
             let Noted::Round(it) = it else { continue };
+            let it = *it;
             for (slot, t) in it.slots.iter().zip(it.terms) {
                 if let (At::Omitted(name), true) | (At::Instance(name), false) = (slot.is, braces) {
                     all.push((slot.at, name, Ok(self.m.zonk(cx.k, t))));

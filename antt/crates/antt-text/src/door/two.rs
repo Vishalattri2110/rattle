@@ -12,7 +12,7 @@ use antt_terms::store::{Limits, Resource, ResourceLimitExceeded};
 use antt_terms::syntax::{DataId, DefId, TmId};
 use std::sync::atomic::{AtomicU64, Ordering::SeqCst};
 
-pub struct Two<A: ?Sized, B: ?Sized> {
+pub struct Two<A, B> {
     first: Client<A>,
     second: Client<B>,
     names: [&'static str; 2],
@@ -23,7 +23,7 @@ pub struct Two<A: ?Sized, B: ?Sized> {
 /// By how much the limits of steps and bytes are raised for a second opinion, since they are set for the first kernel.
 const MORE: [u64; 2] = [100, 4];
 
-impl<A: Kernel + ?Sized, B: Kernel + ?Sized> Two<A, B> {
+impl<A: Kernel, B: Kernel> Two<A, B> {
     /// A yes of the first counts only if the second says yes too. That of an [`Asked::Written`], which admits nothing, also counts if the second meets a limit.
     pub fn seconded(first: Client<A>, second: Client<B>, names: [&'static str; 2]) -> Self {
         let agreed = Some(Default::default());
@@ -72,13 +72,13 @@ fn word(answer: &Answer) -> &'static str {
     }
 }
 
-impl<A: ?Sized, B: ?Sized> std::fmt::Debug for Two<A, B> {
+impl<A, B> std::fmt::Debug for Two<A, B> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("two kernels")
     }
 }
 
-impl<A: Kernel + ?Sized, B: Kernel + ?Sized> Copies for Two<A, B> {
+impl<A: Kernel, B: Kernel> Copies for Two<A, B> {
     fn part(&self, over: Showing<'_>, item: (ItemRef, bool)) -> Vec<u8> {
         self.first.part(over, item)
     }
@@ -96,7 +96,7 @@ impl<A: Kernel + ?Sized, B: Kernel + ?Sized> Copies for Two<A, B> {
     }
 }
 
-impl<A: Kernel + ?Sized, B: Kernel + ?Sized> Behind for Two<A, B> {
+impl<A: Kernel, B: Kernel> Behind for Two<A, B> {
     fn ask(&self, over: Showing<'_>, limits: Limits, asked: Asked<'_>) -> Answer {
         let first = self.first.ask(over, limits, asked);
         let Some([count, steps]) = &self.agreed else {

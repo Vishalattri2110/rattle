@@ -122,7 +122,7 @@ impl El<'_, '_> {
                 }
             }
             syntax::Pat::Tuple(parts) => {
-                let parts = tree[parts].iter().map(|&p| self.pattern(w, p));
+                let parts = tree.list(parts).iter().map(|&p| self.pattern(w, p));
                 let parts = parts.collect::<Res<_>>()?;
                 Pat::Tuple {
                     parts,
@@ -131,17 +131,17 @@ impl El<'_, '_> {
                 }
             }
             syntax::Pat::Record { parts, rest } => {
-                let labels = tree[parts].iter().map(|(f, _)| {
+                let labels = tree.list(parts).iter().map(|(f, _)| {
                     let name = self.name(f.name);
                     (label(self, name), f.at)
                 });
                 let labels = labels.collect::<Labels<K>>().with_a_rest(rest);
-                let parts = tree[parts].iter().map(|&(_, p)| self.pattern(w, p));
+                let parts = tree.list(parts).iter().map(|&(_, p)| self.pattern(w, p));
                 let parts = parts.collect::<Res<_>>()?;
                 Pat::Tuple { parts, labels, at }
             }
             syntax::Pat::Con(PatHead::Con(items), args) => {
-                let (items, cons) = self.candidates(&tree[items]);
+                let (items, cons) = self.candidates(tree.list(items));
                 let items = &items[..];
                 let mut named = |el: &mut El, by: ArgLabel, _, _| {
                     let (found, instance) = (el.fields_named(items, by), !by.instance);
@@ -166,7 +166,7 @@ impl El<'_, '_> {
             syntax::Pat::Con(PatHead::Def(item), args) => {
                 let (spelled, mut given) = (self.spelled_for(p, item, args)?, Vec::new());
                 w.push((item, at));
-                for &arg in &tree[args] {
+                for &arg in tree.list(args) {
                     if let ArgPat::Explicit(p) = arg {
                         given.push(self.pattern(w, p)?);
                     }
@@ -186,7 +186,7 @@ impl El<'_, '_> {
         items: &[Item],
     ) -> Res<Patterns> {
         let (mut explicit, mut named, mut passed) = (Vec::new(), Vec::new(), Vec::new());
-        for (k, &arg) in self.tree[args].iter().enumerate() {
+        for (k, &arg) in self.tree.list(args).iter().enumerate() {
             let after = explicit.len();
             match arg {
                 ArgPat::Explicit(p) => explicit.push(self.pattern(w, p)?),

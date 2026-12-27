@@ -1212,7 +1212,7 @@ const ASIDE: u64 = 1 << 63;
 
 /// Row ids in the order in which a watch first saw the rows, each with the place in antt's own code
 /// (file, line, column of the call) that asked. (A row taken back and entered again stands twice.)
-pub(crate) type Watched = Vec<(u32, &'static std::panic::Location<'static>)>;
+pub(crate) type Watched = Vec<(u32, std::panic::Location<'static>)>;
 
 /// A cell of the [`Table`]: empty, or a name's row.
 pub(crate) type RowCell = std::sync::OnceLock<Global>;
@@ -2069,7 +2069,10 @@ impl Table {
     pub fn get(&self, g: GlobalId) -> &Global {
         let row = self.whether_it_waits_or_not(g);
         if let KernelRef::Waiting(n) = row.kernel {
-            self.misses(self.waiting(n).item, std::panic::Location::caller());
+            self.misses(
+                self.waiting(n).item,
+                &std::panic::Location::caller().to_owned(),
+            );
         }
         row
     }
@@ -2091,7 +2094,7 @@ impl Table {
     pub(crate) fn was_not_found(&self, whole: &str) {
         let item = self.by_need_if_any().and_then(|it| it.named(whole));
         if let Some(item) = item {
-            self.misses(item, std::panic::Location::caller());
+            self.misses(item, &std::panic::Location::caller().to_owned());
         }
         if let Some(module) = self.shut_owner(whole) {
             self.asked_of_the_unopened.set(Some(module));
@@ -2135,7 +2138,9 @@ impl Table {
     /// [`Table::get`], for whoever needs nothing of the kernel's item: a row that waits for it is handed out like any other, and no miss is noted.
     #[track_caller]
     pub fn whether_it_waits_or_not(&self, g: GlobalId) -> &Global {
-        self.note(g, std::panic::Location::caller());
+        if self.watch.get() != 0 {
+            self.note(g, std::panic::Location::caller().to_owned());
+        }
         #[expect(clippy::disallowed_methods, reason = "the table's own code")]
         self.filled(g).unwrap_or_else(|| {
             if (g.0 as usize) < self.len() {
@@ -3120,7 +3125,9 @@ impl Table {
         #[expect(clippy::disallowed_methods, reason = "the table's own code")]
         let found = self.rows().find(|(_, g)| wanted(g));
         if let Some((id, _)) = found {
-            self.note(id, std::panic::Location::caller());
+            if self.watch.get() != 0 {
+                self.note(id, std::panic::Location::caller().to_owned());
+            }
             self.looks_at(id);
         }
         found
@@ -3155,7 +3162,7 @@ impl Table {
     }
 
     #[expect(clippy::disallowed_methods, reason = "the table's own code")]
-    fn note(&self, g: GlobalId, at: &'static std::panic::Location<'static>) {
+    fn note(&self, g: GlobalId, at: std::panic::Location<'static>) {
         let watch = self.watch.get();
         // (no watch running, or an id that no name has, which `get` then refuses with a message)
         let noted = match self.noted.get(self.at(g)) {

@@ -154,7 +154,7 @@ impl<T> Cells<T> {
 
     #[inline]
     fn at(&self, n: usize) -> &OnceLock<T> {
-        &self.0[n / 64].get_or_init(|| Box::new([const { OnceLock::new() }; 64]))[n % 64]
+        &self.0[n / 64].get_or_init(|| Box::new(std::array::from_fn(|_| OnceLock::new())))[n % 64]
     }
 }
 

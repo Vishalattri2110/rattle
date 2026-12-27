@@ -172,7 +172,7 @@ impl El<'_, '_> {
         let explicit = |arg: &Arg| matches!(arg.kind, ArgKind::Explicit(_));
         loop {
             e = match self.tree[e] {
-                Text::App(_, args) if !self.tree[args].iter().all(explicit) => return false,
+                Text::App(_, args) if !self.tree.list(args).iter().all(explicit) => return false,
                 Text::App(f, _) | Text::Proj(f, _) | Text::ProjN(f, ..) => f,
                 Text::Blank => return self.tree.marks(e).has(Marks::PRINTED),
                 _ => return false,
@@ -186,7 +186,9 @@ impl El<'_, '_> {
         while let Text::App(f, _) | Text::Proj(f, _) | Text::ProjN(f, ..) = self.tree[head] {
             self.mark_read(head);
             if let Text::App(_, args) = self.tree[head] {
-                let texts = self.tree[args]
+                let texts = self
+                    .tree
+                    .list(args)
                     .iter()
                     .rev()
                     .filter_map(|arg| match arg.kind {

@@ -494,7 +494,7 @@ impl Pack {
     /// read, encode or save none of the pack's records before then.
     pub(crate) fn lend(&mut self, key: &RecordKey) -> Option<Record> {
         let kept = Record {
-            reads: Arc::new([]),
+            reads: Default::default(),
             items: ItemBlob(Vec::new()),
             rows: Rows(serde_json::Value::Null),
             report: ReportJson(serde_json::Value::Null),

@@ -162,7 +162,7 @@ impl El<'_, '_> {
     }
 
     fn lam(&mut self, cx: Cx, mut l: Lam, goal: Goal) -> Res<Out> {
-        let Some(&binder) = self.tree[l.binders].first() else {
+        let Some(&binder) = self.tree.list(l.binders).first() else {
             return self.check(cx, l.body, goal);
         };
         self.m.deeper();
@@ -175,7 +175,7 @@ impl El<'_, '_> {
                     LamBinder::Typed(_, a) | LamBinder::Pattern(_, Some(a)) => Some(a),
                     _ => None,
                 };
-                let types = self.tree[l.binders].iter().filter_map(written);
+                let types = self.tree.list(l.binders).iter().filter_map(written);
                 self.binders_passed_over(cx, phi, [l.body, l.e], Dead::Binders, types);
             }
             let e = if phi.is_some() { l.body } else { l.e };
@@ -220,7 +220,7 @@ impl El<'_, '_> {
         let dom = self.m.pi_dom(pi);
         let (called, written, names) = match binder {
             LamBinder::Var(x) | LamBinder::Implicit(_, x) => (Called::Var(x), None, 1),
-            LamBinder::Typed(xs, a) => (Called::Var(self.tree[xs][l.var]), Some(a), xs.len()),
+            LamBinder::Typed(xs, a) => (Called::Var(self.tree.list(xs)[l.var]), Some(a), xs.len()),
             LamBinder::Pattern(_, a) => (Called::Hint(Name(0)), a, 1),
         };
         let kept = match written {
@@ -301,9 +301,9 @@ impl El<'_, '_> {
                 self.tree[x].at,
             )
         };
-        let (binder, at) = match self.tree[l.binders][0] {
+        let (binder, at) = match self.tree.list(l.binders)[0] {
             LamBinder::Var(x) | LamBinder::Implicit(_, x) => name(x),
-            LamBinder::Typed(xs, _) => name(self.tree[xs][l.var]),
+            LamBinder::Typed(xs, _) => name(self.tree.list(xs)[l.var]),
             LamBinder::Pattern(p, _) => match self.tree[p] {
                 Pat::Tuple(_) => (AtBinder::TuplePattern, self.tree.at(l.e)),
                 _ => (AtBinder::PatternOfARecord, self.tree.at(l.e)),
@@ -399,7 +399,7 @@ impl El<'_, '_> {
     fn lam_into_cube(&mut self, cx: Cx, mut l: Lam, (n, ty): (u32, Val), goal: Goal) -> Res<Out> {
         let (whole, mut names) = (self.tree.at(l.e), Vec::new());
         while names.len() < n as usize {
-            let Some(&binder) = self.tree[l.binders].first() else {
+            let Some(&binder) = self.tree.list(l.binders).first() else {
                 if let Text::Lam(binders, body) = self.tree[l.body] {
                     self.mark_read(l.body);
                     l = Lam {
@@ -421,7 +421,7 @@ impl El<'_, '_> {
                 LamBinder::Var(x) => (x, 1),
                 LamBinder::Typed(xs, a) if matches!(self.tree[a], Text::I) => {
                     self.mark_read(a);
-                    (self.tree[xs][l.var], xs.len())
+                    (self.tree.list(xs)[l.var], xs.len())
                 }
                 LamBinder::Typed(_, a) => {
                     let at = self.tree.at(a);
@@ -460,17 +460,17 @@ impl El<'_, '_> {
         let (tree, of) = (self.tree, CheckedOnly::Lambda);
         let no_type = || Err(CannotInfer::NoTypeIsKnownHere { of }.at(tree.at(e)));
         let (mut inner, mut doms, mut all, mut body) =
-            (cx, Vec::new(), tree[binders].to_vec(), body);
+            (cx, Vec::new(), tree.list(binders).to_vec(), body);
         while let Text::Lam(more, further) = tree[body] {
             self.mark_read(body);
-            all.extend(&tree[more]);
+            all.extend(tree.list(more));
             body = further;
         }
         for binder in all {
             let (LamBinder::Typed(xs, a), mut known) = (binder, None) else {
                 return no_type();
             };
-            for &x in &self.tree[xs] {
+            for &x in self.tree.list(xs) {
                 let (dom, sort) = self.type_of_group(inner, a, &mut known)?;
                 if sort.binder().is_some() {
                     return no_type();
@@ -622,8 +622,8 @@ impl El<'_, '_> {
         loop {
             p = match self.tree[p] {
                 Pat::Var(x) => return self.tree[x].at,
-                Pat::Tuple(parts) => self.tree[parts][0],
-                Pat::Record { parts, .. } if !parts.is_empty() => self.tree[parts][0].1,
+                Pat::Tuple(parts) => self.tree.list(parts)[0],
+                Pat::Record { parts, .. } if !parts.is_empty() => self.tree.list(parts)[0].1,
                 _ => return self.tree.pat_at(p),
             }
         }

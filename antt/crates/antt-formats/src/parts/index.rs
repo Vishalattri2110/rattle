@@ -333,9 +333,15 @@ impl<'b> Held<'b> {
     }
 }
 
-impl<'b, T: AsRef<[u8]> + ?Sized> From<&'b T> for Held<'b> {
-    fn from(bytes: &'b T) -> Held<'b> {
-        Held(bytes.as_ref(), None)
+impl<'b> From<&'b [u8]> for Held<'b> {
+    fn from(bytes: &'b [u8]) -> Held<'b> {
+        Held(bytes, None)
+    }
+}
+
+impl<'b> From<&'b Vec<u8>> for Held<'b> {
+    fn from(bytes: &'b Vec<u8>) -> Held<'b> {
+        Held(bytes, None)
     }
 }
 

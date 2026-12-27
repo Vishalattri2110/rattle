@@ -226,8 +226,11 @@ impl El<'_, '_> {
     pub fn block_parameter(&mut self, cx: Cx, k: usize, at: Place) -> Res<(Out, Val)> {
         if self.calls.heads.blocks.is_empty() {
             let tree = self.tree;
-            let binders = tree[tree.blocks].iter().flat_map(|b| &tree[b.params]);
-            self.calls.heads.blocks = binders.flat_map(|b| &tree[b.vars]).copied().collect();
+            let binders = tree
+                .list(tree.blocks)
+                .iter()
+                .flat_map(|b| tree.list(b.params));
+            self.calls.heads.blocks = binders.flat_map(|b| tree.list(b.vars)).copied().collect();
         }
         let mut named = self.named(cx, self.calls.heads.blocks[k]);
         while let Some(Named::Subject(case)) = named {
@@ -319,7 +322,7 @@ impl El<'_, '_> {
 
     /// Takes the level arguments off the front.
     fn written_levels(&self, args: &mut List<Arg>) -> Option<List<LevelId>> {
-        let ArgKind::Levels(levels) = self.tree[*args].first()?.kind else {
+        let ArgKind::Levels(levels) = self.tree.list(*args).first()?.kind else {
             return None;
         };
         *args = args.skip(1);
@@ -350,7 +353,7 @@ impl El<'_, '_> {
             ) {
                 (None, ..) => self.m.level_param(k),
                 (Some(j), None, _) => given.levels[j as usize],
-                (_, Some(j), Some(w)) => self.level(cx, self.tree[w][j as usize], at)?,
+                (_, Some(j), Some(w)) => self.level(cx, self.tree.list(w)[j as usize], at)?,
                 _ => {
                     left_out += 1;
                     levels.push(self.m.level_nat(0));

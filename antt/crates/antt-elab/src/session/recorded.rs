@@ -296,29 +296,38 @@ impl Elaborating {
                 return self.admit_group(tk, scope, group, declared);
             }
             Err(crate::incr::key::NoKey::Unbound(id, at)) => {
-                let fault = format_args!(
-                    "the variable at {} refers to a binder that is not among the binders around it: the binder {}",
-                    at.in_words(),
-                    tk.described(id)
-                );
-                return self.admit_unkeyed(tk, scope, group, declared, fault);
+                let id = tk.described(id);
+                return self.admit_unkeyed(tk, scope, group, declared, format_args!(
+                    "the variable at {} refers to a binder that is not among the binders around it: the binder {id}",
+                    at.in_words()
+                ));
             }
             Err(
                 crate::incr::key::NoKey::UsesABlank(at)
                 | crate::incr::key::NoKey::NoListOfArguments(at),
             ) => {
-                let fault = format_args!(
-                    "the variable at {} refers to a binder of another kind",
-                    at.in_words()
+                return self.admit_unkeyed(
+                    tk,
+                    scope,
+                    group,
+                    declared,
+                    format_args!(
+                        "the variable at {} refers to a binder of another kind",
+                        at.in_words()
+                    ),
                 );
-                return self.admit_unkeyed(tk, scope, group, declared, fault);
             }
             Err(crate::incr::key::NoKey::BoundUnderItself(name)) => {
-                let fault = format_args!(
-                    "the name at {} is bound again inside its own binder's scope",
-                    name.in_words()
+                return self.admit_unkeyed(
+                    tk,
+                    scope,
+                    group,
+                    declared,
+                    format_args!(
+                        "the name at {} is bound again inside its own binder's scope",
+                        name.in_words()
+                    ),
                 );
-                return self.admit_unkeyed(tk, scope, group, declared, fault);
             }
         };
         // (a function that is cut off at an `open` line goes by the line's name, as a line of a block does)

@@ -52,11 +52,13 @@ impl El<'_, '_> {
             (params.cx, Tele::new(), Vec::new(), Vec::new());
         // The last field of a record that is cut off at a line is no field of the text.
         let written = fields.take(fields.len() - usize::from(self.mode.ask == Ask::UpToTheOpen));
-        let names = self.tree[written]
+        let names = self
+            .tree
+            .list(written)
             .iter()
             .map(|f| (self.name(f.label.name), None));
         let mut met = Met::from_iter(names);
-        for (&f, &line) in self.tree[fields].iter().zip(&self.tree[lines]) {
+        for (&f, &line) in self.tree.list(fields).iter().zip(self.tree.list(lines)) {
             let mut places = Places::default();
             self.add_leading_places(f.ty, &mut places);
             let own = self.mark();
@@ -80,7 +82,7 @@ impl El<'_, '_> {
                 let tm = self.mk(Node::Var(0));
                 self.field_is_opened(
                     cx,
-                    &self.tree[fields],
+                    self.tree.list(fields),
                     (f, line),
                     (Out { tm, val }, ty.val),
                     &mut met,
@@ -98,7 +100,9 @@ impl El<'_, '_> {
             (&Tele::new(), &Places::default()),
             universe,
         )?);
-        for ((f, (cx, places)), &(_, ty)) in self.tree[fields].iter().zip(&skeletons).zip(&tele) {
+        for ((f, (cx, places)), &(_, ty)) in
+            self.tree.list(fields).iter().zip(&skeletons).zip(&tele)
+        {
             let it = Telescope {
                 ty: self.settled(ty),
                 places,
@@ -115,7 +119,8 @@ impl El<'_, '_> {
             self.all_settled(&tele),
         );
         let marked = |public| {
-            let these = (fields.iter().zip(&self.tree[lines])).filter(|it| it.1.public == public);
+            let these =
+                (fields.iter().zip(self.tree.list(lines))).filter(|it| it.1.public == public);
             Vec::from_iter(these.map(|it| it.0.1))
         };
         let (mut shown, private) = (marked(true), marked(false));
@@ -176,7 +181,7 @@ impl El<'_, '_> {
             it.ahead
                 .is_some_and(|told| told != (found.row, found.fixity))
         };
-        let names = self.tree[listed].iter();
+        let names = self.tree.list(listed).iter();
         let mut untold = names
             .clone()
             .zip(&found)

@@ -75,7 +75,7 @@ impl El<'_, '_> {
         let (of, mut all) = (Of { sig, con, outside }, Vec::new());
         match faces {
             Faces::Written(faces) => {
-                for face in &self.tree[faces] {
+                for face in self.tree.list(faces) {
                     let phi = self.cof(cx, face.cof, face.at)?;
                     let inner = match self.branches(phi.val)[..] {
                         [s] => self.assume(cx, s, [0, 1, 0]),
@@ -102,7 +102,9 @@ impl El<'_, '_> {
         }
         con.boundary = all;
         con.faces_at = match faces {
-            Faces::Written(faces) => self.tree[faces]
+            Faces::Written(faces) => self
+                .tree
+                .list(faces)
                 .iter()
                 .map(|it| self.tree.at(it.body))
                 .collect(),
@@ -286,7 +288,7 @@ impl El<'_, '_> {
                     .m
                     .cut(of.outside.list, self.m.count(of.outside.list) - before);
                 let (mut scope, mut all) = (Scope { list, ..of.outside }, Vec::new());
-                for (k, arg) in self.tree[args].iter().enumerate() {
+                for (k, arg) in self.tree.list(args).iter().enumerate() {
                     let ArgKind::Explicit(e) = arg.kind else {
                         return Err(TypeMismatch::RecursiveFieldInAFaceAppliedOtherwise {
                             field: Thing::Var(x),
@@ -349,7 +351,7 @@ impl El<'_, '_> {
                     Vec::new(),
                     Vec::new(),
                 );
-                for tube in &self.tree[tubes] {
+                for tube in self.tree.list(tubes) {
                     let phi = self.cof(cx, tube.cof, tube.at)?;
                     let branches = self.branches(phi.val);
                     let dead =
@@ -471,7 +473,7 @@ impl El<'_, '_> {
         let (con, place, mut args) = (
             &of.sig.cons[c],
             self.tree.at(t),
-            &self.tree[self.head_and_args(t).1],
+            self.tree.list(self.head_and_args(t).1),
         );
         let (fields, given) = (
             con.places.implicit.iter().filter(|p| p.is_none()).count() as u32,
@@ -533,7 +535,7 @@ impl El<'_, '_> {
                     let arguments = doms.len() as u32;
                     while let Text::Lam(binders, body) = self.tree[e] {
                         self.mark_read(e);
-                        for &b in &self.tree[binders] {
+                        for &b in self.tree.list(binders) {
                             let bound = names.len() as u32 + 1;
                             let Some(dom) = doms.get(names.len()) else {
                                 let found = ConstructorArity::InfinitaryFieldBindsTooMany {

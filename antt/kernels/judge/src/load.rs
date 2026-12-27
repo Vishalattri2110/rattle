@@ -676,7 +676,7 @@ impl<'a, 'b> Loader<'a, 'b> {
         let rest = if rest {
             self.named(&[], [whole; 2])
         } else {
-            Box::default()
+            Default::default()
         };
         Mentions::new(&self.named(under, [whole; 2]), &rest, whole)
     }

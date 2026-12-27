@@ -725,13 +725,14 @@ impl<'a, 't> Scoper<'a, 't> {
             reason = "the ids are of rows of tables that a line names"
         )]
         let said = self.globals.looks().as_its_table_says();
+        let (no_table, no_module) = (|_: &ModuleExports| false, |_: &str| false);
         let declared = (self.held_as).map(|held| Apart {
             here: self.file,
             said,
             held: Some(held),
             beside_a_shelf: true,
-            but: &|_| false,
-            but_of: &|_| false,
+            but: &no_table,
+            but_of: &no_module,
         });
         let (all, operators) = (Vec::new(), self.header().imports.unasked_operators());
         let mut unlisted = Unlisted { all, declared };

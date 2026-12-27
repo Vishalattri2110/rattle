@@ -85,13 +85,12 @@ pub enum Position {
 /// type binds (at a type with one element, conversion reads neither side). Nor does it stand in a part whose type depends on an earlier part that mentions it. So two applications whose
 /// arguments at such a position have one type have one value here, up to computation (argued, not proved).
 ///
-/// A bit for each of the next 64 positions. Packed: a loaded library has one for each position.
+/// A bit for each of the next 64 positions. In bytes, so that it needs no alignment: a loaded library has one for each position.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-#[repr(Rust, packed)]
-pub struct Told(u64);
+pub struct Told([u8; 8]);
 
 impl Told {
-    pub const BY_NONE: Told = Told(0);
+    pub const BY_NONE: Told = Told([0; 8]);
 
     fn bit(later: usize) -> u64 {
         let bit = (later.checked_sub(1)).and_then(|it| 1u64.checked_shl(it.try_into().ok()?));
@@ -101,24 +100,24 @@ impl Told {
     /// With the position that comes `later` positions after the implicit one.
     #[must_use]
     pub fn and_by(self, later: usize) -> Told {
-        Told(self.0 | Told::bit(later))
+        Told::of_bits(self.bits() | Told::bit(later))
     }
 
     pub fn is_by(self, later: usize) -> bool {
-        self.0 & Told::bit(later) != 0
+        self.bits() & Told::bit(later) != 0
     }
 
     #[must_use]
     pub fn on_both(self, other: Told) -> Told {
-        Told(self.0 & other.0)
+        Told::of_bits(self.bits() & other.bits())
     }
 
     pub fn bits(self) -> u64 {
-        self.0
+        u64::from_ne_bytes(self.0)
     }
 
     pub fn of_bits(bits: u64) -> Told {
-        Told(bits)
+        Told(bits.to_ne_bytes())
     }
 }
 
@@ -618,7 +617,11 @@ impl<F: Fn(usize, &str) -> bool> Variables for F {
 pub type Written<'a> = &'a dyn Variables;
 
 /// [`Written`], for whoever does not know.
-pub const NOTHING_WRITTEN: Written<'static> = &|_: usize, _: &str| false;
+pub const NOTHING_WRITTEN: Written<'static> = &never;
+
+fn never(_level: usize, _name: &str) -> bool {
+    false
+}
 
 /// Copies kernel terms out of the arena ([`Copier::term_under`]).
 pub struct Copier<'g> {
@@ -801,7 +804,7 @@ impl<'g> Copier<'g> {
             equiv: None,
             names: None,
             level_names: Vec::new(),
-            level_bounds: Arc::new([]),
+            level_bounds: Default::default(),
             levels_written: false,
             spare_levels: None,
             stack,
@@ -812,7 +815,7 @@ impl<'g> Copier<'g> {
             leaves_forms_blank: None,
             private_field: false.into(),
             home: Home::default(),
-            hiders: Arc::new([]),
+            hiders: Default::default(),
             silent: None,
             used_by_lines: None,
             used_computed: None,
@@ -829,9 +832,9 @@ impl<'g> Copier<'g> {
             hints_are_a_texts: false,
             what_the_text_hides_is_written: false,
             declared_here: None,
-            also: Arc::new([]),
+            also: Default::default(),
             metas: Default::default(),
-            as_written: Arc::new([]),
+            as_written: Default::default(),
             opened: None,
             stands_for: None,
             in_place_of: None,

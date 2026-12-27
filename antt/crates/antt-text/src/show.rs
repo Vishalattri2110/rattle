@@ -2084,7 +2084,7 @@ impl Term {
             let mut inner = None;
             for k in 0..=value {
                 let node = match inner {
-                    None => Node::Con(zero.clone(), Box::new([])),
+                    None => Node::Con(zero.clone(), Default::default()),
                     Some(id) => Node::Con(suc.clone(), Box::new([id])),
                 };
                 if k == value {

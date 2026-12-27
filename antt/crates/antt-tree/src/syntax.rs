@@ -79,11 +79,13 @@ pub struct List<T> {
 }
 
 impl<T> List<T> {
-    pub const EMPTY: List<T> = List {
-        start: 0,
-        len: 0,
-        of: PhantomData,
-    };
+    pub const fn empty() -> List<T> {
+        List {
+            start: 0,
+            len: 0,
+            of: PhantomData,
+        }
+    }
     pub fn len(self) -> usize {
         self.len as usize
     }
@@ -118,7 +120,7 @@ impl<T> Clone for List<T> {
 }
 impl<T> Default for List<T> {
     fn default() -> List<T> {
-        List::EMPTY
+        List::empty()
     }
 }
 impl<T> std::fmt::Debug for List<T> {
@@ -760,15 +762,12 @@ macro_rules! tree {
                 &self.arrays.$nodes[id.ix()]
             }
         })*
-        $(impl Index<List<$item>> for Tree {
-            type Output = [$item];
-            fn index(&self, list: List<$item>) -> &[$item] {
-                &self.arrays.$items[list.start as usize..][..list.len as usize]
-            }
-        }
-        impl Listed for $item {
+        $(impl Listed for $item {
             fn array(tree: &mut Tree) -> &mut Vec<$item> {
                 &mut tree.arrays.$items
+            }
+            fn all(tree: &Tree) -> &[$item] {
+                &tree.arrays.$items
             }
         })*
     };
@@ -820,6 +819,7 @@ tree! {
 /// What a tree keeps lists of.
 pub trait Listed: Sized {
     fn array(tree: &mut Tree) -> &mut Vec<Self>;
+    fn all(tree: &Tree) -> &[Self];
 }
 
 #[derive(Clone, Debug, Default)]
@@ -846,6 +846,10 @@ pub struct Built {
 }
 
 impl Tree {
+    pub fn list<T: Listed>(&self, list: List<T>) -> &[T] {
+        &T::all(self)[list.start as usize..][..list.len as usize]
+    }
+
     pub fn built(&self) -> Built {
         Built {
             blocks: self.blocks,
@@ -988,7 +992,7 @@ impl Tree {
     }
     /// Empty again; the room stays.
     pub fn clear(&mut self) {
-        (self.blocks, self.instances) = (List::EMPTY, None);
+        (self.blocks, self.instances) = (List::empty(), None);
         self.arrays.clear();
         self.tm_places.clear();
         self.tm_marks.clear();

@@ -195,7 +195,7 @@ struct Spine<'g> {
 
 impl El<'_, '_> {
     fn next_given(&self, gives: Gives) -> Option<(Give, Place)> {
-        match self.tree[gives.text].first() {
+        match self.tree.list(gives.text).first() {
             None => gives.more.first().copied(),
             Some(arg) => Some((
                 match arg.kind {
@@ -231,7 +231,7 @@ impl El<'_, '_> {
     pub fn head_and_args(&self, e: TmId) -> (TmId, List<Arg>) {
         match self.tree[e] {
             Text::App(h, args) => (h, args),
-            _ => (e, List::EMPTY),
+            _ => (e, List::empty()),
         }
     }
 
@@ -1725,7 +1725,7 @@ impl El<'_, '_> {
             return Err(ExpectedFunctionType::DimensionAppliedToAnArgument.at(at));
         }
         let explicit = |it: &&Arg| matches!(it.kind, ArgKind::Explicit(_));
-        let written = self.tree[gives.text].iter().filter(explicit).count();
+        let written = self.tree.list(gives.text).iter().filter(explicit).count();
         Err(ExpectedFunctionType::AppliedAtNoFunctionType {
             actual: self.show(cx, stated),
             head: prefix.thing,

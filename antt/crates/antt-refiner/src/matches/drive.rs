@@ -262,8 +262,8 @@ impl El<'_, '_> {
     pub fn written_binders(&self, mut ty: TmId) -> Vec<(BinderKind, Option<Var>)> {
         let mut all = Vec::new();
         while let Text_::Pi(binders, cod) = self.tree[ty] {
-            for b in &self.tree[binders] {
-                all.extend(self.tree[b.vars].iter().map(|&x| (b.kind, Some(x))));
+            for b in self.tree.list(binders) {
+                all.extend(self.tree.list(b.vars).iter().map(|&x| (b.kind, Some(x))));
                 all.extend(b.vars.is_empty().then_some((b.kind, None)));
             }
             ty = cod;
@@ -286,7 +286,7 @@ impl El<'_, '_> {
         let nth = |k| places.clone().nth(k).map_or(binders.len(), |it| it.0 + 1);
         let past = |explicit: usize| explicit.checked_sub(1).map_or(0, nth);
         let (mut clauses, skeleton) = (Vec::new(), self.skeleton_of(d));
-        for clause in &self.tree[written] {
+        for clause in self.tree.list(written) {
             let (pats, mut next) = (clause.pats.unwrap_or_default(), 0);
             let mut position = |el: &mut El, by, after, rest| {
                 let from = past(after).max(next);
@@ -360,7 +360,7 @@ impl El<'_, '_> {
     /// write, it is not for a later one.
     fn binds_no_column(&mut self, body: TmId, ahead: u32, columns: u32) -> Res {
         if let Text_::Lam(binders, _) = self.tree[body]
-            && let Some(&LamBinder::Implicit(label, _)) = self.tree[binders].first()
+            && let Some(&LamBinder::Implicit(label, _)) = self.tree.list(binders).first()
         {
             let (name, instance) = (self.name(label.label.name), label.instance);
             let mut named = (self.places(ahead).zip(0..))
@@ -449,7 +449,7 @@ impl El<'_, '_> {
         let at = self.tree.at(e);
         let (mut written, mut clauses, mut calls) = (Vec::new(), Vec::new(), 0..);
         let mut uses = Vec::new();
-        for (case, k) in self.tree[cases].iter().zip(0..) {
+        for (case, k) in self.tree.list(cases).iter().zip(0..) {
             let mut walk = Vec::new();
             let pattern = self.pattern(&mut walk, case.pat)?;
             if let (Pat::Tuple { .. }, Some(it)) = (&pattern, walk.first()) {
@@ -494,7 +494,7 @@ impl El<'_, '_> {
                 at,
                 left: Left::Case(case.pat),
                 body: case.body,
-                wheres: List::EMPTY,
+                wheres: List::empty(),
                 ahead,
                 whose: None,
             });
@@ -736,7 +736,7 @@ impl El<'_, '_> {
         let Text_::Elim { motives, .. } = self.tree[e] else {
             unreachable!("an elim")
         };
-        let (at, motives) = (self.tree.at(e), &self.tree[motives]);
+        let (at, motives) = (self.tree.at(e), self.tree.list(motives));
         if self.m.kind_of(ty) != Some(Kind::Data) {
             let actual = self.show(cx, ty);
             let open = |b| ExpectedDataType::ElimWithAMotiveOnAnOpenType {
@@ -1023,7 +1023,7 @@ impl Judge<'_, '_, '_> {
             Why::RefusedOutside => {
                 let no = self.refusal.take().expect("the elaborator's refusal");
                 let no = self.in_its_case(no, &taken, here);
-                Short::Refused(taken.why.into(), no)
+                Short::Refused(taken.into_why().into(), no)
             }
             Why::WaitsOn { meta, .. } if !self.drive.has_read => {
                 Short::Waits(meta, self.handed_on(&taken, here))
@@ -1033,7 +1033,7 @@ impl Judge<'_, '_, '_> {
             }
             _ => {
                 let no = self.handed_on(&taken, here);
-                Short::Refused(taken.why.into(), no)
+                Short::Refused(taken.into_why().into(), no)
             }
         }
     }

@@ -44,7 +44,7 @@ fn sample(from: u32, wide: u32, [g, h]: [Item; 2]) -> (Tree, TmId) {
     let clauses = tree.add_list([Clause {
         at: place(),
         pats: None,
-        wheres: List::EMPTY,
+        wheres: List::empty(),
         body,
     }]);
     tree.add_decl(Decl {
@@ -56,8 +56,8 @@ fn sample(from: u32, wide: u32, [g, h]: [Item; 2]) -> (Tree, TmId) {
         kind: DeclKind::Function { ty, clauses },
         private: true,
         sealing: Default::default(),
-        levels: List::EMPTY,
-        bounds: List::EMPTY,
+        levels: List::empty(),
+        bounds: List::empty(),
         slots: 0,
     });
     (tree, body)

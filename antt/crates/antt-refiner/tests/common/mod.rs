@@ -174,8 +174,8 @@ impl Lower<'_> {
                 opaque,
                 ..Default::default()
             },
-            levels: List::EMPTY,
-            bounds: List::EMPTY,
+            levels: List::empty(),
+            bounds: List::empty(),
             slots: 0,
         });
         self.tree
@@ -250,7 +250,7 @@ impl World {
             s::Clause {
                 at: Place::default(),
                 pats: (!all.is_empty()).then(|| l.tree.add_list(all)),
-                wheres: List::EMPTY,
+                wheres: List::empty(),
                 body: l.term(body),
             }
         };
@@ -267,7 +267,7 @@ impl World {
             name: l.label(c),
             ty: l.term(ty),
         }));
-        let (params, cons) = (List::EMPTY, l.tree.add_list(cons));
+        let (params, cons) = (List::empty(), l.tree.add_list(cons));
         l.declares(s::DeclKind::Data { params, ty, cons }, false)
     }
 

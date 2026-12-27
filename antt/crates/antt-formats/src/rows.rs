@@ -729,7 +729,8 @@ impl Interface {
             all.insert(BESIDE_A_CHILD.into(), self.beside_a_child.into());
         }
         if !self.taken_at.is_empty() {
-            all.insert(TAKEN_AT.into(), self.taken_at.into_iter().collect());
+            let taken = (self.taken_at.into_iter()).map(|(spelling, it)| (spelling, it.into()));
+            all.insert(TAKEN_AT.into(), Value::Object(taken.collect()));
         }
         if self.takes > 0 {
             all.insert(TAKES.into(), self.takes.into());

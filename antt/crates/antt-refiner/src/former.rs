@@ -107,10 +107,13 @@ impl El<'_, '_> {
             Text::Pi(binders, cod) => {
                 let implicit =
                     |b: &&Binder| matches!(b.kind, BinderKind::Implicit | BinderKind::Instance);
-                if !declared && let Some(b) = self.tree[binders].iter().find(implicit) {
+                if !declared && let Some(b) = self.tree.list(binders).iter().find(implicit) {
                     let instance = b.kind == BinderKind::Instance;
                     let named = |&x: &Var| Thing::Label(self.tree[x].name, instance);
-                    let (binder, at) = (self.tree[b.vars].first().map(named), self.tree.at(b.ty));
+                    let (binder, at) = (
+                        self.tree.list(b.vars).first().map(named),
+                        self.tree.at(b.ty),
+                    );
                     return Err(Unsupported::ImplicitBinderInsideAType { binder }.at(at));
                 }
                 let (var, known) = (0, None);
@@ -135,8 +138,8 @@ impl El<'_, '_> {
             Text::Ext(dims, family, faces) => self.extension_type(cx, at, dims, family, faces)?,
             Text::Sub(base, faces) => (self.subtype(cx, base, faces)?, Sort::Pre),
             Text::Times(parts) => {
-                let each = self.tree[parts].iter().flat_map(|b| {
-                    let vars = &self.tree[b.vars];
+                let each = self.tree.list(parts).iter().flat_map(|b| {
+                    let vars = self.tree.list(b.vars);
                     (0..b.positions()).map(|k| (vars.get(k).copied(), b.ty))
                 });
                 let parts = Vec::from_iter(each);
@@ -144,7 +147,7 @@ impl El<'_, '_> {
                 self.record_type(cx, labels, &parts, false)?
             }
             Text::RecTy(fields) => {
-                let fields = &self.tree[fields];
+                let fields = self.tree.list(fields);
                 let names = Vec::from_iter(fields.iter().map(|f| self.name(f.label.name)));
                 let parts = Vec::from_iter(fields.iter().map(|f| (Some(f.var), f.ty)));
                 let labels = self.m.out().labels(&names);
@@ -276,7 +279,7 @@ impl El<'_, '_> {
 
     fn pi(&mut self, cx: Cx, mut t: Telescope) -> Res<(Tm, Sort)> {
         self.m.meter.probe();
-        let Some(&b) = self.tree[t.binders].first() else {
+        let Some(&b) = self.tree.list(t.binders).first() else {
             let (cod, sort) = self.type_within(cx, t.cod, t.declared)?;
             return match sort.binder() {
                 None => Ok((cod.tm, sort)),
@@ -287,7 +290,7 @@ impl El<'_, '_> {
             };
         };
         let (dom, sort) = self.type_of_group(cx, b.ty, &mut t.known)?;
-        let x = self.tree[b.vars].get(t.var).copied();
+        let x = self.tree.list(b.vars).get(t.var).copied();
         t.var += 1;
         if t.var == b.positions() {
             (t.binders, t.var, t.known) = (t.binders.skip(1), 0, None);
@@ -301,10 +304,15 @@ impl El<'_, '_> {
                     TypeMismatch::ProofOfACofibrationNamed { name, domain }.at(self.tree[x].at)
                 );
             }
-            let rest = self.tree[t.binders].first().map_or(t.cod, |b| b.ty);
+            let rest = self.tree.list(t.binders).first().map_or(t.cod, |b| b.ty);
             let (phi, at) = (self.m.part(dom.val, 0), self.tree.at(t.e));
             if !t.binders.is_empty() {
-                let parts = self.tree[t.binders].iter().map(|b| b.ty).chain([t.cod]);
+                let parts = self
+                    .tree
+                    .list(t.binders)
+                    .iter()
+                    .map(|b| b.ty)
+                    .chain([t.cod]);
                 self.binders_passed_over(inner, phi, [rest, t.e], Dead::Telescope, parts);
             }
             let cod = self.type_under(inner, phi, (rest, at), true, &mut |el, cx| {
@@ -377,7 +385,7 @@ impl El<'_, '_> {
     ) -> Res<(Tm, Sort)> {
         let tree = self.tree;
         let bind = |cx, &i| self.bind(cx, Called::Var(i), Val::INTERVAL).0;
-        let (inner, mark) = (tree[dims].iter().fold(cx, bind), self.mark());
+        let (inner, mark) = (tree.list(dims).iter().fold(cx, bind), self.mark());
         let (a, level) = self.kan_type(inner, family, true, |family_is, ty| {
             ExpectedType::FamilyOfAnExtensionTypeInNoUniverse { family_is, ty }
         })?;
@@ -394,7 +402,7 @@ impl El<'_, '_> {
                 &mut |el, face| el.own_face(inner, (at, dims.len() as u32, a.tm), face),
             )
         })?;
-        let names = Vec::from_iter(tree[dims].iter().map(|&i| self.name(tree[i].name)));
+        let names = Vec::from_iter(tree.list(dims).iter().map(|&i| self.name(tree[i].name)));
         let tm = (self.m.out()).named(Node::Ext(dims.len() as u32, a.tm, &rows), &names);
         Ok((tm, Sort::Kan(level)))
     }
@@ -457,19 +465,19 @@ impl El<'_, '_> {
                     matches!(el.tree[a], Text::I | Text::F | Text::Prf(_))
                         || el.is_written_as_a_pretype(a)
                 };
-                self.tree[binders].iter().any(|b| dom(self, b.ty))
+                self.tree.list(binders).iter().any(|b| dom(self, b.ty))
                     || self.is_written_as_a_pretype(cod)
             }
             Text::Let { body, .. } | Text::Unfold(_, body) => self.is_written_as_a_pretype(body),
             Text::Sys(faces) => {
-                (self.tree[faces].iter()).any(|f| self.is_written_as_a_pretype(f.body))
+                (self.tree.list(faces).iter()).any(|f| self.is_written_as_a_pretype(f.body))
             }
             _ => false,
         }
     }
 
     fn a_face_is_a_pretype(&mut self, cx: Cx, faces: List<Face>) -> Res<bool> {
-        for face in &self.tree[faces] {
+        for face in self.tree.list(faces) {
             if self.is_written_as_a_pretype(face.body) {
                 let phi = self.cof(cx, face.cof, face.at)?;
                 if !self.branches(phi.val).is_empty() {
@@ -484,7 +492,7 @@ impl El<'_, '_> {
     fn system_of_pretypes(&mut self, cx: Cx, e: TmId, faces: List<Face>) -> Res<Tm> {
         let mut pieces = Vec::new();
         self.faces_of_a_type(|el| {
-            for face in &el.tree[faces] {
+            for face in el.tree.list(faces) {
                 let (phi, at) = (el.cof(cx, face.cof, face.at)?, el.tree.at(face.body));
                 let a = el.type_under(cx, phi.val, (face.body, at), false, &mut |el, cx| {
                     Ok(el.type_or_pretype(cx, face.body)?.0.tm)
@@ -563,7 +571,9 @@ impl El<'_, '_> {
         let mut all = Summands::default();
         self.summands(l, 0, &mut all);
         // (a bound names earlier parameters alone)
-        for &(p, bound) in self.tree[self.tree[self.has_the_levels(cx)].bounds]
+        for &(p, bound) in self
+            .tree
+            .list(self.tree[self.has_the_levels(cx)].bounds)
             .iter()
             .rev()
         {

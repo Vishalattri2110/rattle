@@ -20,7 +20,7 @@ type Passed = (Vec<Level>, Vec<Val>);
 impl El<'_, '_> {
     /// The lines give the terms that the module takes, and not its levels alone.
     pub fn gives_terms(&self, passes: Passes) -> bool {
-        let last = self.tree[passes.steps].last();
+        let last = self.tree.list(passes.steps).last();
         matches!(last, Some(Step::Terms(_) | Step::Let(..)))
     }
 
@@ -29,7 +29,7 @@ impl El<'_, '_> {
         self.gives_terms(passes).then_some(())?;
         let mut may = self.looks.row(g).lines_may_give().map(|it| it.1);
         let least = may.next().unwrap_or(0);
-        let listed = match self.tree[passes.fewest] {
+        let listed = match *self.tree.list(passes.fewest) {
             [.., Step::Terms(line)] if may.any(|it| it != least) => {
                 self.listed_by(line, Held::NONE)
             }
@@ -75,7 +75,7 @@ impl El<'_, '_> {
         };
         let found = self.composed(cx, (g, passes), at)?;
         // (a line gives all the terms that the module takes)
-        if let (Some(&Step::Terms(line)), Some(it)) = (self.tree[passes.steps].last(), &found)
+        if let (Some(&Step::Terms(line)), Some(it)) = (self.tree.list(passes.steps).last(), &found)
             && row.lines_may_give().all(|may| may.1 as usize != it.1.len())
         {
             let item = Thing::Item(line);
@@ -102,12 +102,12 @@ impl El<'_, '_> {
     /// None: the lines come to nothing.
     fn composed(&mut self, cx: Cx, (g, passes): (Item, Passes), at: Place) -> Res<Option<Passed>> {
         let mut so_far: Option<Passed> = None;
-        for &step in &self.tree[passes.fewest] {
+        for &step in self.tree.list(passes.fewest) {
             so_far = Some(match step {
                 Step::Same => return Ok(None),
                 Step::Levels(written) => {
                     let mut levels = Vec::new();
-                    for &l in &self.tree[written] {
+                    for &l in self.tree.list(written) {
                         let l = match (l, &so_far) {
                             (Some(l), None) => Some(self.level(cx, l, at)?),
                             (l, Some(s)) => l.and_then(|l| self.level_at(l, &s.0)),
@@ -125,7 +125,7 @@ impl El<'_, '_> {
                     let value = self.variable(cx, x, at)?.0.val;
                     let (value, row) = (self.m.open(value), self.looks.row(takes));
                     // (they are for the blocks of what takes them)
-                    let its = self.looks.row(match self.tree[passes.fewest] {
+                    let its = self.looks.row(match *self.tree.list(passes.fewest) {
                         [_] => g,
                         [_, Step::Terms(line), ..] => line,
                         _ => takes,

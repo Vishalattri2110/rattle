@@ -59,7 +59,7 @@ impl Bounds {
         if g.is_zero() {
             return Ok(());
         }
-        let (n, band) = (top.unwrap_or(&Int::ZERO) - c, &mut self.bands[*band]);
+        let (n, band) = (top.unwrap_or(Int::ZERO_REF) - c, &mut self.bands[*band]);
         work.product(&n, g)?;
         if g.is_pos() == top.is_some() {
             let it = n.div_floor(g);
@@ -182,7 +182,7 @@ impl Narrow {
         for corner in corners.into_iter().rev() {
             t.take_up(corner, work)?;
             for (sum, form) in sums.iter_mut().zip(self.forms.iter().rev()) {
-                let (n, d) = t.value(&Int::ZERO, form, work)?;
+                let (n, d) = t.value(Int::ZERO_REF, form, work)?;
                 *sum = &*sum + &work.times(&Int::from(8), &n)?.div_floor(&d);
             }
         }
@@ -200,11 +200,11 @@ impl Narrow {
 fn width(t: &mut Tableau, a: &Terms, corners: &mut Vec<Basis>, work: &mut Work) -> Go<Int> {
     t.raise(a, work)?;
     corners.push(t.basis.clone());
-    let (hi, d) = t.value(&Int::ZERO, a, work)?;
+    let (hi, d) = t.value(Int::ZERO_REF, a, work)?;
     let hi = hi.div_ceil(&d);
     t.raise(&Vec::from_iter(a.iter().map(|(x, k)| (*x, -k))), work)?;
     corners.push(t.basis.clone());
-    let (lo, e) = t.value(&Int::ZERO, a, work)?;
+    let (lo, e) = t.value(Int::ZERO_REF, a, work)?;
     let width = &hi - &lo.div_floor(&e);
     Ok(&(&width + &width) + &Int::ONE)
 }
@@ -313,7 +313,7 @@ impl Bounds {
         }
         bands.sort_by(|a, b| a.1.cmp(&b.1));
         for (_, _, row) in &bands {
-            let a = lattice.by_coordinates(&Int::ZERO, &row.a, work)?.1;
+            let a = lattice.by_coordinates(Int::ZERO_REF, &row.a, work)?.1;
             if let Some((y, _)) = lattice.isolate(a, work)? {
                 lattice.is[y] = Is::Bounded;
                 self.bounded.push(y);
@@ -418,7 +418,7 @@ impl Bounds {
             }
         }
         for (is, ends) in lattice.is.iter_mut().zip(ends) {
-            if let [Some(lo), Some(hi)] = ends
+            if let [Some(lo), Some(hi)] = &ends
                 && lo.0 == hi.0
             {
                 *is = Is::Known;
@@ -448,7 +448,7 @@ pub fn narrow(
     let mut basis = vec![vec![Int::ZERO; bands.len()]; bounded.len()];
     for (j, (_, row, _)) in bands.iter().enumerate() {
         let all = lattice
-            .by_coordinates(&Int::ZERO, &row.a, work)?
+            .by_coordinates(Int::ZERO_REF, &row.a, work)?
             .1
             .into_iter();
         for (y, k) in all.filter(|it| lattice.is[it.0] == Is::Bounded) {

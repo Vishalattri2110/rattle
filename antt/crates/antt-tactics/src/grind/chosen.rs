@@ -76,7 +76,7 @@ impl Search<'_, '_, '_> {
             let far = matches!(self.head(n), Head::Unread(_)) && left > 0;
             let further = far.then(|| self.read_on(n)).filter(|&it| it != n);
             let parts = Vec::from_iter(self.kids(n).iter().copied().chain(further));
-            let open = |it: &&N| self.node(**it).holes && !known.contains_key(it);
+            let open = |it: &&N| self.node(**it).holes && !known.contains_key(*it);
             let before = todo.len();
             todo.extend(parts.iter().filter(open));
             if todo.len() > before {

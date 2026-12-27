@@ -807,7 +807,7 @@ impl<'h> Machine<'h> {
             .iter()
             .peekable();
         let list = (same..).zip(rest).fold(front, |list, (l, v)| {
-            let v = dead_there.next_if_eq(&&l).map_or(v, |_| Val::DEAD);
+            let v = dead_there.next_if(|it| **it == l).map_or(v, |_| Val::DEAD);
             self.link(list, v, 0)
         });
         let alive = dead.first().map_or(cx.alive, |&l| l.min(cx.alive));

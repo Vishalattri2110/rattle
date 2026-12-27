@@ -56,14 +56,14 @@ impl El<'_, '_> {
         let mut types_at = Vec::new();
         let first = match self.tree[self.tree.root()].kind {
             DeclKind::Mutual(members) if !members.is_empty() => {
-                self.tree[self.tree[members][0]].kind
+                self.tree[self.tree.list(members)[0]].kind
             }
             kind => kind,
         };
         let of_a_type = matches!(first, DeclKind::Data { .. } | DeclKind::Record { .. });
-        for (block, k) in self.tree[self.tree.blocks].iter().zip(1..) {
+        for (block, k) in self.tree.list(self.tree.blocks).iter().zip(1..) {
             self.add_places(block.params, &mut it.places);
-            for b in &self.tree[block.params] {
+            for b in self.tree.list(block.params) {
                 let at = self.tree.at(b.ty);
                 let proof = |written_so| match of_a_type {
                     true => {
@@ -86,7 +86,7 @@ impl El<'_, '_> {
                     return Err(TypeMismatch::ParameterOfABlockWithoutAName.at(at));
                 }
                 let mut known = None;
-                for &x in &self.tree[b.vars] {
+                for &x in self.tree.list(b.vars) {
                     let header = self.mark_cx(it.cx, Told::Header(k - 1));
                     let header =
                         self.with_ambient(header, |it| (it.declared_type, it.header) = (true, k));
@@ -192,19 +192,23 @@ impl El<'_, '_> {
         match tree[d].kind {
             DeclKind::Data { params, ty, cons } => {
                 texts.extend(
-                    tree[params]
+                    tree.list(params)
                         .iter()
                         .map(|b| b.ty)
                         .chain([ty])
-                        .chain(tree[cons].iter().map(|c| c.ty)),
+                        .chain(tree.list(cons).iter().map(|c| c.ty)),
                 );
             }
             DeclKind::Function { ty, clauses } => {
                 texts.push(ty);
-                for c in &tree[clauses] {
-                    pats.extend(tree[c.pats.unwrap_or_default()].iter().filter_map(args));
+                for c in tree.list(clauses) {
+                    pats.extend(
+                        tree.list(c.pats.unwrap_or_default())
+                            .iter()
+                            .filter_map(args),
+                    );
                     texts.push(c.body);
-                    tree[c.wheres]
+                    tree.list(c.wheres)
                         .iter()
                         .for_each(|&g| self.members_named(g, all));
                 }
@@ -217,7 +221,7 @@ impl El<'_, '_> {
                 match tree[t] {
                     Text::Sibling(it) => all.push((it, tree.at(t), None)),
                     Text::OwnCon(it, k) => all.push((it, tree.at(t), Some(k))),
-                    Text::Elim { cases, .. } => pats.extend(tree[cases].iter().map(|c| c.pat)),
+                    Text::Elim { cases, .. } => pats.extend(tree.list(cases).iter().map(|c| c.pat)),
                     _ => {}
                 }
                 true
@@ -229,10 +233,10 @@ impl El<'_, '_> {
                     if let PatHead::Own(it, k) = head {
                         all.push((it, tree.pat_at(p), Some(k)));
                     }
-                    pats.extend(tree[inner].iter().filter_map(args));
+                    pats.extend(tree.list(inner).iter().filter_map(args));
                 }
-                Pat::Tuple(parts) => pats.extend(&tree[parts]),
-                Pat::Record { parts, .. } => pats.extend(tree[parts].iter().map(|it| it.1)),
+                Pat::Tuple(parts) => pats.extend(tree.list(parts)),
+                Pat::Record { parts, .. } => pats.extend(tree.list(parts).iter().map(|it| it.1)),
                 _ => {}
             }
         }
@@ -368,7 +372,7 @@ impl El<'_, '_> {
             it.ahead
                 .is_some_and(|told| told != (found.row, found.fixity))
         };
-        if let Some((it, _)) = self.tree[names].iter().zip(&found).find(other) {
+        if let Some((it, _)) = self.tree.list(names).iter().zip(&found).find(other) {
             let operator = Thing::Text(it.name.name);
             return Err(Scope::RecordOfAnOpenIsNotTold { operator }.at(it.name.at));
         }
@@ -401,11 +405,11 @@ impl El<'_, '_> {
         self.told.fields_opened.clear();
         let tree = self.tree;
         let each = |it: &Listed| {
-            let labels = tree[it.under].iter().chain([&it.field]);
+            let labels = tree.list(it.under).iter().chain([&it.field]);
             let labels = Vec::from_iter(labels.map(|l| (self.name(l.name), l.at)));
             self.opened_name(cx, at, (out, ty), &labels)
         };
-        tree[names].iter().map(each).collect()
+        tree.list(names).iter().map(each).collect()
     }
 
     /// What the labels lead to, with all the projections on the way.
@@ -478,7 +482,9 @@ impl El<'_, '_> {
                 .skip(passed as usize)
                 .filter(|it| it.is_none())
                 .count() as u32;
-            let given = self.tree[args]
+            let given = self
+                .tree
+                .list(args)
                 .iter()
                 .filter(|a| matches!(a.kind, ArgKind::Explicit(_)))
                 .count() as u32;
@@ -587,7 +593,8 @@ impl El<'_, '_> {
         if lists {
             return self.listing(&shared, d, value, mark, made);
         }
-        let mut params = (self.tree[self.tree.blocks].iter()).flat_map(|it| &self.tree[it.params]);
+        let mut params =
+            (self.tree.list(self.tree.blocks).iter()).flat_map(|it| self.tree.list(it.params));
         let holes = params.any(|it| self.has_a_hole(it.ty));
         let stands = self.lifts_mark();
         let (out, ty) = self.opened_value(shared.cx, d)?;

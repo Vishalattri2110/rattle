@@ -324,7 +324,10 @@ impl<'g> Telescope<'g> {
             made.bind(names(&ty))?;
             let is_free = *kind != EntryKind::Def && !made.has(arg);
             made.binders.push(Binder {
-                name: (if is_free { arg } else { &**new }).to_owned(),
+                name: match is_free {
+                    true => arg.to_string(),
+                    false => new.clone(),
+                },
                 ty,
                 passed: Some(arg.to_string()),
                 is_an_instance: false,

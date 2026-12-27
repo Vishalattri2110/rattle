@@ -49,7 +49,7 @@ impl Sent {
     }
 }
 
-pub struct Client<K: ?Sized> {
+pub struct Client<K> {
     kernel: Box<K>,
     /// [`Client::whole`]
     whole: bool,
@@ -73,7 +73,7 @@ pub struct Client<K: ?Sized> {
     copy: std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>,
 }
 
-impl<K: ?Sized> std::fmt::Debug for Client<K> {
+impl<K> std::fmt::Debug for Client<K> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str("the kernel")
     }
@@ -88,7 +88,7 @@ const HOLDS: &str = ".@unfolding";
 
 const LOST: &str = "bug in antt: the kernel does not answer; please report it";
 
-impl<K: Kernel + ?Sized> Client<K> {
+impl<K: Kernel> Client<K> {
     pub fn of(kernel: Box<K>) -> Client<K> {
         Client {
             kernel,
@@ -448,7 +448,7 @@ pub fn answer(mut b: Bytes<'_>) -> Option<Answer> {
     Some(Answer { said, reads, cost })
 }
 
-impl<K: Kernel + ?Sized> Client<K> {
+impl<K: Kernel> Client<K> {
     fn judged(
         &self,
         over: Showing<'_>,
@@ -591,7 +591,7 @@ impl<K: Kernel + ?Sized> Client<K> {
     }
 }
 
-impl<K: Kernel + ?Sized> Client<K> {
+impl<K: Kernel> Client<K> {
     /// Asks again as long as a body that the kernel lacked has come.
     fn with_its_bodies(&self, over: Showing<'_>, limits: Limits, asked: Asked<'_>) -> Answer {
         // (The kernel may hold a promised body that this task does not see.)
@@ -631,7 +631,7 @@ impl<K: Kernel + ?Sized> Client<K> {
     }
 }
 
-impl<K: Kernel + ?Sized> Copies for Client<K> {
+impl<K: Kernel> Copies for Client<K> {
     fn copy(&self) -> &std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>> {
         &self.copy
     }
@@ -649,7 +649,7 @@ impl<K: Kernel + ?Sized> Copies for Client<K> {
     }
 }
 
-impl<K: Kernel + ?Sized> Behind for Client<K> {
+impl<K: Kernel> Behind for Client<K> {
     fn ask(&self, over: Showing<'_>, limits: Limits, mut asked: Asked<'_>) -> Answer {
         // (Most seals are never opened, so the kernel judges the body and does not keep it.)
         if let Asked::Def {

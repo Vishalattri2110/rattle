@@ -17,7 +17,7 @@ impl El<'_, '_> {
         let Text::Section(h, places) = self.tree[e] else {
             unreachable!()
         };
-        (h, &self.tree[places])
+        (h, self.tree.list(places))
     }
 
     /// A section against a type (s4 §4.5).
@@ -74,7 +74,7 @@ impl El<'_, '_> {
             Head::Term(_, ty) => (ty, 0, 0),
         };
         let one = levels == 0 && !self.may_leave_out(it.skeleton);
-        let (mut places, mut skeleton) = (self.tree[places].iter().peekable(), it.skeleton);
+        let (mut places, mut skeleton) = (self.tree.list(places).iter().peekable(), it.skeleton);
         while let Some(place) = places.peek()
             && let pi = self.m.former(ty)
             && let View::Pi(dom, _) = self.m.view(pi)
@@ -131,7 +131,7 @@ impl El<'_, '_> {
             }
             View::Ext(n, ..) if n <= left => {
                 let own = self.m.terms.dimensions(self.m.text_in(head));
-                let name = |k| Called::Hint(own.get(k).copied().unwrap_or(Name(0)));
+                let name = |k: usize| Called::Hint(own.get(k).copied().unwrap_or(Name(0)));
                 let names = Vec::from_iter((0..n as usize).map(name));
                 let bound = Vec::from_iter(bound.iter().copied().chain(depth..depth + n));
                 let goal = Goal { ty: head, ..goal };
@@ -191,7 +191,7 @@ impl El<'_, '_> {
     }
 
     fn operator(&mut self, cx: Cx, e: TmId) -> Res<Prefix> {
-        let (h, mut none) = (self.section(e).0, List::EMPTY);
+        let (h, mut none) = (self.section(e).0, List::empty());
         match self.tree[h] {
             Text::Con(_) | Text::OwnCon(..) => self.con_function(cx, e, h),
             Text::Sibling(d) if let Some(it) = self.compiled_head(cx, h, d, &mut none) => Ok(it),
@@ -226,9 +226,9 @@ impl El<'_, '_> {
                 (Give::Have(out, ty), at)
             }
         };
-        let more = Vec::from_iter(tree[places].iter().map(each));
+        let more = Vec::from_iter(tree.list(places).iter().map(each));
         let gives = Gives {
-            text: List::EMPTY,
+            text: List::empty(),
             more: &more,
         };
         if let Text::Con(_) | Text::OwnCon(..) = tree[h] {
@@ -254,7 +254,7 @@ impl El<'_, '_> {
         let Text::Section(_, places) = tree[e] else {
             unreachable!()
         };
-        let (mut prefix, mut places) = (self.operator(cx, e)?, &tree[places]);
+        let (mut prefix, mut places) = (self.operator(cx, e)?, tree.list(places));
         self.hover_head(cx, e, prefix);
         let (mut more, mut binders) = (Vec::<(Give, Place)>::new(), Vec::<(Name, Val)>::new());
         let (of, mut doms) = (
@@ -263,7 +263,7 @@ impl El<'_, '_> {
         );
         while !places.is_empty() {
             let gives = Gives {
-                text: List::EMPTY,
+                text: List::empty(),
                 more: &more,
             };
             let mut it = self.apply(cx, e, prefix, gives, End::More, false)?;
@@ -322,7 +322,7 @@ impl El<'_, '_> {
             };
         }
         let gives = Gives {
-            text: List::EMPTY,
+            text: List::empty(),
             more: &more,
         };
         let it = self.apply(cx, e, prefix, gives, End::Synth, false)?;

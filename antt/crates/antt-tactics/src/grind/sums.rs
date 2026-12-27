@@ -244,7 +244,7 @@ impl Search<'_, '_, '_> {
                 continue;
             }
             let parts = self.summands(n).unwrap_or_default();
-            let unread = |it: &&N| !self.of_numbers.sums.contains_key(it);
+            let unread = |it: &&N| !self.of_numbers.sums.contains_key(*it);
             if let Some(&first) = parts.iter().find(unread) {
                 todo.push(first);
                 continue;

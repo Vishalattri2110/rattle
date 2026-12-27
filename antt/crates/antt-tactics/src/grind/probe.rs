@@ -184,7 +184,7 @@ pub fn offer(mut s: Search, proof: P) {
     let first = if let Pf::Lam(_, vars, _) = &s.proofs.row(proof).is {
         vars.clone()
     } else {
-        Rc::default()
+        Default::default()
     };
     let mut used = std::mem::take(&mut s.uses);
     used.retain(|it| rows.contains(&it.0));

@@ -117,7 +117,7 @@ impl Lent {
             heads.push(Unopened::new(lemma, f, entry, false, taken));
         }
         let facts = tc.opened_all(heads, &givens, false);
-        let facts = facts.map_or(Rc::default(), |it| it.1.into());
+        let facts = facts.map_or(Default::default(), |it| it.1.into());
         let equations = Rc::default();
         let has = Lists {
             equations,

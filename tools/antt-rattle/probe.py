@@ -13,11 +13,13 @@ known.txt says how far each crate gets that does not build yet, as CRATE|WHY. It
 directions: a crate that fails otherwise than its line says is an error, and so is a line whose crate builds.
 Whoever makes a crate go further also changes its line. For a crate that waits for another, the output also
 names the errors that its macros already show.
+
+With an OUT of an earlier run, a crate is built again only if the compiler, its folder or a crate below it changed.
 """
 import functools
+import hashlib
 import os
 import re
-import shutil
 import subprocess
 import sys
 import tomllib
@@ -41,7 +43,7 @@ OUTSIDE = {"libc": "unproved/libc", "mimalloc": "unproved/mimalloc", "num-bigint
 ALWAYS = ("core", "alloc", "std")
 LIBRARIES = "core,os,access,heap,global,alloc,std,linux_calls"
 # An error is printed as "error: .." or "error[CODE]: ..", with its place on the lines below.
-ERROR = re.compile(r"^error(\[\w+\])?: .*", re.M)
+ERROR = re.compile(r"^error(\[[\w-]+\])?: .*", re.M)
 
 
 class Ours:
@@ -158,29 +160,44 @@ def read_known(text):
     return known
 
 
-def antt_env(crate, out):
+def antt_env(crate):
     """What build.rs and Cargo say to the crate as it is compiled."""
     env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": crate.folder}
     if crate.package == "antt-elab":
         env |= {"ANTT_SOURCE_STAMP": "built-with-rattle", "ANTT_SOURCE_STAMP_CRATES": ""}
-    if crate.package == "antt-cli":
-        env["OUT_DIR"] = out
-        folder = out / "project-yaml"
-        shutil.rmtree(folder, ignore_errors=True)
-        folder.mkdir(parents=True)
-        rows = []
-        for page in sorted((crate.folder / "templates/project-yaml").glob("*.yaml")):
-            shutil.copy(page, folder)
-            rows.append(f'("{page.name}", include_str!("{page.name}")),\n')
-        (folder / "files.rs").write_text("&[" + "".join(rows) + "]\n")
     return env
 
 
 class Build:
     def __init__(self, rattle, out):
         self.rattle, self.lib, self.log = rattle, out / "lib", out / "log"
+        self.compiler, self.stamps = hashlib.sha256(rattle.read_bytes()).digest(), {}
         for folder in (self.lib, self.log):
             folder.mkdir(parents=True, exist_ok=True)
+
+    def stamp(self, crate):
+        """What a built crate came from: the compiler, how it was called, the crate's files and the crates below."""
+        if crate not in self.stamps:
+            told = hashlib.sha256(self.compiler)
+            told.update(repr([str(flag) for flag in crate.flags]).encode())
+            walk = os.walk(getattr(crate, "folder", crate.root.parent), followlinks=True)
+            for path in sorted(Path(top, name) for top, _, names in walk for name in names):
+                told.update(f"{path}\0".encode() + hashlib.sha256(path.read_bytes()).digest())
+            for dep in crate.deps:
+                told.update(self.stamp(dep))
+            self.stamps[crate] = told.digest()
+        return self.stamps[crate]
+
+    def built(self, crate):
+        """Builds a crate, unless it is there already. The answer is why it failed, or None."""
+        stamp, now = self.files(crate, "stamp"), self.stamp(crate)
+        if stamp.is_file() and stamp.read_bytes() == now:
+            return None
+        stamp.unlink(missing_ok=True)
+        why = self.build(crate)
+        if not why:
+            stamp.write_bytes(now)
+        return why
 
     def step(self, crate, step, *args):
         """One step of the compiler. Its output and what it cost go to the logs. The answer is why it failed, or None."""
@@ -236,17 +253,17 @@ def main(args):
     out = Path(args[1]).resolve()
     build, failed, tried = Build(Path(args[0]).resolve(), out), {}, []
     for crate in ours().values():
-        if why := build.build(crate):
+        if why := build.built(crate):
             raise SystemExit(f"probe.py: {crate.package} of the library: {why}")
     for crate in order:
         if crate.package not in wanted:
             continue
         tried.append(crate.package)
         crate.flags += ["--source-folder", f"{crate.name}/{ANTT}"]
-        for name, value in antt_env(crate, ANTT / "target/with-rattle").items():
+        for name, value in antt_env(crate).items():
             crate.flags += ["--env", f"{crate.name}/{name}={value}"]
         waits = why_it_waits(crate, failed)
-        why = waits or build.build(crate)
+        why = waits or build.built(crate)
         if why:
             failed[crate.package] = why
         print(f"{crate.package}: {why or 'builds'}", flush=True)

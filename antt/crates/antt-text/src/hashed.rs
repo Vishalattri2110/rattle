@@ -51,6 +51,46 @@ use std::collections::{HashSet, TryReserveError};
 use std::fmt;
 use std::hash::{BuildHasher, Hash};
 
+/// What a table can be asked for: a reference to a key, or to what a key lends (a `&str` for a
+/// `String`). It stands for the reference and not for what is behind it, so that a type parameter
+/// is never a `str` or a slice.
+pub trait Sought<K>: Copy {
+    fn value<V, S: BuildHasher>(self, table: &HashMap<K, V, S>) -> Option<&V>;
+    fn value_mut<V, S: BuildHasher>(self, table: &mut HashMap<K, V, S>) -> Option<&mut V>;
+    fn remove<V, S: BuildHasher>(self, table: &mut HashMap<K, V, S>) -> Option<V>;
+    fn is_in<S: BuildHasher>(self, table: &HashSet<K, S>) -> bool;
+    fn leave<S: BuildHasher>(self, table: &mut HashSet<K, S>) -> bool;
+}
+
+macro_rules! sought {
+    ($([$($of:tt)*] $lent:ty, of $key:ty;)+) => {$(
+        impl<$($of)*> Sought<$key> for &$lent {
+            fn value<V, S: BuildHasher>(self, table: &HashMap<$key, V, S>) -> Option<&V> {
+                table.get(self)
+            }
+            fn value_mut<V, S: BuildHasher>(self, table: &mut HashMap<$key, V, S>) -> Option<&mut V> {
+                table.get_mut(self)
+            }
+            fn remove<V, S: BuildHasher>(self, table: &mut HashMap<$key, V, S>) -> Option<V> {
+                table.remove(self)
+            }
+            fn is_in<S: BuildHasher>(self, table: &HashSet<$key, S>) -> bool {
+                table.contains(self)
+            }
+            fn leave<S: BuildHasher>(self, table: &mut HashSet<$key, S>) -> bool {
+                table.remove(self)
+            }
+        }
+    )+};
+}
+
+sought! {
+    [Q: Eq + Hash, K: Eq + Hash + Borrow<Q>] Q, of K;
+    [K: Eq + Hash + Borrow<str>] str, of K;
+    [] std::path::Path, of std::path::PathBuf;
+    [T: Eq + Hash, K: Eq + Hash + Borrow<[T]>] [T], of K;
+}
+
 /// A hash map with no iteration (see the module).
 #[derive(Clone)]
 pub struct Map<K, V, S = FixedState>(HashMap<K, V, S>);
@@ -194,36 +234,24 @@ impl<K: Eq + Hash, V, S: BuildHasher> Map<K, V, S> {
         self.0.try_reserve(more)
     }
 
-    pub fn get<Q: ?Sized + Eq + Hash>(&self, k: &Q) -> Option<&V>
-    where
-        K: Borrow<Q>,
-    {
-        self.0.get(k)
+    pub fn get<Q: Sought<K>>(&self, k: Q) -> Option<&V> {
+        k.value(&self.0)
     }
 
-    pub fn get_mut<Q: ?Sized + Eq + Hash>(&mut self, k: &Q) -> Option<&mut V>
-    where
-        K: Borrow<Q>,
-    {
-        self.0.get_mut(k)
+    pub fn get_mut<Q: Sought<K>>(&mut self, k: Q) -> Option<&mut V> {
+        k.value_mut(&mut self.0)
     }
 
-    pub fn contains_key<Q: ?Sized + Eq + Hash>(&self, k: &Q) -> bool
-    where
-        K: Borrow<Q>,
-    {
-        self.0.contains_key(k)
+    pub fn contains_key<Q: Sought<K>>(&self, k: Q) -> bool {
+        k.value(&self.0).is_some()
     }
 
     pub fn insert(&mut self, k: K, v: V) -> Option<V> {
         self.0.insert(k, v)
     }
 
-    pub fn remove<Q: ?Sized + Eq + Hash>(&mut self, k: &Q) -> Option<V>
-    where
-        K: Borrow<Q>,
-    {
-        self.0.remove(k)
+    pub fn remove<Q: Sought<K>>(&mut self, k: Q) -> Option<V> {
+        k.remove(&mut self.0)
     }
 
     pub fn entry(&mut self, k: K) -> hash_map::Entry<'_, K, V> {
@@ -259,12 +287,10 @@ impl<K: Eq + Hash, V, S: BuildHasher> Map<K, V, S> {
     }
 }
 
-impl<K: Eq + Hash + Borrow<Q>, Q: ?Sized + Eq + Hash, V, S: BuildHasher> std::ops::Index<&Q>
-    for Map<K, V, S>
-{
+impl<K: Eq + Hash, Q: Sought<K>, V, S: BuildHasher> std::ops::Index<Q> for Map<K, V, S> {
     type Output = V;
-    fn index(&self, k: &Q) -> &V {
-        &self.0[k]
+    fn index(&self, k: Q) -> &V {
+        k.value(&self.0).expect("no entry found for key")
     }
 }
 
@@ -351,11 +377,8 @@ impl<T, S> Set<T, S> {
 }
 
 impl<T: Eq + Hash, S: BuildHasher> Set<T, S> {
-    pub fn contains<Q: ?Sized + Eq + Hash>(&self, t: &Q) -> bool
-    where
-        T: Borrow<Q>,
-    {
-        self.0.contains(t)
+    pub fn contains<Q: Sought<T>>(&self, t: Q) -> bool {
+        t.is_in(&self.0)
     }
 
     /// Whether `t` was new.
@@ -364,11 +387,8 @@ impl<T: Eq + Hash, S: BuildHasher> Set<T, S> {
     }
 
     /// Whether `t` was there.
-    pub fn remove<Q: ?Sized + Eq + Hash>(&mut self, t: &Q) -> bool
-    where
-        T: Borrow<Q>,
-    {
-        self.0.remove(t)
+    pub fn remove<Q: Sought<T>>(&mut self, t: Q) -> bool {
+        t.leave(&mut self.0)
     }
 
     pub fn is_disjoint(&self, other: &Self) -> bool {

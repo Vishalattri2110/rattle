@@ -61,10 +61,12 @@ pub struct AppendVec<T> {
 // — and nothing else. So sharing `&AppendVec<T>` across threads is sound when `T` itself may
 // be sent and shared. `T` is invariant (`_owns`), so what is read back has exactly the type —
 // lifetimes included — of what was written.
-unsafe impl<T: Copy + Send + Sync> Sync for AppendVec<T> {}
+// (Only a `T: Copy` has a vector: `with_capacity` and all that writes ask for it. These lines don't
+// repeat it, so that a type which reaches itself through a vector is still found to be `Send`.)
+unsafe impl<T: Send + Sync> Sync for AppendVec<T> {}
 // SAFETY: `AppendVec<T>` owns its reservation and plain `T: Copy` values; moving it to another
 // thread moves nothing thread-affine.
-unsafe impl<T: Copy + Send + Sync> Send for AppendVec<T> {}
+unsafe impl<T: Send + Sync> Send for AppendVec<T> {}
 
 /// The out-of-line failure of a bounds check (the checks sit on the evaluator's hottest path, so
 /// their panic's formatting must not be inlined with them).
@@ -176,7 +178,7 @@ pub struct Writer<T> {
 // SAFETY: a Writer is plain data plus an Arc to a Sync vector; the raw pointer is a copy of the
 // vector's own and is used only under the protocol above. Moving the writer to another thread
 // moves the right to write with it (it is the only one).
-unsafe impl<T: Copy + Send + Sync> Send for Writer<T> {}
+unsafe impl<T: Send + Sync> Send for Writer<T> {}
 
 impl<T: Copy> Writer<T> {
     /// Append `x` to the unpublished tail; its index. Visible to readers after [`publish`].
@@ -335,7 +337,7 @@ pub struct Reader<T> {
 
 // SAFETY: a Reader reads only published, immutable slots of a Sync vector it keeps alive; the
 // raw pointer is a copy of the vector's own.
-unsafe impl<T: Copy + Send + Sync> Send for Reader<T> {}
+unsafe impl<T: Send + Sync> Send for Reader<T> {}
 
 impl<T: Copy> Reader<T> {
     /// The snapshot's length: slots below it are readable through this reader.

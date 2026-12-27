@@ -471,7 +471,7 @@ impl Lower {
                 };
                 next = b
                     .modules
-                    .range::<str, _>((Included(&*past), Unbounded))
+                    .range::<String, _>((Included(past), Unbounded))
                     .next();
             }
         }

@@ -305,7 +305,7 @@ impl Surface {
             });
             match found {
                 Ok((module, mut found)) => {
-                    let (text, held) = ((path.as_ref(), text), self.held.as_deref());
+                    let (text, held) = ((std::path::Path::new(path), text), self.held.as_deref());
                     let asked = (opts, false, crate::elab::Gather::Nothing);
                     checked_in(
                         held.zip(project.as_ref()),

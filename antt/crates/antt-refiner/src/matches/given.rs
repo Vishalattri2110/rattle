@@ -168,7 +168,7 @@ impl Judge<'_, '_, '_> {
         let (tree, block) = (self.el.tree, &self.el.serving(self.cx)?.block);
         let its = |it: &&Member| match tree[it.decl].kind {
             DeclKind::Function { clauses, .. } => {
-                (tree[clauses].iter()).any(|c| c.at.start <= at.start && at.end <= c.at.end)
+                (tree.list(clauses).iter()).any(|c| c.at.start <= at.start && at.end <= c.at.end)
             }
             _ => false,
         };

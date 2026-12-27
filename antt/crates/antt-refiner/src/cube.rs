@@ -240,7 +240,7 @@ impl<'h> El<'_, 'h> {
             let (start, cap) = (self.m.cof_eq(j, r), self.m.mk(Kind::Delay, 0, [cap]));
             goal.faces = self.carry(0, Carried::Face(start, cap));
         }
-        for tube in &self.tree[tubes] {
+        for tube in self.tree.list(tubes) {
             let (phi, at) = (self.cof(cx, tube.cof, tube.at)?, self.tree.at(tube.body));
             let (inner, _) = self.bind(cx, Called::Var(tube.dim), Val::INTERVAL);
             let ty = move |el: &mut El, s| el.on_at(line, j, s);
@@ -266,7 +266,11 @@ impl<'h> El<'_, 'h> {
 
     fn composition(&mut self, front: [Tm; 4], tubes: List<Tube>, rows: &[[Tm; 2]]) -> Tm {
         let tree = self.tree;
-        let names = Vec::from_iter(tree[tubes].iter().map(|it| self.name(tree[it.dim].name)));
+        let names = Vec::from_iter(
+            tree.list(tubes)
+                .iter()
+                .map(|it| self.name(tree[it.dim].name)),
+        );
         self.m.out().named(Node::HCom(front, rows), &names)
     }
 
@@ -652,7 +656,7 @@ impl<'h> El<'_, 'h> {
 
     /// A pair against a composite type (s4 §4.8).
     pub fn check_box(&mut self, cx: Cx, e: TmId, parts: List<TmId>, ty: Val) -> Res<Out> {
-        let &[sides, cap] = &self.tree[parts] else {
+        let &[sides, cap] = self.tree.list(parts) else {
             let components = parts.len() as u32;
             return Err(TypeMismatch::TupleAtACompositeType { components }.at(self.tree.at(e)));
         };
@@ -668,7 +672,8 @@ impl<'h> El<'_, 'h> {
         let live = all.filter(|it| !self.branches(it.1.val).is_empty());
         let mut texts = Vec::from_iter(live.map(|(k, phi)| (k, phi, sides)));
         if let (Text::Sys(faces), false) = (self.tree[sides], texts.is_empty()) {
-            let each = (self.tree[faces].iter()).map(|f| Ok((self.cof(cx, f.cof, f.at)?, f.body)));
+            let each =
+                (self.tree.list(faces).iter()).map(|f| Ok((self.cof(cx, f.cof, f.at)?, f.body)));
             let mut left = each.collect::<Res<Vec<_>>>()?;
             // a side for the tube's face, or one for each branch of it
             let own = |&(k, phi, _): &(usize, Out, TmId)| {

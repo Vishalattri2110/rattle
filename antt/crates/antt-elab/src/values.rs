@@ -73,9 +73,9 @@ fn behind(g: &Globals) -> &dyn Copies {
 }
 
 fn copy_of(g: &Globals) -> &Copy {
-    let made = || {
+    let made = || -> Box<dyn std::any::Any + Send + Sync> {
         let (now, (shown, marked)) = (Mutex::new((Loaded::new(), 0, 0)), Default::default());
-        Box::new(Copy { now, shown, marked }) as Box<_>
+        Box::new(Copy { now, shown, marked })
     };
     (behind(g).copy().get_or_init(made).downcast_ref()).expect("this one")
 }

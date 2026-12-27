@@ -179,7 +179,7 @@ pub(crate) fn lower_a_type(
         origin,
         kind: DeclKind::Function {
             ty: it.tm(ty)?,
-            clauses: List::EMPTY,
+            clauses: List::empty(),
         },
         private: true,
         sealing: Sealing::default(),
@@ -202,7 +202,7 @@ struct Growing<T> {
 
 impl<T: Listed + Copy> Growing<T> {
     fn of(most: usize) -> Growing<T> {
-        let (room, len) = (List::EMPTY, 0);
+        let (room, len) = (List::empty(), 0);
         Growing { most, room, len }
     }
 
@@ -338,11 +338,11 @@ impl<'a, 't> Lowering<'a, 't> {
             self.tree.add_decl(Decl {
                 name: label,
                 origin: name.map_or(Origin::Blank, |it| self.origin(it)),
-                kind: DeclKind::Mutual(List::EMPTY),
+                kind: DeclKind::Mutual(List::empty()),
                 private: g.private,
                 sealing: Sealing::default(),
-                levels: List::EMPTY,
-                bounds: List::EMPTY,
+                levels: List::empty(),
+                bounds: List::empty(),
                 slots: 0,
             });
             self.back.decls.push(g);
@@ -543,7 +543,8 @@ impl<'a, 't> Lowering<'a, 't> {
             return Ok(Passes::default());
         }
         let steps = self.steps(it.steps(), of)?;
-        let fewest = match std::ptr::eq(it.steps(), it.fewest()) {
+        let (all, few) = (it.steps(), it.fewest());
+        let fewest = match all.as_ptr() == few.as_ptr() && all.len() == few.len() {
             true => steps,
             false => self.steps(it.fewest(), of)?,
         };
@@ -895,7 +896,7 @@ impl<'a, 't> Lowering<'a, 't> {
         if all == 0 {
             return Ok(head);
         }
-        let kind = ArgKind::Levels(List::EMPTY);
+        let kind = ArgKind::Levels(List::empty());
         let args = self.tree.add_room(all, Arg { kind, upto });
         for (k, x) in operands.iter().flatten().enumerate() {
             let kind = ArgKind::Explicit(self.tm(*x)?);

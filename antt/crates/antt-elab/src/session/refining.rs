@@ -82,14 +82,18 @@ fn implicit_places(
 ) {
     use antt_tree::syntax::{Binder, BinderKind, DeclId, DeclKind, List, Tm};
     let add = |all: &mut Vec<_>, binders: List<Binder>| {
-        for b in &tree[binders] {
+        for b in tree.list(binders) {
             let instance = b.kind == BinderKind::Instance;
             let place = |name: &str| {
                 let name = name.to_string();
                 (instance || b.kind == BinderKind::Implicit)
                     .then_some(ImplicitBinder { name, instance })
             };
-            all.extend(tree[b.vars].iter().map(|&x| place(tree.name(tree[x].name))));
+            all.extend(
+                tree.list(b.vars)
+                    .iter()
+                    .map(|&x| place(tree.name(tree[x].name))),
+            );
             all.extend(b.vars.is_empty().then(|| place("_")));
         }
     };
@@ -104,10 +108,14 @@ fn implicit_places(
     for d in (0..tree.decls()).map(DeclId::new) {
         if let DeclKind::Data { params, ty, cons } = tree[d].kind {
             let mut all = Vec::new();
-            (tree[tree.blocks].iter().map(|it| it.params).chain([params]))
-                .for_each(|it| add(&mut all, it));
+            (tree
+                .list(tree.blocks)
+                .iter()
+                .map(|it| it.params)
+                .chain([params]))
+            .for_each(|it| add(&mut all, it));
             formers.push((along(all, ty), Vec::new()));
-            fields.extend(tree[cons].iter().map(|c| along(Vec::new(), c.ty)));
+            fields.extend(tree.list(cons).iter().map(|c| along(Vec::new(), c.ty)));
         }
     }
     (fields, formers)
@@ -1571,7 +1579,8 @@ impl Elaborating {
         let levels = || members_of(group)[0].levels.iter().map(|it| tk.text(*it));
         let is = |whole: &str, at: &[std::sync::Arc<str>], name| {
             whole.strip_prefix(&*self.kernel_prefix) == Some(tk.text(name))
-                && at.iter().map(|it| &**it).eq(levels())
+                && at.len() == levels().count()
+                && at.iter().zip(levels()).all(|(it, level)| **it == *level)
         };
         let named = |d, name| {
             g.def(d)
@@ -1792,7 +1801,7 @@ impl Elaborating {
                 private: false,
                 sealing: Default::default(),
                 levels,
-                bounds: List::EMPTY,
+                bounds: List::empty(),
                 slots: 0,
             })
         };
@@ -1809,7 +1818,7 @@ impl Elaborating {
                 ty,
             };
             let cons = Vec::from_iter(sort.cons.iter().map(con));
-            let (params, cons) = (List::EMPTY, tree.add_list(cons));
+            let (params, cons) = (List::empty(), tree.add_list(cons));
             add(&mut tree, name, DeclKind::Data { params, ty, cons });
         }
         let limits = self.globals.limits();

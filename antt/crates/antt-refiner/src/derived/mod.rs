@@ -510,9 +510,8 @@ impl El<'_, '_> {
     pub fn derive(&mut self, wire: u32, sorts: &[DeclId]) -> Res<Vec<(ids::Sort, Derived)>> {
         let (tree, at, id) = (self.tree, self.tree[sorts[0]].name.at, self.m.data_id(wire));
         let cons = |&d: &DeclId| match tree[d].kind {
-            DeclKind::Data { cons, .. } => {
-                (tree[cons].iter()).map(|c| antt_tree::names::bare(tree.name(c.name.name)).into())
-            }
+            DeclKind::Data { cons, .. } => (tree.list(cons).iter())
+                .map(|c| antt_tree::names::bare(tree.name(c.name.name)).into()),
             _ => unreachable!("a data type"),
         };
         let names = (

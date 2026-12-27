@@ -428,7 +428,7 @@ impl Search<'_> {
         let (lattice, ray) = (&forms.lattice, &forms.narrow.as_ref().expect("a ray").ray);
         let (mut at, mut slopes) = (Vec::new(), Vec::new());
         for (form, is) in lattice.forms.iter().zip(&lattice.is) {
-            let ((n, d), mut slope) = (self.t.value(&Int::ZERO, form, work)?, Int::ZERO);
+            let ((n, d), mut slope) = (self.t.value(Int::ZERO_REF, form, work)?, Int::ZERO);
             for (x, k) in form.iter().filter(|_| *is == Is::Free) {
                 let x = (lattice.vars.binary_search(x)).expect("a variable of the lattice");
                 slope = &slope + &work.times(k, &ray[x])?;
@@ -536,7 +536,7 @@ impl Search<'_> {
         };
         for (column, [rest, g], form) in &forms.rounded {
             let (n, d) = match column.checked_sub(self.vars).map(|i| self.t.row(i)) {
-                None => self.t.value(&Int::ZERO, &[(*column, Int::ONE)], work)?,
+                None => self.t.value(Int::ZERO_REF, &[(*column, Int::ONE)], work)?,
                 Some(row) => self.t.value(&row.c, &row.a, work)?,
             };
             if *n < work.times(rest, &d)? {
@@ -588,7 +588,7 @@ impl Search<'_> {
 
     /// The form is above the whole number below its value.
     fn above(&self, a: Terms, work: &mut Work) -> Go<Constraint> {
-        let (n, d) = self.t.value(&Int::ZERO, &a, work)?;
+        let (n, d) = self.t.value(Int::ZERO_REF, &a, work)?;
         work.product(&n, &d)?;
         work.pay(8 * (a.len() + self.t.basis.len()) as u64)?;
         let c = &-&n.div_floor(&d) - &Int::ONE;

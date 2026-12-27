@@ -1079,7 +1079,7 @@ impl TaskCx<'_> {
                     (g.context.iter())
                         .any(|e| e.name == *name && !crate::report::would_be_wide(e, *more))
                 }));
-                let stands = |k| match fits.get(k) {
+                let stands = |k: usize| match fits.get(k) {
                     Some(true) => antt_text::readback::Stands::Inside,
                     _ => antt_text::readback::Stands::AsAHypothesis,
                 };

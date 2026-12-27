@@ -341,7 +341,9 @@ impl Equations {
                 lasts_may_fit(it.heads.last, place.last)
                     || it.heads.last == Last::UnderAProjection && !it.in_brackets.is_empty()
             };
-            Rc::from_iter(index.all.iter().copied().filter(|&n| may(&self.all[n])))
+            (index.all.iter().copied())
+                .filter(|&n| may(&self.all[n]))
+                .collect::<Rc<[_]>>()
         };
         let mut known = index.by_last.borrow_mut();
         let mut all = known.entry(place.last).or_insert_with(by_last).to_vec();

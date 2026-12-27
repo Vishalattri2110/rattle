@@ -252,7 +252,7 @@ struct Run<'a> {
 
 /// The steps that the call asks for, and the default. A default below the ceiling is that of one search among several.
 fn steps_asked(tree: &Tree, call: CallId, code: &Code) -> Option<[u64; 2]> {
-    let (k, mut written) = (code.steps?, tree[tree[call].options].iter());
+    let (k, mut written) = (code.steps?, tree.list(tree[call].options).iter());
     let asked = written.find(|it| it.0 as usize == k).map(|it| it.1);
     let usual = code.options[k];
     let most = MOST_STEPS * usual.min(CEILING) / CEILING;
@@ -444,7 +444,7 @@ fn given(tc: &mut Tc, call: CallId, task: &Task, terms: &Loaded) -> Given {
         ty: terms.at(it.ty),
         in_brackets: it.in_brackets.clone(),
     };
-    let texts = tree[tree[call].args].iter().map(|&text| (text, false));
+    let texts = tree.list(tree[call].args).iter().map(|&text| (text, false));
     for (arg, (text, own)) in task
         .args
         .iter()
@@ -512,7 +512,7 @@ fn answer(
         row.shapes[tree[call].shape as usize].only,
     );
     let mut options = code.options.clone();
-    (tree[tree[call].options].iter()).for_each(|&(k, n)| options[k as usize] = n);
+    (tree.list(tree[call].options).iter()).for_each(|&(k, n)| options[k as usize] = n);
     let steps = steps_asked(tree, call, code);
     let more = steps.filter(|&it| has_two_courses(row, it));
     let more_steps = Follows::MORE_STEPS * u8::from(more.is_some() && !run.second);
@@ -840,7 +840,9 @@ fn names_a_blocks_own(tc: &Tc, text: TmId) -> bool {
     };
     tc.tree.walk(text, |t| {
         if let syntax::Tm::Con(all) = tc.tree[t] {
-            found |= tc.tree[all]
+            found |= tc
+                .tree
+                .list(all)
                 .iter()
                 .filter_map(shares)
                 .any(|it| it != (0, 0));

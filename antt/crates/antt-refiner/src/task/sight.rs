@@ -727,7 +727,7 @@ impl El<'_, '_> {
             }
         }
         if for_good {
-            (self.tasks.obligations).extend(gone.iter().filter(|on| kept.contains(on)));
+            (self.tasks.obligations).extend(gone.iter().filter(|on| kept.contains(*on)));
         }
         self.m.meter.walk(self.tasks.obligations.len() as u64);
         staying.extend(&self.tasks.obligations);

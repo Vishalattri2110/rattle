@@ -1810,7 +1810,7 @@ pub fn after_all_that_they_rest_on(g: &Globals, own: &[ItemRef]) -> Vec<ItemRef>
             }
         }
     }
-    order.extend(own.iter().filter(|item| !met.contains(item)));
+    order.extend(own.iter().filter(|item| !met.contains(*item)));
     order
 }
 

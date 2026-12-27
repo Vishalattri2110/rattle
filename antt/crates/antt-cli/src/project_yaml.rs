@@ -8,15 +8,14 @@
 //! project's Git repository, never over a file that is there, and says so on stderr.
 //! Nothing turns that off. `antt init --project-notes` writes them without a check.
 //!
-//! The text of each file is a template in docs/templates/project-yaml, copied in by
-//! `build.rs`; `.github/scripts/project_yaml.py --check` keeps the crate's copy the same.
+//! The text of each file is a template in docs/templates/project-yaml. `.github/scripts/project_yaml.py`
+//! writes this crate's copy of them and the table `files.rs`, and with `--check` it tells when they differ.
 
 use std::path::{Path, PathBuf};
 
-/// Each file's name and its text: the templates of docs/templates/project-yaml, which
-/// `build.rs` copies into `OUT_DIR` and names here (or this crate's own copy of them, when
-/// it is built alone).
-pub const FILES: &[(&str, &str)] = include!(concat!(env!("OUT_DIR"), "/project-yaml/files.rs"));
+mod files;
+
+pub use files::FILES;
 
 /// The root of the Git repository that holds `start`: the nearest folder at or above it
 /// with a `.git`. `None` outside a repository, where nothing is written.

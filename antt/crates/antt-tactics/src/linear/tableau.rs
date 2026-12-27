@@ -333,7 +333,7 @@ impl<'a> Tableau<'a> {
         let broken = |it: &&(usize, Int)| self.line(it.0).is_some_and(|it| !it.d.is_one());
         work.pay(a.len() as u64)?;
         let a = Vec::from_iter(a.iter().filter(broken).cloned());
-        let (n, d) = self.value(&Int::ZERO, &a, work)?;
+        let (n, d) = self.value(Int::ZERO_REF, &a, work)?;
         work.product(&n, &d).map(|()| !n.rem_euclid(&d).is_zero())
     }
 
@@ -414,7 +414,7 @@ impl<'a> Tableau<'a> {
     /// If there is none: a direction in which it grows. The basis is then none from which to [`Tableau::settle`].
     pub fn raise(&mut self, a: &[(usize, Int)], work: &mut Work) -> Go<Option<Terms>> {
         while let Some(&(into, _)) =
-            (self.line_of(&Int::ZERO, a, work)?.a.iter()).find(|it| it.1.is_pos())
+            (self.line_of(Int::ZERO_REF, a, work)?.a.iter()).find(|it| it.1.is_pos())
         {
             let moves = |it: &&(usize, Rc<Line>)| it.1.at(into).is_some();
             let moved = self.basis.iter().filter(moves).map(|it| it.0);
@@ -441,7 +441,7 @@ impl<'a> Tableau<'a> {
             }
             for i in rows {
                 let row = self.row(i);
-                let own = at(&row.a, into).unwrap_or(&Int::ZERO);
+                let own = at(&row.a, into).unwrap_or(Int::ZERO_REF);
                 let (slope, d) = self.along(own, &row.a, Some(into), work)?;
                 if slope.is_neg() || row.eq && slope.is_pos() {
                     let (room, e) = self.value(&row.c, &row.a, work)?;
@@ -517,9 +517,9 @@ impl<'a> Tableau<'a> {
                 break;
             }
             work.pay(2 * all.len() as u64)?;
-            let (mut least, mut kept) = (by.at(all[0].0).unwrap_or(&Int::ZERO), 1);
+            let (mut least, mut kept) = (by.at(all[0].0).unwrap_or(Int::ZERO_REF), 1);
             for j in 1..all.len() {
-                let slope = by.at(all[j].0).unwrap_or(&Int::ZERO);
+                let slope = by.at(all[j].0).unwrap_or(Int::ZERO_REF);
                 let order = match slope.signum().cmp(&least.signum()) {
                     Ordering::Equal if !slope.is_zero() => {
                         let [new, old] = [(slope, &all[0].1), (least, &all[j].1)];
