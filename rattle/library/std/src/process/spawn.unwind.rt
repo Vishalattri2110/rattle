@@ -1,0 +1,314 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! Starting a process, waiting for it and ending it, in a program whose panics unwind (the twin of `spawn.rt`). Such a
+//! program has no verdict, so it may make the calls that the logic has no model of.
+//!
+//! `fork` copies this process, and the copy becomes the new program. As with Rust's `std`:
+//!
+//! - The child starts with no signal blocked. `SIGPIPE` ends it again, though the runtime ignores that signal here.
+//!   Any other signal that this process ignores, the child ignores too.
+//! - A name with no `/` is looked up in the `PATH` that the child gets.
+//! - With `current_dir`, a relative path to the program starts from that directory.
+//! - A descriptor that isn't closed on `execve` stays open in the child.
+
+use core::ptr;
+use crate::env::vars_os;
+use crate::io::{self, Error, PipeWriter, Read, pipe};
+use crate::os::fd::{AsRawFd, OwnedFd};
+use crate::os::linux;
+use crate::process::child::above_standard;
+use crate::process::command::Command;
+use crate::process::status::ExitStatus;
+use crate::slice::ToVec;
+use crate::vec::Vec;
+
+const SIGPIPE: u32 = 13;
+const SIGKILL: u32 = 9;
+const SIG_SETMASK: u32 = 2;
+const WNOHANG: u32 = 1;
+
+const NOT_FOUND: isize = -2;
+const NOT_ALLOWED: isize = -13;
+const NOT_A_DIRECTORY: isize = -20;
+
+/// What a child that couldn't become the new program ends with. Its parent never shows it.
+const NOT_STARTED: u8 = 127;
+
+/// Where `execvp` looks if there is no `PATH`.
+const USUAL_PATH: &[u8] = b"/bin:/usr/bin";
+
+mod raw {
+    #[system_call = "fork"]
+    pub unsafe fn fork() -> isize;
+
+    #[system_call = "execve"]
+    pub unsafe fn execve(program: *const u8, arguments: *const *const u8, environment: *const *const u8) -> isize;
+
+    #[system_call = "wait4"]
+    pub unsafe fn wait4(process: u32, status: *mut i32, options: u32, usage: usize) -> isize;
+
+    #[system_call = "kill"]
+    pub unsafe fn kill(process: u32, signal: u32) -> isize;
+
+    #[system_call = "rt_sigaction"]
+    pub unsafe fn rt_sigaction(signal: u32, new: *const u64, old: usize, size: usize) -> isize;
+}
+
+/// A child that nobody has waited for, so its number is its own.
+#[derive(Drop)]
+pub(crate) struct Process {
+    number: u32,
+}
+
+impl Process {
+    /// Starts `command` with `streams` as its standard input, output and error. `None` is the parent's own. Each
+    /// descriptor is above 2.
+    #[partial]
+    #[unconfined]
+    pub(crate) fn start(command: &Command, streams: &[Option<OwnedFd>; 3]) -> io::Result<Process> {
+        // The child may only make system calls: another thread can have held the allocator's lock when it was copied.
+        // So all that it needs is made here.
+        let mut arguments = Strings::new();
+        arguments.push(command.program.as_slice());
+        for argument in &command.arguments {
+            arguments.push(argument.as_slice());
+        }
+        let environment = environment_of(command);
+        let programs = programs(command, &environment);
+        let directory = command.directory.as_ref().map(|it| ended(it.as_slice()));
+        let plan = Plan {
+            programs: programs.pointers(),
+            arguments: arguments.pointers(),
+            environment: environment.pointers(),
+            directory,
+        };
+
+        // It is closed when the new program starts, so then the parent reads its end. Else it reads the error.
+        let (mut reader, writer) = pipe()?;
+        let writer = PipeWriter(above_standard(OwnedFd::from(writer))?);
+        let answer = unsafe { raw::fork() };
+        if answer == 0 {
+            plan.run(streams, &writer);
+        }
+        drop(writer);
+        if answer < 0 {
+            return Err(Error::from_raw_os_error(-answer as i32));
+        }
+
+        let mut process = Process { number: answer as u32 };
+        let mut report = Vec::new();
+        reader.read_to_end(&mut report)?;
+        match report.as_slice() {
+            [a, b, c, d] => {
+                process.wait()?;
+                Err(Error::from_raw_os_error(i32::from_le_bytes([*a, *b, *c, *d])))
+            }
+            _ => Ok(process),
+        }
+    }
+
+    #[partial]
+    pub(crate) fn id(&self) -> u32 {
+        self.number
+    }
+
+    /// Waits for the child. Its number is free after that, so this must be the last use of `self`.
+    #[partial]
+    #[unconfined]
+    pub(crate) fn wait(&mut self) -> io::Result<ExitStatus> {
+        loop {
+            if let Some(status) = self.ask(0)? {
+                return Ok(status);
+            }
+        }
+    }
+
+    /// The same without waiting. `None` if the child still runs.
+    #[partial]
+    #[unconfined]
+    pub(crate) fn try_wait(&mut self) -> io::Result<Option<ExitStatus>> {
+        self.ask(WNOHANG)
+    }
+
+    #[partial]
+    #[unconfined]
+    fn ask(&mut self, options: u32) -> io::Result<Option<ExitStatus>> {
+        let mut word = 0;
+        loop {
+            let answer = unsafe { raw::wait4(self.number, &raw mut word, options, 0) };
+            if answer == 0 {
+                return Ok(None);
+            }
+            if answer > 0 {
+                return Ok(Some(ExitStatus::from_wait(word)));
+            }
+            Error::from_raw_os_error(-answer as i32).unless_interrupted()?;
+        }
+    }
+
+    /// Sends `SIGKILL`.
+    #[partial]
+    #[unconfined]
+    pub(crate) fn kill(&mut self) -> io::Result<()> {
+        let answer = unsafe { raw::kill(self.number, SIGKILL) };
+        if answer == 0 { Ok(()) } else { Err(Error::from_raw_os_error(-answer as i32)) }
+    }
+}
+
+/// What the child does before it is the new program. The pointers hold while the strings that they are of do.
+#[derive(Drop)]
+struct Plan {
+    programs: Vec<*const u8>,
+    arguments: Vec<*const u8>,
+    environment: Vec<*const u8>,
+    directory: Option<Vec<u8>>,
+}
+
+impl Plan {
+    /// Only the child runs this. It neither allocates nor frees, takes no lock and never returns.
+    #[partial]
+    #[unconfined]
+    fn run(&self, streams: &[Option<OwnedFd>; 3], writer: &PipeWriter) -> ! {
+        let error = (-self.replace(streams)) as i32;
+        linux::write(writer.as_raw_fd() as u32, &error.to_le_bytes());
+        linux::exit_group(NOT_STARTED)
+    }
+
+    /// Gives the error if the new program can't start, and otherwise never returns.
+    #[partial]
+    #[unconfined]
+    fn replace(&self, streams: &[Option<OwnedFd>; 3]) -> isize {
+        let mut at = 0;
+        while at < 3 {
+            if let Some(stream) = &streams[at] {
+                let answer = unsafe { linux::dup3(stream.as_raw_fd() as u32, at as u32, 0) };
+                if answer < 0 {
+                    return answer;
+                }
+            }
+            at += 1;
+        }
+        if let Some(directory) = &self.directory {
+            let answer = linux::chdir(directory.as_slice());
+            if answer < 0 {
+                return answer;
+            }
+        }
+
+        // The default way to take the signal, with no flags and no other signal blocked.
+        let usual = [0u64; 4];
+        let answer = unsafe { raw::rt_sigaction(SIGPIPE, usual.as_ptr(), 0, 8) };
+        if answer < 0 {
+            return answer;
+        }
+        let answer = linux::rt_sigprocmask_block(SIG_SETMASK, &[0; 8], 0, 8);
+        if answer < 0 {
+            return answer;
+        }
+
+        let mut error = NOT_FOUND;
+        for program in self.programs.as_slice() {
+            if program.is_null() {
+                break;
+            }
+            let answer = unsafe { raw::execve(*program, self.arguments.as_ptr(), self.environment.as_ptr()) };
+            match answer {
+                NOT_FOUND | NOT_A_DIRECTORY => {}
+                // Like `execvp`, look on, but say so if none of the others starts.
+                NOT_ALLOWED => error = NOT_ALLOWED,
+                _ => return answer,
+            }
+        }
+        error
+    }
+}
+
+/// Strings for the kernel, each with its zero.
+#[derive(Drop)]
+struct Strings {
+    texts: Vec<Vec<u8>>,
+}
+
+impl Strings {
+    #[partial]
+    fn new() -> Strings {
+        Strings { texts: Vec::new() }
+    }
+
+    #[partial]
+    fn push(&mut self, text: &[u8]) {
+        self.texts.push(ended(text));
+    }
+
+    /// Where each starts, and a null pointer. They hold while `self` is neither changed nor dropped.
+    #[partial]
+    fn pointers(&self) -> Vec<*const u8> {
+        let mut starts = Vec::new();
+        for text in &self.texts {
+            starts.push(text.as_ptr());
+        }
+        starts.push(ptr::null());
+        starts
+    }
+}
+
+#[partial]
+fn ended(text: &[u8]) -> Vec<u8> {
+    let mut text = text.to_vec();
+    text.push(0);
+    text
+}
+
+/// `NAME=VALUE` for each variable that the child gets: the parent's, unless the command clears or changes them, and
+/// those that the command sets.
+#[partial]
+fn environment_of(command: &Command) -> Strings {
+    let mut entries = Strings::new();
+    if !command.clear {
+        for (name, value) in vars_os() {
+            let name = name.as_os_str().as_bytes();
+            if !command.changes.iter().any(|change| change.name.as_slice() == name) {
+                entries.push(entry(name, value.as_os_str().as_bytes()).as_slice());
+            }
+        }
+    }
+    for change in &command.changes {
+        if let Some(value) = &change.value {
+            entries.push(entry(change.name.as_slice(), value.as_slice()).as_slice());
+        }
+    }
+    entries
+}
+
+#[partial]
+fn entry(name: &[u8], value: &[u8]) -> Vec<u8> {
+    let mut text = name.to_vec();
+    text.push(b'=');
+    text.extend_from_slice(value);
+    text
+}
+
+/// The paths to try, in this order. Each has a `/`.
+#[partial]
+fn programs(command: &Command, environment: &Strings) -> Strings {
+    let program = command.program.as_slice();
+    let mut paths = Strings::new();
+    if program.contains(&b'/') {
+        paths.push(program);
+    } else if !program.is_empty() {
+        let mut path = USUAL_PATH;
+        for text in &environment.texts {
+            if let Some(value) = text.as_slice().strip_prefix(b"PATH=") {
+                path = value.split_at(value.len() - 1).0;
+            }
+        }
+        for directory in path.split(|byte| *byte == b':') {
+            let mut whole = if directory.is_empty() { b".".to_vec() } else { directory.to_vec() };
+            whole.push(b'/');
+            whole.extend_from_slice(program);
+            paths.push(whole.as_slice());
+        }
+    }
+    paths
+}
