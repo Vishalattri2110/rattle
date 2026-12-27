@@ -197,8 +197,21 @@ impl Contents {
     fn parse_code(source: SourceFile, extension: Extension, configuration: &Configuration) -> Self {
         let tokens = match extension {
             Extension::Rs => expansion::rs_tokens(source.as_str()),
-            Extension::Rt => None,
+            Extension::Rt | Extension::RtWithConditions => None,
         };
+        if extension == Extension::RtWithConditions {
+            let errors = rs_files::contracts_beside_conditions(&source);
+            if !errors.is_empty() {
+                return Contents {
+                    file: Arc::new(syntax::parse_source(source)),
+                    original: None,
+                    has_mark: false,
+                    extension,
+                    is_left_out: false,
+                    errors: Arc::new(errors),
+                };
+            }
+        }
         let input = match &tokens {
             Some(it) => it.input(),
             None => Input::source(source.as_str()),
@@ -227,6 +240,9 @@ impl Contents {
         };
         if errors.is_empty() && extension == Extension::Rs {
             errors = rs_files::errors_in(&file);
+        }
+        if errors.is_empty() && extension == Extension::RtWithConditions {
+            errors = rs_files::errors_beside_conditions(&file);
         }
         if errors.is_empty() {
             errors = syntax_errors(&file);
@@ -289,9 +305,11 @@ fn erasing_errors(found: &[(Span, expansion::Error)]) -> Errors {
 }
 
 impl Place {
-    fn extension(&self) -> Extension {
+    fn extension(&self, text: &str) -> Extension {
         if self.route != Route::ByName || self.path.as_str().ends_with(".rs") {
             Extension::Rs
+        } else if rs_files::asks_for_conditions(text) {
+            Extension::RtWithConditions
         } else {
             Extension::Rt
         }
@@ -476,7 +494,8 @@ impl Session {
         let configuration = self.configuration.clone();
         for it in &mut self.modules {
             if it.id() == module {
-                it.contents = Contents::parse(source, it.extension(), &configuration);
+                let extension = it.place.extension(source.as_str());
+                it.contents = Contents::parse(source, extension, &configuration);
                 break;
             }
         }
@@ -628,7 +647,7 @@ fn read<F: Files>(
         Err(error) => return Err((place.path.clone(), error)),
     };
     let surroundings = included::surroundings(files, top, place.path.as_str(), source.as_str());
-    let extension = place.extension();
+    let extension = place.extension(source.as_str());
     let (contents, is_new) = match old.get(&place.id) {
         Some(old) if old.extension == extension && old.is_from(&source, has_mark) => {
             (old.clone(), false)

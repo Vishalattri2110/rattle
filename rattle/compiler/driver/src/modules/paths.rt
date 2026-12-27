@@ -59,7 +59,7 @@ pub(super) fn children_of(
         let outer = walk.context();
         let named = match parent.extension() {
             Extension::Rs => named_by(top, outer.start.as_str(), item),
-            Extension::Rt => Ok(None),
+            Extension::Rt | Extension::RtWithConditions => Ok(None),
         };
 
         let id = outer.id.child(name.as_str());

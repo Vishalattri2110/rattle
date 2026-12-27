@@ -1,6 +1,6 @@
 # ui-charts
 
-Line, bar, pie, histogram, area, sparkline, scatter, log-line and time line charts, drawn as SVG from plain data. A chart is an element tree of [`ui`](../ui/README.md): a page made on a server has it without any script, and every renderer shows it.
+Line, bar, stacked bar, pie, histogram, area, sparkline, scatter, log-line and time line charts, drawn as SVG from plain data. A chart is an element tree of [`ui`](../ui/README.md): a page made on a server has it without any script, and every renderer shows it.
 
 ## Use
 
@@ -19,6 +19,7 @@ let chart = Chart::new("sales", "Sales", &["Jan", "Feb", "Mar"])
     .series("Milk", &[Some(1.0), Some(-2.0), Some(4.0)]);
 let lines = chart.line(&words)?;
 let bars = chart.bar(&words)?;
+let stacked = chart.stacked_bar(&words)?;
 let ranges = Words { label: "Range", ..words };
 let histogram = chart.histogram(&ranges)?;
 let areas = chart.area(&words)?;
@@ -48,7 +49,7 @@ let log_lines = growth.log_line(&words)?;
 | [`src/line.rs`](src/line.rs) | Lines with a mark at each number; a missing value leaves a gap |
 | [`src/time.rt`](src/time.rt) | Lines placed by their time; marks at round minutes, hours, days, months or years |
 | [`src/log_line.rt`](src/log_line.rt) | Lines on a logarithmic scale; marks at powers of ten, zero and negative numbers give a clear error |
-| [`src/bar.rs`](src/bar.rs) | Bars side by side, always from zero, down for negative numbers |
+| [`src/bar.rs`](src/bar.rs) | Bars side by side, and stacked bars with positive parts up and negative parts down, always from zero
 | [`src/pie.rs`](src/pie.rs) | The first series as shares of a whole; what is missing, zero or negative gets no slice |
 | [`src/histogram.rs`](src/histogram.rs) | Counts of measurements in shared, round ranges; missing measurements do not count |
 | [`src/area.rs`](src/area.rs) | Filled areas under a line, down to zero; a missing value leaves a gap |

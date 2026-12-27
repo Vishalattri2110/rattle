@@ -5,7 +5,7 @@ random bytes from the operating system and constant-time compare for Rattle.
 
 ## Read this first
 
-This is plain Rust, **tested**, and only nine of its parts are **proved**: SHA-256, SHA-384, SHA-512, then
+This is plain Rattle code in the Rust dialect, **tested**, and only nine of its parts are **proved**: SHA-256, SHA-384, SHA-512, then
 HMAC-SHA-256 on top of SHA-256, HKDF-SHA-256 and PBKDF2-HMAC-SHA-256 on top of that HMAC, the ChaCha20 cipher, Poly1305, and the
 ChaCha20-Poly1305 AEAD with the constant-time compare that join the last two (see [SHA-256 is proved](#sha-256-is-proved),
 [SHA-512 and SHA-384 are proved](#sha-512-and-sha-384-are-proved), [HMAC-SHA-256 is proved](#hmac-sha-256-is-proved),
@@ -561,7 +561,7 @@ that the code is not constant time and must not hold a secret. `p256` is the mod
 ## ChaCha20-Poly1305 (RFC 8439)
 
 Step 3 of [the HTTPS plan](../../rfcs/0398-https.md): the cipher that TLS 1.3
-will use first. Plain Rust, `std` only, no `unsafe`. The ChaCha20 and Poly1305 parts are
+will use first. Plain Rattle code, `std` only, no `unsafe`. The ChaCha20 and Poly1305 parts are
 proved (see [ChaCha20 is proved](#chacha20-is-proved) and [Poly1305 is proved](#poly1305-is-proved)),
 and so are the AEAD construction that joins them (section 2.8) and the constant-time compare
 ([ChaCha20-Poly1305 is proved](#chacha20-poly1305-is-proved)).
@@ -616,15 +616,13 @@ Wycheproof's `chacha20_poly1305_test.json` was not run.
 
 ### Speed
 
-`seal_in_place` of a 16 KiB record, built with `rustc -O`, on one core of an
-AMD EPYC 9B45: about 630 MiB/s, 25 microseconds a record. ChaCha20 alone about
-800 MiB/s and Poly1305 alone about 2250 MiB/s. It is plain scalar code, no
-SIMD; that is enough for now and can be improved later.
+Not measured yet with Rattle's own compiler. It is plain scalar code, no SIMD;
+that is enough for now and can be improved later.
 
 ## AES-GCM (SP 800-38D)
 
 `Aes128Gcm` and `Aes256Gcm` are the ciphers of `TLS_AES_128_GCM_SHA256` and `TLS_AES_256_GCM_SHA384`
-(RFC 9846 appendix B.4). Plain Rust, `std` only, no `unsafe`, no `core::arch`, no assembly. The API has the shape of `aead` (`seal`, `open`
+(RFC 9846 appendix B.4). Plain Rattle code, `std` only, no `unsafe`, no `core::arch`, no assembly. The API has the shape of `aead` (`seal`, `open`
 and the `_in_place` variants, the same `Error`), except that the key is expanded once, in `new`. Only
 the 12-byte nonce and the 16-byte tag exist: other sizes are a source of mistakes and TLS needs
 neither. AES-192 is not offered.
@@ -678,15 +676,14 @@ key sizes) and 150 copies with one flipped bit; all agree.
 
 ### Speed
 
-`seal_in_place` of a 16 KiB record, built with `rustc -O` (opt-level 3), on one core of an AMD EPYC
-9B45: AES-128-GCM about 63 MiB/s, AES-256-GCM about 48 MiB/s, and ChaCha20-Poly1305 about 641 MiB/s in
-the same run. That is a tenth: the S-box is the plain definition, not a minimal circuit, and
-there is no SIMD. A shorter S-box circuit is the first thing to try when this is too slow.
+Not measured yet with Rattle's own compiler. Expect it to be many times slower than ChaCha20-Poly1305: the
+S-box is the plain definition, not a minimal circuit, and there is no SIMD. A shorter S-box circuit is the
+first thing to try when this is too slow.
 
 ## X25519 (RFC 7748)
 
 Step 4 of [the HTTPS plan](../../rfcs/0398-https.md): the key exchange that TLS
-1.3 will use. Plain Rust, `std` only, no `unsafe`. Tested and not proved, and no
+1.3 will use. Plain Rattle code, `std` only, no `unsafe`. Tested and not proved, and no
 outside review. Each side makes a fresh secret of 32 random bytes (the caller
 supplies them; the plan's `random` module is step 2), sends `public_key(secret)`,
 and gets the same 32 bytes from `shared_secret` with the other's public key.
@@ -747,8 +744,7 @@ Wycheproof gives them.
 
 ### Speed
 
-One `shared_secret`, built with `rustc -O`, on one core of an AMD EPYC 9B45: about
-36 microseconds (27,500 a second). Plain scalar code with a general multiply for
+Not measured yet with Rattle's own compiler. Plain scalar code with a general multiply for
 squaring; it can be made faster later and a TLS handshake needs two.
 
 ## ECDSA on P-256 (FIPS 186-5, RFC 6979)
@@ -756,7 +752,7 @@ squaring; it can be made faster later and a TLS handshake needs two.
 Step 5 of [the HTTPS plan](../../rfcs/0398-https.md): the signature of the
 `CertificateVerify` message of a TLS 1.3 server (`ecdsa_secp256r1_sha256`, RFC 9846
 section 4.2.3), and a verifier for what comes later (client certificates, an HTTPS
-client). Plain Rust, `std` only, no `unsafe`. **Tested and not proved**, no outside
+client). Plain Rattle code, `std` only, no `unsafe`. **Tested and not proved**, no outside
 review, constant time **by construction and not checked by machine**.
 
 - **Interface.** `SigningKey::from_bytes(&[u8; 32])` refuses 0 and every value from
@@ -872,13 +868,7 @@ with the verifier.
 
 ### Speed
 
-One `sign` (a 130-byte message, SHA-256 and the nonce included) built with `rustc -O -C codegen-units=1`, on one
-core of an AMD EPYC 9B45 on a machine that was busy (load average about 138 on 64 cores, so these are upper
-bounds): about 145 microseconds (7 000 a second); `public_key` (one multiplication by `G`) about 130; `verify`
-(two multiplications and an inversion mod `n`) about 280 (3 500 a second); reading a key and a DER signature
-about a quarter of a microsecond. An earlier run on a quieter machine gave 110 microseconds for `sign`. With
-the default of 16 codegen units one build of the crate was 30 percent slower (about 190 microseconds): how the
-functions fall into units changes what is inlined. About 5 300 Montgomery products make one signature (64
+Not measured yet with Rattle's own compiler. About 5 300 Montgomery products make one signature (64
 windows with 4 doublings and an addition each, the table of 15 points, and two inversions of 256 squarings).
 OpenSSL does it several times faster with a comb on a precomputed table and special-form reductions; a TLS
 server signs once per handshake, so this is enough for now and can be improved later (a fixed-base table for
@@ -886,7 +876,7 @@ server signs once per handshake, so this is enough for now and can be improved l
 
 ## ECDH on P-256 (SP 800-56A, RFC 9846)
 
-The `secp256r1` key exchange of TLS 1.3, next to X25519. Plain Rust, `std` only, no `unsafe`. Tested and not proved,
+The `secp256r1` key exchange of TLS 1.3, next to X25519. Plain Rattle code, `std` only, no `unsafe`. Tested and not proved,
 and no outside review. A side makes `SecretKey::generate()` (32 bytes from `random`, kept if they are in `1..n`),
 sends `public_key()` (the 65 bytes `04 || x || y` of a key share) and gets 32 bytes from `shared_secret(peer)`: the
 x-coordinate of `d * Q`, leading zeros kept.
@@ -945,7 +935,7 @@ ChaCha20 and Poly1305, which are proved (see above).
 ## Random bytes
 
 Step 2 of [the HTTPS plan](../../rfcs/0398-https.md) (issue 242): `random::fill(&mut buf)` fills the buffer from
-the operating system or returns an `Error`. `random::array::<N>()` is the same for a new array. Plain Rust, `std`
+the operating system or returns an `Error`. `random::array::<N>()` is the same for a new array. Plain Rattle code, `std`
 only, no `unsafe`, and no dependency but [`foreign`](../foreign/README.md) (a crate of this stack, used on Windows). The module doc has the reasoning; in short:
 
 - **Source.** On every Unix (Linux and macOS) the character device `/dev/urandom`, opened and closed in each call

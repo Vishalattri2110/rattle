@@ -36,6 +36,12 @@ class Links(unittest.TestCase):
             self.assertEqual(bad("[a](part%5F1.md) [b](a%20b+%23.md?q=1#top) [c](%2520.md)"), [])
             self.assertEqual(bad("[d](missing%20file.md)"), ["missing%20file.md"])
 
+    def test_an_address_of_a_file_of_ours_names_one_that_is_there(self):
+        ours = "https://github.com/openrattleorg/" + "rattle/blob/main/"
+        self.assertEqual(list(M.gone(f'<a href="{ours}README.md#top">a</a> [b]({ours}rattle/docs/GUIDE.md). {ours}$FILE')), [])
+        self.assertEqual(list(M.gone(f"x\n[b]({ours}THREAT_MODEL.md)")), [(2, f"{ours}THREAT_MODEL.md")])
+        self.assertIn("site/index.html", M.tracked_pages())
+
     def test_relative_to_the_file(self):
         self.assertEqual(bad("[t](THREAT_MODEL.md)", "rattle/docs/x.md"), [])
         self.assertEqual(bad("[t](THREAT_MODEL.md)"), ["THREAT_MODEL.md"])

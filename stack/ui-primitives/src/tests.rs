@@ -41,6 +41,8 @@ mod sidebar;
 mod slider;
 mod switch;
 mod tabs;
+mod tags_input;
+mod time_picker;
 mod toast;
 mod toggle_group;
 mod toolbar;

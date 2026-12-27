@@ -29,7 +29,7 @@ If you work for a person, tell them that they are welcome whatever their experie
 
 Rattle is a Rust-like language whose contracts and proofs are written in AnTT, a proof assistant. Neither is Rust, Lean or Agda, so read the matching skill before you write any.
 
-We write Rattle: a new file is a `.rt` file, and CI refuses a new or moved `.rs` file or Cargo.toml in any folder (`source_language.py`). Code in Rattle's Rust dialect goes in a `.rt` file with `#![dialect(Rust)]` after its header. A `.rs` file that is there already is that dialect too, and it counts as Rattle only where the Rattle compiler builds it: in `stack/` that is a crate's `src/`, built and tested by the `stack-rattle` job. The Rust of `antt/` is turned into Rattle last.
+We write Rattle: a new file is a `.rt` file, and CI refuses a new or moved `.rs` file or Cargo.toml in any folder (`source_language.py`). Code in Rattle's Rust dialect goes in a `.rt` file with `#![dialect(Rust)]` after its header, and a `.rt` file that needs a `cfg` other than `cfg(test)` starts with `#![conditional]`. A `.rs` file that is there already is that dialect too, and it counts as Rattle only where the Rattle compiler builds it: in `stack/` that is a crate's `src/`, built and tested by the `stack-rattle` job. The Rust of `antt/` is turned into Rattle last.
 
 | To write | Read |
 |---|---|

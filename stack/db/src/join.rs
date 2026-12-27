@@ -14,8 +14,8 @@
 //! condition, and a SELECT's joins cost `MAX_JOIN_WORK` at most in all.
 //! For a single equality between columns of the same type, the join counts
 //! one key per right row to build the lookup table, plus the matching pairs.
-//! A left row without a match in a LEFT JOIN costs the width of the row
-//! built with NULLs, even when there were no pairs to try.
+//! A row kept without a match (LEFT/RIGHT/FULL JOIN) costs the width of the
+//! row built with NULLs, even when there were no pairs to try.
 
 use std::collections::HashMap;
 
@@ -179,7 +179,13 @@ pub fn joined(
         if offset + table.columns.len() > MAX_JOIN_COLUMNS {
             return Err(format!("a joined row holds {MAX_JOIN_COLUMNS} columns at most"));
         }
-        let keep_left = matches!(join, Some(j) if j.kind == JoinKind::Left);
+        let keep_left = matches!(join, Some(j) if matches!(j.kind, JoinKind::Left | JoinKind::Full));
+        let keep_right = matches!(join, Some(j) if matches!(j.kind, JoinKind::Right | JoinKind::Full));
+        if keep_right {
+            for c in &mut out.columns {
+                c.not_null = false;
+            }
+        }
         out.columns.extend(table.columns.iter().map(|c| ColumnDef {
             name: format!("{qualifier}.{}", c.name),
             primary_key: false,
@@ -195,31 +201,34 @@ pub fn joined(
         resolve(&mut on, &sources, true)?;
         let width = out.columns.len() + size(&on);
         let key = key(&on, &out.columns, offset);
-        let mut by_value: HashMap<&Value, Vec<&Vec<Value>>> = HashMap::new();
+        let mut by_value: HashMap<&Value, Vec<usize>> = HashMap::new();
         let pairs = match key {
             Some((old, new)) => {
                 spent = charge(spent, table.rows.len(), 1)?;
-                for row in table.rows.iter().filter(|row| row[new] != Value::Null) {
-                    by_value.entry(&row[new]).or_default().push(row);
+                for (ri, row) in table.rows.iter().enumerate().filter(|(_, row)| row[new] != Value::Null) {
+                    by_value.entry(&row[new]).or_default().push(ri);
                 }
                 out.rows.iter().fold(0usize, |n, row| n.saturating_add(by_value.get(&row[old]).map_or(0, Vec::len)))
             }
             None => out.rows.len().saturating_mul(table.rows.len()),
         };
         spent = charge(spent, pairs, width)?;
-        let every: Vec<&Vec<Value>> = if key.is_none() { table.rows.iter().collect() } else { Vec::new() };
+        let every: Vec<usize> = if key.is_none() { (0..table.rows.len()).collect() } else { Vec::new() };
+        let mut matched = vec![false; table.rows.len()];
         let mut rows = Vec::new();
         for left in &out.rows {
             let before = rows.len();
-            let matching: &[&Vec<Value>] = match key {
+            let matching: &[usize] = match key {
                 Some((old, _)) => by_value.get(&left[old]).map_or(&[], Vec::as_slice),
                 None => &every,
             };
-            for right in matching {
+            for &ri in matching {
+                let right = &table.rows[ri];
                 let mut row = Vec::with_capacity(out.columns.len());
                 row.extend_from_slice(left);
                 row.extend_from_slice(right);
                 if key.is_some() || engine::holds(&on, &out, &row, params)? {
+                    matched[ri] = true;
                     push_row(&mut rows, row)?;
                 }
             }
@@ -230,6 +239,17 @@ pub fn joined(
                 row.extend_from_slice(left);
                 row.resize(out.columns.len(), Value::Null);
                 push_row(&mut rows, row)?;
+            }
+        }
+        if keep_right {
+            for (ri, right) in table.rows.iter().enumerate() {
+                if !matched[ri] {
+                    spent = charge(spent, 1, out.columns.len())?;
+                    let mut row = Vec::with_capacity(out.columns.len());
+                    row.resize(offset, Value::Null);
+                    row.extend_from_slice(right);
+                    push_row(&mut rows, row)?;
+                }
             }
         }
         out.rows = rows;

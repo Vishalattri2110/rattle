@@ -26,9 +26,10 @@
 //!   `sum`, `avg`, `min` and `max` in the SELECT list, HAVING and ORDER
 //!   BY), UPDATE and DELETE; anything else, and anything after the
 //!   statement, is an error;
-//! - SELECT supports `[INNER] JOIN` and `LEFT [OUTER] JOIN`. If no right
-//!   row satisfies ON, a left join keeps the left row once with NULL in
-//!   every right column. WHERE then filters the result. A column may be
+//! - SELECT supports `[INNER] JOIN`, `LEFT [OUTER] JOIN`, `RIGHT [OUTER]
+//!   JOIN`, `FULL [OUTER] JOIN` and `CROSS JOIN`. If no row satisfies ON,
+//!   an outer join keeps the unmatched row once with NULL in the columns
+//!   of the other side. WHERE then filters the result. A column may be
 //!   written `t.col` with the table's alias or name. A plain name that
 //!   two tables have is an error even when no row is read. Joins are
 //!   bounded in work (`MAX_JOIN_WORK`), width and rows.

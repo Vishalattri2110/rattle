@@ -1,4 +1,4 @@
-//! Line, bar, pie, histogram, area, sparkline, scatter, log-line and time line charts, drawn as SVG from plain data. A chart is an
+//! Line, bar, stacked bar, pie, histogram, area, sparkline, scatter, log-line and time line charts, drawn as SVG from plain data. A chart is an
 //! element tree, so a page made on a server has it without any script, and
 //! every renderer shows it.
 //!
