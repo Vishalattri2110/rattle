@@ -49,7 +49,7 @@ harness = false
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_elab_our_tactics_from_outside"
-path = "tests/our_tactics_from_outside.rs"
+path = "tests/our_tactics_from_outside.rt"
 
 [lints]
 workspace = true

@@ -16,23 +16,23 @@ num-bigint.workspace = true
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_judge_cheap"
-path = "tests/cheap.rs"
+path = "tests/cheap.rt"
 
 [[test]]
 name = "antt_judge_door"
-path = "tests/door.rs"
+path = "tests/door.rt"
 
 [[test]]
 name = "antt_judge_rules_typed"
-path = "tests/rules_typed.rs"
+path = "tests/rules_typed.rt"
 
 [[test]]
 name = "antt_judge_runs"
-path = "tests/runs.rs"
+path = "tests/runs.rt"
 
 [[test]]
 name = "antt_judge_sessions"
-path = "tests/sessions.rs"
+path = "tests/sessions.rt"
 
 [lints]
 workspace = true

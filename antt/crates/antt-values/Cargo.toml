@@ -19,11 +19,11 @@ antt-judge = { path = "../../kernels/judge" }
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_values_machine"
-path = "tests/machine.rs"
+path = "tests/machine.rt"
 
 [[test]]
 name = "antt_values_places"
-path = "tests/places.rs"
+path = "tests/places.rt"
 
 [lints]
 workspace = true

@@ -15,19 +15,19 @@ antt-proved-wide = { path = "wide" }
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_proved_far"
-path = "tests/far.rs"
+path = "tests/far.rt"
 
 [[test]]
 name = "antt_proved_sessions"
-path = "tests/sessions.rs"
+path = "tests/sessions.rt"
 
 [[test]]
 name = "antt_proved_threads"
-path = "tests/threads.rs"
+path = "tests/threads.rt"
 
 [[test]]
 name = "antt_proved_ulimit"
-path = "tests/ulimit.rs"
+path = "tests/ulimit.rt"
 
 [lints]
 workspace = true

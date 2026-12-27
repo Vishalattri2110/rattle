@@ -20,15 +20,15 @@ mimalloc.workspace = true
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_export_command"
-path = "tests/command.rs"
+path = "tests/command.rt"
 
 [[test]]
 name = "antt_export_parts"
-path = "tests/parts.rs"
+path = "tests/parts.rt"
 
 [[test]]
 name = "antt_export_vectors"
-path = "tests/vectors.rs"
+path = "tests/vectors.rt"
 
 [lints]
 workspace = true

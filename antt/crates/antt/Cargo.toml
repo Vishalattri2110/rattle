@@ -36,7 +36,7 @@ harness = false
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_report"
-path = "tests/report.rs"
+path = "tests/report.rt"
 
 [lints]
 workspace = true

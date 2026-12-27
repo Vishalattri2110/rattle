@@ -13,7 +13,7 @@ antt-matches = { path = "../antt-matches" }
 # Named for this crate, so that no two packages have a target of one name.
 [[test]]
 name = "antt_tree_tree"
-path = "tests/tree.rs"
+path = "tests/tree.rt"
 
 [lints]
 workspace = true
