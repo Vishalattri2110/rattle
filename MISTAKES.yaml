@@ -38,11 +38,11 @@ enforcement:
   a-run-on-a-mac-kept-a-test-slot:
   - test:.github/scripts/test_ci_slots.py::test_a_run_with_only_mac_jobs_left_takes_no_slot
   - test:.github/scripts/test_ci_slots.py::test_the_pump_fills_the_slot_of_a_run_with_only_a_mac_left
+  a-silent-panic-in-stds-own-file:
+  - test:.github/scripts/test_unwinding_twins.py::test_a_twin_in_std_panics_so_that_it_can_be_caught
   a-test-that-gave-no-verdict-caught-a-planted-bug:
   - test:.github/scripts/test_stack_controls.py::test_a_test_that_came_to_no_verdict_catches_no_bug
   - test:.github/scripts/test_stack_controls.py::test_a_test_runs_in_the_process_group_of_its_run
-  a-silent-panic-in-stds-own-file:
-  - test:.github/scripts/test_unwinding_twins.py::test_a_twin_in_std_panics_so_that_it_can_be_caught
   a-time-limit-cut-the-steps-after-it:
   - test:.github/scripts/test_land_queue.py::test_a_killed_landing_leaves_nothing_in_the_way_of_the_next
   - test:.github/scripts/test_land_queue.py::test_a_landing_stopped_after_its_merge_still_publishes_the_site
@@ -546,14 +546,14 @@ lessons:
     cause: 'A run gave its test slot back while its last job waited for a Mac and took it again when the Mac started, and it kept the slot while only ci-ok was left; so on 24 Dec 2026 three runs that held no Linux machine took three of the four slots, and 15 runs waited'
     prevention: 'A run takes a slot only while a job other than ci-ok that runs on no Mac is unfinished; the admit step, the pump and the cancelling of the sweep all count with in_the_way of ci_slots.py, which reads the labels of the jobs'
     guards: [.github/scripts/test_ci_slots.py and its planted bugs in ci_controls.py in the repo checks job]
-  a-test-that-gave-no-verdict-caught-a-planted-bug:
-    cause: 'With Rattle as the judge of a planted bug, a test that ran out of time or was stopped by the system counted as a test that saw the bug, and the tests ran in process groups of their own, where the memory watch of controls.py did not see them. A reviewer found both on the pull request (26 Dec 2026, #2062).'
-    prevention: 'Only the ways in which a test itself says no (a panic, an error, no panic where one is due) count as caught; any other end leaves the judgement to rustc. A test stays in the process group of its run.'
-    guards: [test_stack_controls.py, its planted bugs in ci_controls.py]
   a-silent-panic-in-stds-own-file:
     cause: 'Two files of std that stand in for others in an unwinding build wrote a bare panic!, which inside std is core''s macro. That one ends the program without a message and can''t be caught, so a scope with a failed thread and a poisoned Once stopped the program instead of panicking.'
     prevention: 'In a NAME.unwind.rt of std write crate::panic!. A test reads those files and refuses the bare macros.'
     guards: [test]
+  a-test-that-gave-no-verdict-caught-a-planted-bug:
+    cause: 'With Rattle as the judge of a planted bug, a test that ran out of time or was stopped by the system counted as a test that saw the bug, and the tests ran in process groups of their own, where the memory watch of controls.py did not see them. A reviewer found both on the pull request (26 Dec 2026, #2062).'
+    prevention: 'Only the ways in which a test itself says no (a panic, an error, no panic where one is due) count as caught; any other end leaves the judgement to rustc. A test stays in the process group of its run.'
+    guards: [test_stack_controls.py, its planted bugs in ci_controls.py]
   a-time-limit-cut-the-steps-after-it:
     cause: 'The landing queue got a time limit so that one landing cannot hold the others. The limit kills land-pr.sh at any point, and nobody listed what is lost there: the commit it had pushed was not approved in the eyes of the next pass, git''s locks and a half merged tree stopped every later pass, and a merge just before the limit left the web page unpublished (26 Dec 2026)'
     prevention: 'A time limit on a command comes with an answer for each step it can cut: the next pass reads the approval that the script recorded, removes what a killed git left, and finishes what follows a merge. Each has a test'
