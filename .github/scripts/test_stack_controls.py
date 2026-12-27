@@ -323,6 +323,18 @@ class RunPassesTheChangedFolder(unittest.TestCase):
         self.assertEqual(seen["env"]["STACK_DIRTY"], "ui")
         self.assertEqual(seen["env"]["STACK_REUSE"], "/clean")
 
+    @unittest.skipUnless((STACK / "server" / "src" / "tests.rs").is_file(), "ci_controls.py runs a copy without the servers")
+    def test_a_test_may_outlast_the_longest_wait_of_the_servers_tests(self):
+        module, seen = load_controls(), {}
+        module.output_of = lambda command, env: seen.update(env) or ""
+        with tempfile.TemporaryDirectory() as work:
+            (Path(work) / "ws").mkdir()
+            (Path(work) / "ws" / "a.rs").write_text("let a = 1;")
+            module.run(("ws", "ws/a.rs", "a = 1", "a = 2", "a_test"), work, "/clean", "/package")
+        waits = [int(n) for path in (STACK / "server" / "src").rglob("*.rs") if "tests" in str(path)
+                 for n in re.findall(r"const LONG: Duration = Duration::from_secs\((\d+)\)", path.read_text())]
+        self.assertGreaterEqual(int(seen["STACK_TEST_TIMEOUT"]), 4 * max(waits))
+
 
 @unittest.skipIf(sys.platform == "win32", "the scripts run in a Unix shell")
 class WhatRattleShSaysJudges(unittest.TestCase):
@@ -455,6 +467,54 @@ class StopsTestsThatRunAway(unittest.TestCase):
             said = module.run(("ui", "a.rs", "a = 1", "a = 2", "a_test"), work, "/clean", "/package")
             self.assertEqual(source.read_text(), "let a = 1;")
         self.assertEqual(said, "errored: the tests took more than 3 GB of memory")
+
+
+class Sources(unittest.TestCase):
+    """What only a build of stack/ would show otherwise, 20 minutes later."""
+
+    def missing_modules(self, root):
+        """Each `mod name;` at the start of a line under root whose file is not there."""
+        missing = []
+        for path in sorted(root.glob("**/src/**/*.rs")):
+            folder = path.parent if path.stem in ("lib", "main", "mod") else path.with_suffix("")
+            for name in re.findall(r"^mod (\w+);", re.sub(r'r(#+)".*?"\1', "", path.read_text(), flags=re.S), re.M):
+                # (beside the file as well: a file that is named by a #[path] looks there)
+                places = [near / (name + end) for near in (folder, path.parent) for end in (".rs", ".rt", "/mod.rs")]
+                if not any(place.is_file() for place in places):
+                    missing.append(f"{path.relative_to(root)}: mod {name}")
+        return missing
+
+    def test_every_module_that_is_named_has_its_file(self):
+        self.assertEqual(self.missing_modules(STACK), [])
+        with tempfile.TemporaryDirectory() as work:
+            Path(work, "src").mkdir()
+            Path(work, "src/tests.rs").write_text("use a;\n\nmod shop;\n")
+            self.assertEqual(self.missing_modules(Path(work)), ["src/tests.rs: mod shop"])
+
+    def skipping(self, stack):
+        """The tests that pass without a word to the run where a program doesn't start, as no program does with Rattle yet."""
+        waiting, found = load_controls().Waiting(str(STACK)), []
+        for path in sorted(stack.glob("*/src/**/*.rs")):
+            folder = path.relative_to(stack).parts[0]
+            for name, body in re.findall(r"^ *#\[test\]\n(?: *#\[[^\n]*\n)*( *fn \w+)([^\n]*\{\n.*?^ *\}\n)", path.read_text(), re.M | re.S):
+                indent, name = name.split("fn ")
+                body = body.split("\n" + indent + "}\n")[0]
+                if "Command::new(" in body and '"skipped' in body and not waiting.waits(folder, name):
+                    found.append(f"{folder}: {name}")
+        return found
+
+    def test_no_test_skips_itself_because_rattle_starts_no_program(self):
+        self.assertEqual(self.skipping(STACK), [])
+        with tempfile.TemporaryDirectory() as work:
+            Path(work, "notes/src").mkdir(parents=True)
+            Path(work, "notes/src/tests.rs").write_text(
+                '#[test]\nfn a_page() {\n    if Command::new("curl").output().is_err() {\n'
+                '        eprintln!("skipped: no curl");\n        return;\n    }\n}\n')
+            self.assertEqual(self.skipping(Path(work)), ["notes: a_page"])
+
+    def test_notes_listens_below_the_ports_that_the_kernel_gives_out(self):
+        first, many = re.search(r"port=\$\(\((\d+) \+ RANDOM % (\d+)\)\)", (STACK / "rattle.sh").read_text()).groups()
+        self.assertLessEqual(int(first) + int(many), 32768)
 
 
 if __name__ == "__main__":

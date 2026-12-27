@@ -201,6 +201,10 @@ CONTROLS = [
      "test_stack_controls", "test_the_tests_of_a_crate_run_side_by_side_and_are_told_in_order"),
     ("../stack/rattle.sh", "only_tests=$STACK_DIRTY; fi", "only_tests=; fi",
      "test_stack_controls", "test_the_one_crate_that_changed_is_built_once_with_its_tests_and_without_its_program"),
+    ("../stack/rattle.sh", "RANDOM % 12000", "RANDOM % 20000",
+     "test_stack_controls", "test_notes_listens_below_the_ports_that_the_kernel_gives_out"),
+    ("scripts/test_stack_controls.py", "missing.append(f", "missing.count(f",
+     "test_stack_controls", "test_every_module_that_is_named_has_its_file"),
     ("../stack/controls.py", "    return package if there else None", "    return package",
      "test_stack_controls", "test_a_package_that_is_not_there_is_an_error"),
     (ANTT, "          STACK_RATTLE: ${{ runner.temp }}/rattle/package\n        run: |\n          # shellcheck disable=SC2086 # CRATES is split into words on purpose\n          python3 -B stack/controls.py",
@@ -1030,6 +1034,9 @@ CONTROLS = [
     # An old red run beside a newer green one is left, and GitHub refuses the merge.
     ("../tools/maintainer/ci_ok.py", 'if now == "passed" and old:', "if False:",
      "test_land_pr", "test_an_old_red_run_beside_a_green_one_judges_again"),
+    # A refused landing says that something is red, and not what.
+    ("../tools/maintainer/land-pr.sh", 'is not green: $(python3 -B "$aside/why_red.py" "$head"', 'is not green: $(true',
+     "test_land_pr", "test_a_refused_landing_ends_with_the_reason"),
     # A status that anybody set counts as the owner's approval.
     ("../tools/maintainer/land-queue.py", 'return (status.get("creator") or {}).get("login") == OWNER', "return True",
      "test_land_queue", "test_the_approval_of_a_commit_that_the_landing_pushed_counts"),

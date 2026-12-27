@@ -139,8 +139,14 @@ applying the edit. Its patch describes the affected blocks. Render those
 blocks with `block_html` and send them with the model selection.
 [The ui-web example](../ui-web/README.md#edit-rich-text) shows the connection.
 
-Browser paste and input methods are pending for [#1458](https://github.com/openrattleorg/rattle/issues/1458).
-Programmatic paste and composition are available on the model. Lists have one level.
+The browser bridge uses clipboard HTML when it yields supported blocks,
+including explicit empty blocks. If it yields none, the bridge uses the
+clipboard's plain text. It also tracks input-method drafts. Committing a draft
+records one undo step. If an app sends undo while a draft is open, the
+bridge finishes the draft before choosing what to undo. Redo also finishes
+the draft. These commands repaint the document after settling a draft, even
+when there is no history step to apply. A changed draft replaces the old redo history.
+Browser drop inserts at the pointed-to caret. Lists have one level.
 
 ## Right to left
 

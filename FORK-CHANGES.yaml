@@ -16,6 +16,7 @@ rules:
   drop-when-upstream-takes-it: When upstream takes one of these changes, the entry goes away.
   check: python3 -B .github/scripts/fork_changes.py refs/upstream/main
 files:
+  - {"path": "antt/crates/antt-appendvec/Cargo.toml", "change": "edited", "why": "Depend on libc only on Unix, where the append vector uses it"}
   - {"path": "AGENTS.md", "change": "edited", "why": "Point agents at this fork's process and checks"}
   - {"path": "CLAUDE.md", "change": "edited", "why": "This fork's merge rules: topic branch, PR, CI, merge commit"}
   - {"path": "NOTICE", "change": "edited", "why": "Upstream's notice kept; a paragraph saying this is a community fork added"}
@@ -804,6 +805,7 @@ files:
   - {"path": "antt/crates/antt-core/src/files.rs", "change": "edited", "why": "Read a GNU archive that starts with a symbol index (anthropics/rattle#1455)"}
   - {"path": "antt/crates/antt-core/tests/core/forged.rs", "change": "edited", "why": "Tests for a GNU archive's symbol index, leading or misplaced (anthropics/rattle#1455)"}
   - {"path": "antt/docs/core-checker.md", "change": "edited", "why": "Say that an archive's leading symbol index is not read (anthropics/rattle#1455)"}
+  - {"path": "antt/crates/antt-values/tests/machine.rs", "change": "edited", "why": "Test that a char literal payload is exactly one char (anthropics/rattle#1456)"}
   - {"path": "rattle/compiler/proving/proof-terms/src/certificate/entry.rt", "change": "edited", "why": "The certificate says whether the program's environment is fixed (#1152)"}
   - {"path": "rattle/compiler/proving/proof-terms/src/resources/io.rt", "change": "edited", "why": "The certificate says whether the program's environment is fixed (#1152)"}
   - {"path": "rattle/compiler/proving/proof-terms/src/terms/text.rt", "change": "edited", "why": "The certificate says whether the program's environment is fixed (#1152)"}

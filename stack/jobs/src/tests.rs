@@ -99,7 +99,6 @@ fn cron_times_are_read_and_the_next_one_found_in_a_zone() {
     for (text, error) in [
         ("* * * *", CronError::Fields(4)),
         ("* * * * * *", CronError::Fields(6)),
-        ("@reboot", CronError::Fields(1)),
         ("60 * * * *", CronError::Field("minute")),
         ("* 24 * * *", CronError::Field("hour")),
         ("* * 0 * *", CronError::Field("day")),
@@ -277,6 +276,39 @@ fn a_scheduler_hands_each_due_task_to_the_queue_once() {
     running.stop();
     assert_eq!(count.load(Ordering::SeqCst), 1);
     assert!(system_clock() > at(2026, 1, 1, 0, 0, 0));
+}
+
+#[test]
+fn a_reboot_task_runs_once_on_the_first_due_call() {
+    let start = at(2024, 3, 8, 23, 50, -5);
+    let mut scheduler = Scheduler::new(york());
+    let job = |name: &'static str| move || Job::new(name, |_| Ok(()));
+    scheduler.add(Cron::parse("@reboot").unwrap(), start, job("reboot"));
+    let names = |jobs: Vec<Job>| jobs.iter().map(|j| j.name().to_string()).collect::<Vec<_>>();
+    assert_eq!(names(scheduler.due(start)), ["reboot"]);
+    assert!(scheduler.due(start + 60).is_empty());
+    assert!(scheduler.due(start + 120).is_empty());
+}
+
+#[test]
+fn a_reboot_task_runs_beside_ordinary_tasks() {
+    let start = at(2024, 3, 8, 23, 50, -5);
+    let mut scheduler = Scheduler::new(york());
+    let job = |name: &'static str| move || Job::new(name, |_| Ok(()));
+    scheduler.add(Cron::parse("@reboot").unwrap(), start, job("reboot"));
+    scheduler.add(Cron::parse("*/5 * * * *").unwrap(), start, job("five"));
+    let names = |jobs: Vec<Job>| jobs.iter().map(|j| j.name().to_string()).collect::<Vec<_>>();
+    // First due runs the reboot task; the ordinary task follows its own time.
+    let first = names(scheduler.due(start));
+    assert!(first.contains(&"reboot".to_string()));
+    // Later calls never run the reboot task again; the ordinary task still runs.
+    for t in [start + 60, start + 120, start + 300] {
+        let ran = names(scheduler.due(t));
+        assert!(!ran.contains(&"reboot".to_string()), "reboot ran again at {t}");
+        if t == start + 300 {
+            assert!(ran.contains(&"five".to_string()), "five did not run at {t}");
+        }
+    }
 }
 
 #[test]

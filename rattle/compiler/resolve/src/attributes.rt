@@ -329,6 +329,7 @@ pub(crate) fn paths<'s>(attributes: Attributes<'s>, name: &str) -> Outcome<Vec<P
 /// What the `repr`s say.
 #[derive(Drop)]
 pub(crate) struct Reprs<'s> {
+    /// Without `Rust` if it is the only one, since that is what no `repr` says too.
     pub(crate) words: Vec<Path<'s>>,
     /// The largest `align(..)`, and where it is.
     pub(crate) align: Option<(u32, Span)>,
@@ -369,6 +370,12 @@ pub(crate) fn reprs<'s>(attributes: Attributes<'s>) -> Outcome<Reprs<'s>> {
                 _ => return Err((attribute.name().span(), Error::Unsupported(Feature::Repr))),
             }
         }
+    }
+    if let [only] = words[..]
+        && let Some(name) = only.as_ident()
+        && name.as_str() == "Rust"
+    {
+        words = Vec::new();
     }
     Ok(Reprs {
         words,

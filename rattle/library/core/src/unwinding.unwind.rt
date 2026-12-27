@@ -42,7 +42,8 @@ pub const fn is_unwinding() -> bool {
 }
 
 /// Starts to unwind once its caller returns. The pointer may not be null.
-#[inline]
+#[cold]
+#[inline(never)]
 pub fn begin(payload: *mut u8) {
     replace(payload);
 }
@@ -56,7 +57,8 @@ pub fn take() -> *mut u8 {
 /// A panic that waits while a function drops what it holds. It goes on once this is dropped.
 pub struct Suspended(*mut u8);
 
-#[inline]
+#[cold]
+#[inline(never)]
 pub fn suspend() -> Suspended {
     count(1);
     Suspended(take())
@@ -77,7 +79,8 @@ fn count(more: usize) {
 }
 
 impl Drop for Suspended {
-    #[inline]
+    #[cold]
+    #[inline(never)]
     fn drop(&mut self) {
         count(!0);
         replace(self.0);
@@ -118,11 +121,22 @@ fn waiting() -> usize {
 }
 
 /// What a panic calls if it would leave a function that can't unwind.
+#[cold]
 #[inline(never)]
 #[partial]
 pub fn end_program() {
     take();
     crate::panicking::ending::end_program("panic in a function that cannot unwind")
+}
+
+/// What a panic calls if it would leave a destructor. The words are the start of its type's name, as bytes from the
+/// lowest up, and then zeros.
+#[cold]
+#[inline(never)]
+#[partial]
+pub fn end_destructor(first: u64, second: u64, third: u64, fourth: u64) {
+    take();
+    crate::panicking::ending::end_destructor([first, second, third, fourth])
 }
 
 /// Gives the pointer to the payload if the function panics.

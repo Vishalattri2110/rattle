@@ -43,6 +43,7 @@ match answer {
 | `thread::panicking()` | `false` | `true` in a destructor that a panic runs |
 | `cfg!(panic = "unwind")` | `false` | `true` |
 | A panic at the top of `main` | Status 132 | Status 101, after the destructors |
+| A panic leaves a destructor | Status 132 | Status 132, and the message names the type. Rust unwinds, unless a panic runs the destructor |
 | A full stack or heap | Status 133 | Status 133, not caught |
 
 All of a program's crates are built with the same choice. Linking refuses a mixture.
@@ -78,11 +79,12 @@ Four things are new in it:
 3. **Checks in place.** Arithmetic that overflows, a bad index and a failed `unwrap` in the compiler's own code abort today. In this mode each is a branch to the library's panic function, which is a call like any other.
 4. **A return with no value.** It has to pass every later step for every type, since nobody reads it.
 
-A call gets no test if the callee is an intrinsic, a foreign function or marked `#[never_panics]`.
+A call gets no test if the callee is an intrinsic or a foreign function. A pass over all the code then removes each test after a call that can't leave the word set. It computes which calls those are, and doesn't trust `#[never_panics]`. What is left isn't counted as work when the optimizer decides whether to inline a function. The value that nobody reads is a zero.
 
 ## Where it stops
 
-- **A panic in a destructor that a panic runs** ends the process with status 132. So does a panic that would leave an `extern "C"` function, since its caller doesn't test the word.
+- **A panic that would leave a destructor** ends the process with status 132 and a message that names the type. Rust does so only if a panic runs the destructor. Here it is always so: the code that drops a value tests nothing after it, so a value half dropped is never met again. A panic that the destructor catches itself is as any other.
+- **A panic that would leave an `extern "C"` function** ends the process in the same way, since its caller doesn't test the word.
 - **`main` and a thread's first function** are where the word is looked at last. `main` ends with 101, as in Rust. A thread hands the payload to `join`.
 - **An `async` function** that a panic leaves is finished: polling it again panics.
 
@@ -142,8 +144,11 @@ Can wait for the implementation:
 2. How a return with no value is written in MIR: a new operand, or a zero of the right size.
 3. Whether the word is tested in memory or the callee also returns it in a register, once the cost is known.
 4. The exact list of the library's functions that end the process at first.
+5. Whether a panic may leave a destructor that no panic runs, as in Rust. It needs a test after each drop.
 
 # Revisions
 
 - 2026-12-27: first draft.
 - 2026-12-27: a panic that leaves `main` in an unwinding build ends with status 101 and not 132, since programs that start others look for Rust's status.
+- 2026-12-27: a panic that leaves a destructor always ends the process. The first draft said so only of one that a panic runs, and the compiler did more than that.
+- 2026-12-27: tests that can never find a panic are removed by a pass, and the marks of functions are not used for it.

@@ -1,9 +1,15 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
 
-# It can't be proved, so it is no rattle_library. Its test builds it from its sources.
-filegroup(
-    name = "libc_files",
-    srcs = glob(["src/**"]),
-    visibility = ["//visibility:public"],
+load("//bazel:rules.bzl", "rattle_library")
+
+# It has no theorem: the logic says nothing of most system calls. A test builds it from its sources, and not this rule.
+rattle_library(
+    name = "libc",
+    proved = False,
+    tags = ["manual"],
+    deps = [
+        "//library/std",
+        "//library/unproved/linux_calls",
+    ],
 )

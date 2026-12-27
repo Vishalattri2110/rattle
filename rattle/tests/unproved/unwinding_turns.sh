@@ -124,6 +124,19 @@ const WHOLE: &[Case] = &[
     ("make an array", || drop(std::array::from_fn::<Item, 5, _>(|at| made(at as u32)))),
     ("map an array", || drop([item(1), item(2), item(3)].map(|it| made(it.key)))),
     ("compare vectors", || assert!(items(9) == items(9))),
+    ("take a value apart", || {
+        let parts = (made(1), [items(2), items(3)], [Some(item(4)), Some(item(5))]);
+        let (first, [second, third], pair) = parts;
+        turn();
+        if let [Some(low), Some(high)] = pair
+            && low <= high
+        {
+            turn();
+            drop((third, low));
+        }
+        turn();
+        drop((second, first));
+    }),
     ("a deque", || {
         let mut deque: VecDeque<Item> = (0..5).map(made).collect();
         deque.push_front(made(7));
@@ -243,8 +256,8 @@ fn main() -> std::process::ExitCode {
 }
 END
 
-for level in --baseline ""; do
-    app=app$level
+for level in --baseline "" -O3 "-O3 --whole-program"; do
+    app=app${level// /}
     # shellcheck disable=SC2086
     "$rattle" build --unproved $level --panic unwind --library-crates core,os,access,heap,global,alloc,std \
         --crate-name app --output "$app" core="$library/core/src/lib.rt" os="$library/os/src/lib.rt,core" \

@@ -2,9 +2,9 @@
 
 //! `once_lock.rt` for a build that unwinds: after an `init` that panics the lock is empty, and the next one runs.
 
+use core::cell::UnsafeCell;
 use core::marker::Unconditional;
 use core::mem;
-use core::sync::SetOnce;
 use crate::fmt::{self, Absent, Debug, Formatter};
 use super::Once;
 
@@ -13,12 +13,16 @@ use super::Once;
 pub struct OnceLock<T> {
     /// It is completed as soon as there is a value.
     once: Once,
-    value: SetOnce<T>,
+    value: UnsafeCell<Option<T>>,
 }
+
+unsafe impl<T: Send> Send for OnceLock<T> {}
+
+unsafe impl<T: Send + Sync> Sync for OnceLock<T> {}
 
 impl<T> OnceLock<T> {
     pub const fn new() -> OnceLock<T> {
-        OnceLock { once: Once::new(), value: SetOnce::new() }
+        OnceLock { once: Once::new(), value: UnsafeCell::new(None) }
     }
 
     /// The value comes back if there is one already. It waits for a thread that is making one.
@@ -34,11 +38,11 @@ impl<T> OnceLock<T> {
 
     /// For the closure of `once`, so there is no value yet.
     fn fill(&self, value: T) {
-        unsafe { mem::forget_linear(self.value.set(value)) }
+        unsafe { mem::forget_linear(mem::replace(&mut *self.value.get(), Some(value))) }
     }
 
     pub fn get_mut(&mut self) -> Option<&mut T> {
-        self.value.get_mut()
+        self.value.get_mut().as_mut()
     }
 
     pub fn into_inner(self) -> Option<T> {
@@ -52,7 +56,7 @@ impl<T> OnceLock<T> {
 
     #[inline]
     pub fn get(&self) -> Option<&T> {
-        self.value.get()
+        if self.once.is_completed() { unsafe { (*self.value.get()).as_ref() } } else { None }
     }
 
     /// Only one thread at a time runs its `init`, and the others wait. It deadlocks if `init` fills this itself.

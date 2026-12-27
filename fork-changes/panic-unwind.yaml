@@ -61,6 +61,7 @@ files:
   - {"path": "rattle/library/third_party/rust/alloc/src/vec/removing.rt", "change": "edited", "why": "`replace_with` is a module of its own, which an unwinding build replaces (#1162)"}
   - {"path": "rattle/library/third_party/rust/alloc/src/vec.rt", "change": "edited", "why": "`replace_with` is a module of its own, which an unwinding build replaces (#1162)"}
   - {"path": "rattle/library/alloc/proofs/Lib.antt", "change": "edited", "why": "`replace_with` is a module of its own, which an unwinding build replaces (#1162)"}
+  - {"path": "rattle/library/alloc/specs/Allows.antt", "change": "edited", "why": "`replace_with` is a module of its own, which an unwinding build replaces (#1162)"}
   - {"path": "rattle/library/alloc/proofs/Vec/Casting.antt", "change": "edited", "why": "`replace_with` is a module of its own, which an unwinding build replaces (#1162)"}
   - {"path": "rattle/library/std/src/collections/btree_map/row.rt", "change": "edited", "why": "A panic in the caller's closure or comparison ends an unwinding process while a row is taken apart (#1162)"}
   - {"path": "rattle/library/std/src/collections/hash_map/growing.rt", "change": "edited", "why": "A panic in a hash ends an unwinding process while the table is spread (#1162)"}
@@ -69,3 +70,15 @@ files:
   - {"path": "rattle/compiler/elaborate/proofs/Answers/Walk.antt", "change": "edited", "why": "The module that proves the test after a call (#1162)"}
   - {"path": "rattle/compiler/elaborate/proofs/Invariants.antt", "change": "edited", "why": "The module that proves the test after a call (#1162)"}
   - {"path": "rattle/compiler/elaborate/proofs/Invariants/Walk.antt", "change": "edited", "why": "The module that proves the test after a call (#1162)"}
+  - {"path": "rattle/compiler/BUILD.bazel", "change": "edited", "why": "Adds the pass that removes needless tests for a panic that unwinds (#1162)"}
+  - {"path": "rattle/compiler/backend/build/objects/BUILD.bazel", "change": "edited", "why": "Adds the pass that removes needless tests for a panic that unwinds (#1162)"}
+  - {"path": "rattle/compiler/backend/build/objects/README.md", "change": "edited", "why": "Adds the pass that removes needless tests for a panic that unwinds (#1162)"}
+  - {"path": "rattle/compiler/backend/build/objects/specs/Allows.antt", "change": "edited", "why": "Adds the pass that removes needless tests for a panic that unwinds (#1162)"}
+  - {"path": "rattle/compiler/backend/build/objects/src/lib.rt", "change": "edited", "why": "Adds the pass that removes needless tests for a panic that unwinds (#1162)"}
+  - {"path": "rattle/compiler/backend/build/objects/src/optimize.rt", "change": "edited", "why": "Adds the pass that removes needless tests for a panic that unwinds (#1162)"}
+  - {"path": "rattle/compiler/backend/passes/optimize/specs/Allows.antt", "change": "edited", "why": "The inliner does not count the test for a panic that unwinds as work (#1162)"}
+  - {"path": "rattle/compiler/backend/passes/optimize/src/heuristics.rt", "change": "edited", "why": "The inliner does not count the test for a panic that unwinds as work (#1162)"}
+  - {"path": "rattle/compiler/backend/passes/optimize/src/heuristics/cost.rt", "change": "edited", "why": "The inliner does not count the test for a panic that unwinds as work (#1162)"}
+  - {"path": "rattle/compiler/backend/passes/optimize/src/heuristics/endings.rt", "change": "edited", "why": "The inliner does not count the test for a panic that unwinds as work (#1162)"}
+  - {"path": "rattle/compiler/backend/passes/optimize/src/heuristics/sites.rt", "change": "edited", "why": "The inliner does not count the test for a panic that unwinds as work (#1162)"}
+  - {"path": "rattle/compiler/backend/passes/optimize/src/heuristics/told.rt", "change": "edited", "why": "The inliner does not count the test for a panic that unwinds as work (#1162)"}

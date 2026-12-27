@@ -22,12 +22,26 @@ pub fn double(x: u32) -> u32
     'outer: for _ in 0..1 {}
     x + x
 }
+
+pub trait Shown {
+    ghost shown: { Self → Nat };
+    ghost fits: {
+        (x : Self) → shown x ≡ shown x
+    };
+
+    fn show(&self) -> u32
+        ensures { result ≡ shown self.now };
+}
 """
 SHIPPED = """// BEGIN x/src/a.rt, without its clauses.
 /// Doubles.
 pub fn double(x: u32) -> u32 {
     for _ in 0..1 {}
     x + x
+}
+
+pub trait Shown {
+    fn show(&self) -> u32;
 }
 
 // END x/src/a.rt
@@ -55,7 +69,7 @@ class ProvedTextTests(unittest.TestCase):
         self.assertIn("a.rs:5: differs", str(self.wrong(SHIPPED.replace("    x + x", "    x * 2"))))
 
     def test_a_missing_line_fails(self):
-        self.assertIn("4 lines between the marks", self.wrong(SHIPPED.replace("    x + x\n}\n", ""). replace("0..1 {}", "0..1 {}\n    x + x"))[0])
+        self.assertIn("8 lines between the marks", self.wrong(SHIPPED.replace("u32;\n}\n", "u32;\n"))[0])
 
     def test_a_missing_end_or_file_fails(self):
         self.assertIn("no line '// END", self.wrong(SHIPPED.replace("// END", "// end"))[0])

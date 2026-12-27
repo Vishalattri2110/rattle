@@ -1,4 +1,4 @@
-//! Line, bar, pie and histogram charts, drawn as SVG from plain data. A chart is an
+//! Line, bar, pie, histogram, area and sparkline charts, drawn as SVG from plain data. A chart is an
 //! element tree, so a page made on a server has it without any script, and
 //! every renderer shows it.
 //!
@@ -11,11 +11,13 @@
 //! dashes, bars and slices by their hatching. A screen reader gets a table
 //! with the numbers instead of the drawing.
 
+mod area;
 mod bar;
 mod draw;
 mod histogram;
 mod line;
 mod pie;
+mod sparkline;
 pub mod scale;
 
 use draw::{el, swatch, Swatch};
@@ -25,7 +27,7 @@ use ui::element::{BuildError, Element};
 const LARGEST: f64 = 1e300;
 
 /// Hidden from the eye but not from a screen reader.
-const UNSEEN: &str =
+pub(crate) const UNSEEN: &str =
     "position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -46,6 +48,18 @@ pub struct Words<'a> {
     pub share: &'a str,
     /// Said where there is no number: "No data".
     pub missing: &'a str,
+}
+
+/// The words that name a sparkline's numbers.
+pub struct SparklineWords<'a> {
+    /// The first number: "First".
+    pub first: &'a str,
+    /// The last number: "Last".
+    pub last: &'a str,
+    /// The lowest number: "Lowest".
+    pub lowest: &'a str,
+    /// The highest number: "Highest".
+    pub highest: &'a str,
 }
 
 /// The data of a chart: a label for each place, and one or more series with
@@ -87,7 +101,7 @@ impl Chart {
     /// The chart with these proportions, 640 by 360 if not said. It scales
     /// to the room it gets.
     pub fn size(mut self, width: u32, height: u32) -> Chart {
-        (self.width, self.height) = (width.max(160), height.max(120));
+        (self.width, self.height) = (width.max(16), height.max(8));
         self
     }
 
@@ -104,7 +118,8 @@ impl Chart {
         legend: Vec<Element>,
         table: Element,
     ) -> Result<Element, BuildError> {
-        let view_box = format!("0 0 {} {}", self.width, self.height);
+        let (width, height) = (self.width.max(160), self.height.max(120));
+        let view_box = format!("0 0 {width} {height}");
         let svg = el("svg", &[("data-part", "drawing"), ("viewBox", &view_box), ("aria-hidden", "true")], drawing)?;
         let title = el("figcaption", &[("data-part", "title")], vec![Element::text(&self.title)])?;
         let mut parts = vec![title, svg];

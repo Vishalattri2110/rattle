@@ -65,5 +65,3 @@ fn spread_attributes_reach_the_root_but_never_replace_its_own() {
     let bad = CardProps::new("Fruit".into(), "pear").subtitle("ripe").attrs(Attrs::new().with("on click", "x"));
     assert_eq!(card(&bad), Err(BuildError::BadAttribute("on click".into())));
 }
-
-";

@@ -68,6 +68,8 @@ KNOWN_PROGRAM=(
 
 # The test builds and runs, and fails.
 KNOWN_TEST_FAILS=(
+  "notes::tests::with_tls_the_same_routes_are_served_over_https_and_without_it_over_http|starts openssl, and Rattle's std starts no program yet"
+  "notes::tests::over_tls_the_limits_on_sign_in_attempts_hold_as_they_do_over_http|starts openssl, and Rattle's std starts no program yet"
   "jobs::tests::a_queue_retries_failures_with_doubling_waits_and_shuts_down_gracefully|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "log::tests::a_writer_that_panics_is_a_lost_line_and_the_sink_goes_on|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "log::tests::a_5xx_is_an_error_line_and_a_panic_is_500_and_goes_on_to_the_server|a panic aborts the process under Rattle, so catch_unwind catches nothing"
@@ -84,6 +86,8 @@ KNOWN_TEST_FAILS=(
   "client::pool::tests::a_poisoned_idle_lock_is_recovered|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "telemetry::tests::a_sign_function_that_panics_ends_only_the_exporter|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "cloud_jobs::tests::a_job_that_fails_comes_back_after_a_wait_that_doubles|a panic aborts the process under Rattle, so catch_unwind catches nothing"
+  "orm::tests::a_panic_in_a_transaction_rolls_it_back|a panic aborts the process under Rattle, so catch_unwind catches nothing"
+  "orm::tests::suite::a_panic_in_a_transaction_of_the_embedded_database_rolls_it_back|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "runtime::tests::executor::a_panic_fails_only_its_task|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "server::tests::head_errors_send_no_body|a panic aborts the process under Rattle, so catch_unwind catches nothing"
   "server::tests::h2::the_server_answers_errors_as_over_http_1|a panic aborts the process under Rattle, so catch_unwind catches nothing"
@@ -104,6 +108,7 @@ KNOWN_TEST_FAILS=(
   "bindgen::tests::a_header_of_includes_alone_asks_for_the_files_that_declare|it starts a process, which Rattle's std does not do yet"
   "jobs::durable_tests::a_queue_left_by_a_dead_process_can_be_opened|it starts a process, which Rattle's std does not do yet"
   "jobs::durable_tests::a_refused_queue_keeps_no_lock_while_children_start|it starts a process, which Rattle's std does not do yet"
+  "orm::tests::suite::a_program_that_dies_in_a_transaction_keeps_nothing|it starts a process, which Rattle's std does not do yet"
   "server::tests::asynch::switched_connections_have_their_own_limit_and_do_not_count_in_the_connection_limit|it starts a process, which Rattle's std does not do yet"
   "server::tests::asynch::a_stop_ends_every_waiting_connection_whatever_their_number|it starts a process, which Rattle's std does not do yet"
   "server::tests::asynch::two_thousand_idle_connections_and_active_requests_are_served_by_a_fixed_number_of_threads|it starts a process, which Rattle's std does not do yet"
@@ -374,7 +379,8 @@ for i in "${!asked_names[@]}"; do
   fi
 done
 if [ "$(cat "$out/log/notes.main" 2>/dev/null)" = ok ]; then
-  port=$((20000 + RANDOM % 20000))
+  # Below 32768, where the kernel's own choices begin: one that a test's connection just had can't be listened on.
+  port=$((20000 + RANDOM % 12000))
   NOTES_DB="$out/run/notes.db" "$out/programs/notes_main" "127.0.0.1:$port" > "$out/log/notes.run" 2>&1 &
   server=$!
   answer=
@@ -388,7 +394,7 @@ if [ "$(cat "$out/log/notes.main" 2>/dev/null)" = ok ]; then
   done
   kill "$server" 2> /dev/null; wait "$server" 2> /dev/null
   if [[ $answer == "HTTP/1.1 200 OK"* && $answer == *$'\r\n\r\nok' ]]; then echo "  notes: answers GET /health"; echo ok > "$out/log/notes.smoke"
-  else echo "  notes: FAILED to answer GET /health: ${answer:0:80}"; echo failed > "$out/log/notes.smoke"; fi
+  else echo "  notes: FAILED to answer GET /health: ${answer:0:80}"; echo failed > "$out/log/notes.smoke"; tail -n 5 "$out/log/notes.run"; fi
 fi
 
 # ---- the verdict ------------------------------------------------------------------------------------------

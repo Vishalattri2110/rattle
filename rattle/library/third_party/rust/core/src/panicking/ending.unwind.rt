@@ -63,6 +63,29 @@ pub(crate) fn end_program(text: &str) -> ! {
     crate::process::abort()
 }
 
+/// Does so for a panic in a destructor. The name of its type is in words, from the lowest byte up, and ends at a zero.
+pub(crate) fn end_destructor(name: [u64; 4]) -> ! {
+    let mut buffer = [0; 128];
+    let start = "panic in a function that cannot unwind: the destructor of ";
+    let mut end = append(&mut buffer, 0, start.as_bytes());
+    let mut index = 0;
+    while index < 32 {
+        let byte = (name[index / 8] >> (index % 8 * 8)) as u8;
+        if byte == 0 {
+            break;
+        }
+        end = append(&mut buffer, end, &[byte]);
+        index += 1;
+    }
+
+    let whole: &[u8] = &buffer;
+    if index == 0 || end > whole.len() {
+        end_program("panic in a function that cannot unwind")
+    }
+    report(whole.split_at(end).0, &[]);
+    crate::process::abort()
+}
+
 fn report(text: &[u8], location: &[u8]) {
     let mut buffer = [0; 1024];
     let mut end = append(&mut buffer, 0, "panicked".as_bytes());

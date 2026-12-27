@@ -1,2 +1,1 @@
 # How far each crate of antt/ gets that Rattle does not build yet, as CRATE|WHY (probe.py).
-agda2antt|error: nothing named `ChildStdin` is in scope

@@ -26,26 +26,33 @@ def is_header(line):
 
 
 def without_clauses(rt):
-    """The lines of rt without its header, its contracts and the names of its loops."""
-    out, depth, after_clause, header = [], 0, False, True
+    """The lines of rt without its header, its contracts, its ghost members and the names of its loops."""
+    out, depth, after_clause, after_ghost, header = [], 0, False, False, True
     for line in rt.splitlines():
         header = header and is_header(line)
         text = line.strip()
         if header or text in ONLY_PROVED:
             continue
         braces = line.count("{") - line.count("}")
+        if after_ghost and depth == 0 and not text:
+            after_ghost = False  # the blank line after ghost members goes with them
+            continue
         if depth > 0:
             depth += braces
-            after_clause = depth == 0
+            after_clause = depth == 0 and not after_ghost
+        elif text.startswith("ghost "):
+            depth, after_ghost = braces, True
         elif text.startswith(("requires ", "ensures ")):
             depth = braces
             after_clause = depth == 0
+            if text.endswith("};"):  # the last clause of a trait's method
+                out[-1] += ";"
         elif after_clause and text == "{":
             out[-1] += " {"
             after_clause = False
         else:
             out.append(LABEL.sub("", line))
-            after_clause = False
+            after_clause = after_ghost = False
     while out and not out[-1]:
         out.pop()
     return out

@@ -20,6 +20,8 @@ struct Entry {
     cron: Cron,
     make: Make,
     next: Option<i64>,
+    reboot: bool,
+    reboot_ran: bool,
 }
 
 /// The tasks and when each runs next. `due` is the whole rule, so it can
@@ -39,29 +41,49 @@ impl Scheduler {
     /// Adds a task that first runs at the first time of `cron` after `now`
     /// (seconds since the epoch).
     pub fn add(&mut self, cron: Cron, now: i64, make: impl Fn() -> Job + Send + 'static) {
+        let reboot = cron.is_reboot();
         let next = cron.next_after(now, &self.zone);
-        self.entries.push(Entry { cron, make: Box::new(make), next });
+        self.entries.push(Entry { cron, make: Box::new(make), next, reboot, reboot_ran: false });
         self.last_now = Some(self.last_now.map_or(now, |last| last.max(now)));
     }
 
-    /// The soonest time a task is due, if any task has one.
+    /// The soonest time a task is due, if any task has one. A pending
+    /// `@reboot` task has no scheduled time, so it is not included; call
+    /// `due()` to run it.
     pub fn next(&self) -> Option<i64> {
-        self.entries.iter().filter_map(|entry| entry.next).min()
+        self.entries
+            .iter()
+            .filter_map(|entry| {
+                if entry.reboot && !entry.reboot_ran {
+                    None
+                } else {
+                    entry.next
+                }
+            })
+            .min()
     }
 
     /// The jobs of every task due at `now`, in the order the tasks were
     /// added. Each due task then waits for its first time after `now`.
-    /// A clock set back reschedules every task from `now`.
+    /// A `@reboot` task runs on the first call and never again. A clock
+    /// set back reschedules every task from `now`.
     pub fn due(&mut self, now: i64) -> Vec<Job> {
         let backwards = self.last_now.is_some_and(|last| now < last);
         self.last_now = Some(now);
         let mut jobs = Vec::new();
         for entry in &mut self.entries {
-            let due = entry.next.is_some_and(|next| next <= now);
-            if due {
+            let run = if entry.reboot {
+                !entry.reboot_ran
+            } else {
+                entry.next.is_some_and(|next| next <= now)
+            };
+            if run {
                 jobs.push((entry.make)());
+                if entry.reboot {
+                    entry.reboot_ran = true;
+                }
             }
-            if due || backwards {
+            if run || backwards {
                 entry.next = entry.cron.next_after(now, &self.zone);
             }
         }

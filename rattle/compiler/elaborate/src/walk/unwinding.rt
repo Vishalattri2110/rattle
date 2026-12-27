@@ -17,7 +17,7 @@ use crate::place::Place;
 use crate::walk::Walk;
 use base::Span;
 use base::checked::to_u32;
-use types::{Implementation, ItemKind, LangItem, Ty};
+use types::{Head, Implementation, IntTy, ItemKind, LangItem, Scalar, Ty};
 
 /// A new thread calls these, and there is nobody to return to.
 const STARTS_OF_THREADS: [&str; 5] = [
@@ -48,6 +48,8 @@ pub(crate) enum Exit {
     Status,
     /// A panic can't leave it, so the program is aborted.
     Abort,
+    /// Nor a destructor, whose type the message names. Rust lets such a panic out unless another one runs the destructor.
+    Destructor,
 }
 
 impl Leaving {
@@ -67,7 +69,9 @@ impl Walk<'_> {
     {
         let header = self.cx.types.header();
         let is_foreign = matches!(header.kind(), ItemKind::Function(it) if it.is_extern_c());
-        if is_foreign || self.cx.is_drop_method() || STARTS_OF_THREADS.contains(&header.path().as_str()) {
+        if self.cx.is_drop_method() {
+            Exit::Destructor
+        } else if is_foreign || STARTS_OF_THREADS.contains(&header.path().as_str()) {
             Exit::Abort
         } else if header.is_entry_point() {
             Exit::Status
@@ -156,6 +160,12 @@ impl Walk<'_> {
         let Some(item) = self.cx.types.find(id) else {
             return false;
         };
+        let path = item.path().as_str();
+        // These take a value apart for a pattern and never panic. The names that the pattern has bound so far aren't
+        // released by a panic yet.
+        if path.starts_with("core::patterns::") || path.starts_with("core::slice::patterns::") {
+            return false;
+        }
         matches!(
             item.kind(),
             ItemKind::Function(it) if matches!(
@@ -176,6 +186,9 @@ impl Walk<'_> {
         let (leaving, depth) = (self.open.leaving, self.open.draft.depth());
         let count = self.open.draft.places().len();
         let is_stopped = self.open.floor > 0 || self.open.draft.first_finally(0, depth) != depth;
+        if leaving.way == Exit::Destructor {
+            return self.end_in_destructor(span);
+        }
         if leaving.way == Exit::Abort || leaving.nothing >= count || is_stopped {
             let result = self.temporary(span, self.cx.types.unit());
             self.call_unwinding(span, result, "end_program");
@@ -203,6 +216,65 @@ impl Walk<'_> {
             self.release_each(span, depth);
         }
         self.push(span, Op::Return(Value::Move(nothing)));
+    }
+
+    /// Ends the program with a message that names the type whose destructor this is.
+    fn end_in_destructor(&mut self, span: Span)
+        requires known { IsReady self.old }
+        ensures { Keeps self.old self.new }
+    {
+        let name = self.name_of_dropped();
+        let result = self.temporary(span, self.cx.types.unit());
+        let word = self.cx.types.leaf(Head::Scalar(Scalar::Int(IntTy::U64)));
+        if let Some(callee) = self.core_function(span, &["unwinding"], "end_destructor", &[]) {
+            let operands = self.use_all(&[
+                Value::Constant(word, name.0),
+                Value::Constant(word, name.1),
+                Value::Constant(word, name.2),
+                Value::Constant(word, name.3),
+            ]);
+            self.push(span, Op::Call(result, callee, operands));
+        }
+        self.push(span, Op::Unreachable);
+    }
+
+    /// The first 32 bytes of its name, without its path. Unused ones are 0, and the first byte is the lowest.
+    fn name_of_dropped(&self) -> (u64, u64, u64, u64)
+        requires known { IsReady self.now }
+    {
+        let nameless = (0, 0, 0, 0);
+        let Some(&owner) = self.open.draft.parameters().get(0) else {
+            return nameless;
+        };
+        let ty = self.ty_of(owner.place);
+        let ty = match self.cx.types.pointee(ty) {
+            Some(inner) => inner,
+            None => ty,
+        };
+        let Head::Named(id) = self.cx.types.head(ty) else {
+            return nameless;
+        };
+        let Some(item) = self.cx.types.find(id) else {
+            return nameless;
+        };
+
+        let (mut words, mut count) = (nameless, 0u32);
+        for &byte in item.path().as_str().as_bytes() {
+            if byte == b':' {
+                (words, count) = (nameless, 0);
+                continue;
+            }
+            let part = (byte as u64) << (count % 8 * 8);
+            match count / 8 {
+                0 => words.0 |= part,
+                1 => words.1 |= part,
+                2 => words.2 |= part,
+                3 => words.3 |= part,
+                _ => {}
+            }
+            count = count.saturating_add(1);
+        }
+        words
     }
 
     /// Drops what `main` holds, and then gives the program's status. `leave_main` writes what is still buffered.

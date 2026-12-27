@@ -13,6 +13,9 @@ enforcement:
   a-hook-failed-without-a-name:
   - test:.github/scripts/test_pre_push_hook.py::test_a_push_runs_no_test_that_the_whole_check_runs
   - test:.github/scripts/test_ci_controls.py::test_a_push_runs_the_controls_of_what_it_changes_and_the_new_rows
+  a-landing-was-refused-without-the-reason:
+  - test:.github/scripts/test_land_pr.py::test_a_refused_landing_ends_with_the_reason
+  - gate:.github/scripts/ci_controls.py
   a-log-typed-by-hand-stopped-after-a-day:
   - test:.github/scripts/test_plan.py::test_the_release_notes_are_the_tags
   - gate:.github/scripts/floor_docs.py
@@ -43,6 +46,8 @@ enforcement:
   a-test-that-gave-no-verdict-caught-a-planted-bug:
   - test:.github/scripts/test_stack_controls.py::test_a_test_that_came_to_no_verdict_catches_no_bug
   - test:.github/scripts/test_stack_controls.py::test_a_test_runs_in_the_process_group_of_its_run
+  a-test-was-stopped-as-its-own-wait-ended:
+  - test:.github/scripts/test_stack_controls.py::test_a_test_may_outlast_the_longest_wait_of_the_servers_tests
   a-time-limit-cut-the-steps-after-it:
   - test:.github/scripts/test_land_queue.py::test_a_killed_landing_leaves_nothing_in_the_way_of_the_next
   - test:.github/scripts/test_land_queue.py::test_a_landing_stopped_after_its_merge_still_publishes_the_site
@@ -145,6 +150,8 @@ enforcement:
   - test:.github/scripts/test_support_matrix.py::test_sign_in_is_its_own_table_with_a_row_for_each_provider
   deadline-missed-by-a-rounding-error:
   - test:stack/ui-state/src/tests/gestures.rs::a_wake_at_the_deadline_is_a_long_press_whenever_the_touch_began
+  deleted-test-file-still-used:
+  - test:.github/scripts/test_stack_controls.py::test_every_module_that_is_named_has_its_file
   design-note-keeps-0000:
   - test:.github/scripts/test_naming.py::test_a_second_design_note_without_its_number_is_refused
   - test:.github/scripts/test_naming.py::test_a_design_note_missing_from_the_index_is_refused
@@ -314,6 +321,8 @@ enforcement:
   pair-of-changes-merged-untested:
   - test:.github/scripts/test_automerge_bot.py::test_two_changes_that_only_break_together_are_held
   - gate:tools/maintainer/land-pr.sh
+  panic-checks-made-programs-three-times-slower:
+  - test:rattle/tests/unproved/BUILD.bazel::unwinding_size_test
   plan-in-three-places-and-rows-on-closed-issues:
   - test:.github/scripts/test_plan.py::test_the_real_files_pass
   - test:.github/scripts/test_plan.py::test_a_pull_request_that_closes_an_issue_settles_its_rows
@@ -321,6 +330,8 @@ enforcement:
   - workflow:.github/workflows/plan-drift.yml::Nothing open points at a closed issue (.github/scripts/plan.py)
   platform-numbers-in-syscalls:
   - test:antt/kernels/proved/store/src/raw/tests.rs::what_a_reset_gives_back_reads_as_zero
+  port-that-the-kernel-gives-out:
+  - test:.github/scripts/test_stack_controls.py::test_notes_listens_below_the_ports_that_the_kernel_gives_out
   proofs-waited-for-a-hand:
   - test:.github/scripts/test_land_queue.py::test_a_missing_proof_is_started_once
   pull-request-nobody-ran-the-checks-on:
@@ -356,6 +367,8 @@ enforcement:
   - test:.github/scripts/test_ci_queue.py::test_no_merge_waits_for_a_mac
   required-job-fetches-once:
   - test:.github/scripts/test_ci_queue.py::test_the_required_checks_try_a_download_again
+  rfc-and-code-disagreed-on-destructors:
+  - test:rattle/tests/unproved/BUILD.bazel::unwinding_std_test
   run-status-queued-read-as-not-started:
   - test:.github/scripts/test_ci_queue.py::test_queued_does_not_mean_not_started
   - test:.github/scripts/test_ci_queue.py::test_past_the_job_read_limit_a_run_counts_as_started
@@ -442,6 +455,8 @@ enforcement:
   - test:.github/scripts/test_free_ports.py::test_a_port_from_a_dropped_listener_is_refused
   - test:.github/scripts/test_free_ports.py::test_the_tree_has_none
   - workflow:.github/workflows/antt.yml::The quick checks of the whole tree (tree_checks.py)
+  test-skipped-itself-under-the-new-compiler:
+  - test:.github/scripts/test_stack_controls.py::test_no_test_skips_itself_because_rattle_starts_no_program
   test-writes-down-what-the-code-did:
   - test:stack/db/src/tests.rs::select_orders_limits_offsets_and_counts
   - test:stack/db/src/having_tests.rs::count_star_picked_alone_makes_having_legal_without_group_by
@@ -510,6 +525,10 @@ lessons:
     cause: 'The pre-push hook ran every planted bug, 15 minutes and more, on each push that touched one CI file, and threw the output away: a failed push named no control, so the whole run had to be made again to learn which one it was (26 Dec 2026)'
     prevention: A hook takes seconds and runs no test that the whole check runs too; tools/check.py shows each failure at the end, and the repo checks job runs all of it again
     guards: [.github/scripts/test_pre_push_hook.py, .github/scripts/test_ci_controls.py]
+  a-landing-was-refused-without-the-reason:
+    cause: 'Approved pull requests of contributors waited for a day. Each pass over the queue said that ci-ok and trusted-base had not all passed; that a line was missing in the description stood only in the log of the check.'
+    prevention: 'land-pr.sh ends a refused landing with why_red.py''s line: each red check with the first reason it gave, and land-queue.py hands that line on. A program that refuses names what is missing in the same line.'
+    guards: [ci]
   a-log-typed-by-hand-stopped-after-a-day:
     cause: 'FIXLOG.yaml was filled by hand on 20 Dec 2026 and never again, RELEASE_NOTES.yaml had two entries for tags that do not exist, and MYTHOS-QUESTIONS.yaml never had a row. A reader could not tell an empty log from a forgotten one.'
     prevention: 'No list repeats by hand what git or GitHub already knows. FIXLOG.yaml says how to ask the history, the release notes are compared with the tags, and a retired document cannot come back.'
@@ -554,6 +573,10 @@ lessons:
     cause: 'With Rattle as the judge of a planted bug, a test that ran out of time or was stopped by the system counted as a test that saw the bug, and the tests ran in process groups of their own, where the memory watch of controls.py did not see them. A reviewer found both on the pull request (26 Dec 2026, #2062).'
     prevention: 'Only the ways in which a test itself says no (a panic, an error, no panic where one is due) count as caught; any other end leaves the judgement to rustc. A test stays in the process group of its run.'
     guards: [test_stack_controls.py, its planted bugs in ci_controls.py]
+  a-test-was-stopped-as-its-own-wait-ended:
+    cause: 'stack/rattle.sh stops a test after 60 seconds, and some tests of the server wait exactly 60 seconds for an answer before they say what is wrong. With a planted bug they were stopped just before their verdict, which was read as a busy machine. The jobs were run again twice, for hours, and failed at the same bugs.'
+    prevention: 'A limit from outside is several times the longest wait inside. When the same check fails at the same place twice, read what it waits for before running it a third time.'
+    guards: [ci]
   a-time-limit-cut-the-steps-after-it:
     cause: 'The landing queue got a time limit so that one landing cannot hold the others. The limit kills land-pr.sh at any point, and nobody listed what is lost there: the commit it had pushed was not approved in the eyes of the next pass, git''s locks and a half merged tree stopped every later pass, and a merge just before the limit left the web page unpublished (26 Dec 2026)'
     prevention: 'A time limit on a command comes with an answer for each step it can cut: the next pass reads the approval that the script recorded, removes what a killed git left, and finishes what follows a merge. Each has a test'
@@ -658,6 +681,10 @@ lessons:
     cause: The page set a timer for the start of a touch plus the length of a long press, and the gesture code asked whether now minus the start had reached that length; in floating point that difference is sometimes a rounding error short, so a long press was lost for good, and stack/ui-web/test.py failed at random with "the note went" (found 23 Dec 2026)
     prevention: Code that is woken at a deadline allows a rounding error when it compares times, and its test tries many starting times, not one round number
     guards: [stack/ui-state/src/tests/gestures.rs a_wake_at_the_deadline_is_a_long_press_whenever_the_touch_began]
+  deleted-test-file-still-used:
+    cause: 'Removing rustc deleted stack/rpc/src/tests/shop.rs with the one test that compiled it, while tests.rs still had mod shop and two other tests used it, and an edit of stack/ui/src/tests/props.rs left half a string behind; the checks run by hand build no crate of stack/, so only the pull request''s own run showed it (26 Dec 2026)'
+    prevention: 'After deleting a source file or a test, search for its mod line and its uses, read the end of each edited file, and wait for the job that builds the stack''s tests before calling the change ready'
+    guards: [.github/scripts/test_stack_controls.py in the repo checks job]
   design-note-keeps-0000:
     cause: Sixteen accepted design notes kept the placeholder number 0000 after they landed, so their names said nothing about where they were decided, and the index listed one note out of seventeen (22 Dec 2026)
     prevention: Rename a design note to its pull request's number and add its row to rfcs/README.md before it lands; at most one note at a time waits for its number
@@ -822,6 +849,10 @@ lessons:
     cause: A pull request was green on its own base and merged after main had moved a file it linked to, so main failed on a broken link that neither change had alone
     prevention: The merge bot runs the quick checks of the whole tree on what the merge would make, with main's own scripts, and holds the pull request when one fails; land-pr.sh does the same for a maintainer
     guards: [test_automerge_bot.py and its planted bug in ci_controls.py, tools/maintainer/land-pr.sh]
+  panic-checks-made-programs-three-times-slower:
+    cause: 'Unwinding added a test and a way out after each call that may panic. Its design gave no number for what that may cost, and it was built without comparing an optimized program with and without it. Functions with such code were no longer inlined, so programs ran about three times as slow, which was found only in a large program.'
+    prevention: 'A change that adds code to each call gets a limit in numbers and a small program measured with and without it, in the same change.'
+    guards: [rattle/tests/unproved/unwinding_size.sh refuses a program more than 1.3 times as large as without unwinding]
   plan-in-three-places-and-rows-on-closed-issues:
     cause: 'The order of work was written in three places that no check compared: PLAN.yaml, the now-next-8-weeks table of ROADMAP.yaml and the Start here issue. On 22 Dec 2026 they disagreed, and two of them named closed issues. In the same way thirteen open checklist rows pointed at closed issues: the work landed or was dropped, the issue was closed, and the row still said No, so the support tables undercounted and nobody could tell what was left. On 24 Dec 2026 seven more rows lost their issue: the closing words stood in the messages of four commits, and only the pull request''s description was read.'
     prevention: 'One place for each thing: issues say what to build, checklist rows say whether it is done, PLAN.yaml alone orders it. A pull request that closes an issue settles what points at it in the same pull request.'
@@ -830,6 +861,10 @@ lessons:
     cause: The proved kernel's heap passed Linux's mmap flag and madvise advice numbers on every Unix, so macOS refused it; and macOS's MADV_DONTNEED keeps the bytes that Linux's zeroes, which the memo cells rely on
     prevention: Give each system its own named constants for mmap and madvise, and check what a call promises (pages read as zero) with a test on that system, not only that it returns 0
     guards: [antt/kernels/proved/store/src/raw/tests.rs what_a_reset_gives_back_reads_as_zero on macOS]
+  port-that-the-kernel-gives-out:
+    cause: 'The smoke test of notes took a random port up to 39999, and Linux gives out ports from 32768 up, so just after the stack''s tests the port could still be held by one of their connections and notes could not listen on it: two pull requests went red (26 Dec 2026)'
+    prevention: 'A test that must name its port takes it below 32768, and otherwise listens on port 0; a program that does not answer has its own last words printed'
+    guards: [.github/scripts/test_stack_controls.py in the repo checks job]
   proofs-waited-for-a-hand:
     cause: 'A pull request that changes proved code lands only with a passed proof run, and only a person started one, for each commit by hand. Green pull requests waited for days for a run that nobody had started (26 Dec 2026)'
     prevention: The pass that lands also starts the proof run that a green and approved commit lacks, once for each commit, and says when one failed
@@ -874,6 +909,10 @@ lessons:
     cause: The required repo checks download a tool and fetch the original repository with one try each, so one failed download turns every open pull request red
     prevention: A download in a required job is tried again, with a wait between the tries
     guards: [test_ci_queue.py]
+  rfc-and-code-disagreed-on-destructors:
+    cause: 'The design of unwinding said that a panic in a destructor ends the program only if another panic runs the destructor, as in Rust. The compiler ended it for every panic that leaves a destructor. Nothing compared the two, and the test accepted any message and any signal, so the difference was found only by reading the code.'
+    prevention: 'What a design says about behaviour that differs from Rust is written down as a difference, with a test that names the exact status and message, in the same change as the code.'
+    guards: [rattle/tests/unproved/unwinding_std.sh wants status 132 and the type's name after a panic that leaves a destructor]
   run-status-queued-read-as-not-started:
     cause: A workflow run reads queued again each time its next job waits for a runner, so a rule that cancels queued runs of main would have cancelled runs that were half done, and the merge bot needs finished runs of main
     prevention: Decide whether a run started from its jobs, never from the run's status, and when the jobs cannot be read count the run as started
@@ -954,6 +993,10 @@ lessons:
     cause: stack/tls's two OpenSSL tests each bound port 0, read the number, dropped the listener and handed it to openssl s_server; run at once, both could end on one port, one server took both clients and reset one (Connection reset by peer), so main's antt run failed and the automerge bot held every PR as main-red
     prevention: Never pass a port from a dropped listener; keep the listener, or let the server bind port 0 itself and read back the port it prints (s_server prints ACCEPT host:port without -quiet); a test that wants a closed port holds one (closed-port-by-dropping-a-listener)
     guards: [.github/scripts/free_ports.py in the repo checks job, test_free_ports.py]
+  test-skipped-itself-under-the-new-compiler:
+    cause: 'Two tests of stack/notes pass at once when openssl or curl does not start, and Rattle''s std starts no program, so with rustc gone they checked nothing and said nothing; two planted bugs of the pull request''s CI showed it (26 Dec 2026)'
+    prevention: 'When what runs the tests changes, look for tests that pass where a program does not start, and let them fail there and stand in the list of stack/rattle.sh, which the planted bugs read, so what is untested is counted; source_language.py refuses to hide them under cfg(panic)'
+    guards: [.github/scripts/test_stack_controls.py in the repo checks job]
   test-writes-down-what-the-code-did:
     cause: stack/db applied LIMIT and OFFSET to the rows count(*) counted, so SELECT count(*) ... LIMIT 2 over three rows gave 2; two tests asserted that 2, taken from what the code returned, and so held the fault in place (24 Dec 2026)
     prevention: Take the value a test expects from the rule (here SQL, where LIMIT applies to the rows a query returns), never from a run of the code under test; write the rule beside the assertion and add the edge that tells the two readings apart (LIMIT 0 returns no row)

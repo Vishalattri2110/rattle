@@ -103,6 +103,8 @@ fn main() {
     let max = BigUint::from(u64::MAX);
     assert!(u64::try_from(&max) == Ok(u64::MAX) && u32::try_from(&max).is_err() && u64::try_from(&(&max + 1u8)).is_err());
     assert!(u128::try_from(&(&max << 64)) == Ok(u128::from(u64::MAX) << 64));
+    assert!(BigUint::from(7u8).to_u32_digits() == [7] && max.to_u32_digits() == [u32::MAX, u32::MAX]);
+    assert!((&max + 1u8).to_u32_digits() == [0, 0, 1] && BigUint::ZERO.to_u32_digits().is_empty());
     assert!(BigUint::ZERO.to_bytes_le() == [0] && BigUint::ZERO.to_u64_digits().is_empty());
     println!("end");
 }

@@ -262,7 +262,7 @@ class Clone:
             return self.publish()
         if done.returncode == 0:
             return None
-        return "not landed: " + (done.stdout.strip().splitlines() or ["no output"])[-1][:300]
+        return "not landed: " + (done.stdout.strip().splitlines() or ["no output"])[-1][:1000]
 
 
     def publish(self):
