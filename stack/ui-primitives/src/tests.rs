@@ -31,6 +31,7 @@ mod rich_text;
 mod right_to_left;
 mod roving;
 mod scroll_area;
+mod search_field;
 mod select;
 mod separator;
 mod sidebar;
