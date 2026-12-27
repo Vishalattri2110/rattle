@@ -25,6 +25,8 @@ enforcement:
   - test:.github/scripts/test_prove_crates.py::test_a_program_is_proved_by_its_verdict
   - test:.github/scripts/test_prove_crates.py::test_a_proof_that_was_not_tried_is_not_called_failed
   - gate:.github/scripts/ci_controls.py
+  a-proof-run-that-no-landing-counts:
+  - test:.github/scripts/test_prove_crates.py::test_a_run_that_no_landing_counts_says_so
   a-proof-was-judged-by-an-old-main:
   - test:.github/scripts/test_trusted_base.py::test_the_pull_request_is_judged_by_the_base_branch_as_it_is_now
   - gate:.github/scripts/ci_controls.py
@@ -39,6 +41,8 @@ enforcement:
   a-test-that-gave-no-verdict-caught-a-planted-bug:
   - test:.github/scripts/test_stack_controls.py::test_a_test_that_came_to_no_verdict_catches_no_bug
   - test:.github/scripts/test_stack_controls.py::test_a_test_runs_in_the_process_group_of_its_run
+  a-silent-panic-in-stds-own-file:
+  - test:.github/scripts/test_unwinding_twins.py::test_a_twin_in_std_panics_so_that_it_can_be_caught
   a-time-limit-cut-the-steps-after-it:
   - test:.github/scripts/test_land_queue.py::test_a_killed_landing_leaves_nothing_in_the_way_of_the_next
   - test:.github/scripts/test_land_queue.py::test_a_landing_stopped_after_its_merge_still_publishes_the_site
@@ -522,6 +526,10 @@ lessons:
     cause: prove_crates.py gave every crate to a theorem_test, which takes only a library, so Bazel stopped at the program compiler/cli/verified before it proved anything, and the report said that its proof had failed (24 Dec 2026)
     prevention: Call a proof failed only when a step of that crate's own proof failed, and everything else that stops the build not tried, with Bazel's reason; prove a program by its verdict
     guards: [.github/scripts/test_prove_crates.py, its planted bugs in ci_controls.py]
+  a-proof-run-that-no-landing-counts:
+    cause: 'The proofs of #2083 and #2091 were run from the pull requests'' own branches. They passed, but a landing counts only runs whose workflow and scripts are main''s, and nothing in the run said so. So trusted-base stayed red, and the proofs had to run a second time (26 Dec 2026)'
+    prevention: 'Start the proofs for a landing with --ref main and the pull request''s commit. A run from another branch now warns, in its first job, that no landing will count it'
+    guards: [.github/scripts/test_prove_crates.py]
   a-proof-was-judged-by-an-old-main:
     cause: 'trusted-base read the base commit from the pull request, where GitHub keeps main as it was at the last push. A proof run counts only if its scripts are an ancestor of that commit, so a proof started from a newer main never counted, and the check stayed red however often it ran again (26 Dec 2026, #1890)'
     prevention: A check that judges by the base branch asks for the branch as it is now, never for the commit that the pull request remembers
@@ -542,6 +550,10 @@ lessons:
     cause: 'With Rattle as the judge of a planted bug, a test that ran out of time or was stopped by the system counted as a test that saw the bug, and the tests ran in process groups of their own, where the memory watch of controls.py did not see them. A reviewer found both on the pull request (26 Dec 2026, #2062).'
     prevention: 'Only the ways in which a test itself says no (a panic, an error, no panic where one is due) count as caught; any other end leaves the judgement to rustc. A test stays in the process group of its run.'
     guards: [test_stack_controls.py, its planted bugs in ci_controls.py]
+  a-silent-panic-in-stds-own-file:
+    cause: 'Two files of std that stand in for others in an unwinding build wrote a bare panic!, which inside std is core''s macro. That one ends the program without a message and can''t be caught, so a scope with a failed thread and a poisoned Once stopped the program instead of panicking.'
+    prevention: 'In a NAME.unwind.rt of std write crate::panic!. A test reads those files and refuses the bare macros.'
+    guards: [test]
   a-time-limit-cut-the-steps-after-it:
     cause: 'The landing queue got a time limit so that one landing cannot hold the others. The limit kills land-pr.sh at any point, and nobody listed what is lost there: the commit it had pushed was not approved in the eyes of the next pass, git''s locks and a half merged tree stopped every later pass, and a merge just before the limit left the web page unpublished (26 Dec 2026)'
     prevention: 'A time limit on a command comes with an answer for each step it can cut: the next pass reads the approval that the script recorded, removes what a killed git left, and finishes what follows a merge. Each has a test'

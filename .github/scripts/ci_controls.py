@@ -1225,6 +1225,9 @@ CONTROLS = [
     ("scripts/prove_crates.py", "return {crate: found.get(crate, nothing) for group in machines(crates) for crate in group}",
      "return found",
      "test_prove_crates.Report", "test_a_machine_that_died_is_listed_and_red"),
+    # A run that no landing will count looks like one that it will.
+    ("scripts/prove_crates.py", "if not counts(", "if False and not counts(",
+     "test_prove_crates.Plan", "test_a_run_that_no_landing_counts_says_so"),
     # The proofs of another commit count.
     ("scripts/prove_crates.py", 'if file["commit"] != commit:', "if False:",
      "test_prove_crates.Report", "test_a_result_of_another_commit_is_none"),

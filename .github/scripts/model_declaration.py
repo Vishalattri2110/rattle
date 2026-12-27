@@ -14,7 +14,9 @@ It judges two things:
   - Each commit of the PR made on or after CUTOFF: every `Assisted-by:` trailer
     is a declaration, and a commit with a `Co-authored-by:` from an AI address
     also carries an `Assisted-by:` declaration. A commit with an AI trailer needs
-    the box ticked in the PR.
+    the box ticked in the PR. A pushed commit cannot be reworded without a force
+    push, so a line `Commit SHA: Harness (model)` in the description, with at
+    least ten digits of the SHA, stands in for that commit's `Assisted-by:`.
 
 Usage: model_declaration.py BASE_REV HEAD_REV   (PR body in $PR_BODY)
 """
@@ -84,16 +86,23 @@ def trailers(message, key):
     return [v.strip() for v in re.findall(rf"^{key}:\s*(.+)$", message, flags=re.M | re.I)]
 
 
-def commit_problems(sha, date, message):
+def named_commits(body):
+    """[(start of a SHA, declaration)] from the description's `Commit SHA: Harness (model)` lines."""
+    body = re.sub(r"<!--.*?-->", "", body or "", flags=re.S)
+    return re.findall(r"^\s*(?:[-*]\s*)?Commit `?([0-9a-f]{10,40})`?:\s*(.+?)\s*$", body, flags=re.M)
+
+
+def commit_problems(sha, date, message, named=()):
     out = []
-    assisted = trailers(message, "Assisted-by")
+    assisted = [text for start, text in named if sha.startswith(start)] or trailers(message, "Assisted-by")
     for value in assisted:
         if (p := declaration_problem(value)):
             out.append(f"commit {sha[:10]} Assisted-by: {p}")
     ai = [v for v in trailers(message, "Co-authored-by") if AI_MAIL.search(v)]
     if ai and not assisted:
         out.append(f"commit {sha[:10]} is co-authored by {ai[0]} but has no `Assisted-by: Harness (model)` "
-                   f"trailer, e.g. Assisted-by: {EXAMPLE.split(' or ')[0]}")
+                   f"trailer, e.g. Assisted-by: {EXAMPLE.split(' or ')[0]}. No force push is needed: add the line "
+                   f"`Commit {sha[:10]}: Harness (model)` to the PR's description")
     return out, bool(assisted or ai)
 
 
@@ -108,11 +117,11 @@ def commits(base, head, cwd=ROOT):
 
 
 def problems(body, log):
-    out, used_ai = [], False
+    out, used_ai, named = [], False, named_commits(body)
     for sha, date, message in log:
         if date < CUTOFF:
             continue
-        found, ai = commit_problems(sha, date, message)
+        found, ai = commit_problems(sha, date, message, named)
         out += found
         used_ai |= ai
     declared = body_problems(body)

@@ -6,6 +6,9 @@
 use super::Hook;
 use core::mem;
 
+/// A panic of `core`'s own runs no hook here.
+pub(super) fn prepare() {}
+
 #[partial]
 #[unconfined]
 pub(super) fn finish(hook: Hook) {

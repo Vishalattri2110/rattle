@@ -5,6 +5,11 @@
 
 use super::{HOOK, Hook};
 
+/// Once a hook is set, a panic of `core`'s own runs it too.
+pub(super) fn prepare() {
+    crate::panic::catching::reach_core();
+}
+
 /// The program may go on, so the hook is put back, unless it has set another one.
 #[partial]
 #[unconfined]

@@ -39,9 +39,10 @@ match answer {
 | `resume_unwind`, `panic_any` | End the process | Unwind with that payload; `resume_unwind` doesn't run the hook |
 | `JoinHandle::join` | Always `Ok` | `Err(payload)` if the thread panicked |
 | A `Mutex` whose holder panicked | Can't be seen | Poisoned |
+| A `Once` whose closure panicked | Can't be seen | Poisoned |
 | `thread::panicking()` | `false` | `true` in a destructor that a panic runs |
 | `cfg!(panic = "unwind")` | `false` | `true` |
-| A panic at the top of `main` | Status 132 | Status 132, after the destructors |
+| A panic at the top of `main` | Status 132 | Status 101, after the destructors |
 | A full stack or heap | Status 133 | Status 133, not caught |
 
 All of a program's crates are built with the same choice. Linking refuses a mixture.
@@ -82,12 +83,12 @@ A call gets no test if the callee is an intrinsic, a foreign function or marked 
 ## Where it stops
 
 - **A panic in a destructor that a panic runs** ends the process with status 132. So does a panic that would leave an `extern "C"` function, since its caller doesn't test the word.
-- **`main` and a thread's first function** are where the word is looked at last. `main` ends with 132. A thread hands the payload to `join`.
+- **`main` and a thread's first function** are where the word is looked at last. `main` ends with 101, as in Rust. A thread hands the payload to `join`.
 - **An `async` function** that a panic leaves is finished: polling it again panics.
 
 ## The library
 
-`core`, `alloc` and `std` are built a second time from the same source, for this mode only. The source changes in `panic`, `thread`, `rt` and the locks, under `cfg(panic = "unwind")`.
+`core`, `alloc` and `std` are built a second time from the same source, for this mode only. Where the source differs, in `panic`, `thread`, `rt` and the locks, a file `NAME.unwind.rt` stands in for `NAME.rt`, so that the proved source stays as it is.
 
 The hard part is unsafe code that calls something the user wrote: a comparison in a sort, a closure in `Vec::retain`, a `Clone` that fills an array. It was written for a world where nothing comes back from a panic, and a value could be dropped twice or never. Each such place has to hold when that call panics. They are found by listing the functions with an `unsafe` block that call through a type parameter, and each gets a test in which the call panics at every turn and each value counts its drops. Until a function has that test, it ends the process if the call panics. That is safe, and it is what happens today.
 
@@ -145,3 +146,4 @@ Can wait for the implementation:
 # Revisions
 
 - 2026-12-27: first draft.
+- 2026-12-27: a panic that leaves `main` in an unwinding build ends with status 101 and not 132, since programs that start others look for Rust's status.

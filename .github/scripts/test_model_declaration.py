@@ -57,6 +57,18 @@ class Commits(unittest.TestCase):
         ok = msg + "Assisted-by: Claude Code (claude-opus-5-5)\n"
         self.assertEqual(M.problems(body, [("a" * 40, DAY, ok)]), [])
 
+    def test_the_description_can_name_a_commits_tool(self):
+        body = TICKED.format("Claude Code (claude-opus-5-5)")
+        for msg in ("x: y\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n",
+                    "x: y\n\nAssisted-by: Antigravity\n"):
+            log = [("a" * 40, DAY, msg)]
+            self.assertEqual(M.problems(body + "\nCommit " + "a" * 10 + ": Claude Code (claude-opus-5-5)\n", log), [])
+            for bad in ("Commit " + "b" * 10 + ": Claude Code (claude-opus-5-5)",  # another commit
+                        "Commit " + "a" * 9 + ": Claude Code (claude-opus-5-5)",  # too short to be sure
+                        "Commit " + "a" * 10 + ": Claude Code",
+                        "<!-- Commit " + "a" * 10 + ": Claude Code (claude-opus-5-5) -->"):
+                self.assertTrue(M.problems(body + "\n" + bad + "\n", log), bad)
+
     def test_an_ai_trailer_needs_the_box_ticked(self):
         log = [("a" * 40, DAY, "x: y\n\nAssisted-by: Claude Code (claude-opus-5-5)\n")]
         self.assertTrue(M.problems(UNTICKED, log))

@@ -77,15 +77,15 @@ impl Walk<'_> {
     }
 
     /// Makes room for what the body needs to be left. It comes first, so the panic goes on once all else is dropped.
-    pub(crate) fn prepare_unwinding(&mut self, span: Span, result: Ty, way: Exit)
-        requires known { IsReady self.old × HasTy self.old result }
+    pub(crate) fn prepare_unwinding(&mut self, span: Span, answer: Ty, way: Exit)
+        requires known { IsReady self.old × HasTy self.old answer }
         ensures { Keeps self.old self.new }
     {
         if !self.cx.unwinds || !self.is_run_time || self.open.is_async {
             return;
         }
         let scope = self.open.draft.outermost_scope();
-        let nothing = self.temporary_in(scope, span, result);
+        let nothing = self.temporary_in(scope, span, answer);
         self.open.leaving.nothing = to_u32(nothing.index());
         self.open.leaving.way = way;
         if way == Exit::Return
@@ -246,14 +246,14 @@ impl Walk<'_> {
     }
 
     /// Calls a function of `core::unwinding` that takes nothing.
-    fn call_unwinding(&mut self, span: Span, result: Place, name: &str)
-        requires result { Has self.old result }
+    fn call_unwinding(&mut self, span: Span, answer: Place, name: &str)
+        requires answer { Has self.old answer }
         requires known { IsReady self.old }
         ensures { Keeps self.old self.new }
     {
         if let Some(callee) = self.core_function(span, &["unwinding"], name, &[]) {
             let operands = self.use_all(&[]);
-            self.push(span, Op::Call(result, callee, operands));
+            self.push(span, Op::Call(answer, callee, operands));
         }
     }
 }

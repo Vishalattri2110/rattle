@@ -137,7 +137,8 @@ body:
   - '**Say what helped.** Add an `Assisted-by: Harness (model)` trailer naming both the tool and the exact model, such as
     `Assisted-by: Claude Code (claude-opus-5-5)` or `Assisted-by: Antigravity (gemini-4-neon)`, never the OS, device or other specs of your computer (they are private), and tick the box in the
     PR template with the same text. A bare tool name ("Antigravity", "Cursor") or a model with no version ("Claude",
-    "Gemini") fails the trusted-base check, and so does an AI `Co-authored-by:` with no `Assisted-by:`. In the PR, say which parts the tool wrote, a summary of what you asked it, and how you tested the
+    "Gemini") fails the trusted-base check, and so does an AI `Co-authored-by:` with no `Assisted-by:`. For a commit you
+    already pushed, add the line `Commit SHA: Harness (model)` to the PR''s description; no force push is needed. In the PR, say which parts the tool wrote, a summary of what you asked it, and how you tested the
     result. Spelling fixes, autocomplete and formatters don''t need a note.'
   - '**Understand it.** If you can''t explain a change in review, don''t submit it. Maintainers may close unexplained or bulk-generated
     PRs without a detailed review, and may review AI-written changes with extra care.'

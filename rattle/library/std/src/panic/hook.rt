@@ -23,6 +23,7 @@ static HOOK: Mutex<Option<Hook>> = Mutex::new(None);
 #[partial]
 #[unconfined]
 pub fn set_hook(hook: Hook) {
+    finished::prepare();
     // The old hook's drop may panic, and so needs the lock.
     let old = HOOK.lock().replace(hook);
     drop(old);

@@ -9,9 +9,15 @@
 use crate::intrinsics;
 use crate::sync::atomic::AtomicUsize;
 
+pub use crate::panicking::ending::{Handler, set_handler};
+
 /// It is 0 unless a panic is unwinding. Then it is a pointer to the panic's payload, whose type `std` knows.
 #[thread_local]
 static WORD: AtomicUsize;
+
+/// How many of this thread's panics wait while a function drops what it holds.
+#[thread_local]
+static WAITING: AtomicUsize;
 
 #[inline]
 fn replace(new: *mut u8) -> *mut u8 {
@@ -52,14 +58,63 @@ pub struct Suspended(*mut u8);
 
 #[inline]
 pub fn suspend() -> Suspended {
+    count(1);
     Suspended(take())
+}
+
+/// Whether this runs in a destructor because of a panic.
+#[inline]
+pub fn is_panicking() -> bool {
+    waiting() != 0
+}
+
+#[inline]
+fn count(more: usize) {
+    unsafe {
+        let waiting = &raw const WAITING as *mut usize;
+        *waiting = (*waiting).wrapping_add(more);
+    }
 }
 
 impl Drop for Suspended {
     #[inline]
     fn drop(&mut self) {
+        count(!0);
         replace(self.0);
     }
+}
+
+/// Stands in a function whose values are in pieces while it calls something that may panic. Such a panic ends the
+/// program, since it would find a value that isn't there or drop one twice.
+#[macro_export]
+macro_rules! unfinished {
+    () => {
+        let _unfinished = $crate::unwinding::Unfinished::new();
+    };
+}
+
+/// It holds how many panics waited when it was made. One more waits if a panic drops it.
+pub struct Unfinished(usize);
+
+impl Unfinished {
+    #[inline]
+    pub fn new() -> Unfinished {
+        Unfinished(waiting())
+    }
+}
+
+impl Drop for Unfinished {
+    #[inline]
+    fn drop(&mut self) {
+        if waiting() != self.0 {
+            end_program();
+        }
+    }
+}
+
+#[inline]
+fn waiting() -> usize {
+    unsafe { *(&raw const WAITING as *const usize) }
 }
 
 /// What a panic calls if it would leave a function that can't unwind.
@@ -67,7 +122,7 @@ impl Drop for Suspended {
 #[partial]
 pub fn end_program() {
     take();
-    crate::panicking::abort("panic in a function that cannot unwind")
+    crate::panicking::ending::end_program("panic in a function that cannot unwind")
 }
 
 /// Gives the pointer to the payload if the function panics.

@@ -21,6 +21,7 @@ Each component is a plain state value, with a `key` method for the keyboard on t
 | [`src/combobox.rs`](src/combobox.rs) | A text box that filters a list: matches any part of a label, arrows go round the matches, Enter chooses, Escape or leaving puts the choice back |
 | [`src/number_field.rs`](src/number_field.rs) | A whole number typed or stepped by arrows and buttons: kept within its limits, half-typed text left alone until the user is done |
 | [`src/otp_field.rs`](src/otp_field.rs) | A one-time code in one named text box, with decorative slots, filtered paste and a completion signal |
+| [`src/password_field.rs`](src/password_field.rs) | A password typed in a masked box, with a button that shows or hides it; submitting hides it again, and the browser fills a current or a new password as the caller says |
 | [`src/calendar.rs`](src/calendar.rs) | A month as a grid: arrows by day and week, Page Up/Down by month, Home/End in the week, disabled days and limits |
 | [`src/date_picker.rs`](src/date_picker.rs) | A button showing the chosen day that opens a calendar; choosing or Escape closes it |
 | [`src/week.rs`](src/week.rs) | The day a week starts on, by the place or the language of a locale |
