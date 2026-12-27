@@ -6,6 +6,7 @@
 //! partner) come back as they were.
 
 use crate::ffi::{OsStr, OsString};
+use crate::fmt::{self, Debug, Formatter};
 use crate::os::windows::wide::{Units, from_wide};
 
 /// The UTF-16 units of an `OsStr`, with no zero at the end.
@@ -33,5 +34,12 @@ impl OsStringExt for OsString {
     #[unconfined]
     fn from_wide(wide: &[u16]) -> OsString {
         OsString::from_vec(from_wide(wide))
+    }
+}
+
+impl Debug for EncodeWide<'_> {
+    #[partial]
+    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+        f.write_str("EncodeWide { .. }")
     }
 }
