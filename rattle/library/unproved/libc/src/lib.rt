@@ -11,6 +11,7 @@
 
 use linux_calls as kernel;
 use std::os::linux::error::note_os_error;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 pub use core::ffi::{c_char, c_int, c_long, c_uint, c_ulong, c_void};
 
@@ -176,6 +177,16 @@ pub unsafe fn raise(signal: c_int) -> c_int {
     answered(unsafe { kernel::tgkill(kernel::getpid() as u32, kernel::gettid() as u32, signal as u32) }) as c_int
 }
 
+/// The address of a function's code. An `extern "C" fn` points to code only in a program that the system's linker
+/// links. In any other it points to a constant, which has an ordinary pointer to the function, and the word
+/// before what that points to is the address.
+unsafe fn code_of(function: sighandler_t) -> u64 {
+    unsafe { *(*(function as *const *const u64)).sub(1) }
+}
+
+/// The handler that each signal was given last.
+static HANDLERS: [AtomicUsize; 65] = [const { AtomicUsize::new(SIG_DFL) }; 65];
+
 /// What a handler returns to. The way back into the interrupted code takes an instruction that Rattle can't
 /// write, so this ends the program.
 extern "C" fn handler_returned() {
@@ -185,16 +196,19 @@ extern "C" fn handler_returned() {
 /// Sets what a signal does. The handler can't return: it has to end the program, or the program is aborted.
 /// The signal isn't blocked while the handler runs, so `raise` takes effect at once there.
 pub unsafe fn signal(signal: c_int, handler: sighandler_t) -> sighandler_t {
-    // SAFETY: a function pointer is its address, and `as usize` doesn't take one yet.
-    let restorer = unsafe { std::mem::transmute::<extern "C" fn(), u64>(handler_returned) };
+    // SAFETY: `as usize` doesn't take a function pointer yet.
+    let restorer = unsafe { code_of(std::mem::transmute::<extern "C" fn(), sighandler_t>(handler_returned)) };
+    let code = if handler == SIG_DFL || handler == SIG_IGN { handler as u64 } else { unsafe { code_of(handler) } };
     // The kernel's `struct sigaction`: the handler, the flags, the restorer and the blocked signals.
-    let new = [handler as u64, SA_RESTORER | SA_RESTART | SA_NODEFER, restorer, 0];
+    let new = [code, SA_RESTORER | SA_RESTART | SA_NODEFER, restorer, 0];
     let mut old = [0u64; 4];
     let answer = unsafe { kernel::rt_sigaction(signal as u32, new.as_ptr(), old.as_mut_ptr(), SIGNAL_SET) };
     if answered(answer) < 0 {
         return SIG_ERR;
     }
-    old[0] as sighandler_t
+    // The kernel knows only signals from 1 to 64, so there is a place for each.
+    let last = HANDLERS[signal as usize].swap(handler, Ordering::Relaxed);
+    if old[0] <= SIG_IGN as u64 { old[0] as sighandler_t } else { last }
 }
 
 /// Every option takes four numbers here. In C the rest may be left out.

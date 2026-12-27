@@ -84,12 +84,12 @@ macro_rules! behind {
 }
 
 behind! {
-    ['a, T: ?Sized + Serialize] &'a T
-    ['a, T: ?Sized + Serialize] &'a mut T
-    [T: ?Sized + Serialize] Box<T>
-    [T: ?Sized + Serialize] Rc<T>
-    [T: ?Sized + Serialize] Arc<T>
-    ['a, T: ?Sized + Serialize + ToOwned] Cow<'a, T>
+    ['a, T: Serialize] &'a T
+    ['a, T: Serialize] &'a mut T
+    [T: Serialize] Box<T>
+    [T: Serialize] Rc<T>
+    [T: Serialize] Arc<T>
+    ['a, T: Serialize + Clone] Cow<'a, T>
 }
 
 impl<T: Deserialize> Deserialize for Box<T> {
@@ -176,11 +176,17 @@ impl Serialize for char {
     }
 }
 
-impl Serialize for str {
-    fn to_json(&self) -> Value {
-        Value::from(self)
-    }
+macro_rules! text {
+    ($($ty:ty)*) => { $(
+        impl Serialize for $ty {
+            fn to_json(&self) -> Value {
+                Value::from(&**self)
+            }
+        }
+    )* };
 }
+
+text!(&str Cow<'_, str> Box<str> Rc<str> Arc<str>);
 
 impl Serialize for String {
     fn to_json(&self) -> Value {
@@ -251,7 +257,7 @@ fn read_all<T: Deserialize, C: FromIterator<T>>(it: Value) -> Result<C> {
     }
 }
 
-impl<T: Serialize> Serialize for [T] {
+impl<T: Serialize> Serialize for &[T] {
     fn to_json(&self) -> Value {
         array_of(self.iter())
     }

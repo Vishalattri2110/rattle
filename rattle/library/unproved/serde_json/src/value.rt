@@ -50,52 +50,34 @@ impl Index for usize {
     }
 }
 
-impl Index for str {
-    fn find<'v>(&self, value: &'v Value) -> Option<&'v Value> {
-        value.as_object()?.get(self)
-    }
+macro_rules! named {
+    ($($key:ty)*) => { $(
+        impl Index for $key {
+            fn find<'v>(&self, value: &'v Value) -> Option<&'v Value> {
+                value.as_object()?.get(self)
+            }
 
-    fn find_mut<'v>(&self, value: &'v mut Value) -> Option<&'v mut Value> {
-        value.as_object_mut()?.get_mut(self)
-    }
+            fn find_mut<'v>(&self, value: &'v mut Value) -> Option<&'v mut Value> {
+                value.as_object_mut()?.get_mut(self)
+            }
 
-    fn find_or_add<'v>(&self, value: &'v mut Value) -> &'v mut Value {
-        if value.is_null() {
-            *value = Value::Object(Map::new());
+            fn find_or_add<'v>(&self, value: &'v mut Value) -> &'v mut Value {
+                member(value, self)
+            }
         }
-        let kind = value.kind();
-        match value {
-            Value::Object(all) => all.entry(self).or_insert(Value::Null),
-            _ => panic!("cannot access key {self:?} in JSON {kind}"),
-        }
-    }
+    )* };
 }
 
-impl Index for String {
-    fn find<'v>(&self, value: &'v Value) -> Option<&'v Value> {
-        Index::find(self.as_str(), value)
-    }
+named!(&str String &String);
 
-    fn find_mut<'v>(&self, value: &'v mut Value) -> Option<&'v mut Value> {
-        Index::find_mut(self.as_str(), value)
+fn member<'v>(value: &'v mut Value, key: &str) -> &'v mut Value {
+    if value.is_null() {
+        *value = Value::Object(Map::new());
     }
-
-    fn find_or_add<'v>(&self, value: &'v mut Value) -> &'v mut Value {
-        Index::find_or_add(self.as_str(), value)
-    }
-}
-
-impl<T: ?Sized + Index> Index for &T {
-    fn find<'v>(&self, value: &'v Value) -> Option<&'v Value> {
-        (**self).find(value)
-    }
-
-    fn find_mut<'v>(&self, value: &'v mut Value) -> Option<&'v mut Value> {
-        (**self).find_mut(value)
-    }
-
-    fn find_or_add<'v>(&self, value: &'v mut Value) -> &'v mut Value {
-        (**self).find_or_add(value)
+    let kind = value.kind();
+    match value {
+        Value::Object(all) => all.entry(key).or_insert(Value::Null),
+        _ => panic!("cannot access key {key:?} in JSON {kind}"),
     }
 }
 
@@ -443,12 +425,6 @@ impl<T: Into<Value>> FromIterator<T> for Value {
     }
 }
 
-impl PartialEq<str> for Value {
-    fn eq(&self, other: &str) -> bool {
-        self.as_str() == Some(other)
-    }
-}
-
 impl PartialEq<&str> for Value {
     fn eq(&self, other: &&str) -> bool {
         self.as_str() == Some(*other)
@@ -458,12 +434,6 @@ impl PartialEq<&str> for Value {
 impl PartialEq<String> for Value {
     fn eq(&self, other: &String) -> bool {
         self.as_str() == Some(other.as_str())
-    }
-}
-
-impl PartialEq<Value> for str {
-    fn eq(&self, other: &Value) -> bool {
-        other.as_str() == Some(self)
     }
 }
 

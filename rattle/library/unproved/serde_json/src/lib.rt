@@ -8,6 +8,8 @@
 //!
 //! There is no derive and no `serde` below it: a type is written if it is [`Serialize`], and read out of a [`Value`]
 //! if it is [`Deserialize`]. Both are for the library's types alone. An object's keys are sorted.
+//! A `str` can't be a type parameter's argument in Rattle, so what is written is taken by value, which may be a
+//! reference, a map's member is looked for by text, and a value is compared with a `&str` and not with a `str`.
 
 mod convert;
 mod error;

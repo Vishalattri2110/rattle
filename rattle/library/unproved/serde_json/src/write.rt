@@ -98,26 +98,26 @@ fn write_string(out: &mut String, it: &str) {
     out.push('"');
 }
 
-pub fn to_string<T: ?Sized + Serialize>(it: &T) -> Result<String> {
+pub fn to_string<T: Serialize>(it: T) -> Result<String> {
     Ok(it.with_json(|value| text(value, false)))
 }
 
-pub fn to_string_pretty<T: ?Sized + Serialize>(it: &T) -> Result<String> {
+pub fn to_string_pretty<T: Serialize>(it: T) -> Result<String> {
     Ok(it.with_json(|value| text(value, true)))
 }
 
-pub fn to_vec<T: ?Sized + Serialize>(it: &T) -> Result<Vec<u8>> {
+pub fn to_vec<T: Serialize>(it: T) -> Result<Vec<u8>> {
     Ok(to_string(it)?.into_bytes())
 }
 
-pub fn to_vec_pretty<T: ?Sized + Serialize>(it: &T) -> Result<Vec<u8>> {
+pub fn to_vec_pretty<T: Serialize>(it: T) -> Result<Vec<u8>> {
     Ok(to_string_pretty(it)?.into_bytes())
 }
 
-pub fn to_writer<W: std::io::Write, T: ?Sized + Serialize>(mut out: W, it: &T) -> Result<()> {
+pub fn to_writer<W: std::io::Write, T: Serialize>(mut out: W, it: T) -> Result<()> {
     out.write_all(to_string(it)?.as_bytes()).map_err(Error::io)
 }
 
-pub fn to_writer_pretty<W: std::io::Write, T: ?Sized + Serialize>(mut out: W, it: &T) -> Result<()> {
+pub fn to_writer_pretty<W: std::io::Write, T: Serialize>(mut out: W, it: T) -> Result<()> {
     out.write_all(to_string_pretty(it)?.as_bytes()).map_err(Error::io)
 }

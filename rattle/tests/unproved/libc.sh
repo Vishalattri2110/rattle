@@ -47,7 +47,7 @@ fn memory() -> u8 {
             return 6;
         }
         // Reading it doesn't take it away, and another thread has its own.
-        if !failed_with(libc::EINVAL) || !std::thread::spawn(|| failed_with(0)).join().unwrap_or(false) {
+        if !failed_with(libc::EINVAL) || !std::thread::spawn(|| failed_with(0)).join() {
             return 7;
         }
         let mut limit = libc::rlimit { rlim_cur: 1, rlim_max: 0 };
@@ -110,19 +110,25 @@ fn main() -> u8 {
         if libc::signal(libc::SIGABRT, handler) != libc::SIG_DFL {
             return 14;
         }
+        // It gives back what it was given, which can be set again.
+        if libc::signal(libc::SIGABRT, libc::SIG_IGN) != handler || libc::signal(libc::SIGABRT, handler) != libc::SIG_IGN {
+            return 16;
+        }
         libc::raise(libc::SIGABRT);
     }
     15
 }
 END
 
-"$rattle" build --unproved --baseline --library-crates core,os,access,heap,global,alloc,std,linux_calls \
+build() { # [--baseline]
+    "$rattle" build --unproved "$@" --library-crates core,os,access,heap,global,alloc,std,linux_calls \
     --crate-name app --output app \
     core="$library/core/src/lib.rt" os="$library/os/src/lib.rt,core" access="$library/access/src/lib.rt,core,os" \
     heap="$library/heap/src/lib.rt,core,access,os" global="$library/global/src/lib.rt,core" \
     alloc="$library/alloc/src/lib.rt,core,global" std="$library/std/src/lib.rt,core,access,alloc,global,heap,os" \
     linux_calls="$library/unproved/linux_calls/src/lib.rt,core" \
     libc="$library/unproved/libc/src/lib.rt,core,linux_calls,std" app=app.rt,core,std,libc
+}
 
 # gives STATUS [ARGUMENT]
 gives() {
@@ -130,11 +136,14 @@ gives() {
     [[ $status == "$1" ]] || { echo "app ${*:2} ended with $status, not $1"; exit 1; }
 }
 
-gives 0
-gives 42 ends
-[[ $(cat output) == handled ]] || { echo "the handler wrote something else:"; cat output; exit 1; }
-# SIGABRT ends the program: 128 and 6.
-gives 134 raises-again
-# A handler that returns aborts the program, and doesn't go on after the signal.
-./app returns && status=0 || status=$?
-((status > 128)) || { echo "a handler that returns gave $status"; exit 1; }
+for level in --baseline ""; do
+    build ${level:+"$level"}
+    gives 0
+    gives 42 ends
+    [[ $(cat output) == handled ]] || { echo "the handler wrote something else:"; cat output; exit 1; }
+    # SIGABRT ends the program: 128 and 6.
+    gives 134 raises-again
+    # A handler that returns aborts the program, and doesn't go on after the signal.
+    ./app returns && status=0 || status=$?
+    ((status > 128)) || { echo "a handler that returns gave $status"; exit 1; }
+done

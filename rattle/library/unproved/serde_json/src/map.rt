@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The members of an object, sorted by key.
+//!
+//! A key is looked for as text, since a type parameter can't be `str`.
 
 use crate::Value;
-use std::borrow::Borrow;
 use std::collections::{BTreeMap, btree_map};
 use std::fmt;
 use std::ops;
@@ -37,24 +38,15 @@ impl Map<String, Value> {
         self.members.clear();
     }
 
-    pub fn get<Q: ?Sized + Ord>(&self, key: &Q) -> Option<&Value>
-    where
-        String: Borrow<Q>,
-    {
+    pub fn get(&self, key: &str) -> Option<&Value> {
         self.members.get(key)
     }
 
-    pub fn get_mut<Q: ?Sized + Ord>(&mut self, key: &Q) -> Option<&mut Value>
-    where
-        String: Borrow<Q>,
-    {
+    pub fn get_mut(&mut self, key: &str) -> Option<&mut Value> {
         self.members.get_mut(key)
     }
 
-    pub fn contains_key<Q: ?Sized + Ord>(&self, key: &Q) -> bool
-    where
-        String: Borrow<Q>,
-    {
+    pub fn contains_key(&self, key: &str) -> bool {
         self.members.contains_key(key)
     }
 
@@ -62,17 +54,11 @@ impl Map<String, Value> {
         self.members.insert(key, value)
     }
 
-    pub fn remove<Q: ?Sized + Ord>(&mut self, key: &Q) -> Option<Value>
-    where
-        String: Borrow<Q>,
-    {
+    pub fn remove(&mut self, key: &str) -> Option<Value> {
         self.members.remove(key)
     }
 
-    pub fn remove_entry<Q: ?Sized + Ord>(&mut self, key: &Q) -> Option<(String, Value)>
-    where
-        String: Borrow<Q>,
-    {
+    pub fn remove_entry(&mut self, key: &str) -> Option<(String, Value)> {
         self.members.remove_entry(key)
     }
 
@@ -128,25 +114,25 @@ impl fmt::Debug for Map<String, Value> {
     }
 }
 
-impl<Q: ?Sized + Ord> ops::Index<&Q> for Map<String, Value>
-where
-    String: Borrow<Q>,
-{
-    type Output = Value;
+macro_rules! indexed {
+    ($($key:ty)*) => { $(
+        impl ops::Index<$key> for Map<String, Value> {
+            type Output = Value;
 
-    fn index(&self, key: &Q) -> &Value {
-        self.members.get(key).expect("no entry found for key")
-    }
+            fn index(&self, key: $key) -> &Value {
+                self.get(key).expect("no entry found for key")
+            }
+        }
+
+        impl ops::IndexMut<$key> for Map<String, Value> {
+            fn index_mut(&mut self, key: $key) -> &mut Value {
+                self.get_mut(key).expect("no entry found for key")
+            }
+        }
+    )* };
 }
 
-impl<Q: ?Sized + Ord> ops::IndexMut<&Q> for Map<String, Value>
-where
-    String: Borrow<Q>,
-{
-    fn index_mut(&mut self, key: &Q) -> &mut Value {
-        self.members.get_mut(key).expect("no entry found for key")
-    }
-}
+indexed!(&str &String);
 
 impl FromIterator<(String, Value)> for Map<String, Value> {
     fn from_iter<T: IntoIterator<Item = (String, Value)>>(all: T) -> Self {
