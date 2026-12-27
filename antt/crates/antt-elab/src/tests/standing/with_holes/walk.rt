@@ -176,7 +176,7 @@ fn a_walk_that_digs_and_fills_holes_says_what_a_fresh_run_says() {
 
 /// The same walk from sixteen other starts, each of two hundred steps, in both layouts.
 #[test]
-#[ignore = "it takes minutes of processor time: run it after a change to crates/antt-elab/src/session/standing.rs, crates/antt-elab/src/judged.rs or crates/antt-elab/src/incr/reuse.rs"]
+#[ignore = "it takes minutes of processor time: run it after a change to crates/antt-elab/src/session/standing.rt, crates/antt-elab/src/judged.rt or crates/antt-elab/src/incr/reuse.rt"]
 fn longer_walks_that_dig_and_fill_holes_say_what_a_fresh_run_says() {
     let starts: Vec<(u64, Layout)> = (1..=16)
         .flat_map(|start| LAYOUTS.map(|layout| (start, layout)))

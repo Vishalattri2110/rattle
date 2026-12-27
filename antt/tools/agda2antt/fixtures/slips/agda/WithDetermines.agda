@@ -3,7 +3,7 @@
 
 -- A 'with' whose branch matches 'refl' and so DETERMINES a variable of the parent's clause, or
 -- matches a constructor on one. The with-function has that variable, and every variable whose
--- type mentions it, as arguments OF ITS OWN (src/withs.rs stays_own; fixtures/slips/README.md)
+-- type mentions it, as arguments OF ITS OWN (src/withs.rt stays_own; fixtures/slips/README.md)
 module WithDetermines where
 open import Base
 

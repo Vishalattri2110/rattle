@@ -110,7 +110,7 @@ pub use windows::room;
 #[cfg(all(windows, not(miri)))]
 use windows::{madvise, mmap, munmap};
 
-/// Windows has not these three: what this file asks of them is done here with its own, as in the judge's `raw.rs`.
+/// Windows has not these three: what this file asks of them is done here with its own, as in the judge's `raw.rt`.
 /// Memory is committed when it is mapped, so `map`'s mappings are counted at once, not as they are touched. So `hint::room` is
 /// always limited, and a heap begins small and grows in place, as under `ulimit`.
 #[cfg(all(windows, not(miri)))]

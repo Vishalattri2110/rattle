@@ -357,7 +357,7 @@ fn a_long_literal_takes_about_as_long_under_a_variable_that_it_does_not_name() {
 }
 
 /// A function of `n` clauses, one for each constructor of a type. On the right of each stands a nest of four calls of a lemma whose implicit
-/// arguments' types name earlier implicits (`shared_solutions_cost.rs` has the shape), so each clause's question has solutions to share.
+/// arguments' types name earlier implicits (`shared_solutions_cost.rt` has the shape), so each clause's question has solutions to share.
 fn clauses_with_a_nest_each(n: usize) -> String {
     let of_each = |line: &dyn Fn(usize) -> String| (0..n).map(line).collect::<String>();
     format!(

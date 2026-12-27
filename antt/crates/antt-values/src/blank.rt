@@ -46,7 +46,7 @@ pub struct Blank {
     pub(crate) head: Val,
     value: Val,
     pub(crate) texts: Texts,
-    /// what it costs to write that (share.rs), and the move up to which this holds
+    /// what it costs to write that (share.rt), and the move up to which this holds
     pub(crate) cost: (u64, u32),
     /// it was made by a trial that failed
     pub(crate) void: bool,

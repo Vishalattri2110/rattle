@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Parts follow Lean, Mathlib or other projects, whose authors NOTICE.md names.
 
--- The parts of the codes that tools/translate/src/ind.rs writes for records and data types.
+-- The parts of the codes that tools/translate/src/ind.rt writes for records and data types.
 -- A code is nested pairs of the fields' codes, under a tag if there are several constructors.
 -- A proof that it is injective either goes by paths, with the `ind_` lemmas, and doesn't compute,
 -- or goes in `Id`, with the `same_` lemmas, and computes at closed values.

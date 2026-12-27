@@ -11,7 +11,7 @@
 //! definition's clauses may split the arguments before the projection differently per field
 //! ('fst (h n A) = … ; snd (h zero A) = … ; snd (h (suc n) A) = …'). antt's clauses are an
 //! exact case tree (matches §4.5: every clause at a split column has a constructor
-//! there, no first-match, no catch-all), and its copattern translation (decl.rs
+//! there, no first-match, no catch-all), and its copattern translation (decl.rt
 //! copattern_body) wants one left-hand-side shape before the projection.
 //!
 //! Agda's coverage checker (Agda.TypeChecking.Coverage) builds a case tree from such a list:
@@ -448,7 +448,7 @@ impl Emitter<'_> {
             // whatever any row matches, the first matches too — the rest are shadowed. A
             // copattern definition keeps its fields' rows, first-match applying per field to
             // the patterns after the projection (an ordinary row standing first takes the
-            // whole case; one standing later is left for decl.rs to report)
+            // whole case; one standing later is left for decl.rt to report)
             if !copattern {
                 return Some(rows[..1].to_vec());
             }
@@ -458,7 +458,7 @@ impl Emitter<'_> {
             };
             if proj(&rows[0]).is_none() {
                 // an ordinary row standing first takes the whole case — unless it does project,
-                // further right than the others (left as it is, for decl.rs to report)
+                // further right than the others (left as it is, for decl.rt to report)
                 let projects = rows[0]
                     .pats
                     .iter()
@@ -467,7 +467,7 @@ impl Emitter<'_> {
             }
             // a projection-free row further down matches the whole case for any field no
             // earlier row gives: when the earlier rows give every field it is shadowed (it and
-            // all rows after it go); otherwise the rows stay as they are, for decl.rs to report
+            // all rows after it go); otherwise the rows stay as they are, for decl.rt to report
             let mut rows = rows;
             if let Some(k) = rows.iter().position(|r| proj(r).is_none()) {
                 let given: Vec<QName> = rows[..k].iter().filter_map(&proj).collect();

@@ -8,7 +8,7 @@
 -- that coercion at the stated type. One declaration per clause of the rule's search that a plain
 -- program shows; the cubical clauses (a face that restricts `a`, a path application's carried
 -- boundary, the incoherent square, a redundant system component) are unit tests
--- in crates/antt-elab/src/tests/rw.rs, which can inspect the motive found:
+-- in crates/antt-elab/src/tests/rw.rt, which can inspect the motive found:
 --   +-comm      the occurrence `k + n` exists only once the goal has computed (under `suc`, after `◌+◌`
 --               has taken a step): the design note's §1 example; `two+one` applies it at closed constructor terms, where the
 --               kernel checks the produced coercion's type against the stated one by computation

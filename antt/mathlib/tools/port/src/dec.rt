@@ -27,7 +27,7 @@ pub struct Dec {
     pub elim: crate::dec_elim::Memo,
     /// What the exact proof unfolds.
     pub opened: Vec<crate::env::Name>,
-    /// pruned: prune.rs has changed the proof. whole: prune.rs is to leave it.
+    /// pruned: prune.rt has changed the proof. whole: prune.rt is to leave it.
     pub pruned: bool, pub whole: bool, /// the last proof, and what it was pruned to
     pub before: Option<(E, E)>, /// lift 1: proofs in data are stated once; 2: and case analyses are made direct
     pub wide: bool, pub lift: u8,
@@ -57,7 +57,7 @@ pub fn has_slot(n: &str) -> bool { crate::pretty::tele(n).is_some() || crate::na
 /// Names that rules print, outside the open modules of base, with their modules.
 pub const FIXED: &[(&str, &str)] = &[("refl", "std.Path"), ("sym", "std.Path"), ("◌∙◌", "std.Path"), ("ap", "std.Path"), ("fun_ext", "std.Path"), ("subst", "std.Path"),
     ("subst⁻¹", "std.Path"), ("path_j", "std.Path"), ("◌≡⟨◌⟩◌", "std.Path"), ("◌∎", "std.Path"), ("◌≡◌", "std.Path"), ("◌≢◌", "std.Logic"), ("◌⊎◌", "std.Logic"), ("prf", "ml.Base.Prop"), ("⟪◌⟫", "ml.Base.Prop"), ("logic", "ml.Base.Plain"), ("logicᵖ", "ml.Base.Encode"), ("ap_left", "ml.Base.AnyProof")];
-/// Their signatures, for pretty.rs.
+/// Their signatures, for pretty.rt.
 pub const SIGS: &str = "pub path_j {ℓ κ} : {A : Type ℓ} {x : A} (P : (y : A) → x ≡ y → Type κ) → P x refl → {y : A} (p : x ≡ y) → P y p\npub ◌∙◌ {ℓ} : {A : Type ℓ} {a b c : A} → a ≡ b → b ≡ c → a ≡ c\npub ap {ℓ κ} : {A : Type ℓ} {B : Type κ} (f : A → B) {x y : A} → x ≡ y → f x ≡ f y\npub fun_ext {ℓ κ} : {A : Type ℓ} {B : A → Type κ} {f g : (x : A) → B x} → ((x : A) → f x ≡ g x) → f ≡ g\npub subst {ℓ κ} : {A : Type ℓ} (P : A → Type κ) {x y : A} → x ≡ y → P x → P y\npub subst⁻¹ {ℓ κ} : {A : Type ℓ} (P : A → Type κ) {x y : A} → x ≡ y → P y → P x\npub ◌≡⟨◌⟩◌ {ℓ} : {A : Type ℓ} (x : A) {y z : A} → x ≡ y → y ≡ z → x ≡ z\npub ◌∎ {ℓ} : {A : Type ℓ} (x : A) → x ≡ x\n";
 
 impl Tr {

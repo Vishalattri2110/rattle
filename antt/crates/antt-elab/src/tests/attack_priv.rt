@@ -138,7 +138,7 @@ fn guest(name: &str, imports: &[&str], lines: &[(&str, &[&str])], ty: &str, body
     Mod::new(name, made).with_lines(&[], imports)
 }
 
-fn ghost(name: &str, trees: &[&str], ty: &str, body: &str) -> Mod {
+fn phantom(name: &str, trees: &[&str], ty: &str, body: &str) -> Mod {
     Mod::new(name, Made::Ghost(strings(trees), ty.into(), body.into()))
 }
 
@@ -1476,13 +1476,13 @@ fn a_host_is_held_to_names_by_their_characters() {
             "Z.x",
         ),
         // the leaves of a term's `use` trees go by the file's rule: behind `a_b.` the item's members come first, then the module's names
-        ghost(
+        phantom(
             "F.LeafMember",
             &["package.F.E.{a_b}", "package.F.Code as a_b"],
             "a_b",
             "a_b.ab",
         ),
-        ghost(
+        phantom(
             "F.LeafOfTheModule",
             &[
                 "package.F.A.{K}",
@@ -1639,126 +1639,126 @@ fn a_leaf_that_comes_with_a_term_is_read_as_a_files_and_begins_at_a_library() {
     let root = format!("{ROOT}pub mod Mixed\npub mod Same\n");
     let tried = vec![
         // a module's items, under a new name too, and the module itself
-        ghost("F.Items", &["S.Root.Near.{N, n}"], "N", "n"),
-        ghost("F.Renamed", &["S.Root.Near.{N, n as m}"], "N", "m"),
-        ghost("F.TheModule", &["S.Root.Near"], "Near.N", "Near.n"),
-        ghost("F.TheModuleRenamed", &["S.Root.Near as Q"], "Q.N", "Q.n"),
+        phantom("F.Items", &["S.Root.Near.{N, n}"], "N", "n"),
+        phantom("F.Renamed", &["S.Root.Near.{N, n as m}"], "N", "m"),
+        phantom("F.TheModule", &["S.Root.Near"], "Near.N", "Near.n"),
+        phantom("F.TheModuleRenamed", &["S.Root.Near as Q"], "Q.N", "Q.n"),
         // a module that another passes on under a name of its own
-        ghost("F.Alias", &["S.Root.Alias.{T, t}"], "T", "t"),
+        phantom("F.Alias", &["S.Root.Alias.{T, t}"], "T", "t"),
         // an item that a module passes on, and a member behind it: a file's rule on members holds
-        ghost("F.Member", &["S.Root.A.{t}", "S.Far.{T}"], "T", "t"),
+        phantom("F.Member", &["S.Root.A.{t}", "S.Far.{T}"], "T", "t"),
         // several trees
-        ghost(
+        phantom(
             "F.Two",
             &["S.Root.Near.{N}", "S.Root.Alias.{T, t}"],
             "T",
             "t",
         ),
         // An item that is named like its module; with the module brought too, the two share the spelling as in a file.
-        ghost(
+        phantom(
             "F.NamedLikeItsModule",
             &["S.Root.Same.{Same, same}"],
             "Same",
             "same",
         ),
-        ghost(
+        phantom(
             "F.TheModuleThenItsItem",
             &["S.Root.Same", "S.Root.Same.{Same}"],
             "Same",
             "Same.same",
         ),
-        ghost(
+        phantom(
             "F.TheItemThenItsModule",
             &["S.Root.Same.{Same}", "S.Root.Same"],
             "Same",
             "Same.same",
         ),
-        ghost(
+        phantom(
             "F.TheModulesNameBehindBoth",
             &["S.Root.Same.{Same}", "S.Root.Same"],
             "Type 1",
             "Same.other",
         ),
         // no qualifier comes with an item's line, and a whole path is read for a module that a line names
-        ghost(
+        phantom(
             "F.WholePathInATerm",
             &["S.Root.Near.{N}"],
             "N",
             "S.Root.Near.n",
         ),
         // `package.` before a tree does not change which module it names: the first name is a library's with the word and without it
-        ghost("F.BehindPackage", &["package.L.M.{D, d}"], "D", "d"),
-        ghost("F.NoLibrary", &["Near.{N, n}"], "N", "n"),
-        ghost(
+        phantom("F.BehindPackage", &["package.L.M.{D, d}"], "D", "d"),
+        phantom("F.NoLibrary", &["Near.{N, n}"], "N", "n"),
+        phantom(
             "F.NoLibraryBehindPackage",
             &["package.Near.{N, n}"],
             "N",
             "n",
         ),
         // the module's own children and lines are no scope of its terms'
-        ghost("F.Parent", &["kid.{N}"], "Type 1", "Type 0"),
+        phantom("F.Parent", &["kid.{N}"], "Type 1", "Type 0"),
         text("F.Parent.kid", "pub data N : Type 0 where\n  n : N\n"),
         // a line that a refusal advises begins at a library
-        ghost("F.Advised", &["S.Far.{T}"], "T", "t"),
+        phantom("F.Advised", &["S.Far.{T}"], "T", "t"),
         // (the same for a whole path in the term; the second row adds the advised line, and is accepted)
-        ghost("F.AdvisedForAPath", &[], "L.M.D", "L.M.d"),
-        ghost("F.AdvisedForAPathTaken", &["L.M"], "L.M.D", "L.M.d"),
+        phantom("F.AdvisedForAPath", &[], "L.M.D", "L.M.d"),
+        phantom("F.AdvisedForAPathTaken", &["L.M"], "L.M.D", "L.M.d"),
         // (a term that was read is handed no set that neither its lines nor the host's imports name)
-        ghost("F.NoKit", &[], "Unit {0}", "omega"),
+        phantom("F.NoKit", &[], "Unit {0}", "omega"),
         // what is private: the module stands outside
-        ghost("F.PrivateChild", &["S.Root.Hid.{H, h}"], "H", "h"),
-        ghost("F.PrivateAlias", &["S.Root.Own.{O, o}"], "O", "o"),
-        ghost("F.PrivateItem", &["S.Root.Mixed.{W, w}"], "W", "w"),
+        phantom("F.PrivateChild", &["S.Root.Hid.{H, h}"], "H", "h"),
+        phantom("F.PrivateAlias", &["S.Root.Own.{O, o}"], "O", "o"),
+        phantom("F.PrivateItem", &["S.Root.Mixed.{W, w}"], "W", "w"),
         // a form that the path does not end in
-        ghost("F.AModuleInBraces", &["S.Root.{Near}"], "Type 1", "Type 0"),
-        ghost(
+        phantom("F.AModuleInBraces", &["S.Root.{Near}"], "Type 1", "Type 0"),
+        phantom(
             "F.AnItemWithNoBraces",
             &["S.Root.Near.N"],
             "Type 1",
             "Type 0",
         ),
         // (a member goes into the braces with its item; the line that is advised reads back)
-        ghost(
+        phantom(
             "F.AMemberWithNoBraces",
             &["S.Root.Near.N.n"],
             "Type 1",
             "Type 0",
         ),
-        ghost(
+        phantom(
             "F.AMemberInBraces",
             &["S.Root.Near.{N.n}", "S.Root.Near.{N}"],
             "N",
             "n",
         ),
         // (behind the author's `package.` the advised line has the word)
-        ghost(
+        phantom(
             "F.RootedItemWithNoBraces",
             &["package.S.Far.T"],
             "Type 1",
             "Type 0",
         ),
-        ghost(
+        phantom(
             "F.RootedAModuleInBraces",
             &["package.S.{Far}"],
             "Type 1",
             "Type 0",
         ),
         // a leaf brings syntax, under a new name too
-        ghost("F.Syntax", &["S.Syn.{syntax ⟦◌⟧}"], "Type 1", "⟦Type 0⟧"),
-        ghost(
+        phantom("F.Syntax", &["S.Syn.{syntax ⟦◌⟧}"], "Type 1", "⟦Type 0⟧"),
+        phantom(
             "F.SyntaxRenamed",
             &["S.Syn.{syntax ⟦◌⟧ as ⟪◌⟫}"],
             "Type 1",
             "⟪Type 0⟫",
         ),
-        ghost(
+        phantom(
             "F.SyntaxOfNoLibrary",
             &["KidSyn.{syntax ⟦◌⟧}"],
             "Type 1",
             "⟦Type 0⟧",
         ),
         // (a child of the filled module's own that is spelled like the library is nothing nearer)
-        ghost(
+        phantom(
             "F.SyntaxPastAnOwnChild",
             &["S.Syn.{syntax ⟦◌⟧}"],
             "Type 1",
@@ -1766,13 +1766,13 @@ fn a_leaf_that_comes_with_a_term_is_read_as_a_files_and_begins_at_a_library() {
         ),
         text("F.SyntaxPastAnOwnChild.S", ""),
         // a plug-in is lent the table of a module that only an item's leaf names, and of no other
-        ghost(
+        phantom(
             "F.Lent",
             &["S.Syn.{syntax ⟦◌⟧}", "S.Far.{T}"],
             "Type 1",
             "⟦lent S.Far⟧",
         ),
-        ghost(
+        phantom(
             "F.NotLent",
             &["S.Syn.{syntax ⟦◌⟧}"],
             "Type 1",
@@ -1788,23 +1788,23 @@ fn a_leaf_that_comes_with_a_term_is_read_as_a_files_and_begins_at_a_library() {
             "from S.Syn use syntax ⟦◌⟧\nfrom S.Far use T\n\nx : Type 1\nx = ⟦lent S.Far⟧\n\ny : Type 0\ny = T\n",
         ),
         // below `Prim` a whole path is read for a built-in module that a leaf names, and for no other
-        ghost(
+        phantom(
             "F.BelowPrim",
             &["Prim.Axiom.{Ac}"],
             "Type 1",
             "Prim.Axiom.Lem",
         ),
-        ghost("F.BelowPrimUnnamed", &[], "Type 1", "Prim.Axiom.Lem"),
+        phantom("F.BelowPrimUnnamed", &[], "Type 1", "Prim.Axiom.Lem"),
         // a glob is refused wherever its module stands, stated or not, before its own module's table is read: only a file's header has one
-        ghost("F.Glob", &["S.Root.Near.*"], "N", "n"),
-        ghost(
+        phantom("F.Glob", &["S.Root.Near.*"], "N", "n"),
+        phantom(
             "F.GlobUnstated",
             &["!S.Root.Near.*", "S.Root.Near.{N}"],
             "N",
             "n",
         ),
-        ghost("F.GlobOfNoModule", &["S.Nowhere.*"], "Type 1", "Type 0"),
-        ghost(
+        phantom("F.GlobOfNoModule", &["S.Nowhere.*"], "Type 1", "Type 0"),
+        phantom(
             "F.GlobOfAnOwnChild",
             &["F.GlobOfAnOwnChild.kid.*"],
             "N",
@@ -1815,34 +1815,34 @@ fn a_leaf_that_comes_with_a_term_is_read_as_a_files_and_begins_at_a_library() {
             "pub data N : Type 0 where\n  n : N\n",
         ),
         // (it is refused in its turn: the leaf before it first)
-        ghost(
+        phantom(
             "F.GlobBehindABadLeaf",
             &["S.Far.{nope}", "S.Far.*"],
             "Type 1",
             "Type 0",
         ),
         // a leaf that is refused in a module is refused to whoever goes through it, `pub` or not
-        ghost(
+        phantom(
             "F.ThroughARefusedLeaf",
             &["S.Bad.K.{x}"],
             "Type 1",
             "Type 0",
         ),
-        ghost(
+        phantom(
             "F.ThroughARefusedPrivateLeaf",
             &["S.BadInPrivate.K.{x}"],
             "Type 1",
             "Type 0",
         ),
         // a leaf that comes with a term and is not stated is read if its module is at hand
-        ghost("F.Unstated", &["!S.Far.{T, t}", "S.Far.{U}"], "T", "t"),
-        ghost("F.UnstatedNotAtHand", &["!S.Far.{T, t}"], "T", "t"),
+        phantom("F.Unstated", &["!S.Far.{T, t}", "S.Far.{U}"], "T", "t"),
+        phantom("F.UnstatedNotAtHand", &["!S.Far.{T, t}"], "T", "t"),
     ];
     let f = Tree::new("F", Vec::new()).with(tried);
     // two that stand in `S`'s own tree, below the module to which what they name is private
     let s = specs(&root).with(vec![
-        ghost("S.Root.Near.Inside", &["S.Root.Hid.{H, h}"], "H", "h"),
-        ghost("S.Root.Mixed.In", &["S.Root.Mixed.{W, w}"], "W", "w"),
+        phantom("S.Root.Near.Inside", &["S.Root.Hid.{H, h}"], "H", "h"),
+        phantom("S.Root.Mixed.In", &["S.Root.Mixed.{W, w}"], "W", "w"),
     ]);
     let roots: Vec<String> = f.tried.iter().chain(&s.tried).cloned().collect();
     let held = check(
@@ -1992,9 +1992,9 @@ fn a_leaf_that_comes_with_a_term_is_read_as_a_files_and_begins_at_a_library() {
 fn a_cached_file_does_not_outlive_a_change_of_where_its_leaf_leads() {
     let readers = || {
         Tree::new("F", Vec::new()).with(vec![
-            ghost("F.ByAlias", &["S.Root.Alias.{T}"], "Type 0", "T"),
-            ghost("F.ByChild", &["S.Root.Near.{N, n}"], "N", "n"),
-            ghost("F.ByLibrary", &["L.M.{D, d}"], "D", "d"),
+            phantom("F.ByAlias", &["S.Root.Alias.{T}"], "Type 0", "T"),
+            phantom("F.ByChild", &["S.Root.Near.{N, n}"], "N", "n"),
+            phantom("F.ByLibrary", &["L.M.{D, d}"], "D", "d"),
         ])
     };
     // (the header of `S.Root` after the change, and the readers that are checked anew, each with words that its refusal then holds, or none if it is accepted)
@@ -2077,25 +2077,25 @@ fn a_leaf_meets_no_line_of_the_filled_module() {
     let covers = [("", "L.M", "S")];
     let names = [("", "S.Far", "Q")];
     let tried = vec![
-        ghost("F.PastALine", &["S.Far.{T, t}"], "T", "t").with_lines(&covers, &[]),
-        ghost(
+        phantom("F.PastALine", &["S.Far.{T, t}"], "T", "t").with_lines(&covers, &[]),
+        phantom(
             "F.PastALineUnstated",
             &["!S.Far.{T, t}", "S.Far.{U}"],
             "T",
             "t",
         )
         .with_lines(&covers, &[]),
-        ghost(
+        phantom(
             "F.SyntaxPastALine",
             &["S.Syn.{syntax ⟦◌⟧}"],
             "Type 1",
             "⟦Type 0⟧",
         )
         .with_lines(&covers, &[]),
-        ghost("F.ByALine", &["Q.{T}"], "Type 1", "Type 0").with_lines(&names, &[]),
-        ghost("F.ByALineWithNoTerm", &["Q.{T}"], "", "").with_lines(&names, &[]),
-        ghost("F.AtHandByAnImport", &["!S.Far.{T, t}"], "T", "t").with_lines(&[], &["S.Far"]),
-        ghost("F.BesideAnImport", &["S.Far.{T, t}"], "T", "t").with_lines(&[], &["S.Far"]),
+        phantom("F.ByALine", &["Q.{T}"], "Type 1", "Type 0").with_lines(&names, &[]),
+        phantom("F.ByALineWithNoTerm", &["Q.{T}"], "", "").with_lines(&names, &[]),
+        phantom("F.AtHandByAnImport", &["!S.Far.{T, t}"], "T", "t").with_lines(&[], &["S.Far"]),
+        phantom("F.BesideAnImport", &["S.Far.{T, t}"], "T", "t").with_lines(&[], &["S.Far"]),
     ];
     let f = Tree::new("F", Vec::new()).with(tried);
     let roots = f.tried.clone();
@@ -2124,7 +2124,7 @@ fn a_leaf_meets_no_line_of_the_filled_module() {
 fn a_cached_file_is_held_to_the_names_that_a_leaf_takes() {
     const NEAR: &str = "pub data N : Type 0 where\n  n : N\n";
     let readers = || {
-        Tree::new("F", Vec::new()).with(vec![ghost("F.ByLeaf", &["S.Root.Near.{N, n}"], "N", "n")])
+        Tree::new("F", Vec::new()).with(vec![phantom("F.ByLeaf", &["S.Root.Near.{N, n}"], "N", "n")])
     };
     // (the module's text after the change, and words that the reader's refusal then holds; none: its file stays)
     let changes = [
@@ -2985,8 +2985,8 @@ fn a_stated_leaf_is_read_though_no_term_comes_with_it() {
     ];
     let told = |with_a_term: bool| {
         let made = |(name, tree, _): &(&str, &str, &str)| match with_a_term {
-            true => ghost(name, &[tree], "Type 1", "Type 0"),
-            false => ghost(name, &[tree], "", ""),
+            true => phantom(name, &[tree], "Type 1", "Type 0"),
+            false => phantom(name, &[tree], "", ""),
         };
         let readers = Tree::new("F", Vec::new()).with(rows.iter().map(made).collect());
         let roots = readers.tried.clone();
@@ -3074,7 +3074,7 @@ fn a_file_is_held_to_what_its_stated_leaves_asked() {
     let mut off = Vec::new();
     for (what, leaves, root, before, after) in &scenes {
         let trees = |far: &str| {
-            let made = |(name, tree): &(&str, &str)| ghost(name, &[tree], "", "");
+            let made = |(name, tree): &(&str, &str)| phantom(name, &[tree], "", "");
             let mut s = specs(root);
             s.at("S.Far").made = Made::Text(far.into());
             vec![

@@ -12,7 +12,7 @@ use crate::token::TokIx;
 use antt_text::atoms::Unmarked;
 
 /// Admits everything: a function becomes a `Def`, a data declaration a `Sort` and its
-/// constructors, a record a `Record` and its fields. The same walk as `session.rs`'s syntactic
+/// constructors, a record a `Record` and its fields. The same walk as `session.rt`'s syntactic
 /// admitter, kept separate as the scope checker's own oracle (these tests also import names,
 /// which the session does not do yet). The clause compiler's tests drive it too.
 pub(super) struct FakeSession {
@@ -1487,7 +1487,7 @@ fn every_part_of_a_declared_or_bound_name_is_itself_a_name() {
         "{}",
         e.message.finding()
     );
-    // a fixity line (an import's bare names: tests/modules.rs)
+    // a fixity line (an import's bare names: tests/modules.rt)
     assert!(scope_err("infixl 5 ◌0◌\n").contains("has the part `0`, which is a numeral"));
     // the refused name is no operator, so its parts stay ordinary words: one error
     let errs = scope_errs(&format!(
@@ -1796,10 +1796,10 @@ fn a_clause_apart_from_its_signature_is_named_at_both_ends() {
 }
 
 /// For every use of a local in `src`'s groups, the span of the node that holds it and its de
-/// Bruijn index, counted by the cache key's walk (`incr/key.rs`). A use holds its binder's id and
+/// Bruijn index, counted by the cache key's walk (`incr/key.rt`). A use holds its binder's id and
 /// no index; these tests' hand-written `#k` say which binder each variable must resolve to, and go
 /// on saying it. They now check the walk's count too (with the ten pinned keys of
-/// `tests/entry.rs`): a string passes only if the scope checker chose the right binder and the
+/// `tests/entry.rt`): a string passes only if the scope checker chose the right binder and the
 /// walk has the right binders in force, in the right order, between the use and it.
 pub(super) fn indices_of(src: &str) -> crate::hash::Map<(u32, u32, u32), u32> {
     let Ok((groups, _, g)) = scope(src) else {
@@ -2142,7 +2142,7 @@ fn mutual_blocks_and_path_constructors() {
 /// operator application heads `Head::ProjOf` over the same — also when a `×` binder earlier in
 /// the sequence makes the application's depth smaller than the sequence's final one —, and
 /// `open` in `mutual` is refused without stopping the file. A value that is more than a name is scoped before the `open`'s own names
-/// are bound, so it cannot mention them. (`pub open` is the parser's to refuse: tests/parse.rs,
+/// are bound, so it cannot mention them. (`pub open` is the parser's to refuse: tests/parse.rt,
 /// `open_declarations`.)
 #[test]
 fn open_of_a_record_value() {
@@ -2569,7 +2569,7 @@ fn a_nested_action_is_refused_wherever_it_cannot_be_lifted_from() {
         "do suc (elim [ zero ↦ (← m) | suc a ↦ a ])",
         // as another keyword's argument
         "do suc (coe 0 1 (j. ℕ) (← m))",
-        // (Also refused in a hole `{! … !}`, where the refusal is the probe's and stops nothing, and in a tactic's call: tests/rw_list.rs.)
+        // (Also refused in a hole `{! … !}`, where the refusal is the probe's and stops nothing, and in a tactic's call: tests/rw_list.rt.)
         // in the type of a `let` statement
         "do\n    let a : (← m) = m\n    a",
     ] {

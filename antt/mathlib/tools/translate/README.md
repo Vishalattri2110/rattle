@@ -32,18 +32,18 @@ AnTT's kernel reads and types each declaration on its own, so the text is shaped
 
 | file | what it does |
 |---|---|
-| `lean/Dump.lean`, `env.rs` | write and read the dump |
-| `own.rs` | tells the constants that the translator knows by name from a project's own under these names |
-| `term.rs`, `kernel.rs`, `big.rs` | Lean's terms, inference and conversion with a trace |
-| `level.rs`, `items.rs` | levels, copies at `Prop`, and the closure of what is to be translated |
-| `sig.rs`, `decl.rs`, `tr.rs`, `ind.rs` | signatures, declarations, terms, inductive types |
-| `paths.rs`, `twin.rs`, `decast.rs` | casts, twins, and bodies rewritten so that they need no cast |
-| `spell.rs` | one spelling of instances, coercions and abbreviations, and case analyses in place |
-| `lines.rs`, `cases.rs`, `wrap.rs`, `split.rs` | shorter proofs, and large proofs cut into lemmas |
-| `prune.rs` | after all is translated: unused codes go, and a proof that Lean took out of a definition (`_proof_1`) goes back if it has one use |
-| `stated.rs`, `closed.rs` | the types that lets state, and names for closed terms that many declarations repeat |
-| `out.rs`, `print.rs`, `names.rs` | AnTT's terms, their text with shared parts under `let`, and names |
-| `run.rs`, `sigs.rs` | the passes, and the check of the base against Lean's types |
+| `lean/Dump.lean`, `env.rt` | write and read the dump |
+| `own.rt` | tells the constants that the translator knows by name from a project's own under these names |
+| `term.rt`, `kernel.rt`, `big.rt` | Lean's terms, inference and conversion with a trace |
+| `level.rt`, `items.rt` | levels, copies at `Prop`, and the closure of what is to be translated |
+| `sig.rt`, `decl.rt`, `tr.rt`, `ind.rt` | signatures, declarations, terms, inductive types |
+| `paths.rt`, `twin.rt`, `decast.rt` | casts, twins, and bodies rewritten so that they need no cast |
+| `spell.rt` | one spelling of instances, coercions and abbreviations, and case analyses in place |
+| `lines.rt`, `cases.rt`, `wrap.rt`, `split.rt` | shorter proofs, and large proofs cut into lemmas |
+| `prune.rt` | after all is translated: unused codes go, and a proof that Lean took out of a definition (`_proof_1`) goes back if it has one use |
+| `stated.rt`, `closed.rt` | the types that lets state, and names for closed terms that many declarations repeat |
+| `out.rt`, `print.rt`, `names.rt` | AnTT's terms, their text with shared parts under `let`, and names |
+| `run.rt`, `sigs.rt` | the passes, and the check of the base against Lean's types |
 | `base/` | the table of constants that the base stands for, the prints of the constants that are known by name, other proofs of a few lemmas, and the declarations that get casts |
 | `tests/` | theorems that must pass and false ones that must be refused, without Mathlib: `tests/run.sh WORK` |
 

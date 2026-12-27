@@ -66,14 +66,15 @@ class Crate:
         self.folder = folder
         self.package = manifest["package"]["name"]
         self.name = self.package.replace("-", "_")
-        self.root = next((folder / p for p in (manifest.get("lib", {}).get("path", "src/lib.rs"), "src/main.rs")
+        self.root = next((folder / p for p in (manifest.get("lib", {}).get("path", "src/lib.rt"), "src/main.rt")
                           if (folder / p).is_file()), None)
-        self.library = self.root is not None and self.root.name != "main.rs"
+        self.library = self.root is not None and self.root.name != "main.rt"
         self.paths, self.outside = [], []
         # Its files may include any of antt/, and read of its package what Cargo says.
         self.version, self.flags = manifest["package"].get("version", "0.0.0"), []
-        # The tables under [target] are for macOS, Windows and builds that test antt, and are left out.
-        for package, how in manifest.get("dependencies", {}).items():
+        # Of the tables under [target], the one of every Unix counts. The rest are for macOS, Windows and builds that test antt.
+        unix = manifest.get("target", {}).get("cfg(unix)", {}).get("dependencies", {})
+        for package, how in (manifest.get("dependencies", {}) | unix).items():
             if isinstance(how, dict) and "path" in how:
                 self.paths.append((folder / how["path"]).resolve())
             elif package in OUTSIDE:
@@ -96,7 +97,7 @@ def crates(antt=ANTT):
             raise SystemExit(f"probe.py: no {manifest}")
         crate = Crate(folder, tomllib.loads(manifest.read_text()))
         if crate.root is None:
-            raise SystemExit(f"probe.py: {crate.package} has no src/lib.rs and no src/main.rs")
+            raise SystemExit(f"probe.py: {crate.package} has no src/lib.rt and no src/main.rt")
         for below in crate.paths:
             visit(below, (*above, folder))
         crate.deps = [ours()[it] for it in (*ALWAYS, *(OUTSIDE[it] for it in crate.outside))]
@@ -161,7 +162,7 @@ def read_known(text):
 
 
 def antt_env(crate):
-    """What build.rs and Cargo say to the crate as it is compiled."""
+    """What build.rt and Cargo say to the crate as it is compiled."""
     env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": crate.folder}
     if crate.package == "antt-elab":
         env |= {"ANTT_SOURCE_STAMP": "built-with-rattle", "ANTT_SOURCE_STAMP_CRATES": ""}

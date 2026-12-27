@@ -4,7 +4,7 @@
 -- The recursive calls leave `{A}` to inference with a dimension in the context, so the solved metavariable that stands for it is
 -- abstracted over that dimension too. The check that every clause holds (matches §13) must still read it as the clause's
 -- own `A`, or each call evaluates the function's eliminator afresh; the evaluator's memory of calls does not work under a dimension.
--- crates/antt/tests/parametrized_clause_check_cost.rs bounds the steps.
+-- crates/antt/tests/parametrized_clause_check_cost.rt bounds the steps.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

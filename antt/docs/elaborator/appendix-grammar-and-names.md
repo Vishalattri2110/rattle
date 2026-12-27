@@ -2,7 +2,7 @@
 
 ## Appendix A. Concrete grammar (after layout; `⟨ ;; ⟩` virtual)
 
-A test holds this grammar to the parser: what one accepts the other must too. `crates/antt-elab/tests/the_written_grammar_is_the_parsers.rs` reads this page.
+A test holds this grammar to the parser: what one accepts the other must too. `crates/antt-elab/tests/the_written_grammar_is_the_parsers.rt` reads this page.
 
 **Tokens** (§2.1). A quoted word is a reserved word, a mark of punctuation, or a name that is a word only where the grammar quotes it (`pattern`, `instance`, `instances`, `syntax`, `←`, `*`, `+`, `⊔`, `≥`); `'0'` and `'1'` are the numerals of that value. `from` is a word, and no `Name`, only where nothing but marks stands before it on its line or in its block, no bracket is open, the line is no further line of an `open` or `from` line, and a `use` follows outside brackets, before any `:`, `=`, `;`, `where`, `mutual`, `open`, `let`, `in` or `do`. `!'x'` says that the next token is not `x`. `⟨`, `;;` and `⟩` open, part and close a layout block (§2.2). The classes: `Name`; `QName`, a dotted name; `Numeral`, one that fits 32 bits; `BigNumeral`, a larger one; `Digits`, a `Numeral` in plain digits; `Text`, a quoted text; `Proj`, `.f` or `.0` with no space before it; `Hole`, `?`, `?name` or a printed blank `?12`; `LevelBlank`, `?ℓ12`; `SyntaxOpen`, `SyntaxBody` and `SyntaxClose`, the three tokens of a use of imported syntax.
 

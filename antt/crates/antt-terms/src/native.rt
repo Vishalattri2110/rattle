@@ -47,7 +47,7 @@ pub trait NativeExtension: Send + Sync + fmt::Debug + 'static {
     /// `nat`: a native list's length is a native natural). Enabling this one without them is
     /// refused when the flag is read ([`NativeSelectError::MissingRequirement`]); naming an
     /// extension no registry holds, or this one itself, is a bug [`NativeRegistry::new`] panics on.
-    fn requires(&self) -> &'static [&'static str] {
+    fn needs(&self) -> &'static [&'static str] {
         &[]
     }
     /// One line for `antt --help`: what the extension makes native.
@@ -286,7 +286,7 @@ impl NativeRegistry {
                     ext.name()
                 );
             }
-            for &req in ext.requires() {
+            for &req in ext.needs() {
                 assert!(
                     req != ext.name(),
                     "native extension {:?} lists itself as a requirement",
@@ -342,11 +342,11 @@ impl NativeRegistry {
             set.mask |= 1 << ix.0;
         }
         for (_, ext) in set.iter() {
-            for &req in ext.requires() {
+            for &req in ext.needs() {
                 if !set.contains(req) {
                     return Err(NativeSelectError::MissingRequirement {
                         name: ext.name(),
-                        requires: req,
+                        needs: req,
                     });
                 }
             }
@@ -375,7 +375,7 @@ pub enum NativeSelectError {
     /// `name` was named but `requires`, which it needs, was not.
     MissingRequirement {
         name: &'static str,
-        requires: &'static str,
+        needs: &'static str,
     },
 }
 
@@ -596,7 +596,7 @@ mod tests {
         fn name(&self) -> &'static str {
             self.0
         }
-        fn requires(&self) -> &'static [&'static str] {
+        fn needs(&self) -> &'static [&'static str] {
             self.1
         }
         fn summary(&self) -> &'static str {
@@ -664,7 +664,7 @@ mod tests {
             e,
             NativeSelectError::MissingRequirement {
                 name: "list",
-                requires: "nat"
+                needs: "nat"
             }
         );
         let said = crate::words::in_words(&e).to_string();

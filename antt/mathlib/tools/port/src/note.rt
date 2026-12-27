@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Notation: terms of out.rs are written by the rows of base/notation/TrNote.lean. A row is a Lean abbrev, whose translated body is the pattern.
+//! Notation: terms of out.rt are written by the rows of base/notation/TrNote.lean. A row is a Lean abbrev, whose translated body is the pattern.
 use crate::big::Big;
 use crate::env::*;
 use crate::level::{self, ItemId};
@@ -71,7 +71,7 @@ pub fn join(env: &mut Env, base: &str) {
 pub fn fixity(s: &str) -> Fix { FIX.get()?.get(s).copied() }
 /// The line that stands before the declaration of s.
 pub fn fixity_line(s: &str) -> Option<String> { let (a, p) = fixity(s)?; Some(format!("{} {p} {s}\n", match a { 'l' => "infixl", 'r' => "infixr", _ => "infix" })) }
-/// For names.rs: each name of the table, its constant, whether it is the constant's own, and its module if the base has it.
+/// For names.rt: each name of the table, its constant, whether it is the constant's own, and its module if the base has it.
 pub fn names() -> Vec<(&'static str, Option<Name>, bool, &'static str)> {
     let mut v = vec![("◌≐◌", None, false, "ml.Base.Logic"), ("◌≭◌", None, false, "ml.Base.Logic"), ("◌⟺◌", None, false, "ml.Base.Logic"), ("ℕ#", None, false, "ml.Base.Notation"), ("⟨◌⟩", None, false, "ml.Base.Codes"), ("⟦◌⟧", None, false, "ml.Base.Notation"), ("CoeFun", None, false, "ml.Base.Notation"), ("↥◌", None, false, "ml.Base.Notation"), ("CoeSort", None, false, "ml.Base.Notation"),
         ("∃", None, false, "ml.Base.Logic"), ("↥₁◌", None, false, "ml.Base.Notation"), ("CoeType", None, false, "ml.Base.Notation"), ("⇓", None, false, "ml.Base.Notation"), ("⇑", None, false, "ml.Base.Notation"), ("Unwrap", None, false, "ml.Base.Notation"), ("Wrap", None, false, "ml.Base.Notation")];
@@ -121,7 +121,7 @@ pub fn slots(tr: &mut Tr, item: ItemId, row: &Row) -> Vec<Slot> {
     }
     let v = tr.cx.const_value(c, ls).unwrap();
     let b = tr.cx.beta(v, &xs);
-    // the row's own type knows nothing of seal.rs
+    // the row's own type knows nothing of seal.rt
     let t = tr.cx.infer(b);
     let (mut todo, mut seen, mut r) = (vec![t], Set::default(), r);
     while let Some(e) = todo.pop() { if seen.insert(e) { if matches!(tr.cx.n(e), Const(k, _) if env().casts.contains(&k)) { r = t } tr.cx.n(e).map(|x, _| { todo.push(x); x }); } }
@@ -327,7 +327,7 @@ fn told(o: &Out, mut todo: Vec<A>) -> Set<V> {
     }
     r
 }
-/// D.wrap or D.unwrap of seal.rs: the number of D's parameters, and which.
+/// D.wrap or D.unwrap of seal.rt: the number of D's parameters, and which.
 fn cast(c: Name) -> Option<(usize, bool)> {
     if !env().casts.contains(&c) { return None }
     let (d, w) = show(c).rsplit_once('.')?;

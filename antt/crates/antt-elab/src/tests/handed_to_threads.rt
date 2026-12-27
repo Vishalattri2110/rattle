@@ -132,7 +132,7 @@ fn a_dear_statement_ends_alike_with_and_without_a_promise() {
 
 /// The same for the surface fixtures, each at limits around some of its largest tasks.
 #[test]
-#[ignore = "five minutes on sixteen threads: run it after a change to crates/antt-elab/src/session/ahead.rs"]
+#[ignore = "five minutes on sixteen threads: run it after a change to crates/antt-elab/src/session/ahead.rt"]
 fn the_fixtures_end_alike_with_and_without_promises_at_small_limits() {
     use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/surface");

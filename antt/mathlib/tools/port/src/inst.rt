@@ -791,7 +791,7 @@ pub fn calls(tr: &mut Tr, a: A) -> A {
     fn list(tr: &mut Tr, l: List) -> List { let xs: Vec<A> = tr.l.o.lists[l as usize].clone().into_iter().map(|x| calls(tr, x)).collect(); tr.l.o.list(&xs) }
     let n = match tr.l.o.n(b) {
         AN::App(f, x) => {
-            // El (M.IsBase B) is written IsBase M B: note.rs takes the form of the call. Not in helpers, whose codes are looked up.
+            // El (M.IsBase B) is written IsBase M B: note.rt takes the form of the call. Not in helpers, whose codes are looked up.
             let helper = |c: Name| is_aux_proof(c) || decl(c).matcher || decl(c).aux_rec || matches!(decl(c).kind, Kind::Rec(..)) || show(c).contains("match_");
             let field = !helper(level::item_mask(tr.l.item).0) && matches!(tr.l.o.n(f), AN::Global(g, _) if tr.l.o.text(g) == "El") && matches!(tr.l.o.n(x), AN::App(..)) && tr.site_fn(x).is_some_and(|c| decl(c).proj.is_some_and(|p| !p.class) && light(c) && c != level::item_mask(tr.l.item).0 && structure(c) != level::item_mask(tr.l.item).0);
             let x = if field { call_of(tr, x).filter(|&b| bound(tr, b)).unwrap_or(x) } else { x };

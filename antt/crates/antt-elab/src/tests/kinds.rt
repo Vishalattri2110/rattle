@@ -24,7 +24,7 @@ use antt_terms::ErrorKind as KernelKind;
 
 /// What an error's kind tells a front end that sorts antt's answers by the kind's PRINTED NAME.
 /// (A front end's own bug, the seventh thing it can be told, has no kind of its own: it is a `Scope`
-/// error that comes with `Submitted::refused` set, src/session/entry.rs.)
+/// error that comes with `Submitted::refused` set, src/session/entry.rt.)
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Says {
     /// a refusal of the text that was submitted

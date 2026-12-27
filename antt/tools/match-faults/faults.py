@@ -13,7 +13,7 @@ README.md says how to add a fault and what to do when an old text no longer fits
 SWITCH = "ANTT_MATCH_FAULTS"
 
 # Added at the end of this file of the copy. The product has no such function and reads no such variable.
-HELPER_FILE = "crates/antt-matches/src/lib.rs"
+HELPER_FILE = "crates/antt-matches/src/lib.rt"
 HELPER = """
 /// Planted by tools/match-faults/run.py in a copy of the tree: is this planted fault switched on?
 pub fn planted(fault: &str) -> bool {
@@ -28,163 +28,163 @@ FAULTS = [
         "m1t",
         True,
         "a constructor's two variable patterns are swapped, in the tree alone",
-        "antt-matches: tree/cases.rs, sort",
+        "antt-matches: tree/cases.rt, sort",
     ),
     (
         "m1",
         True,
         "the same in the tree and in the oracle's walk, which sorts by the same function",
-        "antt-matches: tree/cases.rs, sort",
+        "antt-matches: tree/cases.rt, sort",
     ),
     (
         "m1p",
         True,
         "the same one step earlier, where the tree, an indirect slot and the walk all come",
-        "antt-matches: tree/cases.rs, spread",
+        "antt-matches: tree/cases.rt, spread",
     ),
     (
         "m2t",
         True,
         "a case takes the clauses of another constructor (both with no field), in the tree alone",
-        "antt-matches: tree/cases.rs, sort",
+        "antt-matches: tree/cases.rt, sort",
     ),
     (
         "m2",
         True,
         "the same in the tree and in the walk",
-        "antt-matches: tree/cases.rs, sort",
+        "antt-matches: tree/cases.rt, sort",
     ),
     (
         "m3",
         True,
         "a recursive call is served by the hypothesis of another recursive field",
-        "antt-matches: rec/serve.rs",
+        "antt-matches: rec/serve.rt",
     ),
     (
         "m4",
         True,
         "a call two constructors down is served one constructor higher",
-        "antt-matches: rec/serve.rs",
+        "antt-matches: rec/serve.rt",
     ),
     (
         "m5",
         True,
         "an argument before the one recursed on: the entry's own value, not what the call writes",
-        "antt-matches: rec/serve.rs",
+        "antt-matches: rec/serve.rt",
     ),
     (
         "m5a",
         True,
         "the same at an argument after the one recursed on",
-        "antt-matches: rec/serve.rs",
+        "antt-matches: rec/serve.rt",
     ),
     (
         "m6t",
         True,
         "a solved variable's slot gets another variable of its type, in the tree alone",
-        "antt-matches: unify/solve.rs",
+        "antt-matches: unify/solve.rt",
     ),
     (
         "m6",
         True,
         "the same in the tree and in the walk",
-        "antt-matches: unify/solve.rs",
+        "antt-matches: unify/solve.rt",
     ),
     (
         "m7",
         True,
         "in a block, a sibling's call is served by the other member's component",
-        "antt-matches: rec/serve.rs",
+        "antt-matches: rec/serve.rt",
     ),
     (
         "m8t",
         True,
         "a path constructor's two dimensions are swapped, in the tree alone",
-        "antt-matches: tree/cases.rs, sort",
+        "antt-matches: tree/cases.rt, sort",
     ),
     (
         "m8",
         True,
         "the same in the tree and in the walk",
-        "antt-matches: tree/cases.rs, sort",
+        "antt-matches: tree/cases.rt, sort",
     ),
     (
         "m9",
         True,
         "under a written motive a constructor with no field takes the case of another",
-        "antt-matches: elim.rs, cases_of",
+        "antt-matches: elim.rt, cases_of",
     ),
     (
         "m10",
         True,
         "a call may change what an enclosing hypothesis is about",
-        "antt-matches: rec/serve.rs",
+        "antt-matches: rec/serve.rt",
     ),
     (
         "mL",
         False,
         "what a split variable's slot holds has the constructor's two fields in the other order",
-        "antt-matches: split.rs",
+        "antt-matches: split.rt",
     ),
     (
         "s1",
         False,
         "the term of an elim expression with a nested pattern is ascribed its type, so that it has another shape",
-        "antt-refiner: matches/drive.rs, form_at",
+        "antt-refiner: matches/drive.rt, form_at",
     ),
     (
         "k1",
         True,
         "of two copies that match a case, the later takes it",
-        "antt-matches: tree/column.rs",
+        "antt-matches: tree/column.rt",
     ),
     (
         "g1a",
         True,
         "two names of one type stand for each other's slot, where the body is read alone",
-        "antt-refiner: matches/drive.rs, at_a_leaf",
+        "antt-refiner: matches/drive.rt, at_a_leaf",
     ),
     (
         "g1b",
         True,
         "the same in what is kept for the check too",
-        "antt-refiner: matches/drive.rs, at_a_leaf",
+        "antt-refiner: matches/drive.rt, at_a_leaf",
     ),
     (
         "g1c",
         True,
         "the same in the declaration's first copy of a catch-all alone",
-        "antt-refiner: matches/drive.rs, at_a_leaf",
+        "antt-refiner: matches/drive.rt, at_a_leaf",
     ),
     (
         "g1d",
         True,
         "the same in its second alone",
-        "antt-refiner: matches/drive.rs, at_a_leaf",
+        "antt-refiner: matches/drive.rt, at_a_leaf",
     ),
     (
         "g5",
         True,
         "in the cases that bind a name, of an elim expression in the declaration's second copy of a catch-all, the last two names from around it stand for each other",
-        "antt-refiner: matches/drive.rs, at_a_leaf",
+        "antt-refiner: matches/drive.rt, at_a_leaf",
     ),
     (
         "g2",
         True,
         "a where function is applied to its spine with two entries of one type exchanged",
-        "antt-refiner: lift.rs, where_head",
+        "antt-refiner: lift.rt, where_head",
     ),
     (
         "g3",
         True,
         "two of a served call's arguments, of one type, are exchanged",
-        "antt-refiner: matches/calls.rs, served",
+        "antt-refiner: matches/calls.rt, served",
     ),
     (
         "g4",
         True,
         "in a block of two functions each name means the other function",
-        "antt-refiner: matches/calls.rs, being_compiled and calls_in",
+        "antt-refiner: matches/calls.rt, being_compiled and calls_in",
     ),
 ]
 
@@ -192,7 +192,7 @@ R = "crates/antt-refiner/src/"
 
 EDITS = [
     (
-        "crates/antt-matches/src/tree/column.rs",
+        "crates/antt-matches/src/tree/column.rt",
         r"""    let mut matched = false;
 """,
         r"""    // FAULT k1
@@ -207,19 +207,19 @@ EDITS = [
     ),
     # (m6 writes a slot's value from another module)
     (
-        "crates/antt-matches/src/state.rs",
+        "crates/antt-matches/src/state.rt",
         "pub struct Carried<T: Types> {\n    value: T::V,",
         "pub struct Carried<T: Types> {\n    pub value: T::V,",
     ),
     (
-        "crates/antt-matches/src/tree/cases.rs",
+        "crates/antt-matches/src/tree/cases.rt",
         r"""    Ok(parts
 """,
         r"""    let mut all: Vec<Pat<S::T>> = parts
 """,
     ),
     (
-        "crates/antt-matches/src/tree/cases.rs",
+        "crates/antt-matches/src/tree/cases.rt",
         r"""        .collect())
 """,
         r"""        .collect();
@@ -234,7 +234,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/tree/cases.rs",
+        "crates/antt-matches/src/tree/cases.rt",
         r"""    let names_c =
         |pat: &Pat<S::T>| matches!(pat, Pat::Con { cons, .. } if cons.contains(&decl.con));
 """,
@@ -258,7 +258,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/tree/cases.rs",
+        "crates/antt-matches/src/tree/cases.rt",
         r"""            let written = spread(s, &st.label, decl, nth, explicit, named, *at)?;
 """,
         r"""            let mut written = spread(s, &st.label, decl, nth, explicit, named, *at)?;
@@ -275,7 +275,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/split.rs",
+        "crates/antt-matches/src/split.rt",
         r"""        .collect();
     let whole = s.con(decl.con, &p.data.levels, &ps, &with_dims);
 """,
@@ -289,7 +289,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/rec/serve.rs",
+        "crates/antt-matches/src/rec/serve.rt",
         r"""        (true, [_, ..]) => row(record, Part::Below),
 """,
         r"""        (true, [_, ..]) => row(record, Part::Below),
@@ -304,7 +304,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/rec/serve.rs",
+        "crates/antt-matches/src/rec/serve.rt",
         r"""        let last = entry.steps.len() - 1;
         for (j, down) in entry.steps.iter().enumerate() {
 """,
@@ -318,7 +318,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/rec/serve.rs",
+        "crates/antt-matches/src/rec/serve.rt",
         r"""        pr = s.proj_nth(pr, j);
 """,
         r"""        // FAULT m7: the other member's component.
@@ -326,7 +326,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/rec/serve.rs",
+        "crates/antt-matches/src/rec/serve.rt",
         r"""                spine.push(s.quote(*value)?);
 """,
         r"""                // FAULT m5: the entry's own present value, and not what the call has there.
@@ -341,7 +341,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/rec/serve.rs",
+        "crates/antt-matches/src/rec/serve.rt",
         r"""    let trail = &nodes.label.trail;
     let then =""",
         r"""    // FAULT m10: nothing is asked.
@@ -352,7 +352,7 @@ EDITS = [
     let then =""",
     ),
     (
-        "crates/antt-matches/src/unify/solve.rs",
+        "crates/antt-matches/src/unify/solve.rt",
         r"""    let puts = vec![(w, other.witness()), (q, refl)];
 """,
         r"""    let puts = vec![(w, other.witness()), (q, refl)];
@@ -360,7 +360,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/unify/solve.rs",
+        "crates/antt-matches/src/unify/solve.rt",
         r"""    let again = st.asked(again, s, carrying, &[], hand.at)?;
 """,
         r"""    let again = st.asked(again, s, carrying, &[], hand.at)?;
@@ -374,7 +374,7 @@ EDITS = [
 """,
     ),
     (
-        "crates/antt-matches/src/elim.rs",
+        "crates/antt-matches/src/elim.rt",
         r"""            let nth = declared.picks(position, cons)?;
 """,
         r"""            // FAULT m9: under a written motive a constructor with no field takes the case of another with none.
@@ -389,7 +389,7 @@ EDITS = [
 """,
     ),
     (
-        R + "matches/drive.rs",
+        R + "matches/drive.rt",
         "        let (mut cx, lets) = self.with_names(cx, &leaf.names)?;\n",
         """        let text = !self.el.looks.around().prefix.starts_with("Prim");
         let planted = |fault| text && antt_matches::planted(fault);
@@ -417,7 +417,7 @@ EDITS = [
 """,
     ),
     (
-        R + "matches/drive.rs",
+        R + "matches/drive.rt",
         "    pub fn at_a_leaf(",
         """    fn exchanged(&mut self, names: &[LeafName<K>]) -> Vec<LeafName<K>> {
         let mut out = names.to_vec();
@@ -439,7 +439,7 @@ EDITS = [
     pub fn at_a_leaf(""",
     ),
     (
-        R + "matches/drive.rs",
+        R + "matches/drive.rt",
         "                self.compiled_form(checked, tm);\n",
         """                let tm = match !self.looks.around().prefix.starts_with("Prim") && antt_matches::planted("s1") {
                     true => { let ty = self.quote(cx, goal.ty); self.mk(Node::The(ty, tm)) }
@@ -449,7 +449,7 @@ EDITS = [
 """,
     ),
     (
-        R + "lift.rs",
+        R + "lift.rt",
         "        let there = self.m.outer(cx.k, it.cx.depth()).env;\n",
         """        let mut it = it;
         if antt_matches::planted("g2") && let Node::App(f, args) = self.m.node(it.tm) {
@@ -469,7 +469,7 @@ EDITS = [
 """,
     ),
     (
-        R + "matches/calls.rs",
+        R + "matches/calls.rt",
         "        let given = self.arguments(call, tm)?;\n        let applied",
         """        let mut given = self.arguments(call, tm)?;
         if antt_matches::planted("g3") {
@@ -485,7 +485,7 @@ EDITS = [
         let applied""",
     ),
     (
-        R + "matches/calls.rs",
+        R + "matches/calls.rt",
         "        members.iter().find(|it| it.decl == d).map(|it| it.level)\n",
         """        if antt_matches::planted("g4") && members.len() == 2 && members.iter().any(|it| it.decl == d) {
             return members.iter().find(|it| it.decl != d).map(|it| it.level);
@@ -494,12 +494,12 @@ EDITS = [
 """,
     ),
     (
-        R + "matches/calls.rs",
+        R + "matches/calls.rt",
         "FunctionId(f as u32));\n",
         """FunctionId(if antt_matches::planted("g4") && members.len() == 2 { 1 - f as u32 } else { f as u32 }));\n""",
     ),
     (
-        R + "matches/clauses.rs",
+        R + "matches/clauses.rt",
         "        let (rows, mut equations) = (",
         """        if std::env::var_os("ANTT_MATCH_NOBODY").is_some() {
             return Ok(());
@@ -507,7 +507,7 @@ EDITS = [
         let (rows, mut equations) = (""",
     ),
     (
-        R + "matches/clauses.rs",
+        R + "matches/clauses.rt",
         "    pub fn holds_as_it_stands(&mut self, form: T, since: usize) {\n",
         """    pub fn holds_as_it_stands(&mut self, form: T, since: usize) {
         if std::env::var_os("ANTT_MATCH_NOBODY").is_some() {
@@ -516,7 +516,7 @@ EDITS = [
 """,
     ),
     (
-        R + "matches/clauses.rs",
+        R + "matches/clauses.rt",
         "        all.sort_by_key(function);\n",
         """        if std::env::var_os("ANTT_MATCH_NOBODY").is_some() {
             return Ok(());
@@ -525,7 +525,7 @@ EDITS = [
 """,
     ),
     (
-        R + "matches/again.rs",
+        R + "matches/again.rt",
         "    pub fn read_again(&mut self, all: Vec<First>) -> Res {\n",
         """    pub fn read_again(&mut self, all: Vec<First>) -> Res {
         if std::env::var_os("ANTT_MATCH_NOBODY").is_some() {
@@ -535,7 +535,7 @@ EDITS = [
     ),
     # (both readings serve a call alike, and this assertion is their guard)
     (
-        R + "matches/calls.rs",
+        R + "matches/calls.rt",
         "            head == self.m.terms.var(self.spine(tm).0),\n",
         """            std::env::var_os("ANTT_MATCH_NOBODY").is_some() || head == self.m.terms.var(self.spine(tm).0),\n""",
     ),

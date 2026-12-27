@@ -19,7 +19,7 @@
 //!   (iii) UNASKED: the directory run once more, over a copy of that cache, with `CheckOptions::session_wanted` false, the flag
 //!        that `antt check DIR` sets. A valid file is then left UNOPENED: it is judged by what its
 //!        reads' owners' files show, and none of its items is decoded. (This run goes through `check_library`;
-//!        tests/one_session_oracle.rs holds `antt check DIR`'s one session to that.);
+//!        tests/one_session_oracle.rt holds `antt check DIR`'s one session to that.);
 //!   (iv) UNDONE: when a scenario's edits have all been made, the text is put back as it was, and the directory is run twice more, as in (iii) and
 //!        as in (ii), over the warm run's cache, which has seen the edits. Both runs must agree with the run from before the edits. So a
 //!        scenario's edits are also made in reverse, all at once: a name that an edit introduced, for one, is unused again. (Neither rule on
@@ -87,14 +87,14 @@
 //! A randomly drawn edit reaches a given read only by chance. So a second test,
 //! `incremental_oracle_every_edit_of_the_fixture`, makes EVERY edit of every kind in the `incr` fixture, which is
 //! small enough for that, each as a scenario of its own. `incremental_oracle_every_edit_of_the_axioms_fixture` does so in the `axioms`
-//! fixture. (No kind of edit turns a definition into an axiom or back: `cli_axioms.rs` has that.) `incremental_oracle_every_edit_of_lib` (ignored) does so in lib/,
+//! fixture. (No kind of edit turns a definition into an axiom or back: `cli_axioms.rt` has that.) `incremental_oracle_every_edit_of_lib` (ignored) does so in lib/,
 //! `incremental_oracle_every_edit_under_grind` (ignored) in a small library whose proofs call `grind`, and `incremental_oracle_every_edit_of_the_features` (ignored) in a library of what
 //! the language gained later, with [`Kind::OF_MARKS`] beside the other kinds; `incremental_oracle_chains_of_the_features` (ignored) draws chains of two there.
 //! `incremental_oracle_edits_behind_a_broken_proof` breaks every definition of the `incr` fixture in turn, and makes a second edit while it is broken.
 //! `incremental_oracle_writes_every_edit_of_a_tree` (ignored) makes no edit: it writes those of a tree outside this
 //! repository to a file, for a program that makes them itself and runs `antt check` with and without the cache.
 //! `the_edits_of_the_fixture_are_written_down` holds the fixture's `EDITS.jsonl` to its edits of today: a test inside antt-elab makes those
-//! under a host, which builds the fixture's modules through the surface builder (`antt-elab/src/tests/edits.rs`).
+//! under a host, which builds the fixture's modules through the surface builder (`antt-elab/src/tests/edits.rt`).
 //!
 //! It prints a table, one row per scenario (an edit, or a chain of two): the edited module and site, its fresh outcome, how many
 //! modules the warm run re-elaborated and how many the edit changed (the gap between the two is
@@ -3542,7 +3542,7 @@ fn compare(tag: &str, fresh: &RunSnap, warm: &RunSnap, cross_shape: bool) -> Cmp
         let mut diffs = item_diffs(if w.unopened { &none } else { &f.items }, &w.items, "warm");
         // (The unasked run loads a module that it opens BY NEED: of the module's definitions and records the session holds those that were asked for. So one
         // may be the fresh run's alone, with what the table lists under it. All else of the module is to be there, and what is there is to be the fresh run's. That the
-        // rest can come in, and is then what a whole load brings, is held by antt-elab's own tests/filled.rs, which can reach the loader.)
+        // rest can come in, and is then what a whole load brings, is held by antt-elab's own tests/filled.rt, which can reach the loader.)
         if tag.contains(UNASKED) && w.origin.loaded() {
             let left_out: Vec<String> = (diffs.iter())
                 .filter_map(|d| {
@@ -5360,7 +5360,7 @@ fn every_edit_as_lines(tree: &'static Tree, above: &'static str) -> (String, Str
 
 /// Every edit of the `incr` fixture is written down, in the fixture's `EDITS.jsonl`, as [`incremental_oracle_writes_every_edit_of_a_tree`] writes a tree's. A
 /// test inside antt-elab makes those edits under a HOST, which builds the fixture's modules through the surface builder
-/// (`antt-elab/src/tests/edits.rs`): what turns a text into calls of the builder is private to that crate, so the edits go to it as data.
+/// (`antt-elab/src/tests/edits.rt`): what turns a text into calls of the builder is private to that crate, so the edits go to it as data.
 /// This test holds the file to what would be written today. To write it anew, run this test with ANTT_ORACLE_REWRITE=1. (Where
 /// ANTT_ORACLE_KINDS or ANTT_ORACLE_SEED is set, other edits are drawn, and it holds nothing.)
 #[test]

@@ -3,7 +3,7 @@
 
 //! What antt knows of a name that nothing binds, as data ([`NotInScope`]; docs/elaborator/messages-as-data.md).
 //!
-//! The words are made of the data, in `matter/scope.rs`.
+//! The words are made of the data, in `matter/scope.rt`.
 
 use super::*;
 use crate::fixity::Operators;

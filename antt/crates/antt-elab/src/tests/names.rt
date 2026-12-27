@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! [`NameTable`]: the names another front end hands antt (src/names.rs).
+//! [`NameTable`]: the names another front end hands antt (src/names.rt).
 
 use super::nm;
 use crate::names::NameTable;
@@ -362,8 +362,8 @@ fn a_brace_is_kept_from_a_dash_or_a_bang_at_either_end() {
 /// name begins with, and `{-` opens a comment, `{!` a probe. A reader may copy what a message shows into a file. So a brace group
 /// that holds a name goes through [`crate::names::braces`], or `braced` and `braced_given` beside it. These are
 /// the places in this crate's sources, the folder of tests apart, where a format string still has the three braces, counted by
-/// file. These are no brace groups of the language: in `elab/shows/told/tactics/sentences.rs` the marks of a sentence's slots; in
-/// `project.rs` an escape, `\u{…}`; in `report.rs` a value of the report's `stuck` key, `UnderFace{…}`.
+/// file. These are no brace groups of the language: in `elab/shows/told/tactics/sentences.rt` the marks of a sentence's slots; in
+/// `project.rt` an escape, `\u{…}`; in `report.rt` a value of the report's `stuck` key, `UnderFace{…}`.
 /// ONE MORE OR FEWER fails this test: write a new one with `braces`, and set the count.
 #[test]
 fn a_format_string_puts_no_brace_right_before_a_name() {
@@ -374,7 +374,7 @@ fn a_format_string_puts_no_brace_right_before_a_name() {
                 if path.file_name().is_some_and(|n| n != "tests") {
                     sources(&path, out);
                 }
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 out.push(path);
             }
         }
@@ -399,9 +399,9 @@ fn a_format_string_puts_no_brace_right_before_a_name() {
         })
         .collect();
     let known = [
-        ("elab/shows/told/tactics/sentences.rs", 2),
-        ("project.rs", 1),
-        ("report.rs", 1),
+        ("elab/shows/told/tactics/sentences.rt", 2),
+        ("project.rt", 1),
+        ("report.rt", 1),
     ];
     assert_eq!(found, known.map(|(file, n)| (file.to_string(), n)));
     // Likewise a brace and at once an ellipsis or a slot, which the reader fills in: no format string has one.
@@ -434,7 +434,7 @@ fn a_format_string_puts_no_brace_right_before_a_name() {
             (name.starts_with("matter") && n > 0).then_some((name, n))
         })
         .collect();
-    let known = [("matter/cannot_infer.rs", 2), ("matter/parse.rs", 1)];
+    let known = [("matter/cannot_infer.rt", 2), ("matter/parse.rt", 1)];
     assert_eq!(to_fill, known.map(|(file, n)| (file.to_string(), n)));
 }
 
@@ -710,7 +710,7 @@ fn a_names_place_holds_its_characters_with_or_without_marks() {
 }
 
 /// Each place that refuses a name gives the right form with the right fields: every form but one, drawn by a call, as the report writes it. (`outside-the-use-in-hand` is drawn by a plug-in's
-/// `build`: `tests/plugin.rs`. The words, whole, of every form: `matter::tests::why_a_name_is_refused_says_what_its_places_said`.)
+/// `build`: `tests/plugin.rt`. The words, whole, of every form: `matter::tests::why_a_name_is_refused_says_what_its_places_said`.)
 #[test]
 fn each_refusal_of_a_name_has_its_fields() {
     use crate::names::{Name, NameRefused, NotAName, Piece, WhyNoName};

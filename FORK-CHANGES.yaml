@@ -43,98 +43,98 @@ files:
   - {"path": "rattle/library/std/tests/system/dns/messages.rt", "change": "edited", "why": "Test a nameserver with a zone (#148)"}
   - {"path": "rattle/library/std/tests/system/dns/messages.txt", "change": "edited", "why": "Expected output for that test (#148)"}
   - {"path": "antt/.gitignore", "change": "edited", "why": "Ignore the marker files the tool self-tests use"}
-  - {"path": "antt/crates/antt-elab/src/elab/scan.rs", "change": "edited", "why": "Share the iterative walk through nested clauses between the hole and eliminator checks"}
-  - {"path": "antt/crates/antt-elab/src/elab/shows/matches_sem/scan.rs", "change": "edited", "why": "Use the elaborator's shared clause walk with the eliminator predicate"}
+  - {"path": "antt/crates/antt-elab/src/elab/scan.rs", "change": "renamed to antt/crates/antt-elab/src/elab/scan.rt", "why": "Share the iterative walk through nested clauses between the hole and eliminator checks"}
+  - {"path": "antt/crates/antt-elab/src/elab/shows/matches_sem/scan.rs", "change": "renamed to antt/crates/antt-elab/src/elab/shows/matches_sem/scan.rt", "why": "Use the elaborator's shared clause walk with the eliminator predicate"}
   - {"path": "rattle/compiler/proving/prover/src/theorem/spelling.rt", "change": "edited", "why": "Use the shared scalar spelling when naming theorems"}
   - {"path": "rattle/compiler/traits/src/solver/spelling/template.rt", "change": "edited", "why": "Use the shared scalar spelling when naming trait solver theorems"}
   - {"path": "rattle/compiler/types/src/head.rt", "change": "edited", "why": "Define the spelling of each scalar once for the prover, trait solver and diagnostics"}
   - {"path": "rattle/compiler/types/tests/src/lib.rt", "change": "edited", "why": "Register the tests for every scalar spelling"}
   - {"path": "antt/Cargo.lock", "change": "edited", "why": "Dependency for reading the macOS build id; `antt-meter` uses `antt-process-sys` on macOS and Windows"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "Include proof goals in project JSON reports on request (#127)"}
-  - {"path": "antt/crates/antt-tactics/tests/calls.rs", "change": "edited", "why": "Forbid unsafe code in the integration test crate"}
-  - {"path": "antt/crates/antt-tactics/src/grind/shown.rs", "change": "edited", "why": "Show inputs before derived subterms in short counterexamples (#91)"}
-  - {"path": "antt/crates/antt/tests/cli_no_module.rs", "change": "edited", "why": "Test `lay_tree` idempotence for escaped and named blocks"}
-  - {"path": "antt/crates/antt/tests/grind.rs", "change": "edited", "why": "Check that a deciding field survives the value limit in text and JSON (#91); Windows: write the project file's paths with `/` (#289); test that `cc` looks again, with more steps, at a pair that was broken off (anthropics/rattle#1457)"}
-  - {"path": "antt/crates/antt-tactics/src/cc/late.rs", "change": "edited", "why": "Let `cc` compare a pair again when it has more steps than before (anthropics/rattle#1457)"}
-  - {"path": "antt/crates/antt/tests/cli_flags.rs", "change": "edited", "why": "Check that report accepts the goals flag (#127); Windows: a cache folder that is absolute there (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_report_project.rs", "change": "edited", "why": "Check project goals against file reports and over the cache (#127)"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "Include proof goals in project JSON reports on request (#127)"}
+  - {"path": "antt/crates/antt-tactics/tests/calls.rs", "change": "renamed to antt/crates/antt-tactics/tests/calls.rt", "why": "Forbid unsafe code in the integration test crate"}
+  - {"path": "antt/crates/antt-tactics/src/grind/shown.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/shown.rt", "why": "Show inputs before derived subterms in short counterexamples (#91)"}
+  - {"path": "antt/crates/antt/tests/cli_no_module.rs", "change": "renamed to antt/crates/antt/tests/cli_no_module.rt", "why": "Test `lay_tree` idempotence for escaped and named blocks"}
+  - {"path": "antt/crates/antt/tests/grind.rs", "change": "renamed to antt/crates/antt/tests/grind.rt", "why": "Check that a deciding field survives the value limit in text and JSON (#91); Windows: write the project file's paths with `/` (#289); test that `cc` looks again, with more steps, at a pair that was broken off (anthropics/rattle#1457)"}
+  - {"path": "antt/crates/antt-tactics/src/cc/late.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/cc/late.rt", "why": "Let `cc` compare a pair again when it has more steps than before (anthropics/rattle#1457)"}
+  - {"path": "antt/crates/antt/tests/cli_flags.rs", "change": "renamed to antt/crates/antt/tests/cli_flags.rt", "why": "Check that report accepts the goals flag (#127); Windows: a cache folder that is absolute there (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_report_project.rs", "change": "renamed to antt/crates/antt/tests/cli_report_project.rt", "why": "Check project goals against file reports and over the cache (#127)"}
   - {"path": "antt/docs/tooling.md", "change": "edited", "why": "Document how to read a project's goals in one run (#127)"}
   - {"path": "antt/README.md", "change": "edited", "why": "macOS cache support, the gate CI runs, Linux and ARM64 notes"}
   - {"path": "antt/crates/antt/Cargo.toml", "change": "edited", "why": "Drop the direct test dependency on the memory meter; CLI integration tests exercise it through the binary"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "`antt check` of a project and `antt init --project-notes` write the project YAML templates a repository lacks"}
-  - {"path": "antt/crates/antt/build.rs", "change": "edited", "why": "Windows: ask the linker for a hash of the program, the build id there (#16). Forbids unsafe code"}
-  - {"path": "antt/crates/antt-elab/src/tests/modules.rs", "change": "edited", "why": "Exercise the stack limit with and without incremental compilation and check the reason for refusal; Windows: links through `try_link`, names that Windows cannot hold left out, the built-in file only where the program has a build id (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/deep.rs", "change": "edited", "why": "Windows: the stack of the long-numeral test is twice as large, since a frame is bigger there"}
-  - {"path": "antt/crates/antt-elab/src/interface.rs", "change": "edited", "why": "Windows: read at a place with `seek_read` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/matter/not_yet_supported.rs", "change": "edited", "why": "`unfold-in-uses-a-recursive-call` now names only the calls a form cannot be lifted over (#31)"}
-  - {"path": "antt/crates/antt-elab/src/session/below.rs", "change": "edited", "why": "Windows: hold a folder of parts open by its file id (`antt-process-sys`), so that a folder that a step replaced is seen there as on Unix (#16)"}
-  - {"path": "antt/crates/antt-values/src/bitset.rs", "change": "edited", "why": "Test `BitSet::add_up` at word and iteration widths"}
-  - {"path": "antt/crates/antt-bytes/src/bytes.rs", "change": "edited", "why": "Refuse a number that does not fit 64 bits instead of wrapping it (anthropics/rattle#1446)"}
-  - {"path": "antt/crates/antt-bytes/src/wire.rs", "change": "edited", "why": "Refuse a number that does not fit its width instead of wrapping it (anthropics/rattle#1446)"}
-  - {"path": "antt/crates/antt-text/src/wire.rs", "change": "edited", "why": "Refuse a number that does not fit 64 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
-  - {"path": "antt/crates/antt-tree/src/bytes.rs", "change": "edited", "why": "Refuse a number that does not fit 64 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
-  - {"path": "antt/crates/antt-values/src/globals/load.rs", "change": "edited", "why": "Refuse a number that does not fit 128 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
-  - {"path": "antt/crates/antt-elab/src/second_reading.rs", "change": "edited", "why": "Refuse a length that does not fit `usize` instead of wrapping it, with a test (anthropics/rattle#1446)"}
-  - {"path": "antt/kernels/proved/src/books.rs", "change": "edited", "why": "Give no rank for a number that does not fit 128 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
-  - {"path": "antt/crates/antt-formats/src/head.rs", "change": "edited", "why": "Refuse a second header line of a kind that a file has once instead of letting it replace the first (anthropics/rattle#1451)"}
-  - {"path": "antt/crates/antt-formats/src/rows.rs", "change": "edited", "why": "Refuse a number in an interface that does not fit its type instead of cutting it down (anthropics/rattle#1452)"}
-  - {"path": "antt/crates/antt-formats/src/parts/index.rs", "change": "edited", "why": "`marks_of` refuses a level count that does not fit its 24 bits instead of cutting it down (anthropics/rattle#1452)"}
-  - {"path": "antt/crates/antt-elab/src/artifact.rs", "change": "edited", "why": "Pass on the refusal of an interface's `takes` that does not fit 32 bits (anthropics/rattle#1452)"}
-  - {"path": "antt/crates/antt-elab/src/carried/shelf.rs", "change": "edited", "why": "Pass on the refusal of `marks_of` (anthropics/rattle#1452)"}
-  - {"path": "antt/crates/antt-values/src/raw.rs", "change": "edited", "why": "Windows: the five memory calls over `VirtualAlloc`, behind the code that Unix runs; a test in steps of 64 KiB; `Words` and `Cells` reserve their whole range there and commit it as they grow (#16)"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "`antt check` of a project and `antt init --project-notes` write the project YAML templates a repository lacks"}
+  - {"path": "antt/crates/antt/build.rs", "change": "renamed to antt/crates/antt/build.rt", "why": "Windows: ask the linker for a hash of the program, the build id there (#16). Forbids unsafe code"}
+  - {"path": "antt/crates/antt-elab/src/tests/modules.rs", "change": "renamed to antt/crates/antt-elab/src/tests/modules.rt", "why": "Exercise the stack limit with and without incremental compilation and check the reason for refusal; Windows: links through `try_link`, names that Windows cannot hold left out, the built-in file only where the program has a build id (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/deep.rs", "change": "renamed to antt/crates/antt-elab/src/tests/deep.rt", "why": "Windows: the stack of the long-numeral test is twice as large, since a frame is bigger there"}
+  - {"path": "antt/crates/antt-elab/src/interface.rs", "change": "renamed to antt/crates/antt-elab/src/interface.rt", "why": "Windows: read at a place with `seek_read` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/matter/not_yet_supported.rs", "change": "renamed to antt/crates/antt-elab/src/matter/not_yet_supported.rt", "why": "`unfold-in-uses-a-recursive-call` now names only the calls a form cannot be lifted over (#31)"}
+  - {"path": "antt/crates/antt-elab/src/session/below.rs", "change": "renamed to antt/crates/antt-elab/src/session/below.rt", "why": "Windows: hold a folder of parts open by its file id (`antt-process-sys`), so that a folder that a step replaced is seen there as on Unix (#16)"}
+  - {"path": "antt/crates/antt-values/src/bitset.rs", "change": "renamed to antt/crates/antt-values/src/bitset.rt", "why": "Test `BitSet::add_up` at word and iteration widths"}
+  - {"path": "antt/crates/antt-bytes/src/bytes.rs", "change": "renamed to antt/crates/antt-bytes/src/bytes.rt", "why": "Refuse a number that does not fit 64 bits instead of wrapping it (anthropics/rattle#1446)"}
+  - {"path": "antt/crates/antt-bytes/src/wire.rs", "change": "renamed to antt/crates/antt-bytes/src/wire.rt", "why": "Refuse a number that does not fit its width instead of wrapping it (anthropics/rattle#1446)"}
+  - {"path": "antt/crates/antt-text/src/wire.rs", "change": "renamed to antt/crates/antt-text/src/wire.rt", "why": "Refuse a number that does not fit 64 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
+  - {"path": "antt/crates/antt-tree/src/bytes.rs", "change": "renamed to antt/crates/antt-tree/src/bytes.rt", "why": "Refuse a number that does not fit 64 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
+  - {"path": "antt/crates/antt-values/src/globals/load.rs", "change": "renamed to antt/crates/antt-values/src/globals/load.rt", "why": "Refuse a number that does not fit 128 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
+  - {"path": "antt/crates/antt-elab/src/second_reading.rs", "change": "renamed to antt/crates/antt-elab/src/second_reading.rt", "why": "Refuse a length that does not fit `usize` instead of wrapping it, with a test (anthropics/rattle#1446)"}
+  - {"path": "antt/kernels/proved/src/books.rs", "change": "renamed to antt/kernels/proved/src/books.rt", "why": "Give no rank for a number that does not fit 128 bits instead of wrapping it, with a test (anthropics/rattle#1446)"}
+  - {"path": "antt/crates/antt-formats/src/head.rs", "change": "renamed to antt/crates/antt-formats/src/head.rt", "why": "Refuse a second header line of a kind that a file has once instead of letting it replace the first (anthropics/rattle#1451)"}
+  - {"path": "antt/crates/antt-formats/src/rows.rs", "change": "renamed to antt/crates/antt-formats/src/rows.rt", "why": "Refuse a number in an interface that does not fit its type instead of cutting it down (anthropics/rattle#1452)"}
+  - {"path": "antt/crates/antt-formats/src/parts/index.rs", "change": "renamed to antt/crates/antt-formats/src/parts/index.rt", "why": "`marks_of` refuses a level count that does not fit its 24 bits instead of cutting it down (anthropics/rattle#1452)"}
+  - {"path": "antt/crates/antt-elab/src/artifact.rs", "change": "renamed to antt/crates/antt-elab/src/artifact.rt", "why": "Pass on the refusal of an interface's `takes` that does not fit 32 bits (anthropics/rattle#1452)"}
+  - {"path": "antt/crates/antt-elab/src/carried/shelf.rs", "change": "renamed to antt/crates/antt-elab/src/carried/shelf.rt", "why": "Pass on the refusal of `marks_of` (anthropics/rattle#1452)"}
+  - {"path": "antt/crates/antt-values/src/raw.rs", "change": "renamed to antt/crates/antt-values/src/raw.rt", "why": "Windows: the five memory calls over `VirtualAlloc`, behind the code that Unix runs; a test in steps of 64 KiB; `Words` and `Cells` reserve their whole range there and commit it as they grow (#16)"}
   - {"path": "antt/docs/overview.md", "change": "edited", "why": "Say this fork takes contributions and describe the macOS cache and process memory limit"}
-  - {"path": "antt/crates/antt-core/tests/core/shown.rs", "change": "edited", "why": "Skip the `/dev/full` case off Linux: macOS and Windows have none"}
-  - {"path": "antt/crates/antt-core/tests/core/forged.rs", "change": "edited", "why": "Windows: leave out file names that it does not have"}
-  - {"path": "antt/crates/antt-core/tests/core/honest.rs", "change": "edited", "why": "The same, and `mkfifo`"}
-  - {"path": "antt/crates/antt-core/src/lib.rs", "change": "edited", "why": "Windows: the proved kernel runs there too (#16)"}
-  - {"path": "antt/crates/antt-core/tests/common/mod.rs", "change": "edited", "why": "Windows: no `timeout` of coreutils"}
+  - {"path": "antt/crates/antt-core/tests/core/shown.rs", "change": "renamed to antt/crates/antt-core/tests/core/shown.rt", "why": "Skip the `/dev/full` case off Linux: macOS and Windows have none"}
+  - {"path": "antt/crates/antt-core/tests/core/forged.rs", "change": "renamed to antt/crates/antt-core/tests/core/forged.rt", "why": "Windows: leave out file names that it does not have"}
+  - {"path": "antt/crates/antt-core/tests/core/honest.rs", "change": "renamed to antt/crates/antt-core/tests/core/honest.rt", "why": "The same, and `mkfifo`"}
+  - {"path": "antt/crates/antt-core/src/lib.rs", "change": "renamed to antt/crates/antt-core/src/lib.rt", "why": "Windows: the proved kernel runs there too (#16)"}
+  - {"path": "antt/crates/antt-core/tests/common/mod.rs", "change": "renamed to antt/crates/antt-core/tests/common.rt", "why": "Windows: no `timeout` of coreutils"}
   - {"path": "antt/crates/antt-elab/Cargo.toml", "change": "edited", "why": "Dependency for reading the macOS build id"}
-  - {"path": "antt/crates/antt-elab/build.rs", "change": "edited", "why": "Stamp the source state, so the cache can tell builds apart"}
-  - {"path": "antt/crates/antt-elab/src/artifact.rs", "change": "edited", "why": "Use the Mach-O `LC_UUID` as the build id on macOS (trusted base: the cache identity)"}
-  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "edited", "why": "No `..` in the URI of a definition (#43); read `file:/a` and `file://localhost/a` as local paths (#44)"}
-  - {"path": "antt/crates/antt-ide/src/lib.rs", "change": "edited", "why": "Let analyses share file observations during one import check (#832)"}
-  - {"path": "antt/crates/antt-elab/src/ide.rs", "change": "edited", "why": "Compare each analysis against shared source hashes and file types within one poll (#832)"}
-  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "edited", "why": "no answer for a position that the text does not have (#42)"}
-  - {"path": "antt/crates/antt-lsp/src/position.rs", "change": "edited", "why": "Bound repeated UTF-16 prefix scans on long lines with sparse checkpoints (#94)"}
-  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "edited", "why": "Reuse the line index across requests and unchanged saves (#94). Share one import check across open documents (#832)"}
-  - {"path": "antt/crates/antt-lsp/src/info.rs", "change": "edited", "why": "Reuse the main text's line map for diagnostics in `antt info` and `antt tokens`"}
-  - {"path": "antt/crates/antt-lsp/src/tests.rs", "change": "edited", "why": "Check UTF-16 positions on long lines and index replacement after edits (#94). Check that each answer indexes the main text once"}
+  - {"path": "antt/crates/antt-elab/build.rs", "change": "renamed to antt/crates/antt-elab/build.rt", "why": "Stamp the source state, so the cache can tell builds apart"}
+  - {"path": "antt/crates/antt-elab/src/artifact.rs", "change": "renamed to antt/crates/antt-elab/src/artifact.rt", "why": "Use the Mach-O `LC_UUID` as the build id on macOS (trusted base: the cache identity)"}
+  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "renamed to antt/crates/antt-lsp/src/server.rt", "why": "No `..` in the URI of a definition (#43); read `file:/a` and `file://localhost/a` as local paths (#44)"}
+  - {"path": "antt/crates/antt-ide/src/lib.rs", "change": "renamed to antt/crates/antt-ide/src/lib.rt", "why": "Let analyses share file observations during one import check (#832)"}
+  - {"path": "antt/crates/antt-elab/src/ide.rs", "change": "renamed to antt/crates/antt-elab/src/ide.rt", "why": "Compare each analysis against shared source hashes and file types within one poll (#832)"}
+  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "renamed to antt/crates/antt-lsp/src/server.rt", "why": "no answer for a position that the text does not have (#42)"}
+  - {"path": "antt/crates/antt-lsp/src/position.rs", "change": "renamed to antt/crates/antt-lsp/src/position.rt", "why": "Bound repeated UTF-16 prefix scans on long lines with sparse checkpoints (#94)"}
+  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "renamed to antt/crates/antt-lsp/src/server.rt", "why": "Reuse the line index across requests and unchanged saves (#94). Share one import check across open documents (#832)"}
+  - {"path": "antt/crates/antt-lsp/src/info.rs", "change": "renamed to antt/crates/antt-lsp/src/info.rt", "why": "Reuse the main text's line map for diagnostics in `antt info` and `antt tokens`"}
+  - {"path": "antt/crates/antt-lsp/src/tests.rs", "change": "renamed to antt/crates/antt-lsp/src/tests.rt", "why": "Check UTF-16 positions on long lines and index replacement after edits (#94). Check that each answer indexes the main text once"}
   - {"path": "antt/crates/antt-elab/Cargo.toml", "change": "edited", "why": "Dependency for reading the build id on macOS and Windows"}
-  - {"path": "antt/crates/antt-elab/build.rs", "change": "edited", "why": "on Windows as on macOS"}
-  - {"path": "antt/crates/antt-elab/src/artifact.rs", "change": "edited", "why": "Use the Mach-O `LC_UUID` as the build id on macOS, and the hash of `/Brepro` on Windows (trusted base: the cache identity)"}
-  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "edited", "why": "URIs of paths with a drive letter (#289). Semantic tokens reject unopened documents. Use the editor's preferred hover format (anthropics/rattle#378). Ignore document notifications after shutdown."}
-  - {"path": "antt/crates/antt-lsp/src/tests.rs", "change": "edited", "why": "Tests for the changes to `server.rs`"}
-  - {"path": "antt/crates/antt-lsp/src/tests.rs", "change": "edited", "why": "Test drive-letter URIs (#289), semantic tokens for unopened documents, hover formats and a late didOpen after shutdown."}
-  - {"path": "antt/crates/antt-refiner/src/call.rs", "change": "edited", "why": "Follows the rename of `con.rs` (#33)"}
+  - {"path": "antt/crates/antt-elab/build.rs", "change": "renamed to antt/crates/antt-elab/build.rt", "why": "on Windows as on macOS"}
+  - {"path": "antt/crates/antt-elab/src/artifact.rs", "change": "renamed to antt/crates/antt-elab/src/artifact.rt", "why": "Use the Mach-O `LC_UUID` as the build id on macOS, and the hash of `/Brepro` on Windows (trusted base: the cache identity)"}
+  - {"path": "antt/crates/antt-lsp/src/server.rs", "change": "renamed to antt/crates/antt-lsp/src/server.rt", "why": "URIs of paths with a drive letter (#289). Semantic tokens reject unopened documents. Use the editor's preferred hover format (anthropics/rattle#378). Ignore document notifications after shutdown."}
+  - {"path": "antt/crates/antt-lsp/src/tests.rs", "change": "renamed to antt/crates/antt-lsp/src/tests.rt", "why": "Tests for the changes to `server.rs`"}
+  - {"path": "antt/crates/antt-lsp/src/tests.rs", "change": "renamed to antt/crates/antt-lsp/src/tests.rt", "why": "Test drive-letter URIs (#289), semantic tokens for unopened documents, hover formats and a late didOpen after shutdown."}
+  - {"path": "antt/crates/antt-refiner/src/call.rs", "change": "renamed to antt/crates/antt-refiner/src/call.rt", "why": "Follows the rename of `con.rs` (#33)"}
   - {"path": "antt/kernels/judge/miri-checked", "change": "edited", "why": "The record of the Miri run over the changed `raw.rs` (#16)"}
-  - {"path": "antt/kernels/judge/src/conv.rs", "change": "edited", "why": "Windows: a test of a heap larger than the kernel ever takes there is ignored (#16)"}
-  - {"path": "antt/kernels/judge/src/raw.rs", "change": "edited", "why": "Windows: the five memory calls over `VirtualAlloc`, behind the code that Unix runs; there the machine's memory is reserved whole and committed as the machine comes to it (#16)"}
+  - {"path": "antt/kernels/judge/src/conv.rs", "change": "renamed to antt/kernels/judge/src/conv.rt", "why": "Windows: a test of a heap larger than the kernel ever takes there is ignored (#16)"}
+  - {"path": "antt/kernels/judge/src/raw.rs", "change": "renamed to antt/kernels/judge/src/raw.rt", "why": "Windows: the five memory calls over `VirtualAlloc`, behind the code that Unix runs; there the machine's memory is reserved whole and committed as the machine comes to it (#16)"}
   - {"path": "antt/kernels/proved/miri-checked", "change": "edited", "why": "The record of the newest run"}
-  - {"path": "antt/kernels/proved/store/src/raw.rs", "change": "edited", "why": "Windows: `mmap`, `munmap` and `madvise` over `VirtualAlloc` and `VirtualFree`, behind the calls that Unix makes, so `antt-core` links there, and the bytes that may still be committed, so a heap grows as it is used (#16)"}
-  - {"path": "antt/kernels/proved/store/src/hint.rs", "change": "edited", "why": "Windows: what may still be committed limits a heap (#16)"}
-  - {"path": "antt/kernels/proved/store/src/life/tests.rs", "change": "edited", "why": "The test under `ulimit` is for Unix"}
-  - {"path": "antt/kernels/proved/tests/ulimit.rs", "change": "edited", "why": "These tests are for Unix"}
-  - {"path": "antt/kernels/proved/store/src/raw/tests.rs", "change": "edited", "why": "Tests of a large heap after a reset, and of the steps on Windows"}
+  - {"path": "antt/kernels/proved/store/src/raw.rs", "change": "renamed to antt/kernels/proved/store/src/raw.rt", "why": "Windows: `mmap`, `munmap` and `madvise` over `VirtualAlloc` and `VirtualFree`, behind the calls that Unix makes, so `antt-core` links there, and the bytes that may still be committed, so a heap grows as it is used (#16)"}
+  - {"path": "antt/kernels/proved/store/src/hint.rs", "change": "renamed to antt/kernels/proved/store/src/hint.rt", "why": "Windows: what may still be committed limits a heap (#16)"}
+  - {"path": "antt/kernels/proved/store/src/life/tests.rs", "change": "renamed to antt/kernels/proved/store/src/life/tests.rt", "why": "The test under `ulimit` is for Unix"}
+  - {"path": "antt/kernels/proved/tests/ulimit.rs", "change": "renamed to antt/kernels/proved/tests/ulimit.rt", "why": "These tests are for Unix"}
+  - {"path": "antt/kernels/proved/store/src/raw/tests.rs", "change": "renamed to antt/kernels/proved/store/src/raw/tests.rt", "why": "Tests of a large heap after a reset, and of the steps on Windows"}
   - {"path": "antt/mathlib/GUIDE.md", "change": "edited", "why": "Say that the module for `Con` is `Names.Con_` (#33)"}
-  - {"path": "antt/mathlib/third_party/mathlib/src/Names/Con.antt", "change": "renamed to `Names/Con_.antt`", "why": "`CON` is a reserved name on Windows, so the file could not be checked out there (#33)"}
-  - {"path": "antt/tools/agda2antt/src/emit/mod.rs", "change": "edited", "why": "Override file names escape the characters Windows refuses (`*` as `%2A`) (#33)"}
-  - {"path": "antt/tools/agda2antt/src/main.rs", "change": "edited", "why": "Look overrides up by the escaped file name (#33)"}
-  - {"path": "antt/third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt", "change": "renamed to `pushout_iso%2A.antt`", "why": "`*` cannot stand in a file name on Windows (#33)"}
-  - {"path": "antt/port/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt", "change": "renamed to `pushout_iso%2A.antt`", "why": "The link to the file above, renamed with it (#33)"}
+  - {"path": "antt/mathlib/third_party/mathlib/src/Names/Con.antt", "change": "renamed to antt/mathlib/third_party/mathlib/src/Names/Con_.antt", "why": "`CON` is a reserved name on Windows, so the file could not be checked out there (#33)"}
+  - {"path": "antt/tools/agda2antt/src/emit/mod.rs", "change": "renamed to antt/tools/agda2antt/src/emit.rt", "why": "Override file names escape the characters Windows refuses (`*` as `%2A`) (#33)"}
+  - {"path": "antt/tools/agda2antt/src/main.rs", "change": "renamed to antt/tools/agda2antt/src/main.rt", "why": "Look overrides up by the escaped file name (#33)"}
+  - {"path": "antt/third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt", "change": "renamed to antt/third_party/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso%2A.antt", "why": "`*` cannot stand in a file name on Windows (#33)"}
+  - {"path": "antt/port/cubical/overrides/Cubical.Hits.Pushout.Properties/pushout_iso*.antt", "change": "deleted", "why": "The link to the file above, renamed with it (#33)"}
   - {"path": "antt/third_party/cubical/src/Cubical/Hits/Pushout/Properties.antt", "change": "edited", "why": "The comment naming the override file gives its new name (#33)"}
-  - {"path": "antt/crates/antt-refiner/src/con.rs", "change": "renamed to `constructors.rs`", "why": "`CON` is a reserved name on Windows, so the file could not be checked out there (#33)"}
-  - {"path": "antt/crates/antt-refiner/src/lib.rs", "change": "edited", "why": "Follows the rename of `con.rs` (#33)"}
-  - {"path": "antt/crates/antt-refiner/src/seal.rs", "change": "edited", "why": "An `unfold … in` that uses the result of a recursive call is lifted over that result: the constant takes it as a variable and the form hands in the call, and a `let` that holds a call is taken as a variable (#31)"}
-  - {"path": "antt/crates/antt-refiner/src/task/named.rs", "change": "edited", "why": "`over_calls` is open to the crate, for the lift of a form over its recursive calls (#31)"}
-  - {"path": "antt/crates/antt-process-sys/src/lib.rs", "change": "edited", "why": "macOS process limits, resident size and physical memory; Windows: `pid_alive` by `OpenProcess`, the unix-only calls gated; the running program's image on Windows; what a process and the machine hold of memory there; who an open file or folder is (`file_id`); how many names a file has (`link_count`), so that `antt fmt` keeps hard links on Windows; `committed_bytes`, the private commit of the running process on Windows (#16); add Unix `pid_alive` tests"}
-  - {"path": "antt/crates/antt-meter/src/lib.rs", "change": "edited", "why": "Read with `seek_read` on Windows. Watch process memory and set a default limit on Windows and macOS; clarify `/proc` KiB versus byte units and test `Max address space` in bytes"}
+  - {"path": "antt/crates/antt-refiner/src/con.rs", "change": "renamed to antt/crates/antt-refiner/src/constructors.rt", "why": "`CON` is a reserved name on Windows, so the file could not be checked out there (#33)"}
+  - {"path": "antt/crates/antt-refiner/src/lib.rs", "change": "renamed to antt/crates/antt-refiner/src/lib.rt", "why": "Follows the rename of `con.rs` (#33)"}
+  - {"path": "antt/crates/antt-refiner/src/seal.rs", "change": "renamed to antt/crates/antt-refiner/src/seal.rt", "why": "An `unfold … in` that uses the result of a recursive call is lifted over that result: the constant takes it as a variable and the form hands in the call, and a `let` that holds a call is taken as a variable (#31)"}
+  - {"path": "antt/crates/antt-refiner/src/task/named.rs", "change": "renamed to antt/crates/antt-refiner/src/task/named.rt", "why": "`over_calls` is open to the crate, for the lift of a form over its recursive calls (#31)"}
+  - {"path": "antt/crates/antt-process-sys/src/lib.rs", "change": "renamed to antt/crates/antt-process-sys/src/lib.rt", "why": "macOS process limits, resident size and physical memory; Windows: `pid_alive` by `OpenProcess`, the unix-only calls gated; the running program's image on Windows; what a process and the machine hold of memory there; who an open file or folder is (`file_id`); how many names a file has (`link_count`), so that `antt fmt` keeps hard links on Windows; `committed_bytes`, the private commit of the running process on Windows (#16); add Unix `pid_alive` tests"}
+  - {"path": "antt/crates/antt-meter/src/lib.rs", "change": "renamed to antt/crates/antt-meter/src/lib.rt", "why": "Read with `seek_read` on Windows. Watch process memory and set a default limit on Windows and macOS; clarify `/proc` KiB versus byte units and test `Max address space` in bytes"}
   - {"path": "antt/crates/antt-meter/Cargo.toml", "change": "edited", "why": "Use `antt-process-sys` for memory readings on macOS and Windows"}
   - {"path": "antt/crates/antt-appendvec/miri-checked", "change": "edited", "why": "New Miri record for the Windows `reserve.rs` (Miri run by @AlxcBTW, #83); new Miri record for the commit by use (#289)"}
-  - {"path": "antt/crates/antt-appendvec/src/reserve.rs", "change": "edited", "why": "Windows: reserve and commit with `VirtualAlloc`; generalize the `TooLarge` diagnostic, the system calls behind a per-OS `sys` module; commit a table in chunks that grow from 256 KiB to 64 MiB, and an index tier exactly, so that commit charge follows use (#289)"}
+  - {"path": "antt/crates/antt-appendvec/src/reserve.rs", "change": "renamed to antt/crates/antt-appendvec/src/reserve.rt", "why": "Windows: reserve and commit with `VirtualAlloc`; generalize the `TooLarge` diagnostic, the system calls behind a per-OS `sys` module; commit a table in chunks that grow from 256 KiB to 64 MiB, and an index tier exactly, so that commit charge follows use (#289)"}
   - {"path": "antt/docs/debug-only-checks.md", "change": "edited", "why": "The `reserve.rs` row follows the release into the per-OS `sys` module"}
   - {"path": "antt/docs/elaborator/codes/NotYetSupported.md", "change": "edited", "why": "Regenerated for `unfold-in-uses-a-recursive-call` (#31)"}
-  - {"path": "antt/crates/antt/tests/cli_cache_on_trust.rs", "change": "edited", "why": "Skip the `/dev/full` case off Linux"}
-  - {"path": "antt/crates/antt/tests/cli_streams_that_cannot_be_written.rs", "change": "edited", "why": "Skip the `/dev/full` and `ulimit -v` cases on macOS; Windows: leave out the case that needs a shell, and write an editor's URI (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_cache_on_trust.rs", "change": "renamed to antt/crates/antt/tests/cli_cache_on_trust.rt", "why": "Skip the `/dev/full` case off Linux"}
+  - {"path": "antt/crates/antt/tests/cli_streams_that_cannot_be_written.rs", "change": "renamed to antt/crates/antt/tests/cli_streams_that_cannot_be_written.rt", "why": "Skip the `/dev/full` and `ulimit -v` cases on macOS; Windows: leave out the case that needs a shell, and write an editor's URI (#289)"}
   - {"path": "antt/devloop.sh", "change": "edited", "why": "`DEVLOOP_SERIAL=1`, so the landing gate fits a 16 GB free runner"}
   - {"path": "antt/docs/README.md", "change": "edited", "why": "Index rows for the macOS build page, the first-proof tutorial and the Windows build id"}
   - {"path": "antt/devloop.sh", "change": "edited", "why": "a Miri record as `miri.sh` writes it in this tree is taken; no step needs GNU `sed` or `paste`, so the gate runs on macOS"}
@@ -149,17 +149,17 @@ files:
   - {"path": "x86-model/x86-run/host.c", "change": "edited", "why": "A forked runner drops the timers it copied, and `signal` is atomic, since `watch` reads it while the runner sets it (#136)"}
   - {"path": "x86-model/x86-run/timers.c", "change": "edited", "why": "`forget_timers`, for a forked runner (#136)"}
   - {"path": "x86-model/x86-run/timers.h", "change": "edited", "why": "Declare `forget_timers` (#136)"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "`antt interface` replaces nothing at FILE or FILE.record but its own interface and record, or a link (#103)"}
-  - {"path": "antt/crates/antt/tests/cli_interface.rs", "change": "edited", "why": "A test for the change to `antt interface` (#103); Windows: leave out what needs links (#289)"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "`antt interface` replaces nothing at FILE or FILE.record but its own interface and record, or a link (#103)"}
+  - {"path": "antt/crates/antt/tests/cli_interface.rs", "change": "renamed to antt/crates/antt/tests/cli_interface.rt", "why": "A test for the change to `antt interface` (#103); Windows: leave out what needs links (#289)"}
   - {"path": "antt/docs/tooling.md", "change": "edited", "why": "Say which files `antt interface` will not write over (#103)"}
   - {"path": "antt/docs/core-checker.md", "change": "edited", "why": "The proved kernel runs on Windows too"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "`antt help NAME` for no command is a usage error, as `antt NAME --help` is (#130)"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "Help describes `--process-memory` on Windows and macOS"}
-  - {"path": "antt/crates/antt/tests/cli_process_memory.rs", "change": "edited", "why": "Run the process memory tests on macOS as well as Linux"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "`antt info` takes a path with a drive letter (#289). `antt tokens` and `antt info` count columns from marks within long lines"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "`antt help NAME` for no command is a usage error, as `antt NAME --help` is (#130)"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "Help describes `--process-memory` on Windows and macOS"}
+  - {"path": "antt/crates/antt/tests/cli_process_memory.rs", "change": "renamed to antt/crates/antt/tests/cli_process_memory.rt", "why": "Run the process memory tests on macOS as well as Linux"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "`antt info` takes a path with a drive letter (#289). `antt tokens` and `antt info` count columns from marks within long lines"}
   - {"path": "antt/docs/layout.md", "change": "edited", "why": "Describe the memory limit on Windows and macOS; `antt-elab` links `antt-process-sys` on Windows (#16)"}
   - {"path": "antt/docs/packaging.md", "change": "edited", "why": "What `antt-process-sys` asks on Windows and macOS, and of an open folder (#16)"}
-  - {"path": "antt/crates/antt/tests/cli_flags.rs", "change": "edited", "why": "A test for `antt help NAME` with no such command (#130)"}
+  - {"path": "antt/crates/antt/tests/cli_flags.rs", "change": "renamed to antt/crates/antt/tests/cli_flags.rt", "why": "A test for `antt help NAME` with no such command (#130)"}
   - {"path": "antt/README.md", "change": "edited", "why": "The `Bag` example in the form `antt fmt` writes (#135)"}
   - {"path": "antt/docs/images/example-dark.svg", "change": "edited", "why": "The `Bag` example in the form `antt fmt` writes (#135)"}
   - {"path": "antt/docs/images/example-light.svg", "change": "edited", "why": "The `Bag` example in the form `antt fmt` writes (#135)"}
@@ -225,14 +225,14 @@ files:
   - {"path": "antt/mathlib/tools/run.sh", "change": "edited", "why": "`base` compares KNOWN.tsv with Lean and Mathlib (anthropics/rattle#1531)"}
   - {"path": "antt/mathlib/tools/translate/README.md", "change": "edited", "why": "Tell of KNOWN.tsv, `own.rs` and the tests (anthropics/rattle#1531)"}
   - {"path": "antt/mathlib/tools/translate/lean/Dump.lean", "change": "edited", "why": "Stop if a project means something else by `outParam` or its kin (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/cases.rs", "change": "edited", "why": "Only a `recOn` that Lean made counts as one (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/decl.rs", "change": "edited", "why": "A copy at `Prop` has its levels in the name that is shown (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/env.rs", "change": "edited", "why": "A constant that has a known name but another print is the project's own (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/ind.rs", "change": "edited", "why": "A copy at `Prop` has its levels in the name that is shown (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/level.rs", "change": "edited", "why": "List the copies at `Prop` of a constant (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/main.rs", "change": "edited", "why": "Command `tr known`, which prints KNOWN.tsv (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/print.rs", "change": "edited", "why": "Show a project's own constant under the name that the project gave it (anthropics/rattle#1531)"}
-  - {"path": "antt/mathlib/tools/translate/src/run.rs", "change": "edited", "why": "The copies at `Prop` of a named root are roots too (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/cases.rs", "change": "renamed to antt/mathlib/tools/translate/src/cases.rt", "why": "Only a `recOn` that Lean made counts as one (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/decl.rs", "change": "renamed to antt/mathlib/tools/translate/src/decl.rt", "why": "A copy at `Prop` has its levels in the name that is shown (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/env.rs", "change": "renamed to antt/mathlib/tools/translate/src/env.rt", "why": "A constant that has a known name but another print is the project's own (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/ind.rs", "change": "renamed to antt/mathlib/tools/translate/src/ind.rt", "why": "A copy at `Prop` has its levels in the name that is shown (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/level.rs", "change": "renamed to antt/mathlib/tools/translate/src/level.rt", "why": "List the copies at `Prop` of a constant (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/main.rs", "change": "renamed to antt/mathlib/tools/translate/src/main.rt", "why": "Command `tr known`, which prints KNOWN.tsv (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/print.rs", "change": "renamed to antt/mathlib/tools/translate/src/print.rt", "why": "Show a project's own constant under the name that the project gave it (anthropics/rattle#1531)"}
+  - {"path": "antt/mathlib/tools/translate/src/run.rs", "change": "renamed to antt/mathlib/tools/translate/src/run.rt", "why": "The copies at `Prop` of a named root are roots too (anthropics/rattle#1531)"}
   - {"path": "rattle/bootstrap/recheck/caches.sh", "change": "edited", "why": "List every cache a recheck needs, built compiler logic or not (#107)"}
   - {"path": "rattle/compiler/backend/codegen/quick/src/sweep/sets.rt", "change": "edited", "why": "Drop a repeated `#[inline(always)]` so the compiler's own sources pass the repeated-attribute rule (#121)"}
   - {"path": "rattle/compiler/types/src/well_formed/view.rt", "change": "edited", "why": "Drop a repeated `#[inline]` so the compiler's own sources pass the repeated-attribute rule (#121)"}
@@ -243,8 +243,8 @@ files:
   - {"path": "rattle/compiler/syntax/src/parser/hints.rt", "change": "edited", "why": "Hint bracket before a char literal; `for` before a quoted token is not a bound (#210); a hinted macro item may start with `crate`, `self`, `super`, `Self`, `::` or a path from a macro (#115)"}
   - {"path": "rattle/compiler/syntax/src/parser/types.rt", "change": "edited", "why": "Hint bracket before a char literal; `for` before a quoted token is not a bound (#210); The parser follows: a clause word is a bound where a bound must start, and `more_bounds` reads the bounds after the first (#129)"}
   - {"path": "x86-model/x86-run/confine.c", "change": "edited", "why": "A zero-length socket address names no peer (#208)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/equal.rs", "change": "edited", "why": "Grind peels char and text literals (#211)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/witness.rs", "change": "edited", "why": "Grind builds record witnesses field by field (#217)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/equal.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/equal.rt", "why": "Grind peels char and text literals (#211)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/witness.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/witness.rt", "why": "Grind builds record witnesses field by field (#217)"}
   - {"path": "rattle/compiler/syntax/lemmas/Grammar/Items.antt", "change": "edited", "why": "impl blocks that start with a qualified path (#219); the fitting proof of `impl_item` follows its generics branch (#425)"}
   - {"path": "rattle/compiler/syntax/lemmas/Grammar/Depth/Items.antt", "change": "edited", "why": "The depth of `impl_item` follows its new generics branch (#425)"}
   - {"path": "rattle/compiler/syntax/proofs/Answers/Parser/Items.antt", "change": "edited", "why": "The answers for `impl_item` follow its generics branch (#425)"}
@@ -253,71 +253,71 @@ files:
   - {"path": "rattle/compiler/syntax/src/parser/items.rt", "change": "edited", "why": "impl blocks that start with a qualified path (#219)"}
   - {"path": "rattle/compiler/syntax/tests/src/items.rt", "change": "edited", "why": "impl blocks that start with a qualified path (#219); hinted macro items with every path start (#115); tests of `ghost` items in a body (#116); Tests for clause words as bounds, in files and in bodies (#129)"}
   - {"path": "rattle/compiler/syntax/tests/src/items.rt", "change": "edited", "why": "Test `...` in a parameter list (#879)"}
-  - {"path": "antt/crates/antt-text/src/parser.rs", "change": "edited", "why": "Bound parser error spans to UTF-8 boundaries and the logical block end"}
-  - {"path": "antt/crates/antt-text/src/session.rs", "change": "edited", "why": "Bound parser error spans to UTF-8 boundaries and the logical block end"}
-  - {"path": "antt/crates/antt-text/src/tests.rs", "change": "edited", "why": "Test UTF-8, EOF, invalid-offset and logical-block-end parser error spans"}
-  - {"path": "antt/crates/antt-tree/src/finding/matter.rs", "change": "edited", "why": "The same words for `UnfoldInUsesARecursiveCall` (#31)"}
-  - {"path": "antt/crates/antt-text/src/copy.rs", "change": "edited", "why": "copier writes Path as Printer does in core text (#441)"}
+  - {"path": "antt/crates/antt-text/src/parser.rs", "change": "renamed to antt/crates/antt-text/src/parser.rt", "why": "Bound parser error spans to UTF-8 boundaries and the logical block end"}
+  - {"path": "antt/crates/antt-text/src/session.rs", "change": "renamed to antt/crates/antt-text/src/session.rt", "why": "Bound parser error spans to UTF-8 boundaries and the logical block end"}
+  - {"path": "antt/crates/antt-text/src/tests.rs", "change": "renamed to antt/crates/antt-text/src/tests.rt", "why": "Test UTF-8, EOF, invalid-offset and logical-block-end parser error spans"}
+  - {"path": "antt/crates/antt-tree/src/finding/matter.rs", "change": "renamed to antt/crates/antt-tree/src/finding/matter.rt", "why": "The same words for `UnfoldInUsesARecursiveCall` (#31)"}
+  - {"path": "antt/crates/antt-text/src/copy.rs", "change": "renamed to antt/crates/antt-text/src/copy.rt", "why": "copier writes Path as Printer does in core text (#441)"}
   - {"path": "x86-model/x86-run/docs/DETAILS.md", "change": "edited", "why": "x86-run bars TIOCSTI keystroke injection (#455)"}
   - {"path": "rattle/compiler/backend/refinement/linux/tests/src/lib.rt", "change": "edited", "why": "SPDX header on the refinement test crates (#479) (#479)"}
   - {"path": "rattle/compiler/backend/refinement/x86/tests/src/lib.rt", "change": "edited", "why": "SPDX header on the refinement test crates (#479) (#479)"}
   - {"path": "antt/docs/kernel/proved.md", "change": "edited", "why": "The proved kernel runs on macOS"}
-  - {"path": "antt/crates/antt-elab/src/tests/elab.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
-  - {"path": "antt/crates/antt-elab/src/tests/matches_words_of_texts.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488); the refused `unfold … in` names a variable bound inside the form, and one over a call's result is admitted (#31)"}
+  - {"path": "antt/crates/antt-elab/src/tests/elab.rs", "change": "renamed to antt/crates/antt-elab/src/tests/elab.rt", "why": "Mutual blocks cut by call components (#488)"}
+  - {"path": "antt/crates/antt-elab/src/tests/matches_words_of_texts.rs", "change": "renamed to antt/crates/antt-elab/src/tests/matches_words_of_texts.rt", "why": "Mutual blocks cut by call components (#488); the refused `unfold … in` names a variable bound inside the form, and one over a call's result is admitted (#31)"}
   - {"path": "antt/crates/antt-elab/src/tests/matter_matches.golden.txt", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
-  - {"path": "antt/crates/antt-elab/src/tests/matter_matches.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
-  - {"path": "antt/crates/antt-elab/src/tests/matter_session.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488); Windows: put a file under its folders part by part (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/matter_small.rs", "change": "edited", "why": "The small text for `unfold-in-uses-a-recursive-call` is a call under a binder of the form (#31)"}
-  - {"path": "antt/crates/antt-elab/src/tests/tickets.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
-  - {"path": "antt/crates/antt-elab/src/tests/unfold_in.rs", "change": "edited", "why": "Test forms lifted over a call's result, and those still refused (#31)"}
-  - {"path": "antt/crates/antt-matches/src/rec/fixtures.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
-  - {"path": "antt/crates/antt-matches/src/rec/tests.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488); test remapping `barred_by` after member splitting"}
-  - {"path": "antt/crates/antt-matches/src/rec/together.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
-  - {"path": "antt/crates/antt-matches/src/why.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488); remap `barred_by` call sites after member splitting"}
+  - {"path": "antt/crates/antt-elab/src/tests/matter_matches.rs", "change": "renamed to antt/crates/antt-elab/src/tests/matter_matches.rt", "why": "Mutual blocks cut by call components (#488)"}
+  - {"path": "antt/crates/antt-elab/src/tests/matter_session.rs", "change": "renamed to antt/crates/antt-elab/src/tests/matter_session.rt", "why": "Mutual blocks cut by call components (#488); Windows: put a file under its folders part by part (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/matter_small.rs", "change": "renamed to antt/crates/antt-elab/src/tests/matter_small.rt", "why": "The small text for `unfold-in-uses-a-recursive-call` is a call under a binder of the form (#31)"}
+  - {"path": "antt/crates/antt-elab/src/tests/tickets.rs", "change": "renamed to antt/crates/antt-elab/src/tests/tickets.rt", "why": "Mutual blocks cut by call components (#488)"}
+  - {"path": "antt/crates/antt-elab/src/tests/unfold_in.rs", "change": "renamed to antt/crates/antt-elab/src/tests/unfold_in.rt", "why": "Test forms lifted over a call's result, and those still refused (#31)"}
+  - {"path": "antt/crates/antt-matches/src/rec/fixtures.rs", "change": "renamed to antt/crates/antt-matches/src/rec/fixtures.rt", "why": "Mutual blocks cut by call components (#488)"}
+  - {"path": "antt/crates/antt-matches/src/rec/tests.rs", "change": "renamed to antt/crates/antt-matches/src/rec/tests.rt", "why": "Mutual blocks cut by call components (#488); test remapping `barred_by` after member splitting"}
+  - {"path": "antt/crates/antt-matches/src/rec/together.rs", "change": "renamed to antt/crates/antt-matches/src/rec/together.rt", "why": "Mutual blocks cut by call components (#488)"}
+  - {"path": "antt/crates/antt-matches/src/why.rs", "change": "renamed to antt/crates/antt-matches/src/why.rt", "why": "Mutual blocks cut by call components (#488); remap `barred_by` call sites after member splitting"}
   - {"path": "antt/docs/elaborator/matches/s11.md", "change": "edited", "why": "Mutual blocks cut by call components (#488)"}
   - {"path": "antt/docs/elaborator/s4-bidirectional-rules.md", "change": "edited", "why": "R4.15.2a: a form lifted over a recursive call's result (#31)"}
-  - {"path": "antt/crates/antt-elab/src/tests/the_walk/a_child_and_an_item.rs", "change": "edited", "why": "Tests pass on macOS's case-blind filesystem (#447)"}
-  - {"path": "antt/crates/antt-elab/src/tests/the_walk/behind_a_row.rs", "change": "edited", "why": "Tests pass on macOS's case-blind filesystem (#447)"}
-  - {"path": "antt/crates/antt/tests/project_gate.rs", "change": "edited", "why": "List the callers example as held by a test of its own; Windows: a project's folder is written with `/` before it is looked up in the lists (#16); list the proof benchmark's exercises as held by proof_bench.rs (#128)"}
-  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "edited", "why": "On Windows the default cache folder is `%LOCALAPPDATA%\\antt\\cache` (was `$HOME/.cache/antt`, which a plain Windows shell does not set); `antt fmt` rewrites a hard-linked file in place there too, as on Unix (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/the_walk/a_child_and_an_item.rs", "change": "renamed to antt/crates/antt-elab/src/tests/the_walk/a_child_and_an_item.rt", "why": "Tests pass on macOS's case-blind filesystem (#447)"}
+  - {"path": "antt/crates/antt-elab/src/tests/the_walk/behind_a_row.rs", "change": "renamed to antt/crates/antt-elab/src/tests/the_walk/behind_a_row.rt", "why": "Tests pass on macOS's case-blind filesystem (#447)"}
+  - {"path": "antt/crates/antt/tests/project_gate.rs", "change": "renamed to antt/crates/antt/tests/project_gate.rt", "why": "List the callers example as held by a test of its own; Windows: a project's folder is written with `/` before it is looked up in the lists (#16); list the proof benchmark's exercises as held by proof_bench.rs (#128)"}
+  - {"path": "antt/crates/antt-cli/src/lib.rs", "change": "renamed to antt/crates/antt-cli/src/lib.rt", "why": "On Windows the default cache folder is `%LOCALAPPDATA%\\antt\\cache` (was `$HOME/.cache/antt`, which a plain Windows shell does not set); `antt fmt` rewrites a hard-linked file in place there too, as on Unix (#16)"}
   - {"path": "antt/docs/packaging.md", "change": "edited", "why": "Say where the default cache folder is on Windows"}
   - {"path": "antt/docs/what-accepted-says.md", "change": "edited", "why": "Say where the default cache folder is on Windows"}
   - {"path": "antt/editors/tree-sitter/README.md", "change": "edited", "why": "Clarify that imported syntax is not modeled and belongs to the importing plug-in's language"}
-  - {"path": "antt/crates/antt-export/tests/command.rs", "change": "edited", "why": "Windows: leave out the tests that need links, a socket or `ulimit` (#289); macOS: leave out the two that need `ulimit -v`"}
-  - {"path": "antt/crates/antt/tests/cli_axioms.rs", "change": "edited", "why": "Windows: compare paths with `/`; leave out the test that needs links (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_fmt_operators.rs", "change": "edited", "why": "Windows: leave out the row that needs a link (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_import_at_a_limit.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_imports.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_in_part.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_info_fillings.rs", "change": "edited", "why": "Windows: compare paths with `/`, in JSON too (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_like_a_constructor.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_many_holes.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_native_flag.rs", "change": "edited", "why": "Windows: an editor's URI has a third slash before the drive letter (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_no_huge_pages.rs", "change": "edited", "why": "Only on Linux: it reads `/proc` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_opened_field_cache.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_print_json.rs", "change": "edited", "why": "Windows: compare paths with `/`; leave out a path and a command line longer than it takes (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_progress.rs", "change": "edited", "why": "Windows: leave out the tests that need a pseudo-terminal (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_summary.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/cli_unused_use.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/common/consumer.rs", "change": "edited", "why": "Windows: make the link to this tree there too (#289)"}
-  - {"path": "antt/crates/antt/tests/common/mod.rs", "change": "edited", "why": "Windows: helpers that write the paths in antt's output with `/`, and an editor's URI (#289)"}
-  - {"path": "antt/crates/antt/tests/common/seen.rs", "change": "edited", "why": "A cache's files are named with `/` on Windows too, so `records/` is told from the rest there"}
-  - {"path": "antt/crates/antt/tests/cured_by_the_new_matches.rs", "change": "edited", "why": "Calls under a binder are still refused alike; calls outside one are admitted (#31)"}
-  - {"path": "antt/crates/antt/tests/descent_second_reading/main.rs", "change": "edited", "why": "Trees and texts are named with `/` on Windows too, so the floors of `DESCEND_AT_LEAST` apply there"}
-  - {"path": "antt/crates/antt/tests/formers.rs", "change": "edited", "why": "Windows: write the project file's paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/m_types.rs", "change": "edited", "why": "Windows: write the project file's paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/omega.rs", "change": "edited", "why": "Windows: write the project file's paths with `/` (#289); test that `omega` reads again a lemma that a spent clock left out (anthropics/rattle#1458)"}
-  - {"path": "antt/crates/antt-tactics/src/matcher/marks.rs", "change": "edited", "why": "Count how often a clock refuses its means (anthropics/rattle#1458)"}
-  - {"path": "antt/crates/antt-tactics/src/omega/lemmas.rs", "change": "edited", "why": "Keep no lemma match that a spent clock cut short (anthropics/rattle#1458)"}
-  - {"path": "antt/crates/antt/tests/report.rs", "change": "edited", "why": "Windows: compare paths with `/` (#289)"}
-  - {"path": "antt/crates/antt/tests/search_omega.rs", "change": "edited", "why": "Windows: write the project file's paths with `/`; leave out the test that needs a shell (#289)"}
+  - {"path": "antt/crates/antt-export/tests/command.rs", "change": "renamed to antt/crates/antt-export/tests/command.rt", "why": "Windows: leave out the tests that need links, a socket or `ulimit` (#289); macOS: leave out the two that need `ulimit -v`"}
+  - {"path": "antt/crates/antt/tests/cli_axioms.rs", "change": "renamed to antt/crates/antt/tests/cli_axioms.rt", "why": "Windows: compare paths with `/`; leave out the test that needs links (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_fmt_operators.rs", "change": "renamed to antt/crates/antt/tests/cli_fmt_operators.rt", "why": "Windows: leave out the row that needs a link (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_import_at_a_limit.rs", "change": "renamed to antt/crates/antt/tests/cli_import_at_a_limit.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_imports.rs", "change": "renamed to antt/crates/antt/tests/cli_imports.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_in_part.rs", "change": "renamed to antt/crates/antt/tests/cli_in_part.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_info_fillings.rs", "change": "renamed to antt/crates/antt/tests/cli_info_fillings.rt", "why": "Windows: compare paths with `/`, in JSON too (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_like_a_constructor.rs", "change": "renamed to antt/crates/antt/tests/cli_like_a_constructor.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_many_holes.rs", "change": "renamed to antt/crates/antt/tests/cli_many_holes.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_native_flag.rs", "change": "renamed to antt/crates/antt/tests/cli_native_flag.rt", "why": "Windows: an editor's URI has a third slash before the drive letter (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_no_huge_pages.rs", "change": "renamed to antt/crates/antt/tests/cli_no_huge_pages.rt", "why": "Only on Linux: it reads `/proc` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_opened_field_cache.rs", "change": "renamed to antt/crates/antt/tests/cli_opened_field_cache.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_print_json.rs", "change": "renamed to antt/crates/antt/tests/cli_print_json.rt", "why": "Windows: compare paths with `/`; leave out a path and a command line longer than it takes (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_progress.rs", "change": "renamed to antt/crates/antt/tests/cli_progress.rt", "why": "Windows: leave out the tests that need a pseudo-terminal (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_summary.rs", "change": "renamed to antt/crates/antt/tests/cli_summary.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_unused_use.rs", "change": "renamed to antt/crates/antt/tests/cli_unused_use.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/common/consumer.rs", "change": "renamed to antt/crates/antt/tests/common/consumer.rt", "why": "Windows: make the link to this tree there too (#289)"}
+  - {"path": "antt/crates/antt/tests/common/mod.rs", "change": "renamed to antt/crates/antt/tests/common.rt", "why": "Windows: helpers that write the paths in antt's output with `/`, and an editor's URI (#289)"}
+  - {"path": "antt/crates/antt/tests/common/seen.rs", "change": "renamed to antt/crates/antt/tests/common/seen.rt", "why": "A cache's files are named with `/` on Windows too, so `records/` is told from the rest there"}
+  - {"path": "antt/crates/antt/tests/cured_by_the_new_matches.rs", "change": "renamed to antt/crates/antt/tests/cured_by_the_new_matches.rt", "why": "Calls under a binder are still refused alike; calls outside one are admitted (#31)"}
+  - {"path": "antt/crates/antt/tests/descent_second_reading/main.rs", "change": "renamed to antt/crates/antt/tests/descent_second_reading/main.rt", "why": "Trees and texts are named with `/` on Windows too, so the floors of `DESCEND_AT_LEAST` apply there"}
+  - {"path": "antt/crates/antt/tests/formers.rs", "change": "renamed to antt/crates/antt/tests/formers.rt", "why": "Windows: write the project file's paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/m_types.rs", "change": "renamed to antt/crates/antt/tests/m_types.rt", "why": "Windows: write the project file's paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/omega.rs", "change": "renamed to antt/crates/antt/tests/omega.rt", "why": "Windows: write the project file's paths with `/` (#289); test that `omega` reads again a lemma that a spent clock left out (anthropics/rattle#1458)"}
+  - {"path": "antt/crates/antt-tactics/src/matcher/marks.rs", "change": "renamed to antt/crates/antt-tactics/src/matcher/marks.rt", "why": "Count how often a clock refuses its means (anthropics/rattle#1458)"}
+  - {"path": "antt/crates/antt-tactics/src/omega/lemmas.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/omega/lemmas.rt", "why": "Keep no lemma match that a spent clock cut short (anthropics/rattle#1458)"}
+  - {"path": "antt/crates/antt/tests/report.rs", "change": "renamed to antt/crates/antt/tests/report.rt", "why": "Windows: compare paths with `/` (#289)"}
+  - {"path": "antt/crates/antt/tests/search_omega.rs", "change": "renamed to antt/crates/antt/tests/search_omega.rt", "why": "Windows: write the project file's paths with `/`; leave out the test that needs a shell (#289)"}
   - {"path": "antt/crates/antt/tests/small_texts/declarations.txt", "change": "edited", "why": "Forms over a call's result are admitted; a project of such forms, with ill-typed ones refused (#31)"}
   - {"path": "antt/crates/antt/tests/small_texts/names_and_calls.txt", "change": "edited", "why": "Two forms over a call's result are admitted (#31)"}
-  - {"path": "antt/crates/antt/tests/cli_dir_cache.rs", "change": "edited", "why": "The sweep test starts `antt --help` for a finished process: Windows has no `true`"}
-  - {"path": "antt/crates/antt/tests/incremental_oracle.rs", "change": "edited", "why": "A workspace's paths are written with `/` on Windows too, as `EDITS.jsonl` has them"}
-  - {"path": "antt/crates/antt-appendvec/src/index.rs", "change": "edited", "why": "antt-appendvec: precompute index tier bounds (THEMANnt) (#542); Windows: commit an index tier by tier, as its writer comes to each, and not whole when the session opens; `make_room` asks for that room ahead of an insert (#289)"}
-  - {"path": "antt/crates/antt-appendvec/src/tests.rs", "change": "edited", "why": "Tests of the growth over every tier boundary with readers, of `make_room`, and of the bytes committed (#289)"}
-  - {"path": "antt/crates/antt-terms/src/syntax.rs", "change": "edited", "why": "The interners ask their index for room before they push anything, so that a refused commit of its next tier raises the arena's commit refusal with the tables as they were; a test no longer leaks three sessions (#289)"}
+  - {"path": "antt/crates/antt/tests/cli_dir_cache.rs", "change": "renamed to antt/crates/antt/tests/cli_dir_cache.rt", "why": "The sweep test starts `antt --help` for a finished process: Windows has no `true`"}
+  - {"path": "antt/crates/antt/tests/incremental_oracle.rs", "change": "renamed to antt/crates/antt/tests/incremental_oracle.rt", "why": "A workspace's paths are written with `/` on Windows too, as `EDITS.jsonl` has them"}
+  - {"path": "antt/crates/antt-appendvec/src/index.rs", "change": "renamed to antt/crates/antt-appendvec/src/index.rt", "why": "antt-appendvec: precompute index tier bounds (THEMANnt) (#542); Windows: commit an index tier by tier, as its writer comes to each, and not whole when the session opens; `make_room` asks for that room ahead of an insert (#289)"}
+  - {"path": "antt/crates/antt-appendvec/src/tests.rs", "change": "renamed to antt/crates/antt-appendvec/src/tests.rt", "why": "Tests of the growth over every tier boundary with readers, of `make_room`, and of the bytes committed (#289)"}
+  - {"path": "antt/crates/antt-terms/src/syntax.rs", "change": "renamed to antt/crates/antt-terms/src/syntax.rt", "why": "The interners ask their index for room before they push anything, so that a refused commit of its next tier raises the arena's commit refusal with the tables as they were; a test no longer leaks three sessions (#289)"}
   - {"path": "antt/docs/parallelism.md", "change": "edited", "why": "The arena's storage text says that tables and indexes commit by growing steps (#289)"}
   - {"path": "antt/docs/primer-language.md", "change": "edited", "why": "No longer says an `unfold … in` is never lifted around a recursive call's result (#31)"}
   - {"path": "antt/docs/primer.md", "change": "edited", "why": "No longer says an `unfold … in` is never lifted around a recursive call's result (#31)"}
@@ -365,7 +365,7 @@ files:
   - {"path": "rattle/compiler/driver/tests/src/lib.rt", "change": "edited", "why": "Run the tests of the twin rule (#294), of a source's byte order mark (#291), of the Windows spelling of source roots (#291) and of `build` refusing the Windows target and of `link` taking it (#294)"}
   - {"path": "rattle/tests/unproved/BUILD.bazel", "change": "edited", "why": "Run the test of `--target`, the test of the Windows part of `std` (which also checks the closed list of Windows imports against it), the test of the Windows twins of `std::path` and the test of the directory calls of the Windows part (#294); run the test of `as` in unproved builds"}
   - {"path": "rattle/compiler/driver/src/modules/again.rt", "change": "edited", "why": "A reload checks the files with the same rule (#294)"}
-  - {"path": "antt/crates/antt/tests/mutual_confirmation_cost.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488): the side without sibling calls keeps its three functions joined in a ring, so both sides are still one whole block"}
+  - {"path": "antt/crates/antt/tests/mutual_confirmation_cost.rs", "change": "renamed to antt/crates/antt/tests/mutual_confirmation_cost.rt", "why": "Mutual blocks cut by call components (#488): the side without sibling calls keeps its three functions joined in a ring, so both sides are still one whole block"}
   - {"path": "antt/crates/antt/tests/small_texts/walked_further.txt", "change": "edited", "why": "Mutual blocks cut by call components (#488): a function beside one that no call joins is now judged alone, as its plain twin is"}
   - {"path": "antt/fixtures/surface/accept/clauses.antt", "change": "edited", "why": "Mutual blocks cut by call components (#488): a line for the new accept fixture"}
   - {"path": "antt/fixtures/surface/accept/clauses/EachFunctionOfABlockRecursesOnOneOfItsArgumentsTwin.antt", "change": "edited", "why": "Mutual blocks cut by call components (#488): the twin follows the reject fixtures, which now join their functions by a call"}
@@ -373,32 +373,32 @@ files:
   - {"path": "antt/fixtures/surface/reject/clauses.antt", "change": "edited", "why": "Mutual blocks cut by call components (#488): a line for the renamed reject fixture"}
   - {"path": "antt/fixtures/surface/reject/clauses/AFunctionOfABlockMatchesNothingAndNothingCallsIt.antt", "change": "edited", "why": "Mutual blocks cut by call components (#488): `f` calls `g`, so a call keeps it in the block"}
   - {"path": "antt/fixtures/surface/reject/clauses/AFunctionOfABlockMatchesNothingBesideTwoThatAreBlameless.antt", "change": "edited", "why": "Mutual blocks cut by call components (#488): `k` calls `f`, so a call keeps it in the block"}
-  - {"path": "antt/fixtures/surface/reject/clauses/AFunctionOfABlockRecursesOnAnUnrelatedType.antt", "change": "renamed to `ACallOfABlockToAFunctionOnAnotherTypeDoesNotGetSmaller.antt`", "why": "Mutual blocks cut by call components (#488): joined to the block by a call, `k` is refused at that call (NotStructural), so the file's old name no longer says what it pins; the accepted case moved to `AMutualBlockWhoseFunctionsNoCallJoinsIsCutApart.antt`"}
+  - {"path": "antt/fixtures/surface/reject/clauses/AFunctionOfABlockRecursesOnAnUnrelatedType.antt", "change": "deleted", "why": "Mutual blocks cut by call components (#488): joined to the block by a call, `k` is refused at that call (NotStructural), so the file's old name no longer says what it pins; the accepted case moved to `AMutualBlockWhoseFunctionsNoCallJoinsIsCutApart.antt`"}
   - {"path": "antt/fixtures/surface/reject/clauses/SeveralFunctionsOfAMutualBlockOnOneTypeInTwoUniverses.antt", "change": "edited", "why": "Mutual blocks cut by call components (#488): `Shape` calls `size`, so a call keeps it in the block"}
   - {"path": "antt/fixtures/surface/reject/opaque/UnfoldInAroundARecursiveCall.antt", "change": "edited", "why": "A call under a binder of the form, which is still refused (#31)"}
-  - {"path": "antt/crates/antt/tests/descent_second_reading/strikes.rs", "change": "edited", "why": "Mutual blocks cut by call components (#488): the renamed reject fixture `ACallOfABlockToAFunctionOnAnotherTypeDoesNotGetSmaller` is one more fixture pinned NotStructural whose calls descend as written (38)"}
+  - {"path": "antt/crates/antt/tests/descent_second_reading/strikes.rs", "change": "renamed to antt/crates/antt/tests/descent_second_reading/strikes.rt", "why": "Mutual blocks cut by call components (#488): the renamed reject fixture `ACallOfABlockToAFunctionOnAnotherTypeDoesNotGetSmaller` is one more fixture pinned NotStructural whose calls descend as written (38)"}
   - {"path": "rattle/tests/ffi/callbacks/callers.c", "change": "edited", "why": "A C function of the test was named `call_once`, which `stdlib.h` declares in C23 (glibc 2.43; C23 is the default of gcc 15), so the file did not compile there: renamed"}
   - {"path": "rattle/tests/ffi/threads/BUILD.bazel", "change": "edited", "why": "`access`, for a thread local of the test"}
   - {"path": "rattle/tests/ffi/threads/src/main.rt", "change": "edited", "why": "Each thread has new thread locals of ours, though its region may have been another's (anthropics/rattle#1449)"}
-  - {"path": "antt/crates/antt-elab/src/matter/tests.rs", "change": "edited", "why": "Windows: file names found by the source scans are told with `/` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/project.rs", "change": "edited", "why": "Windows: a test (in `mod tests`) makes its link through `try_link`; a folder is resolved by itself and not by the real path of the folder above it, since its name can be spelled as an 8.3 short name or in another case (#16); a test spells a folder with its real 8.3 short name. Allow the editor to reuse module path lookups within one poll (#832)"}
-  - {"path": "antt/crates/antt-elab/src/project/file/tests.rs", "change": "edited", "why": "Windows: links through `try_link`, refusal texts told with `/`, one test ignored there (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/below.rs", "change": "edited", "why": "Windows: links through `try_link`, one test ignored there for want of a build id, a folder's date left out of `holds` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/below/archive.rs", "change": "edited", "why": "Windows: one test ignored, as a path through a file reads as not found there (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/build.rs", "change": "edited", "why": "Windows: the caller's file name told with `/` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/carried.rs", "change": "edited", "why": "Windows: the built-in file is expected only where the program has a build id (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/entry.rs", "change": "edited", "why": "Windows: the built-in module is listed only where the program has a build id (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/faults.rs", "change": "edited", "why": "Windows: file names under `src` told with `/` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/ide.rs", "change": "edited", "why": "Windows: paths built and compared with the system's separators, a link made through `try_link` (#16). Test two analyses holding different versions of a shared import across successive polls (#832)"}
-  - {"path": "antt/crates/antt-elab/src/tests/lower.rs", "change": "edited", "why": "Windows: file names under `src` told with `/` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/message.rs", "change": "edited", "why": "Windows: file names under `src` told with `/` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/mod.rs", "change": "edited", "why": "Helpers for Windows: `try_link`, `slashed`, `has_a_build_id` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/names.rs", "change": "edited", "why": "Windows: file names under `src` told with `/` (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/native_children.rs", "change": "edited", "why": "Windows: one test ignored there for want of a build id (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/native_key.rs", "change": "edited", "why": "Windows: the project file's path built from parts (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/progress.rs", "change": "edited", "why": "Windows: the folder's name escaped as `Debug` writes it (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/the_walk/from_below.rs", "change": "edited", "why": "Windows: paths compared by their parts (#16)"}
-  - {"path": "antt/crates/antt-elab/src/tests/visibility.rs", "change": "edited", "why": "Windows: a file's path built with the system's separator (#16)"}
+  - {"path": "antt/crates/antt-elab/src/matter/tests.rs", "change": "renamed to antt/crates/antt-elab/src/matter/tests.rt", "why": "Windows: file names found by the source scans are told with `/` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/project.rs", "change": "renamed to antt/crates/antt-elab/src/project.rt", "why": "Windows: a test (in `mod tests`) makes its link through `try_link`; a folder is resolved by itself and not by the real path of the folder above it, since its name can be spelled as an 8.3 short name or in another case (#16); a test spells a folder with its real 8.3 short name. Allow the editor to reuse module path lookups within one poll (#832)"}
+  - {"path": "antt/crates/antt-elab/src/project/file/tests.rs", "change": "renamed to antt/crates/antt-elab/src/project/file/tests.rt", "why": "Windows: links through `try_link`, refusal texts told with `/`, one test ignored there (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/below.rs", "change": "renamed to antt/crates/antt-elab/src/tests/below.rt", "why": "Windows: links through `try_link`, one test ignored there for want of a build id, a folder's date left out of `holds` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/below/archive.rs", "change": "renamed to antt/crates/antt-elab/src/tests/below/archive.rt", "why": "Windows: one test ignored, as a path through a file reads as not found there (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/build.rs", "change": "renamed to antt/crates/antt-elab/src/tests/build.rt", "why": "Windows: the caller's file name told with `/` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/carried.rs", "change": "renamed to antt/crates/antt-elab/src/tests/carried.rt", "why": "Windows: the built-in file is expected only where the program has a build id (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/entry.rs", "change": "renamed to antt/crates/antt-elab/src/tests/entry.rt", "why": "Windows: the built-in module is listed only where the program has a build id (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/faults.rs", "change": "renamed to antt/crates/antt-elab/src/tests/faults.rt", "why": "Windows: file names under `src` told with `/` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/ide.rs", "change": "renamed to antt/crates/antt-elab/src/tests/ide.rt", "why": "Windows: paths built and compared with the system's separators, a link made through `try_link` (#16). Test two analyses holding different versions of a shared import across successive polls (#832)"}
+  - {"path": "antt/crates/antt-elab/src/tests/lower.rs", "change": "renamed to antt/crates/antt-elab/src/tests/lower.rt", "why": "Windows: file names under `src` told with `/` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/message.rs", "change": "renamed to antt/crates/antt-elab/src/tests/message.rt", "why": "Windows: file names under `src` told with `/` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/mod.rs", "change": "renamed to antt/crates/antt-elab/src/tests.rt", "why": "Helpers for Windows: `try_link`, `slashed`, `has_a_build_id` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/names.rs", "change": "renamed to antt/crates/antt-elab/src/tests/names.rt", "why": "Windows: file names under `src` told with `/` (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/native_children.rs", "change": "renamed to antt/crates/antt-elab/src/tests/native_children.rt", "why": "Windows: one test ignored there for want of a build id (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/native_key.rs", "change": "renamed to antt/crates/antt-elab/src/tests/native_key.rt", "why": "Windows: the project file's path built from parts (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/progress.rs", "change": "renamed to antt/crates/antt-elab/src/tests/progress.rt", "why": "Windows: the folder's name escaped as `Debug` writes it (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/the_walk/from_below.rs", "change": "renamed to antt/crates/antt-elab/src/tests/the_walk/from_below.rt", "why": "Windows: paths compared by their parts (#16)"}
+  - {"path": "antt/crates/antt-elab/src/tests/visibility.rs", "change": "renamed to antt/crates/antt-elab/src/tests/visibility.rt", "why": "Windows: a file's path built with the system's separator (#16)"}
   - {"path": "rattle/compiler/syntax/proofs/Answers/Parser/Primaries.antt", "change": "edited", "why": "(#611)"}
   - {"path": "rattle/compiler/syntax/src/parser/primaries.rt", "change": "edited", "why": "(#611)"}
   - {"path": "rattle/compiler/syntax/tests/src/expressions.rt", "change": "edited", "why": "(#611)"}
@@ -415,8 +415,8 @@ files:
   - {"path": "rattle/compiler/syntax/specs/Grammar/Words.antt", "change": "edited", "why": "(#612)"}
   - {"path": "rattle/compiler/syntax/specs/Internal/Steps.antt", "change": "edited", "why": "(#612)"}
   - {"path": "rattle/compiler/syntax/src/parser/blocks.rt", "change": "edited", "why": "(#612)"}
-  - {"path": "antt/tools/agda2antt/tests/the_project_file_first.rs", "change": "edited", "why": "Windows: the stand-in for Agda is a batch file, and the permission call is Unix only (#16)"}
-  - {"path": "antt/third_party/agda/tools/agda2antt/src/agda.rs", "change": "edited", "why": "Windows: the three tests with a shell stand-in for Agda are ignored there (#16)"}
+  - {"path": "antt/tools/agda2antt/tests/the_project_file_first.rs", "change": "renamed to antt/tools/agda2antt/tests/the_project_file_first.rt", "why": "Windows: the stand-in for Agda is a batch file, and the permission call is Unix only (#16)"}
+  - {"path": "antt/third_party/agda/tools/agda2antt/src/agda.rs", "change": "renamed to antt/third_party/agda/tools/agda2antt/src/agda.rt", "why": "Windows: the three tests with a shell stand-in for Agda are ignored there (#16)"}
   - {"path": "rattle/compiler/backend/codegen/optimizing/passes/alloc/proofs/Answers/Liveness.antt", "change": "edited", "why": "Answer `liveness-ranges_of-propagate-blocks-requires` by hand: `grind` no longer closes it since #217"}
   - {"path": "rattle/compiler/backend/codegen/optimizing/passes/vector/proofs/Answers/Body/Memory/Joined.antt", "change": "edited", "why": "Answer `body-memory-joined-lanes_at-{b,c,d}-requires` by hand: `grind` no longer closes them since #217"}
   - {"path": "rattle/examples/zlib/benchmark/run.sh", "change": "edited", "why": "(#648)"}
@@ -616,9 +616,9 @@ files:
   - {"path": "rattle/compiler/backend/codegen/optimizing/lowering/src/lib.rt", "change": "edited", "why": "Lists `x86_64-windows` beside `x86_64-linux`, so that the crate compiles for Windows (#291)"}
   - {"path": "rattle/compiler/backend/codegen/optimizing/src/lib.rt", "change": "edited", "why": "Lists `x86_64-windows` beside `x86_64-linux`, so that the crate compiles for Windows (#291)"}
   - {"path": "rattle/compiler/backend/abi/tables/listings/line.rt", "change": "edited", "why": "Lists `x86_64-windows` beside `x86_64-linux`, so that the crate compiles for Windows (#291)"}
-  - {"path": "antt/kernels/judge/src/machine.rs", "change": "edited", "why": "Windows: the heap, stack, code and row tables are committed as the machine reaches them; what Unix runs is unchanged (#16)"}
-  - {"path": "antt/kernels/judge/src/raw/tests.rs", "change": "edited", "why": "A Windows test that counts the committed pages; two tests ask for their memory before they write it (#16)"}
-  - {"path": "antt/crates/antt-ide/src/lib.rs", "change": "edited", "why": "Normalize `Span::visible` starts to UTF-8 character boundaries and keep diagnostics on forbidden trailing whitespace"}
+  - {"path": "antt/kernels/judge/src/machine.rs", "change": "renamed to antt/kernels/judge/src/machine.rt", "why": "Windows: the heap, stack, code and row tables are committed as the machine reaches them; what Unix runs is unchanged (#16)"}
+  - {"path": "antt/kernels/judge/src/raw/tests.rs", "change": "renamed to antt/kernels/judge/src/raw/tests.rt", "why": "A Windows test that counts the committed pages; two tests ask for their memory before they write it (#16)"}
+  - {"path": "antt/crates/antt-ide/src/lib.rs", "change": "renamed to antt/crates/antt-ide/src/lib.rt", "why": "Normalize `Span::visible` starts to UTF-8 character boundaries and keep diagnostics on forbidden trailing whitespace"}
   - {"path": "rattle/library/core/src/slice.rt", "change": "edited", "why": "A failed index check names the length and the index, as Rust does (#125); `mod trimming` for `trim_prefix` and `trim_suffix` (#881)"}
   - {"path": "rattle/library/third_party/rust/core/src/panicking.rt", "change": "edited", "why": "`abort_bounds`: a panic message with two numbers in it, for bounds checks (#125)"}
   - {"path": "rattle/library/third_party/rust/alloc/src/vec/editing.rt", "change": "edited", "why": "`insert`, `remove`, `swap_remove` and `split_off` panic with Rust's words and numbers (#125)"}
@@ -675,9 +675,9 @@ files:
   - {"path": "rattle/tests/unproved/sessions.sh", "change": "edited", "why": "Test an incremental rebuild after an included byte file changes (#231)"}
   - {"path": "rattle/compiler/syntax/src/parser/item_text.rt", "change": "edited", "why": "Treat `ghost` items as semicolon-terminated, so an item scanner does not cut them at their first brace group (#116)"}
   - {"path": "rattle/compiler/syntax/specs/ItemText.antt", "change": "edited", "why": "The spec of the same change: `ends_in_semicolon` includes `ghost` (#116)"}
-  - {"path": "antt/crates/antt-elab/src/scope/glob.rs", "change": "edited", "why": "Check `Imports::clash` before deduplicating a glob import so one operator brought with two fixities is refused (E172)"}
-  - {"path": "antt/crates/antt-elab/src/scope/imports.rs", "change": "edited", "why": "Check `Imports::clash` before deduplicating a `use` import so one operator brought with two fixities is refused (E172)"}
-  - {"path": "antt/crates/antt-elab/src/scope/layers.rs", "change": "edited", "why": "Check fixity clashes for the same global on operator names that take a fixity, not only across constructors (E172)"}
+  - {"path": "antt/crates/antt-elab/src/scope/glob.rs", "change": "renamed to antt/crates/antt-elab/src/scope/glob.rt", "why": "Check `Imports::clash` before deduplicating a glob import so one operator brought with two fixities is refused (E172)"}
+  - {"path": "antt/crates/antt-elab/src/scope/imports.rs", "change": "renamed to antt/crates/antt-elab/src/scope/imports.rt", "why": "Check `Imports::clash` before deduplicating a `use` import so one operator brought with two fixities is refused (E172)"}
+  - {"path": "antt/crates/antt-elab/src/scope/layers.rs", "change": "renamed to antt/crates/antt-elab/src/scope/layers.rt", "why": "Check fixity clashes for the same global on operator names that take a fixity, not only across constructors (E172)"}
   - {"path": "antt/crates/antt/tests/small_texts/found.txt", "change": "edited", "why": "Project `02`: each file brings `◌⊕◌` once, since bringing it from `small.K` and `small.J` with two fixities is now refused (E172)"}
   - {"path": "antt/crates/antt/tests/unifier_rules/SitesMatch.antt", "change": "edited", "why": "Two functions with an `unfold … in` over a recursive call's result are admitted (#31)"}
   - {"path": "rattle/bazel/run_tests.sh", "change": "edited", "why": "`has_message` accepts a panic line that starts with `thread 'NAME' `"}
@@ -777,11 +777,11 @@ files:
   - {"path": "rattle/docs/THREAT_MODEL_DETAILS.md", "change": "edited", "why": "Take out the front-end bug about `builtin # NAME` in any crate's macro, now limited to a path after the name (test added)"}
   - {"path": "rattle/docs/THREAT_MODEL.md", "change": "edited", "why": "What `emit_ptx` and a GPU add to what is trusted"}
   - {"path": "rattle/tests/ffi/libc/src/main.rt", "change": "edited", "why": "A `#[kernel]` named like a C library function, which the calls must still reach (#297)"}
-  - {"path": "antt/crates/antt-elab/src/scope/expr.rs", "change": "edited", "why": "Distinguish the package keyword from an escaped package block in qualified operator lookups (E302)"}
-  - {"path": "antt/crates/antt-elab/src/scope/ops.rs", "change": "edited", "why": "Distinguish the package keyword from an escaped package block in qualified operator keys (E302)"}
-  - {"path": "antt/crates/antt-elab/src/scope/paths.rs", "change": "edited", "why": "Distinguish the package keyword from an escaped package block in qualified operator path keys (E302)"}
-  - {"path": "antt/crates/antt-elab/src/session/operators.rs", "change": "edited", "why": "Distinguish the package keyword from an escaped package block in qualified operator keys (E302)"}
-  - {"path": "antt/crates/antt-elab/src/scope/decls.rs", "change": "edited", "why": "Refuse fixity lines in mutual blocks for late-brought operators not declared there (R89)"}
+  - {"path": "antt/crates/antt-elab/src/scope/expr.rs", "change": "renamed to antt/crates/antt-elab/src/scope/expr.rt", "why": "Distinguish the package keyword from an escaped package block in qualified operator lookups (E302)"}
+  - {"path": "antt/crates/antt-elab/src/scope/ops.rs", "change": "renamed to antt/crates/antt-elab/src/scope/ops.rt", "why": "Distinguish the package keyword from an escaped package block in qualified operator keys (E302)"}
+  - {"path": "antt/crates/antt-elab/src/scope/paths.rs", "change": "renamed to antt/crates/antt-elab/src/scope/paths.rt", "why": "Distinguish the package keyword from an escaped package block in qualified operator path keys (E302)"}
+  - {"path": "antt/crates/antt-elab/src/session/operators.rs", "change": "renamed to antt/crates/antt-elab/src/session/operators.rt", "why": "Distinguish the package keyword from an escaped package block in qualified operator keys (E302)"}
+  - {"path": "antt/crates/antt-elab/src/scope/decls.rs", "change": "renamed to antt/crates/antt-elab/src/scope/decls.rt", "why": "Refuse fixity lines in mutual blocks for late-brought operators not declared there (R89)"}
   - {"path": "rattle/compiler/cli/rattle/src/proofs.rt", "change": "edited", "why": "`theorem --weak-contracts` prints its warnings before it writes the theorem (#1202)"}
   - {"path": "rattle/compiler/cli/rattle/src/sources.rt", "change": "edited", "why": "`warnings` renders each contract-strength warning at its clause (#1202)"}
   - {"path": "rattle/compiler/cli/src/disk.rt", "change": "edited", "why": "`warn` writes warnings to stderr (#1202)"}
@@ -802,10 +802,10 @@ files:
   - {"path": "rattle/reference/mounts/syntax_types/src/Lib.antt", "change": "edited", "why": "The copy of the parser's item parts has `BeforeBound`, as the compiler does (#1061)"}
   - {"path": "rattle/reference/src/Encoding/Lang.antt", "change": "edited", "why": "The system call `getcwd`, which the compiler makes for the line tables of `-g` (#1261)"}
   - {"path": "rattle/reference/mounts/generate.sh", "change": "edited", "why": "Runs with any awk and sed, so CI and a Mac can run its --check"}
-  - {"path": "antt/crates/antt-core/src/files.rs", "change": "edited", "why": "Read a GNU archive that starts with a symbol index (anthropics/rattle#1455)"}
-  - {"path": "antt/crates/antt-core/tests/core/forged.rs", "change": "edited", "why": "Tests for a GNU archive's symbol index, leading or misplaced (anthropics/rattle#1455)"}
+  - {"path": "antt/crates/antt-core/src/files.rs", "change": "renamed to antt/crates/antt-core/src/files.rt", "why": "Read a GNU archive that starts with a symbol index (anthropics/rattle#1455)"}
+  - {"path": "antt/crates/antt-core/tests/core/forged.rs", "change": "renamed to antt/crates/antt-core/tests/core/forged.rt", "why": "Tests for a GNU archive's symbol index, leading or misplaced (anthropics/rattle#1455)"}
   - {"path": "antt/docs/core-checker.md", "change": "edited", "why": "Say that an archive's leading symbol index is not read (anthropics/rattle#1455)"}
-  - {"path": "antt/crates/antt-values/tests/machine.rs", "change": "edited", "why": "Test that a char literal payload is exactly one char (anthropics/rattle#1456)"}
+  - {"path": "antt/crates/antt-values/tests/machine.rs", "change": "renamed to antt/crates/antt-values/tests/machine.rt", "why": "Test that a char literal payload is exactly one char (anthropics/rattle#1456)"}
   - {"path": "rattle/compiler/proving/proof-terms/src/certificate/entry.rt", "change": "edited", "why": "The certificate says whether the program's environment is fixed (#1152)"}
   - {"path": "rattle/compiler/proving/proof-terms/src/resources/io.rt", "change": "edited", "why": "The certificate says whether the program's environment is fixed (#1152)"}
   - {"path": "rattle/compiler/proving/proof-terms/src/terms/text.rt", "change": "edited", "why": "The certificate says whether the program's environment is fixed (#1152)"}
@@ -1025,8 +1025,8 @@ files:
   - {"path": "rattle/library/std/proofs/Collections/Mending.antt", "change": "edited", "why": "`either_first` is public, for the heap of the Rust dialect (#235)"}
   - {"path": "rattle/library/std/proofs/Collections/Sinking.antt", "change": "edited", "why": "`permutes` is public, for the heap of the Rust dialect (#235)"}
   - {"path": "rattle/library/std/proofs/Invariants/Heap.antt", "change": "edited", "why": "Loop invariants of the Rust dialect's heap (#235)"}
-  - {"path": "antt/crates/antt-core/src/lib.rs", "change": "edited", "why": "Reject a leading plus in size arguments, as antt check does"}
-  - {"path": "antt/crates/antt-core/tests/core/honest.rs", "change": "edited", "why": "Check that all three size options reject a leading plus with exit status 2"}
+  - {"path": "antt/crates/antt-core/src/lib.rs", "change": "renamed to antt/crates/antt-core/src/lib.rt", "why": "Reject a leading plus in size arguments, as antt check does"}
+  - {"path": "antt/crates/antt-core/tests/core/honest.rs", "change": "renamed to antt/crates/antt-core/tests/core/honest.rt", "why": "Check that all three size options reject a leading plus with exit status 2"}
   - {"path": "rattle/tests/language/long_tuples/src/main.rt", "change": "edited", "why": "The default of a tuple is that of one with twelve fields, the most that has `Default` (#1493)"}
   - {"path": "rattle/tests/language/long_tuples/stdout", "change": "edited", "why": "The output of that line (#1493)"}
   - {"path": "rattle/tests/library/net/BUILD.bazel", "change": "edited", "why": "The test `unix_sockets`: listeners and datagrams named by paths (#1493)"}
@@ -1039,7 +1039,7 @@ files:
   - {"path": "rattle/tests/defs.bzl", "change": "edited", "why": "`interpreter_test` expects `rattle interpret` to fail for a program that panics, and only then"}
   - {"path": "rattle/compiler/syntax/expand/tests/src/lib.rt", "change": "edited", "why": "The tests of a derived impl's header, `derived_headers` (#113)"}
   - {"path": "rattle/compiler/syntax/expand/tests/src/nesting.rt", "change": "edited", "why": "`expand` is shared with the tests of a derived impl's header (#113)"}
-  - {"path": "antt/crates/antt-native/tests/nat_fits_the_stack_margin.rs", "change": "edited", "why": "Count the stack from the measuring function's own frame, so that the test's own calibration holds on ARM64 Linux too (#21)"}
+  - {"path": "antt/crates/antt-native/tests/nat_fits_the_stack_margin.rs", "change": "renamed to antt/crates/antt-native/tests/nat_fits_the_stack_margin.rt", "why": "Count the stack from the measuring function's own frame, so that the test's own calibration holds on ARM64 Linux too (#21)"}
   - {"path": "rattle/library/core/proofs/Lib.antt", "change": "edited", "why": "Export the proofs of `as_ref_unchecked` and `as_mut_unchecked` (#881)"}
   - {"path": "rattle/library/core/proofs/Unsafe/Memory/References.antt", "change": "edited", "why": "The proofs of `as_ref_unchecked` and `as_mut_unchecked` (#881)"}
   - {"path": "rattle/library/core/specs/Unsafe/Layout.antt", "change": "edited", "why": "`repeated`: how many bytes `Layout::repeat` takes (#881)"}
@@ -1078,15 +1078,15 @@ files:
   - {"path": "rattle/compiler/syntax/expand/src/matcher.rt", "change": "edited", "why": "An `$e:expr_2021` matches neither `_` nor a `const` block (#1500)"}
   - {"path": "rattle/compiler/syntax/expand/src/token.rt", "change": "edited", "why": "Know the fragment `expr_2021` (#1500)"}
   - {"path": "rattle/compiler/syntax/expand/tests/src/saved.rt", "change": "edited", "why": "Name the edition of the rules (#1500)"}
-  - {"path": "antt/crates/antt-elab/src/tests/words.rs", "change": "edited", "why": "Exercise instance and instances after spaces, qualified names and similar suffixes"}
+  - {"path": "antt/crates/antt-elab/src/tests/words.rs", "change": "renamed to antt/crates/antt-elab/src/tests/words.rt", "why": "Exercise instance and instances after spaces, qualified names and similar suffixes"}
   - {"path": "antt/tools/words/words.json", "change": "edited", "why": "Record the lexer readings of those six instance examples"}
   - {"path": "antt/tools/antt_words.py", "change": "edited", "why": "Match a whole let or pub before an instance keyword even across extra spaces"}
   - {"path": "antt/editors/antt.tmLanguage.json", "change": "edited", "why": "Regenerate the TextMate rules for instance and instances"}
   - {"path": "rattle/library/std/README.md", "change": "edited", "why": "What `Backtrace::capture` gives when the environment asks for backtraces (#1494)"}
   - {"path": "rattle/library/std/src/backtrace.rt", "change": "edited", "why": "`Backtrace::capture` follows `RUST_BACKTRACE` and `RUST_LIB_BACKTRACE` (#1494)"}
   - {"path": "rattle/tests/library/errors/BUILD.bazel", "change": "edited", "why": "The tests `backtrace_variables_*`: what the two variables choose (#1494)"}
-  - {"path": "antt/crates/antt-elab/src/session/prelude.rs", "change": "edited", "why": "Propagate unreadable path and unparseable mount-parent errors instead of treating them as absent (E291)"}
-  - {"path": "antt/crates/antt-elab/src/session/tree.rs", "change": "edited", "why": "Propagate unreadable path errors and reject vanished outside links in module tree discovery (E291)"}
+  - {"path": "antt/crates/antt-elab/src/session/prelude.rs", "change": "renamed to antt/crates/antt-elab/src/session/prelude.rt", "why": "Propagate unreadable path and unparseable mount-parent errors instead of treating them as absent (E291)"}
+  - {"path": "antt/crates/antt-elab/src/session/tree.rs", "change": "renamed to antt/crates/antt-elab/src/session/tree.rt", "why": "Propagate unreadable path errors and reject vanished outside links in module tree discovery (E291)"}
   - {"path": "antt/README.md", "change": "edited", "why": "How to build the checker so that two builds of a commit can be compared (#233)"}
   - {"path": "rattle/bootstrap.sh", "change": "edited", "why": "Name the package that `build_antt` builds (#233)"}
   - {"path": "rattle/bootstrap/for-musl.sh", "change": "edited", "why": "Write Cargo's home as `/cargo` in executables, so that where it lies does not change them (#233)"}

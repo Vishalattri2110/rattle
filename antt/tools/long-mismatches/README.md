@@ -65,10 +65,10 @@ AnTT's own prints cannot say what they leave out. Two things can.
 **The uncapped build** (`--whole-antt`): the same source with six constants raised, so that a message's terms are printed to 256 KiB and nothing is taken out of them, and one held where it was. It is an instrument, and is never to land. `cargo build --release -p antt` takes nine and a half minutes at 12 jobs.
 
 ```
-crates/antt-elab/src/report.rs     SHOWN_CAP 4096 -> 1 << 18;  SPAN_CAP 1200 -> 1 << 20;  DIFFERENCE_CAP (160, 60) and SHORTER_PART_CAP (400, 60) -> (1 << 20, 60)
-crates/antt-text/src/print.rs      SHOWN_BYTES 4_096 - … -> (1 << 18) - …
-crates/antt-text/src/readback.rs   SHOWN_STEPS 65_536 -> 16 << 18
-crates/antt-elab/src/elab/seen.rs  one_line_of: `_ => crate::report::PRINT_CAP` -> `_ => 4096 - 1 - antt_text::print::CUT_MARKER.len()`
+crates/antt-elab/src/report.rt     SHOWN_CAP 4096 -> 1 << 18;  SPAN_CAP 1200 -> 1 << 20;  DIFFERENCE_CAP (160, 60) and SHORTER_PART_CAP (400, 60) -> (1 << 20, 60)
+crates/antt-text/src/print.rt      SHOWN_BYTES 4_096 - … -> (1 << 18) - …
+crates/antt-text/src/readback.rt   SHOWN_STEPS 65_536 -> 16 << 18
+crates/antt-elab/src/elab/seen.rt  one_line_of: `_ => crate::report::PRINT_CAP` -> `_ => 4096 - 1 - antt_text::print::CUT_MARKER.len()`
 ```
 
 The last line keeps a choice as trunk makes it: a definition that cannot be named where the refusal stands is printed unfolded only if the result fits in a message, and else as a mark, `‹private …›`. With that room raised too, the uncapped build printed other terms than trunk: 142 of 491 long refusals of a trial had no truth.

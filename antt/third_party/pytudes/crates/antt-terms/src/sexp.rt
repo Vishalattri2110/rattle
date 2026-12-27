@@ -2,7 +2,7 @@
 // (c) Peter Norvig, 2010-18; See http://norvig.com/lispy.html
 // Modified by Anthropic, 2026-12-15
 
-//! A tiny s-expression notation for kernel terms, in which the built-in prelude (`prelude.rs`) is
+//! A tiny s-expression notation for kernel terms, in which the built-in prelude (`prelude.rt`) is
 //! written. (The real textual format lives in `antt-text`.)
 //!
 //! This file reads the forms that the prelude's text uses and no others:

@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Literals, and the operations on them. bind.rs has checked that each bound definition computes its operation.
+//! Literals, and the operations on them. bind.rt has checked that each bound definition computes its operation.
 use crate::numeral::*;
 use crate::prelude::*;
 use crate::{chars, data, globals};

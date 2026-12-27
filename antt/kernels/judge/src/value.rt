@@ -5,7 +5,7 @@
 //!
 //! Bit 0 set: a numeral below 2⁶³ in the other bits. Else bits 1 to 4 are the tag, bit 5 says that a
 //! term variable may occur, bits 6 to 21 are the mask that substitution reads, the next 36 are the
-//! payload, and four from bit 58 on tell the levels of those variables apart. An object lies in the heap as [cells] row header parts… (machine.rs says what the row is for), and the offset is that of its first
+//! payload, and four from bit 58 on tell the levels of those variables apart. An object lies in the heap as [cells] row header parts… (machine.rt says what the row is for), and the offset is that of its first
 //! part. Every part is a value, but for the bytes of a literal.
 
 use crate::held::Held;

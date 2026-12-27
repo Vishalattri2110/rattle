@@ -14,7 +14,7 @@ class Classify(unittest.TestCase):
     def test_every_class(self):
         self.assertEqual(r.classify("antt/third_party/x/y.rs"), "vendored")
         self.assertEqual(r.classify("rattle/tests/a.rt"), "test")
-        self.assertEqual(r.classify("antt/crates/antt-lsp/src/tests.rs"), "test")
+        self.assertEqual(r.classify("antt/crates/antt-lsp/src/tests.rt"), "test")
         self.assertEqual(r.classify("stack/http/src/tests.rt"), "test")
         self.assertEqual(r.classify("stack/http/src/head_test.rt"), "test")
         self.assertEqual(r.classify("stack/http/src/head.rt"), "production")
@@ -24,7 +24,7 @@ class Classify(unittest.TestCase):
         self.assertEqual(r.module_of(".github/scripts/ci_queue.py"), "ci-automation")
         self.assertEqual(r.classify("antt/tools/par-tests/par_tests.py"), "tooling")
         self.assertEqual(r.classify("README.md"), "docs")
-        self.assertEqual(r.classify("antt/crates/antt-lsp/src/position.rs"), "production")
+        self.assertEqual(r.classify("antt/crates/antt-lsp/src/position.rt"), "production")
 
     def test_a_patched_vendored_file_is_ours(self):
         with mock.patch.object(r, "PATCHED", ["antt/third_party/x/*.antt"]):
@@ -33,7 +33,7 @@ class Classify(unittest.TestCase):
             self.assertEqual(r.classify("antt/third_party/x/a.rs"), "vendored")
 
     def test_modules(self):
-        self.assertEqual(r.module_of("antt/crates/antt-lsp/src/position.rs"), "antt-crate-antt-lsp")
+        self.assertEqual(r.module_of("antt/crates/antt-lsp/src/position.rt"), "antt-crate-antt-lsp")
         self.assertEqual(r.module_of("rattle/compiler/x.rs"), "rattle-compiler")
         self.assertEqual(r.module_of("antt/Cargo.toml"), "build-manifests")
         self.assertEqual(r.module_of("arm64-model/A64/Exec.lean"), "arm64-model")
@@ -73,7 +73,7 @@ class CheckMode(unittest.TestCase):
 class Stable(unittest.TestCase):
     """The committed file must not change when a pull request only adds files."""
 
-    BASE = ["antt/crates/antt-lsp/src/position.rs", "rattle/compiler/a.rs", "rattle/tests/a.rt",
+    BASE = ["antt/crates/antt-lsp/src/position.rt", "rattle/compiler/a.rs", "rattle/tests/a.rt",
             "README.md", "antt/Cargo.toml"]
 
     def test_a_new_file_in_an_existing_module_changes_nothing(self):

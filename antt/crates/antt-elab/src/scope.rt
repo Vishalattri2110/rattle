@@ -887,7 +887,7 @@ pub struct Scoper<'a, 't> {
     /// globals of definitions that are marked `unfoldable`, or unfold everywhere ([`Sealing::everywhere`]). Nobody is kept
     /// from naming one of the latter on a line: the name is idle there, and the elaborator's note says so
     unfoldable_globals: Set<GlobalId>,
-    /// the definitions that this file has declared, each with what it says of unfolding (`scope/shown.rs`)
+    /// the definitions that this file has declared, each with what it says of unfolding (`scope/shown.rt`)
     definitions: crate::hash::Map<GlobalId, shown::Declared>,
     /// what the signatures of the file's private declarations name, for advice
     stated: crate::hash::Map<GlobalId, Vec<GlobalId>>,
@@ -1106,7 +1106,7 @@ pub struct Scoper<'a, 't> {
     /// counted limit would be a second limit that trips at another depth.
     builder: crate::build::Builder<'t>,
     /// the group being scoped: its arena is where every node goes, written straight into it by
-    /// `build.rs`'s crate-private `raw_*` methods ("the scope checker's doors" there) until each
+    /// `build.rt`'s crate-private `raw_*` methods ("the scope checker's doors" there) until each
     /// kind of node moves onto the builder's public formers. `None` outside any group
     group: Option<crate::build::Group<'t>>,
     /// the plug-ins of the session ([`Scoper::with_plugins`])

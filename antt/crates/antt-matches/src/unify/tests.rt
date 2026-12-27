@@ -27,7 +27,7 @@ fn ok<R>(answer: Result<R, crate::stop::Stop>) -> R {
     answer.unwrap_or_else(|_| panic!("a judgment stopped"))
 }
 
-/// A state in the making, as split.rs or rec.rs would hand it over.
+/// A state in the making, as split.rt or rec.rt would hand it over.
 struct Bench {
     p: Prelude,
     st: State<M>,

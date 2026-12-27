@@ -77,7 +77,7 @@ fn the_steps_grow_no_faster_than_the_text() {
     for ((what, small), large) in what.iter().zip(small).zip(large) {
         assert!(
             10 * large <= 176 * small + 10 * WEIGHING,
-            "{what}: {small} at 32 constructors, {large} at 128: more than 17.6 times as many. The steps follow the square of n, as the text does. Does a step of an eliminator evaluate its parameters? See `Ev::waiting_argument` in crates/antt-terms/src/eval.rs"
+            "{what}: {small} at 32 constructors, {large} at 128: more than 17.6 times as many. The steps follow the square of n, as the text does. Does a step of an eliminator evaluate its parameters? See `Ev::waiting_argument` in crates/antt-terms/src/eval.rt"
         );
     }
 }

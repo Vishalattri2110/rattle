@@ -21,7 +21,7 @@
 //! and which name of a definition belong together; that the list of items is complete and in the
 //! kernel's order; admissions and the session's byte beyond their agreeing with each other; the
 //! names of level parameters, of a data declaration's parameters and fields, and of dimensions.
-//! `tests/asks_the_kernel.rs` holds the first three to the kernel itself, which only a test inside
+//! `tests/asks_the_kernel.rt` holds the first three to the kernel itself, which only a test inside
 //! antt can do.
 
 use antt_text::hash::Sha256;

@@ -143,7 +143,7 @@ impl<'h> Machine<'h> {
         }
     }
 
-    /// The answer to a question from `WALKS` on (kept.rs): the places; those that are held applied, the levels and `former`.
+    /// The answer to a question from `WALKS` on (kept.rt): the places; those that are held applied, the levels and `former`.
     pub(crate) fn walk(&mut self, what: u64, d: DefId, held: Held) -> [u64; 2] {
         let it = match what {
             DROPPED => self.dropped_anew(d, held),

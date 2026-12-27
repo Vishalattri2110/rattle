@@ -6,7 +6,7 @@
 //! The command line on a file that imports syntax. The `antt` binary registers
 //! no plug-in, so it can neither check nor format such a file: both say so at the import, in the same
 //! words, and `fmt` leaves the file as it is. (What happens WITH a plug-in is tested in process, with
-//! a toy: `antt-elab`'s `tests/plugin.rs`.)
+//! a toy: `antt-elab`'s `tests/plugin.rt`.)
 
 mod common;
 

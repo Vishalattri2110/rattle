@@ -7,7 +7,7 @@ fixity, through an implicit argument's name, through a constructor spelling's ca
 whatever the order in which its imports bring the candidates in, through an import's alias,
 through a block's numbering, a where block, an `open`, a derived definition, a `ruleset`, a chain of two
 modules), said in its own header comment. The incremental-checking oracle
-(`crates/antt/tests/incremental_oracle.rs`) runs over it as one of its trees: that asserts
+(`crates/antt/tests/incremental_oracle.rt`) runs over it as one of its trees: that asserts
 SOUNDNESS (a cached check equals a fresh one) for every kind of edit. The table below is the
 PRECISION half — which declarations a given edit must re-elaborate and which it must be able to
 reuse — written down before the reuse rule that is to meet it exists; the rule's change turns
@@ -18,7 +18,7 @@ Every module is an `accept` fixture of the surface gate as well, so the tree alw
 
 **`EDITS.jsonl` is made by a program: write it anew after a change to a module here, or to a kind of edit.** It holds every edit that the
 oracle makes of this tree, a line an edit: the kind, the site, the file, the byte range, the new text. A test inside antt-elab
-(`crates/antt-elab/src/tests/edits.rs`) makes those edits under a HOST, which builds these modules through the surface builder, at tickets
+(`crates/antt-elab/src/tests/edits.rt`) makes those edits under a HOST, which builds these modules through the surface builder, at tickets
 and at ranges of the text, and holds a check from the groups' records to one from nothing. The oracle cannot do that itself: what turns a text into
 calls of the builder is private to antt-elab. The oracle's test `the_edits_of_the_fixture_are_written_down` fails if the file is not what it would write
 today, and says how to write it: `ANTT_ORACLE_REWRITE=1 cargo test -p antt --test incremental_oracle the_edits_of_the_fixture_are_written_down`.
@@ -76,7 +76,7 @@ standard is the designed rule's
 READS, not ideal semantics: a declaration whose type names a data type reads that type's whole
 interface record (its constructor list included), so it re-elaborates when a constructor is
 added even though reusing it would be sound — such cases say "(sound to reuse, but read)".
-Rows marked (test) are pinned by crates/antt/tests/incr_reuse_precision.rs.
+Rows marked (test) are pinned by crates/antt/tests/incr_reuse_precision.rt.
 
 | Edit | Re-elaborates | Reusable |
 |---|---|---|

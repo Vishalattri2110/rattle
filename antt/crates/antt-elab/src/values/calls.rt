@@ -94,7 +94,7 @@ impl<'a> WrittenCalls<'a> {
     }
 }
 
-/// What `simplified.rs` may ask of a reading in place of its term.
+/// What `simplified.rt` may ask of a reading in place of its term.
 #[derive(Default)]
 pub(crate) struct Asked<'a> {
     pub(super) shapes: Option<&'a WrittenCalls<'a>>,

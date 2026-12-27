@@ -8,7 +8,7 @@
 //! copy of the project and holds the table to what antt says.
 //!
 //! Why it is here: one declaration of the example has a hole on purpose, and one caller is wrong by its type on purpose,
-//! so the project can never be admitted in full, which is what the project gate asks of a project (`project_gate.rs`).
+//! so the project can never be admitted in full, which is what the project gate asks of a project (`project_gate.rt`).
 //! The gate leaves it to this test.
 
 use std::path::{Path, PathBuf};

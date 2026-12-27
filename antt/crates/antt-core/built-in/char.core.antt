@@ -1,7 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
 
--- Made by tests/with_elab/made.rs from the elaborator's terms. Do not edit.
+-- Made by tests/with_elab/made.rt from the elaborator's terms. Do not edit.
 
 -- First, what native code is bound to, and what that mentions. That native code computes as these items do is trusted.
 

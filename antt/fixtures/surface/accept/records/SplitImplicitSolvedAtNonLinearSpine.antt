@@ -5,7 +5,7 @@
 -- A Σ-typed placeholder split on a projection (§5.2's η-split) and then solved at a non-linear
 -- spine: the field metavariables' TYPES must be read back through solved metavariables, or their
 -- syntactic readers (the pruned type's variable mentions) see a folded `?T x̄` that appears to
--- mention everything and refuse (unify.rs split_record).
+-- mention everything and refuse (unify.rt split_record).
 -- Second (`gCycle`, `testCycle`): a cycle through a solved implicit's TYPE, which the occurs check
 -- rightly allows — `?A := W (?x).T` with `?x : R ?A` — must not send the unifier's per-implicit
 -- reach cache into unbounded recursion (it follows solutions only);

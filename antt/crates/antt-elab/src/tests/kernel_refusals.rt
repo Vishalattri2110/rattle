@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The words and the place of what the kernel refuses in a core text, which the rules give on values (`values/denied.rs`).
+//! The words and the place of what the kernel refuses in a core text, which the rules give on values (`values/denied.rt`).
 
 const PRE: &str =
     "data N : Type 0 where\n  z : N\n  s : N → N\n\ndata B : Type 0 where\n  t : B\n\n";

@@ -11,7 +11,7 @@ So a text that AnTT accepts at the default limits must end in 0 or in 3 under an
 
 A known fault broke that: where a limit stopped one declaration, another that needed it could be refused in words that blamed its author.
 It was found, and its cure was checked, by sweeps like these.
-A unit test holds one road (`crates/antt-elab/src/tests/skipped_for_anothers_sake.rs`).
+A unit test holds one road (`crates/antt-elab/src/tests/skipped_for_anothers_sake.rt`).
 The ladders reach the roads that nobody has thought of yet.
 
 ## When to run it

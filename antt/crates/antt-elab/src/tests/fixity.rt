@@ -426,7 +426,7 @@ fn sections() {
     assert_eq!(res("f x ∷◌"), "[◌∷◌ (f x) □]");
 }
 
-/// `×` chains are assembled after the climb from the resulting term (fixity.rs `Link`): a chain
+/// `×` chains are assembled after the climb from the resulting term (fixity.rt `Link`): a chain
 /// standing inside an operator's argument, inside a closed operator that is itself a component,
 /// or under a loose prefix operator is reached and built like one at the top.
 #[test]

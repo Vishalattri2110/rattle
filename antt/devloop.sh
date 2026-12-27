@@ -204,7 +204,7 @@ python3 tools/american/american.py --check
 echo "== the tool that holds a floor under how deep a text may nest passes its own cases (tools/nesting-floor/floor.py --cases)"
 # Stand-ins for antt show that the tool tells an antt that ran out of stack from one that stopped for
 # another reason, and from a program that is not antt. It builds nothing, so it stands early. The floor
-# itself is asked among the tests (crates/antt/tests/nesting_floor_tool.rs), of the build under test.
+# itself is asked among the tests (crates/antt/tests/nesting_floor_tool.rt), of the build under test.
 python3 tools/nesting-floor/floor.py --cases
 
 echo "== the tool that runs the test programs side by side passes its own cases (tools/par-tests/par_tests.py --cases)"
@@ -393,7 +393,7 @@ case "$HAS_LIB" in
     ;;
 esac
 
-echo "== antt-appendvec, antt-judge's raw.rs and the proved kernel's heaps (unsafe code that verdicts rest on) are unchanged since Miri last passed them (miri-checked in each crate; docs/parallelism.md 'Tested how')"
+echo "== antt-appendvec, antt-judge's raw.rt and the proved kernel's heaps (unsafe code that verdicts rest on) are unchanged since Miri last passed them (miri-checked in each crate; docs/parallelism.md 'Tested how')"
 # Miri is not run here: it needs the toolchain's rust-src component, and with that present rustc
 # embeds other source paths in every crate it builds — not something to add to a toolchain whose
 # binaries are timed. So the gate holds the crate to the state Miri last passed: miri.sh, run
@@ -435,7 +435,7 @@ for crate in crates/antt-appendvec kernels/judge kernels/proved; do
   MIRI_RECORD=$(head -n 1 "$crate/miri-checked") || MIRI_RECORD=""
   if [[ ! "$MIRI_RECORD" =~ ^[0-9a-f]{64}$ || ("$MIRI_RECORD" != "$MIRI_KEY" && "$MIRI_RECORD" != "$MIRI_OWN_KEY") ]]; then
     echo "THE MIRI RECORD IS STALE — $crate/miri-checked, the record of the last Miri run over that crate, no longer matches this tree."
-    echo "It covers: every file under crates/antt-appendvec but what Bazel alone reads (of antt-judge: src/raw.rs, its tests and miri.sh; of antt-proved: what its miri.sh names); the edition, the [profile.*] settings and the libc entry in Cargo.toml; libc's version in Cargo.lock; the compiler's version (rustc --version)."
+    echo "It covers: every file under crates/antt-appendvec but what Bazel alone reads (of antt-judge: src/raw.rt, its tests and miri.sh; of antt-proved: what its miri.sh names); the edition, the [profile.*] settings and the libc entry in Cargo.toml; libc's version in Cargo.lock; the compiler's version (rustc --version)."
     echo "If your change touches none of these, nothing is wrong with your change: the toolchain has moved since the record was made."
     echo "The remedy is the same either way. On a Linux machine whose toolchain has Miri (crates/antt-appendvec/miri.sh says how to get it), run"
     echo "    bash $crate/miri.sh"
@@ -448,7 +448,7 @@ done
 echo "== antt-terms links antt-appendvec, and libc beneath it for mmap, and nothing else"
 # Normal and build edges at ANY depth: what is compiled into, or generates, the crate that admits items —
 # antt-appendvec (the arena's storage, the only unsafe code that it depends on) and, through it,
-# libc (the calls crates/antt-appendvec/src/reserve.rs makes) are the recorded exceptions;
+# libc (the calls crates/antt-appendvec/src/reserve.rt makes) are the recorded exceptions;
 # anything else, at any depth, fails here. dev-dependencies (test-only) never enter the built
 # library and are governed by the allowlist below instead.
 KDEPS=$(cargo tree -p antt-terms -e normal,build --prefix none --target all \
@@ -507,10 +507,10 @@ CRATES
 echo "   ok"
 
 echo "== no address is taken without a reason"
-# (freed memory is used again, so a table that outlives what it points at finds another thing, in some runs; raw.rs holds the unsafe code)
+# (freed memory is used again, so a table that outlives what it points at finds another thing, in some runs; raw.rt holds the unsafe code)
 mapfile -t KERNELS < <(find kernels -type d -name src)
-TAKEN=$(grep -RnE -B1 --include='*.rs' 'as_ptr\(|\.addr\(\)|ptr::from_(ref|mut)|\*(const|mut) ' "${KERNELS[@]}" crates/antt-{matches,refiner,tactics,tree,values}/src)
-UNEXPLAINED=$(awk '/[-:][0-9]+[-:] *\/\/ \(address: / { ok = 1; next } /^[^:]*:[0-9]+:/ && !ok && !/^[^:]*(\/raw\.rs|tests[^:]*):/ { print } { ok = 0 }' <<<"$TAKEN")
+TAKEN=$(grep -RnE -B1 --include='*.rt' 'as_ptr\(|\.addr\(\)|ptr::from_(ref|mut)|\*(const|mut) ' "${KERNELS[@]}" crates/antt-{matches,refiner,tactics,tree,values}/src)
+UNEXPLAINED=$(awk '/[-:][0-9]+[-:] *\/\/ \(address: / { ok = 1; next } /^[^:]*:[0-9]+:/ && !ok && !/^[^:]*(\/raw\.rt|tests[^:]*):/ { print } { ok = 0 }' <<<"$TAKEN")
 if [[ -n "$UNEXPLAINED" ]]; then
   echo "$UNEXPLAINED"
   echo "THESE LINES TAKE AN ADDRESS. Use a number that the code gives out itself. If what it points at outlives every use, say so on the line above: // (address: WHY)"
@@ -527,12 +527,12 @@ fi
 echo "   ok"
 
 echo "== each library and program forbids unsafe code, but for six"
-MAY="crates/antt-appendvec/src/lib.rs kernels/judge/src/lib.rs crates/antt-process-sys/src/lib.rs crates/antt-values/src/lib.rs kernels/proved/src/lib.rs kernels/proved/store/src/lib.rs "
+MAY="crates/antt-appendvec/src/lib.rt kernels/judge/src/lib.rt crates/antt-process-sys/src/lib.rt crates/antt-values/src/lib.rt kernels/proved/src/lib.rt kernels/proved/store/src/lib.rt "
 FORBID='^#!\[forbid(unsafe_code)\]$'
 MAY=$(xargs -n 1 <<<"$MAY" | LC_ALL=C sort | tr '\n' ' ')
-mapfile -t ROOTS < <(find crates kernels tools/agda2antt -path '*/src/lib.rs' -o -path '*/src/main.rs' -o -path '*/src/bin/*.rs')
+mapfile -t ROOTS < <(find crates kernels tools/agda2antt -path '*/src/lib.rt' -o -path '*/src/main.rt' -o -path '*/src/bin/*.rt')
 LACK=$(grep -L "$FORBID" "${ROOTS[@]}" | LC_ALL=C sort | tr '\n' ' ')
-NAME=$(grep -R unsafe_code --include='*.rs' crates kernels tools | grep -v -e ":${FORBID#^}" -e '^[^:]*:[[:space:]]*//' -e '^kernels/judge/src/term.rs:' | cut -d: -f1 | LC_ALL=C sort -u | tr '\n' ' ')
+NAME=$(grep -R unsafe_code --include='*.rt' crates kernels tools | grep -v -e ":${FORBID#^}" -e '^[^:]*:[[:space:]]*//' -e '^kernels/judge/src/term.rt:' | cut -d: -f1 | LC_ALL=C sort -u | tr '\n' ' ')
 if [[ "$LACK" != "$MAY" || "$NAME" != "$MAY" ]]; then
   echo "UNSAFE CODE: only these files may allow it: $MAY"
   echo "These lack #![forbid(unsafe_code)]: $LACK"
@@ -540,24 +540,24 @@ if [[ "$LACK" != "$MAY" || "$NAME" != "$MAY" ]]; then
   echo "Put the attribute at the top of a new library or program, and move unsafe code into antt-appendvec or antt-process-sys."
   exit 1
 fi
-# (these two deny it at their roots and allow it for one module; four calls into the judge's stand in its term.rs)
-if [[ "$(grep -cE '\bunsafe\b' kernels/judge/src/term.rs)" != 4 ]]; then
-  echo "UNSAFE CODE IN kernels/judge/src/term.rs is four calls of src/raw.rs, and no more."
+# (these two deny it at their roots and allow it for one module; four calls into the judge's stand in its term.rt)
+if [[ "$(grep -cE '\bunsafe\b' kernels/judge/src/term.rt)" != 4 ]]; then
+  echo "UNSAFE CODE IN kernels/judge/src/term.rt is four calls of src/raw.rt, and no more."
   exit 1
 fi
 for crate in kernels/judge crates/antt-values; do
-  FOUND=$(grep -RnE 'unsafe_code|\bunsafe\b' "$crate" --include='*.rs' | grep -v -e "^$crate/src/raw.rs:" -e '^kernels/judge/src/term.rs:' | cut -d: -f1,3-)
-  if [[ "$FOUND" != "$crate/src/lib.rs:#![deny(unsafe_code)]"$'\n'"$crate/src/lib.rs:#[allow(unsafe_code)]" ]] \
-    || [[ "$(grep -A1 -F '#[allow(unsafe_code)]' "$crate/src/lib.rs" | tail -n 1)" != "mod raw;" ]]; then
-    echo "UNSAFE CODE IN $crate belongs in src/raw.rs alone: lib.rs denies it, and allows it for 'mod raw;'. Found:"
+  FOUND=$(grep -RnE 'unsafe_code|\bunsafe\b' "$crate" --include='*.rt' | grep -v -e "^$crate/src/raw.rt:" -e '^kernels/judge/src/term.rt:' | cut -d: -f1,3-)
+  if [[ "$FOUND" != "$crate/src/lib.rt:#![deny(unsafe_code)]"$'\n'"$crate/src/lib.rt:#[allow(unsafe_code)]" ]] \
+    || [[ "$(grep -A1 -F '#[allow(unsafe_code)]' "$crate/src/lib.rt" | tail -n 1)" != "mod raw;" ]]; then
+    echo "UNSAFE CODE IN $crate belongs in src/raw.rt alone: lib.rt denies it, and allows it for 'mod raw;'. Found:"
     echo "$FOUND"
     exit 1
   fi
 done
-# (the proved kernel's: raw.rs, and the calls that make a heap)
-FOUND=$(grep -RcE '\bunsafe\b' kernels/proved --include='*.rs' | grep -v -e ':0$' -e '^kernels/proved/store/src/raw' -e '^kernels/proved/store/src/life/tests\.rs:' | LC_ALL=C sort | tr '\n' ' ')
-if [[ "$FOUND" != "kernels/proved/src/lib.rs:2 kernels/proved/store/src/life.rs:3 " ]]; then
-  echo "UNSAFE CODE OF THE PROVED KERNEL belongs in kernels/proved/store/src/raw.rs, but for three lines of life.rs there and two of kernels/proved/src/lib.rs. Found, with counts of lines: $FOUND"
+# (the proved kernel's: raw.rt, and the calls that make a heap)
+FOUND=$(grep -RcE '\bunsafe\b' kernels/proved --include='*.rt' | grep -v -e ':0$' -e '^kernels/proved/store/src/raw' -e '^kernels/proved/store/src/life/tests\.rt:' | LC_ALL=C sort | tr '\n' ' ')
+if [[ "$FOUND" != "kernels/proved/src/lib.rt:2 kernels/proved/store/src/life.rt:3 " ]]; then
+  echo "UNSAFE CODE OF THE PROVED KERNEL belongs in kernels/proved/store/src/raw.rt, but for three lines of life.rt there and two of kernels/proved/src/lib.rt. Found, with counts of lines: $FOUND"
   exit 1
 fi
 echo "   ok"
@@ -587,40 +587,40 @@ if [[ -n "$VIOLATIONS" ]]; then
 fi
 echo "   ok"
 
-echo "== trusted admission is granted in three places (antt-terms trust.rs: under crates/ only antt-elab's cache_grant and session/kernel.rs, and antt-core's lib.rs, make the grant)"
+echo "== trusted admission is granted in three places (antt-terms trust.rt: under crates/ only antt-elab's cache_grant and session/kernel.rt, and antt-core's lib.rt, make the grant)"
 # TrustedAdmission::granted_by_the_user() is the leave to put UNCHECKED items into a session
 # (what antt check takes from its cache; docs/packaging.md §4.3a). Under crates/, tests aside, it is
-# made in cache_grant of crates/antt-elab/src/artifact.rs, and in session/kernel.rs and antt-core's lib.rs to put a kernel behind a session; a fourth call site there
+# made in cache_grant of crates/antt-elab/src/artifact.rt, and in session/kernel.rt and antt-core's lib.rt to put a kernel behind a session; a fourth call site there
 # would be a new way for unchecked items to enter the kernel — a design decision, not an edit.
 # (comment lines and the constructor's own definition do not count; nothing outside crates/ is
 # searched; a tripwire against an unreviewed call site, not a proof: an edit can evade a grep)
-GRANTS=$(grep -Rn --include='*.rs' 'granted_by_the_user' crates \
-  | grep -v -e '/tests/' -e '/tests\.rs:' -e 'fn granted_by_the_user' -e '^[^:]*:[0-9]*:[[:space:]]*//' || [[ $? -eq 1 ]])
-if [[ $(printf '%s\n' "$GRANTS" | cut -d: -f1 | sort | tr '\n' ' ') != "crates/antt-core/src/lib.rs crates/antt-elab/src/artifact.rs crates/antt-elab/src/session/kernel.rs " ]]; then
-  echo "TRUSTED ADMISSION must be granted once in crates/antt-elab/src/artifact.rs, once in session/kernel.rs there and once in crates/antt-core/src/lib.rs; found:"
+GRANTS=$(grep -Rn --include='*.rt' 'granted_by_the_user' crates \
+  | grep -v -e '/tests/' -e '/tests\.rt:' -e 'fn granted_by_the_user' -e '^[^:]*:[0-9]*:[[:space:]]*//' || [[ $? -eq 1 ]])
+if [[ $(printf '%s\n' "$GRANTS" | cut -d: -f1 | sort | tr '\n' ' ') != "crates/antt-core/src/lib.rt crates/antt-elab/src/artifact.rt crates/antt-elab/src/session/kernel.rt " ]]; then
+  echo "TRUSTED ADMISSION must be granted once in crates/antt-elab/src/artifact.rt, once in session/kernel.rt there and once in crates/antt-core/src/lib.rt; found:"
   printf '%s\n' "${GRANTS:-  (no grant at all)}"
   exit 1
 fi
 echo "   ok"
 
-echo "== orphan modules (a src/*.rs file that no 'mod' declares is silently not compiled)"
-# For each src/**/X.rs under crates/ and kernels/ other than lib/main/mod and src/bin/*: some candidate parent
-# — lib.rs, main.rs or mod.rs in the same directory, or <dir>.rs beside the directory (the
-# non-mod.rs layout), or a file there that lib.rs takes by #[path] — must declare 'mod X;', or take the file in by include!. An undeclared file compiles to nothing and its
+echo "== orphan modules (a src/*.rt file that no 'mod' declares is silently not compiled)"
+# For each src/**/X.rt under crates/ and kernels/ other than lib/main/mod and src/bin/*: some candidate parent
+# — lib.rt, main.rt or mod.rt in the same directory, or <dir>.rt beside the directory (the
+# non-mod.rt layout), or a file there that lib.rt takes by #[path] — must declare 'mod X;', or take the file in by include!. An undeclared file compiles to nothing and its
 # tests never run, with no warning from cargo; that is the failure this step exists for.
 fail=0
 while IFS= read -r -d '' f; do
-  base=$(basename "$f" .rs)
+  base=$(basename "$f" .rt)
   dir=$(dirname "$f")
   case "$base" in lib|main|mod) continue ;; *) ;; esac
   [[ "$(basename "$dir")" == bin && "$(basename "$(dirname "$dir")")" == src ]] && continue
   # shellcheck disable=SC2046 # each file is a word
-  if ! grep -qsE "^[[:space:]]*(pub(\([^)]*\))?[[:space:]]+)?mod[[:space:]]+${base}[[:space:]]*;|^[[:space:]]*include!\\(\"([a-z_]+/)?${base}\\.rs\"\\);" \
-       "$dir/lib.rs" "$dir/main.rs" "$dir/mod.rs" "${dir}.rs" $(sed -nE "s|^#\[path = \"([a-z_]+\.rs)\"\]$|$dir/\1|p" "$dir/lib.rs" 2>/dev/null); then
-    echo "ORPHAN MODULE: $f — no 'mod ${base};' and no include! of it in $dir/{lib,main,mod}.rs or ${dir}.rs"
+  if ! grep -qsE "^[[:space:]]*(pub(\([^)]*\))?[[:space:]]+)?mod[[:space:]]+${base}[[:space:]]*;|^[[:space:]]*include!\\(\"([a-z_]+/)?${base}\\.rt\"\\);" \
+       "$dir/lib.rt" "$dir/main.rt" "$dir/mod.rt" "${dir}.rt" $(sed -nE "s|^#\[path = \"([a-z_]+\.rt)\"\]$|$dir/\1|p" "$dir/lib.rt" 2>/dev/null); then
+    echo "ORPHAN MODULE: $f — no 'mod ${base};' and no include! of it in $dir/{lib,main,mod}.rt or ${dir}.rt"
     fail=1
   fi
-done < <(find crates kernels -path '*/src/*' -name '*.rs' -print0)
+done < <(find crates kernels -path '*/src/*' -name '*.rt' -print0)
 [[ $fail -eq 0 ]] || exit 1
 echo "   ok"
 
@@ -638,7 +638,7 @@ echo "== lib/native-text's TextLaws.antt and TextLemmas.antt are the tool's outp
 python3 tools/carry-text/carry_text.py --check
 
 echo "== the table of invisible characters is the tool's output (tools/invisible-characters/invisible_characters.py --check)"
-# crates/antt-text/src/invisible_table.rs is generated from the Unicode data named in
+# crates/antt-text/src/invisible_table.rt is generated from the Unicode data named in
 # tools/invisible-characters/README.md. The tool says what to do if the table was edited by hand,
 # or if this machine's Python carries another Unicode version.
 python3 tools/invisible-characters/invisible_characters.py --check

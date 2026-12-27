@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The decompiler's rules for eliminations and introductions. See dec.rs: tr.site(e, "rule") before the work, tr.mark(key, answer) after it.
+//! The decompiler's rules for eliminations and introductions. See dec.rt: tr.site(e, "rule") before the work, tr.mark(key, answer) after it.
 use crate::env::*;
 use crate::level;
 use crate::out::*;

@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! Plans for the printers of a function's clauses (decl.rs, term.rs). plan_infinitary switches off
+//! Plans for the printers of a function's clauses (decl.rt, term.rt). plan_infinitary switches off
 //! the case-tree rewrite and the padding for a function that recurses through a function-valued
 //! field; may_match_by_equations and root_split answer questions about a function's match.
 
@@ -346,7 +346,7 @@ fn pinned_by_parameters(
 }
 
 /// Does a term depend on a variable in antt's sense, as far as the dump shows? antt (matches §5;
-/// lower.rs free_vars_exact) puts a fresh variable in the variable's place, evaluates again and
+/// lower.rt free_vars_exact) puts a fresh variable in the variable's place, evaluates again and
 /// compares the two terms AT THEIR TYPE, so a variable that a definition computes away, or that
 /// stands in a term of a type with one value only (η at a record), is not depended on.
 /// Every Yes and No holds whether antt's copy of an unfolded name is whole or a hole (opaque).
@@ -926,7 +926,7 @@ fn make_hyp(
     // constructor's own type ends) to be a variable or constructors applied to
     // variables; at anything else antt makes the whole split by index equations
     // (matches §10.1; rule3_forced
-    // in split.rs) and every hypothesis of the match takes the equations. antt
+    // in split.rt) and every hypothesis of the match takes the equations. antt
     // tests the target with the parameters instantiated and definitions
     // unfolded; this reads the declared type, so it is an approximation: a
     // parameter inside a target is taken for a variable only where the matched
@@ -1206,7 +1206,7 @@ pub fn may_match_by_equations(em: &Emitter<'_>, f: &QName) -> bool {
 /// the clauses into a case tree, pad them or split them pointwise; it keeps a trailing pattern past
 /// the Π-spine as a pattern; and it keeps other names off Hyp::name. None where no clause has such
 /// a call in this shape: one such field used, the call with all the arguments the clauses bind, the
-/// fixed arguments and levels the clause's own. None also for a function that cover.rs's
+/// fixed arguments and levels the clause's own. None also for a function that cover.rt's
 /// exact-clauses pass would rewrite.
 pub fn plan_infinitary(
     em: &Emitter<'_>,
@@ -1346,7 +1346,7 @@ pub fn plan_infinitary(
         return None;
     }
     // function_clauses does not rewrite the first-match clauses of a function with a plan into
-    // exact ones (cover.rs): a function that needs that rewrite gets no plan. (Asked last: it builds
+    // exact ones (cover.rt): a function that needs that rewrite gets no plan. (Asked last: it builds
     // the case tree, and almost no function comes this far.)
     if em.exact_clauses(pcs).is_some() {
         return None;

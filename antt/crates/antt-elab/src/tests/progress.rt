@@ -4,7 +4,7 @@
 //! What a check tells while it runs ([`Progress`], [`Event`]): which events, in which order, on which thread; that what is told
 //! of a module is what the check's answer says of it; and that a check says and writes the same with a listener and without. Then what a check
 //! that started over says of the file that made it ([`crate::session::FirstAttempt`]). (On threads, and over every fixture:
-//! crates/antt/tests/walks_oracle.rs.)
+//! crates/antt/tests/walks_oracle.rt.)
 
 use super::axioms::{Room, over, run_over};
 use crate::artifact::{Refused, Validity};
@@ -236,7 +236,7 @@ fn a_module_that_is_taken_from_its_file_has_not_begun() {
         assert_eq!(unopened(&c), [!session_wanted; 4], "PREMISE");
     }
     let edited = format!("{TOP}-- edited\n");
-    // (Without the record of what was judged: by it `Side` would not be visited, and would be told last. `tests/standing.rs` holds what is told of a root that stands.)
+    // (Without the record of what was judged: by it `Side` would not be visited, and would be told last. `tests/standing.rt` holds what is told of a root that stands.)
     super::without_the_record(&dir());
     let (c, heard) = heard_over(&four(MID, &edited), &FOUR, over(dir(), false));
     assert_eq!(

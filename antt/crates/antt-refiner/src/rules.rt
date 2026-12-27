@@ -20,9 +20,9 @@ pub struct Goal {
     pub ty: Val,
     /// The value is wanted: the caller evaluates the term, or types go on from it.
     pub want: bool,
-    /// the faces that a hole here reports (face.rs); 0: none
+    /// the faces that a hole here reports (face.rt); 0: none
     pub faces: u32,
-    /// the implicit places of the signature that lie ahead (decl.rs); 0: none
+    /// the implicit places of the signature that lie ahead (decl.rt); 0: none
     pub ahead: u32,
 }
 

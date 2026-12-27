@@ -3,7 +3,7 @@
 
 -- A FUNCTION copied by a module application. 'Sem' has a hidden parameter okS and 'User', which
 -- opens it through 'Defs', has an okS of its own, so the converter writes the hidden one explicit
--- in 'User''s copies of 'semOf' and 'twice', and then writes those clauses out (src/eta.rs).
+-- in 'User''s copies of 'semOf' and 'twice', and then writes those clauses out (src/eta.rt).
 module FunCopy where
 open import Base
 

@@ -8,7 +8,7 @@
 //! Stamps this crate with a hash of the sources that decide what it elaborates, for the artifact
 //! cache (`antt_elab::artifact::kernel_build`; docs/packaging.md §4.3a): this crate and every
 //! crate of antt's that it depends on (by the manifests), each one's `src/`, `prelude/`,
-//! `build.rs` and `Cargo.toml`; the workspace's `Cargo.toml` and `Cargo.lock`, if they lie
+//! `build.rt` and `Cargo.toml`; the workspace's `Cargo.toml` and `Cargo.lock`, if they lie
 //! beside `crates/` (of a manifest, only [`what_cargo_reads`]); the compiler's `rustc -vV`; and what cargo tells a build
 //! script of this build's profile, target, flags, cfgs and features (and, when the script runs
 //! under them, any `CARGO_PROFILE_*` variables).
@@ -28,8 +28,8 @@ mod hash;
 
 use std::path::{Path, PathBuf};
 
-/// `hash.rs` offers whole blocks to a function of this name first. In antt-bytes it is antt-appendvec's code for the CPU's
-/// SHA instructions. A build script cannot use that crate's dependencies, so here it always says no, and `hash.rs` uses
+/// `hash.rt` offers whole blocks to a function of this name first. In antt-bytes it is antt-appendvec's code for the CPU's
+/// SHA instructions. A build script cannot use that crate's dependencies, so here it always says no, and `hash.rt` uses
 /// its portable code.
 fn sha256_by_the_cpu(_: &mut [u32; 8], _: &[[u8; 64]]) -> bool {
     false
@@ -142,7 +142,7 @@ fn main() {
                 watched.push(dir.join(part));
             }
         }
-        for part in ["build.rs", "Cargo.toml"] {
+        for part in ["build.rt", "Cargo.toml"] {
             if dir.join(part).is_file() {
                 files.push(dir.join(part));
                 watched.push(dir.join(part));

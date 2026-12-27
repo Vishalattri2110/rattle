@@ -4,7 +4,7 @@
 -- A `mutual` block over two sorts of 17 constructors each. Each member compiles to an eliminator of the one signature at both motives
 -- and all 34 cases, and binds its own. The check that every clause holds (matches §13) meets, for each call of the sibling,
 -- the sibling's eliminator against the hypothesis, which is that sort's eliminator at THIS member's cases. It gives the members one
--- value for each case, so that their cases meet by identity. crates/antt/tests/parametrized_clause_check_cost.rs bounds the steps.
+-- value for each case, so that their cases meet by identity. crates/antt/tests/parametrized_clause_check_cost.rt bounds the steps.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

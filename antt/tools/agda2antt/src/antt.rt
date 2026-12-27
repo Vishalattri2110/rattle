@@ -719,7 +719,7 @@ pub fn show(e: &Ex) -> String {
 
 /// 'inner' between braces: a hidden binder '{x : T}', a named hidden argument or pattern
 /// '{x = v}', a level list '{ℓ ℓ'}'. antt reads '{-' as the start of a block comment, and a binder made from an Agda
-/// operator begins with '-' ('_≟_' is written '-≟-', names.rs sanitize_binder), so a space
+/// operator begins with '-' ('_≟_' is written '-≟-', names.rt sanitize_binder), so a space
 /// goes between the brace and such a name: '{ -≟- : T}'.
 pub fn braced(inner: &str) -> String {
     if inner.starts_with('-') {

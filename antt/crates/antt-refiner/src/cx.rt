@@ -76,9 +76,9 @@ pub struct Ambient {
     pub decl: DeclId,
     /// a signature, a shared parameter's type, a `data` or `record` declaration (s4 §4.4)
     pub declared_type: bool,
-    /// the innermost candidate variable for look-ups (look.rs)
+    /// the innermost candidate variable for look-ups (look.rt)
     pub instances: u32,
-    /// how the members of the group and the `where` functions in scope are read (decl.rs, lift.rs)
+    /// how the members of the group and the `where` functions in scope are read (decl.rt, lift.rt)
     pub members: u32,
     /// the match whose recursive calls are served here (matches/)
     pub serving: u32,
@@ -91,15 +91,15 @@ pub struct Ambient {
     pub form: u32,
     /// how many cases hid their subject's name before the recursive call in whose arguments the text stands
     pub compared: u32,
-    /// the faces that were assumed (face.rs)
+    /// the faces that were assumed (face.rt)
     pub assumed: u32,
-    /// the symbols that are assumed (seal.rs)
+    /// the symbols that are assumed (seal.rt)
     pub unfolded: u32,
     /// in the text of an `unfold … in` that is lifted
     pub in_a_form: bool,
     /// one more than the number of the block whose parameters are read; else 0
     pub header: u32,
-    /// the text is read once more, for a later name that shares it (seal.rs); 0: it is not
+    /// the text is read once more, for a later name that shares it (seal.rt); 0: it is not
     pub again: u32,
     /// the terms of a `use` line: a look-up takes no private or generated instance
     pub listing: bool,
@@ -113,19 +113,19 @@ pub struct Ambient {
     /// what tactics' calls go by (task/)
     pub calls: u32,
     pub copy: u32,
-    /// which cases the catch-alls around cover here (seal.rs)
+    /// which cases the catch-alls around cover here (seal.rt)
     pub case: u32,
     /// the one in which the innermost `where` function stands
     pub case_outside: u32,
-    /// one more than the innermost copy of a local case around (levels.rs)
+    /// one more than the innermost copy of a local case around (levels.rt)
     pub copied: u32,
     /// a name of a clause that is copied stands for a value with parts
     pub split: bool,
-    /// one more than the list of hypotheses that no text names here (hole.rs)
+    /// one more than the list of hypotheses that no text names here (hole.rt)
     pub unnamed: u32,
     /// in a term that was read for a host
     pub guest: bool,
-    /// one more than the list of variables around the value whose fields are to be strict (seal.rs)
+    /// one more than the list of variables around the value whose fields are to be strict (seal.rt)
     pub parameters: u32,
 }
 

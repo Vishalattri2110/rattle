@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Parts follow Lean, Mathlib or other projects, whose authors NOTICE.md names.
 
--- Case analyses with any type `G` as the goal, for tools/translate/src/cases.rs, so that the goal keeps
+-- Case analyses with any type `G` as the goal, for tools/translate/src/cases.rt, so that the goal keeps
 -- AnTT's own form. Most need a proof that `G` is a proposition. Every argument is explicit.
 from Prim.Axiom use lem
 from ml.Base.Explicit use Coded, El, El-coded', Eqᵖ, Existsᵖ, Orᵖ, Ω, ∃ᵖ_elim, ∨ᵖ_elim, ≡ᵖ_intro

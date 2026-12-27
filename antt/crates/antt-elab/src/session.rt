@@ -1084,7 +1084,7 @@ struct Elaborating {
     /// [`Admit::blocks_bind`] of the group that is offered next
     next_blocks_bind: Vec<String>,
     /// the spellings that an `unfolding` line of the file may write for the abstract definitions of other modules, an item's `as` name
-    /// too, in the order told ([`Admit::can_stand_on_a_line`]): what a line that antt advises writes (`session/words/unfolding_help.rs`).
+    /// too, in the order told ([`Admit::can_stand_on_a_line`]): what a line that antt advises writes (`session/words/unfolding_help.rt`).
     /// `None`: no header of a text was read, as for a host's groups. (Each with its row, and not with the kernel's id: the header is read before
     /// the items of other modules have entered.)
     sealed_as: SealedAs,
@@ -1218,7 +1218,7 @@ struct Elaborating {
     caught: std::cell::RefCell<Vec<crate::report::Caught>>,
     /// `Some` under [`CheckOptions::for_a_report`], for the checked file: what is known so far of which block parameters the run's definitions use
     block_uses: Option<std::cell::RefCell<crate::elab::modules::BlockUses>>,
-    /// while a trial run of the unfolding help is under way (`session/words/unfolding_help.rs`): how many steps each of its elaboration tasks may take
+    /// while a trial run of the unfolding help is under way (`session/words/unfolding_help.rt`): how many steps each of its elaboration tasks may take
     in_a_trial: Option<u64>,
     /// the most level parameters that a declaration of the group in hand has
     most_levels: usize,
@@ -1230,7 +1230,7 @@ struct Elaborating {
     judging_a_probe: Option<(Span, bool)>,
     shares: antt_text::door::parts::Shares,
     ahead: ahead::Ahead,
-    /// hold each group to the session entry's checks before admitting it (session/entry.rs
+    /// hold each group to the session entry's checks before admitting it (session/entry.rt
     /// `check_group`: two passes over the group's terms, no kernel task), and in whose name a
     /// refusal speaks: set for a checked FILE's own groups, and for those of any module that imports
     /// syntax, parts of which a plug-in built; `None` for the prelude and for other modules

@@ -1,4 +1,4 @@
-The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/equations.rs; matches_words.rs beside that folder says how to renew this file.
+The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/equations.rt; matches_words.rt beside that folder says how to renew this file.
 
 match-argument-at-a-pretype-depends-on-what-is-matched-on: what its type names has not been sought
   `y` cannot be bound again (it stands at a pretype), and its type depends on `a`, which is matched on — in the case `f a (suc n)`

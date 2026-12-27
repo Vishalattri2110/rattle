@@ -6,7 +6,7 @@
 -- word, the start of a comment
 -- (docs/elaborator/s2-lexing-layout-mixfix.md §2.1 "Escaped names";
 -- a name is a sequence of atoms and holes). Declarations and binders take one (more kinds of each:
--- crates/antt-elab/src/tests/scope.rs), and what antt prints of such a name is written the same way
+-- crates/antt-elab/src/tests/scope.rt), and what antt prints of such a name is written the same way
 -- (the normal form beside this file).
 data «in» : Type 0 where
   «let» : «in»

@@ -3,7 +3,7 @@
 
 -- 'refl' inside a declared record's pair pattern under a 'with': antt's records have no
 -- constructor patterns, and 'refl' must refine the clause, so the converter gives the
--- with-function the pair's components as separate arguments (src/uncurry.rs).
+-- with-function the pair's components as separate arguments (src/uncurry.rt).
 module RecordRefl where
 open import Base
 

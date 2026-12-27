@@ -9,7 +9,7 @@
 `StackBudget`, and "none" has to be written out. This program makes the mechanical part of the move, on whatever files it
 is given:
 
-    tools/no-default-stack/rewrite.py [--check] FILE.rs|DIR ...     then: cargo fmt
+    tools/no-default-stack/rewrite.py [--check] FILE.rt|DIR ...     then: cargo fmt
     tools/no-default-stack/rewrite.py --cases                       its own cases alone (every run begins with them)
 
     Limits::DEFAULT.with_stack(s)                    Limits::on(s)
@@ -229,125 +229,125 @@ NONE = "antt_terms::StackBudget::UNLIMITED"
 # A path, made-up Rust, and what it becomes (None: it stays as it is; 'unreadable': it is refused).
 CASES = [
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "let l = Limits::DEFAULT\n    .with_stack(s);",
         "let l = Limits::on(s);",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "f(Limits::DEFAULT.max_bytes, store::Limits::default())",
         f"f(Limits::DEFAULT_MAX_BYTES, store::Limits::on({NONE}))",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "f(Globals::new(), o.unwrap_or_else(k::Globals::new))",
         f"f(Globals::on({NONE}), o.unwrap_or_else(|| k::Globals::on({NONE})))",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "f(Session::new(), CheckOptions::default())",
         f"f(Session::on_stack({NONE}), CheckOptions::on({NONE}))",
     ),
     (
-        "/x/antt-terms/src/a.rs",
+        "/x/antt-terms/src/a.rt",
         "/// let g = Globals::new();\nlet g = Globals::new(); // not Globals::new",
         f"/// let g = Globals::on({NONE});\nlet g = Globals::on(crate::StackBudget::UNLIMITED); // not Globals::new",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "f(StepLimits::DEFAULT, MyGlobals::new(), MyGlobals::new, ACheckOptions::default(), ASession::new())",
         None,
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "f(Globals::default(), Session::default(), <Limits as Default>::default(), Default::default())",
         None,
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "f(check_file(src), s::check_file(&g(a, b),\n), check_file(tree, rel))",
         f"f(check_file(src, {NONE}), s::check_file(&g(a, b), {NONE}), check_file(tree, rel))",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         'pub fn check_file(src: &str) {} // check_file(src)\nf("check_file(src)", x.check_file(src))',
         None,
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "CheckOptions { limits: l, x, ..Default::default() }",
         "CheckOptions { x, ..CheckOptions::under(l) }",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "s::CheckOptions { x, limits, ..Default::default() }",
         "s::CheckOptions { x, ..s::CheckOptions::under(limits) }",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "CheckOptions { x, ..CheckOptions::default() }",
         f"CheckOptions {{ x, ..CheckOptions::on({NONE}) }}",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "CheckOptions { limits, ..CheckOptions::default() }",
         "CheckOptions::under(limits)",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "CheckOptions {\n    limits: Limits::DEFAULT.with_stack(s),\n    ..Default::default()\n}",
         "CheckOptions::on(s)",
     ),
-    ("/x/tests/a.rs", "CheckOptions { limits_of: l, ..other }", None),
+    ("/x/tests/a.rt", "CheckOptions { limits_of: l, ..other }", None),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "use antt_terms::store::Limits;\nf(CheckOptions { limits: Limits::DEFAULT.with_stack(s), ..Default::default() })",
         "f(CheckOptions::on(s))",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "use antt_terms::store::Limits;\nf(Limits::DEFAULT.with_stack(s))",
         "use antt_terms::store::Limits;\nf(Limits::on(s))",
     ),
     # (strings and comments)
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         'x.expect("by Globals::new, not \\" Limits::DEFAULT"); let c = \'"\'; f(r#"a " Session::new()"#, br"\\", "Globals::new()")',
         None,
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         'f("CheckOptions { x, ..Default::default() }", r"CheckOptions { y", "CheckOptions::under(Limits::on(s))")',
         None,
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "// CheckOptions { limits, ..Default::default() } is no code\n/// CheckOptions {\n///     x,\nfn f() {}",
         None,
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "/* don't say \"hi /* Globals::new() */ */ Globals::new()",
         f"/* don't say \"hi /* Globals::new() */ */ Globals::on({NONE})",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "CheckOptions {\n    // the budget: the thread's\n    limits: Limits::DEFAULT.with_stack(s),\n    ..Default::default()\n}",
         "CheckOptions::under(\n    // the budget: the thread's\n    Limits::on(s))",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         "CheckOptions {\n    // keep: this\n    limits,\n    x,\n    ..Default::default()\n}",
         "CheckOptions {\n    x,\n    ..CheckOptions::under(\n    // keep: this\n    limits)\n}",
     ),
     (
-        "/x/tests/a.rs",
+        "/x/tests/a.rt",
         'CheckOptions { limits: of("http://x"), ..Default::default() }',
         None,
     ),
-    ("/x/tests/a.rs", "CheckOptions { x, ..Default::default() // all else\n}", None),
-    ("/x/tests/a.rs", 'f(Globals::new(), "never closed)', "unreadable"),
-    ("/x/tests/a.rs", "f(CheckOptions { x, ..Default::default()", "unreadable"),
+    ("/x/tests/a.rt", "CheckOptions { x, ..Default::default() // all else\n}", None),
+    ("/x/tests/a.rt", 'f(Globals::new(), "never closed)', "unreadable"),
+    ("/x/tests/a.rt", "f(CheckOptions { x, ..Default::default()", "unreadable"),
 ]
 
 
@@ -386,7 +386,7 @@ def main():
                 os.path.join(r, f)
                 for r, ds, fs in os.walk(p)
                 for f in fs
-                if f.endswith(".rs") and "/target/" not in r + "/"
+                if f.endswith(".rt") and "/target/" not in r + "/"
             ]
         else:
             files.append(p)

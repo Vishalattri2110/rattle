@@ -41,8 +41,8 @@ use std::path::{Path, PathBuf};
 type Stack = antt_terms::StackBudget;
 
 /// [`seen::files_of`] without the records of what was judged. Such a file goes by the session's shape: which library is the session's own stands in its key, and in what a
-/// line says of a module's library; and a check that opens everything makes none. So the roads of this oracle are not to leave it alike. (`schedule_oracle.rs` holds it to the same bytes
-/// at every number of jobs, and antt-elab's `tests/standing.rs` in two directories.)
+/// line says of a module's library; and a check that opens everything makes none. So the roads of this oracle are not to leave it alike. (`schedule_oracle.rt` holds it to the same bytes
+/// at every number of jobs, and antt-elab's `tests/standing.rt` in two directories.)
 fn files_of(dir: &Path) -> BTreeMap<String, Vec<u8>> {
     let mut all = seen::files_of(dir);
     all.remove("judged");

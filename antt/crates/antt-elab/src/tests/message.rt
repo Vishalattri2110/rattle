@@ -125,14 +125,14 @@ wrong = wantsBox zero
     let whose = "here `?0` is the implicit argument {A} of `wantsBox` (introduced at";
     let ours = format!("{whose} {line}:{column})");
     assert!(e.words().contains(&ours), "{}", e.words());
-    let theirs = e.words_placing(&|place| format!("user.rs, byte {}", place.at().start));
+    let theirs = e.words_placing(&|place| format!("user.rt, byte {}", place.at().start));
     assert!(
-        theirs.contains(&format!("{whose} user.rs, byte {})", at.start)),
+        theirs.contains(&format!("{whose} user.rt, byte {})", at.start)),
         "{theirs}"
     );
     assert_eq!(
         theirs.replace(
-            &format!("user.rs, byte {}", at.start),
+            &format!("user.rt, byte {}", at.start),
             &format!("{line}:{column}")
         ),
         e.words()
@@ -1547,13 +1547,13 @@ fn a_limit_met_in_a_task_comes_whole_out_of_an_errors_words() {
 /// These are the lines of this crate's sources, the folders of tests apart, that hold "internal
 /// error", "bug in antt" or "compiler defect", counted by file. Most are older errors that set the kind themselves, lines for
 /// standard error, panics' words and comments. Two sorts travel as the reason why an import line failed. What an
-/// importer is told of a module that a bug stopped (`session/checks.rs`, `not_importable`; worded in `message.rs`, `WhyNot::finding`) ends in an error whose kind is set where
+/// importer is told of a module that a bug stopped (`session/checks.rt`, `not_importable`; worded in `message.rt`, `WhyNot::finding`) ends in an error whose kind is set where
 /// the stop is carried over (`for_want_of_an_import`). So does what a lower step's module is told of an import that a bug left without a
-/// checked file (`session/checking.rs`, `held_up`). Of the two "was neither loaded nor refused" in `session/entry.rs`, the one
+/// checked file (`session/checking.rt`, `held_up`). Of the two "was neither loaded nor refused" in `session/entry.rt`, the one
 /// for a module that a plug-in fills has its kind set where the reason becomes a refusal; the one for a host's own import lines
 /// is an assertion's.
-/// (Neither is said any more of a name `Prim.Native.X` that no extension ships: that is no bug of antt's.) `matter/internal.rs` has the words of the findings whose home is the kind
-/// `Internal`, so that their errors are of that kind by the way they are made; `matter/tests.rs` pins those words.
+/// (Neither is said any more of a name `Prim.Native.X` that no extension ships: that is no bug of antt's.) `matter/internal.rt` has the words of the findings whose home is the kind
+/// `Internal`, so that their errors are of that kind by the way they are made; `matter/tests.rt` pins those words.
 /// A LINE MORE OR FEWER fails this test:
 /// word a new one through a constructor, and set the count here.
 #[test]
@@ -1565,7 +1565,7 @@ fn what_blames_antt_is_worded_in_known_places() {
                 if path.file_name().is_some_and(|n| n != "tests") {
                     sources(&path, out);
                 }
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 out.push(path);
             }
         }
@@ -1593,41 +1593,41 @@ fn what_blames_antt_is_worded_in_known_places() {
         })
         .collect();
     let known = [
-        ("artifact.rs", 3),
-        ("build.rs", 1),
-        ("directory.rs", 5),
-        ("elab/error.rs", 2),
-        ("elab/hand.rs", 3),
-        ("elab/mod.rs", 11),
-        ("elab/shows/mod.rs", 1),
-        ("elab/shows/told/tactics.rs", 1),
-        ("elab/surface.rs", 1),
-        ("evacuate.rs", 4),
-        ("incr/mod.rs", 1),
-        ("incr/reuse.rs", 4),
-        ("matter/internal.rs", 6),
-        ("matter/tests.rs", 5),
-        ("message.rs", 1),
-        ("report.rs", 1),
-        ("scope/decls.rs", 1),
-        ("scope/layers.rs", 4),
-        ("scope/open.rs", 1),
-        ("scope/tables.rs", 1),
-        ("session/admit.rs", 3),
-        ("session/checked.rs", 1),
-        ("session/checking.rs", 2),
-        ("session/checks.rs", 1),
-        ("session/entry.rs", 4),
-        ("session/groups.rs", 4),
-        ("session/recorded.rs", 10),
-        ("session/refining.rs", 3),
-        ("session/reports.rs", 4),
-        ("session/texts.rs", 2),
-        ("session/walks.rs", 1),
-        ("session/words/shown.rs", 5),
-        ("session/words/unfolding_help.rs", 1),
-        ("session.rs", 3),
-        ("values/denied.rs", 1),
+        ("artifact.rt", 3),
+        ("build.rt", 1),
+        ("directory.rt", 5),
+        ("elab/error.rt", 2),
+        ("elab/hand.rt", 3),
+        ("elab.rt", 11),
+        ("elab/shows.rt", 1),
+        ("elab/shows/told/tactics.rt", 1),
+        ("elab/surface.rt", 1),
+        ("evacuate.rt", 4),
+        ("incr.rt", 1),
+        ("incr/reuse.rt", 4),
+        ("matter/internal.rt", 6),
+        ("matter/tests.rt", 5),
+        ("message.rt", 1),
+        ("report.rt", 1),
+        ("scope/decls.rt", 1),
+        ("scope/layers.rt", 4),
+        ("scope/open.rt", 1),
+        ("scope/tables.rt", 1),
+        ("session/admit.rt", 3),
+        ("session/checked.rt", 1),
+        ("session/checking.rt", 2),
+        ("session/checks.rt", 1),
+        ("session/entry.rt", 4),
+        ("session/groups.rt", 4),
+        ("session/recorded.rt", 10),
+        ("session/refining.rt", 3),
+        ("session/reports.rt", 4),
+        ("session/texts.rt", 2),
+        ("session/walks.rt", 1),
+        ("session/words/shown.rt", 5),
+        ("session/words/unfolding_help.rt", 1),
+        ("session.rt", 3),
+        ("values/denied.rt", 1),
     ];
     assert_eq!(found, known.map(|(file, n)| (file.to_string(), n)));
 }
@@ -1645,7 +1645,7 @@ fn a_message_that_points_at_a_document_says_whose_it_is() {
                 if path.file_name().is_some_and(|n| n != "tests") {
                     sources(&path, out);
                 }
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 out.push(path);
             }
         }

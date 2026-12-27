@@ -6,7 +6,7 @@
 -- is written: `k2 {a = a}`, `f {n = n}`: matches §11.5.)
 -- A `_` or an omitted implicit argument that is undetermined when a declaration with a hole ends BELONGS TO THE HOLE if text written for the hole can decide it (docs/elaborator/s5 §5.7, "A blank
 -- that hangs on a hole"). It is then no obligation of the declaration's: it stands under the goal (`decides` in antt's JSON report), and the declaration is admitted by its signature like any other
--- with a hole. crates/antt-elab/src/tests/holes.rs reads the reports.
+-- with a hole. crates/antt-elab/src/tests/holes.rt reads the reports.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

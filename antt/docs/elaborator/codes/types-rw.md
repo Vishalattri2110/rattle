@@ -1,4 +1,4 @@
-# The types of fields that `crates/antt-elab/src/elab/forms/rw.rs` declares
+# The types of fields that `crates/antt-elab/src/elab/forms/rw.rt` declares
 
 *Made by `tools/codes-page/codes.py --write` from the declarations in the sources. `devloop.sh` fails if they differ, so do not edit it by hand.*
 

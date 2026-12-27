@@ -372,7 +372,7 @@ impl<'s> Parser<'s> {
 
     /// `data X {ᾱ} (p : A) … : Δ → Type ℓ where` then constructors `c : T`, each starting a line at
     /// one common indentation; deeper-indented lines continue the constructor above. The declared
-    /// type is parsed as a term; `data.rs` splits it into the index telescope and the universe.
+    /// type is parsed as a term; `data.rt` splits it into the index telescope and the universe.
     fn data_clause(&mut self, start: usize, kw: &str) -> PResult<DataClause> {
         let mut names = vec![self.name(&format!("after `{kw}`"))?];
         while kw == "data" && self.eat(&Tok::Bar) {
@@ -409,7 +409,7 @@ impl<'s> Parser<'s> {
             &Tok::Colon,
             &format!("after the parameters of `{kw} {name}`"),
         )?;
-        // the declared type: any term here; `data.rs` requires it to be an index telescope ending
+        // the declared type: any term here; `data.rt` requires it to be an index telescope ending
         // in a universe (`split_sort_type`) and says so if it is not. Then, in the per-sort form
         // `data A (ps) : T₁ | B : T₂ where`, further sorts each with their own declared type (the
         // shared form `data A | B (ps) : T where` named them all before the parameters).

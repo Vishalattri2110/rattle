@@ -16,7 +16,7 @@
 //! Every recursion whose depth follows a term probes at least once per level, because any probed
 //! recursion can be padded by syntax alone to within the margin of the floor. The sites in this crate
 //! are the scope walk, which counts a step there and unwinds with `store::ResourceLimitExceeded`, and
-//! the two readers of a boundary face (`data.rs`), which keep counts of their own against the step
+//! the two readers of a boundary face (`data.rt`), which keep counts of their own against the step
 //! limit and return a refusal. The other walkers over a caller's terms are worklists. What reads a cofibration
 //! as a formula (`Terms::fold_cof`, `CofF::fold`, a formula's drop, comparison and printing) uses an
 //! amount of stack that does not grow with the formula's nesting.

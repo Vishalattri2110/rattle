@@ -25,7 +25,7 @@
 //!
 //! NOT COVERED: each thread count is tried once, so a rare interleaving can slip through (the pool
 //! that elaborates declarations will have to offer seeded schedules, as antt-text's does for
-//! tests/parallel_oracle.rs, and this test will have to use them);
+//! tests/parallel_oracle.rt, and this test will have to use them);
 //! a cache that is valid for some modules only; the
 //! elaborator's name table; the order of definitions against data declarations and records.
 
@@ -286,7 +286,7 @@ fn the_quick_trees_check_the_same_at_every_thread_count() {
         "SCHEDULE-ORACLE: over all the trees, ids that hold no item (definitions, data declarations, \
          records): {ids_used_up:?}. A 0 means that no candidate of that kind was refused and no item \
          withdrawn, so comparing id counts tested nothing for that kind. Add to project_with_errors \
-         (tests/common/seen.rs) a module in which the kernel refuses a candidate of that kind."
+         (tests/common/seen.rt) a module in which the kernel refuses a candidate of that kind."
     );
 }
 

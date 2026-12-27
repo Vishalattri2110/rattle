@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The strategy of conversion, after antt-judge's conv.rs. Two calls of one definition are first compared by their arguments (an
+//! The strategy of conversion, after antt-judge's conv.rt. Two calls of one definition are first compared by their arguments (an
 //! attempt, whose no is never the answer); else the later definition is unfolded.
 use super::*;
 use crate::eval::principal_at;
@@ -125,7 +125,7 @@ const BASE: Goal = Goal {
 pub struct State {
     goals: Vec<Goal>,
     judged: u64,
-    /// how many more nodes twins.rs may look at
+    /// how many more nodes twins.rt may look at
     patience: u32,
     /// see `looks_first`
     wary: bool,

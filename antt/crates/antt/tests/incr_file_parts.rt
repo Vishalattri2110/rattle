@@ -5,7 +5,7 @@
 
 //! The rule by which a module's cached file is kept after an edit below it (docs/packaging.md, "Loading", "Judged apart"),
 //! one part at a time. A case here makes one recorded read stale and nothing else, and says which.
-//! `incremental_oracle.rs`, which edits at random, does not tell the reads apart.
+//! `incremental_oracle.rt`, which edits at random, does not tell the reads apart.
 
 use antt_elab::artifact::Validity;
 use antt_elab::session::{Cache, CheckOptions, CheckedFile, MemoryModules, check_modules};

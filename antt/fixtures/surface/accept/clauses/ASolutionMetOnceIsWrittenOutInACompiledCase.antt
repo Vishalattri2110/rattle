@@ -8,7 +8,7 @@
 -- while a compiled case was made a definition, this one too, though it is met once and written out in the end. A folded solution's
 -- spine names its whole context. So six dead entries, the function's matched arguments, went into the telescope of that case and of
 -- every later one. At the default step limit (10 M) the function was refused; at a raised limit the kernel took 107 M steps, against 0.4 M
--- with `{A = IS j}` written. crates/antt/tests/solution_met_once_in_a_compiled_case_cost.rs holds the kernel's steps to those with the
+-- with `{A = IS j}` written. crates/antt/tests/solution_met_once_in_a_compiled_case_cost.rt holds the kernel's steps to those with the
 -- argument written.
 data ℕ : Type 0 where
   zero : ℕ

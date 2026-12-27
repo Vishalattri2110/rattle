@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The one pair in which the normal forms of a refusal's two sides differ (`session/words/unlike.rs`).
+//! The one pair in which the normal forms of a refusal's two sides differ (`session/words/unlike.rt`).
 
 use crate::elab::error::{ElabError, Related};
 use crate::message::Part;

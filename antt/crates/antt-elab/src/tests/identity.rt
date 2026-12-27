@@ -12,7 +12,7 @@
 //! path, through a module that hands the name on, in a `where`, in a signature, from inside a use of syntax, from a text that another
 //! module's filling has antt read, and from a module above that only opens what was made. Each of the four is changed by itself, and no
 //! text with it ([`PARTS`]). Then the tree is checked COLD, over an empty cache folder, and WARM, over a copy of the folder from before the
-//! change. The two must agree as in `tests/filled.rs`: in what is said of each module, in the kernel's items, and in the checked files that
+//! change. The two must agree as in `tests/filled.rt`: in what is said of each module, in the kernel's items, and in the checked files that
 //! they leave. Four more runs are held to the cold one:
 //! - one that leaves unopened what it can: in what it says, and in the files that it leaves;
 //! - one over what the warm run left: in what it says, and in which files it takes;
@@ -26,7 +26,7 @@
 //!
 //! # What it does not hold
 //! - The handles under which a filling asks for its places, which the identity vouches for too: this plug-in asks for none, and states each line at one and the same.
-//!   (`tests/filled.rs` plants other handles under an identity that does not say so, and sees them.)
+//!   (`tests/filled.rt` plants other handles under an identity that does not say so, and sees them.)
 //! - A change of the identity together with an edit; a check that holds a part ([`crate::carried`]); two plug-ins; more threads than one.
 //! - [`Plugin::format`], on which no cached file rests.
 
@@ -509,7 +509,7 @@ fn no_cached_verdict_outlives_the_identity_that_it_rests_on() {
             let warm = check(honest(does), &warm_in, true, stack);
             assert_eq!(said(&warm), said(&cold), "{part:?}");
             assert_eq!(kernel_items(&warm), kernel_items(&cold), "{part:?}");
-            // (of a module that the change broke, the warm folder may keep the old file, as in `tests/filled.rs`)
+            // (of a module that the change broke, the warm folder may keep the old file, as in `tests/filled.rt`)
             let (left_warm, left_cold) = (files(&warm_in), files(&cold_in));
             let broken = |at: &Path| {
                 let module = at.file_name().and_then(|n| n.to_str());

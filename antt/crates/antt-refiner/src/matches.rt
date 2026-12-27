@@ -59,7 +59,7 @@ impl From<Val> for V {
     }
 }
 
-/// An emitted term (tm.rs).
+/// An emitted term (tm.rt).
 #[derive(Clone, Copy, PartialEq)]
 pub struct T(u32);
 

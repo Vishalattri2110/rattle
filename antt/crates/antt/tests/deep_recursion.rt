@@ -7,7 +7,7 @@
 //! files: recursion deeper than the kernel thread's 1 GiB stack — a conversion millions of Church successors deep, the read-back and printing of
 //! such a numeral — ends either in success or in the item's `[ResourceLimit]` rejection with the
 //! "deep recursion" message, with an exit status and no "has overflowed its stack" abort
-//! (`crates/antt-terms/src/stack.rs`). Which of the two it is depends on how the kernel recurses
+//! (`crates/antt-terms/src/stack.rt`). Which of the two it is depends on how the kernel recurses
 //! (conversion run as an explicit machine would pass the comparison) and is deliberately not
 //! pinned; the property is that the process answers.
 //!

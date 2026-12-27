@@ -170,7 +170,7 @@ pub struct Now {
     pub in_a_let: bool,
     /// the next type is written on a binder, and ends when it has met the domain
     pub annotates: bool,
-    /// the number of the innermost text at whose end forms and calls stop waiting (seal.rs)
+    /// the number of the innermost text at whose end forms and calls stop waiting (seal.rt)
     pub ends: u32,
 }
 

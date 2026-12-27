@@ -9,7 +9,7 @@
 //! argument is one that differs.
 //!
 //! Agda makes such clauses when a module application ('open import M a', 'module X = M a') copies
-//! M's functions, postulates and type families: 'twice N okS M = Defs.twice N'. emit/sig.rs writes
+//! M's functions, postulates and type families: 'twice N okS M = Defs.twice N'. emit/sig.rt writes
 //! a hidden argument explicit when another argument of that signature has its name, so the copy
 //! can get '(okS' : …)' where the original keeps '{okS}'. The pass binds every left-out argument
 //! and passes each as the ORIGINAL declares it, which is the same function:
@@ -78,7 +78,7 @@ fn spine(ty: &Term) -> Vec<(Arg<Rc<Term>>, String)> {
 }
 
 /// 'force_explicit' must be what the printer is given: the converter's --explicit-implicits.
-/// 'refused' are the functions whose clause dropped.rs refused, which are printed as holes.
+/// 'refused' are the functions whose clause dropped.rt refused, which are printed as holes.
 pub fn apply(lib: &mut Library, force_explicit: bool, refused: &HashSet<QName>) -> Report {
     let mut report = Report::default();
     let mut changed: Vec<(QName, Clause, usize)> = Vec::new();
@@ -206,7 +206,7 @@ pub fn apply(lib: &mut Library, force_explicit: bool, refused: &HashSet<QName>) 
 /// - p̄ are not the type's leading binders (Clause::binds_leading_binders), or the n λs are not, one for
 ///   one and alike in hiding, the binders that follow them;
 /// - the dump does not say that Agda takes f for no projection: the clause of one may leave
-///   parameters out (dropped.rs), so that its λ is not the type's next binder.
+///   parameters out (dropped.rt), so that its λ is not the type's next binder.
 fn lambdas_bound(
     e: &Entry,
     c: &Clause,
@@ -437,7 +437,7 @@ mod tests {
         }
         assert!(
             !bound_after(f, true, |_| {}),
-            "a clause that dropped.rs refused"
+            "a clause that dropped.rt refused"
         );
         // the second λ visible, where the type's binder is hidden
         let stays = !bound_after(f, false, |e| {

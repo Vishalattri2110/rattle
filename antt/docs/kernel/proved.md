@@ -12,7 +12,7 @@ Charon and Aeneas translate its rules to Lean, where that translation is proved 
 
 `bytes_to_verdict` says the same, with the same limit, of the bytes of a session's frames and of which of them got a yes.
 
-`antt-core` has the kernel check each body that it keeps, and then asks the kernel's own tables whether these premises hold (`census.rs`, which is not proved). The build that rechecks does not: it hands over on trust what it loads and the bodies that were promised.
+`antt-core` has the kernel check each body that it keeps, and then asks the kernel's own tables whether these premises hold (`census.rt`, which is not proved). The build that rechecks does not: it hands over on trust what it loads and the bodies that were promised.
 
 ## What is not
 
@@ -20,12 +20,12 @@ Charon and Aeneas translate its rules to Lean, where that translation is proved 
 - **A model under an axiom.** An item that rests on `lem` or `ac` is derivable from it by those rules, and no more is shown.
 - **A live session,** or the build that rechecks: the theorem is of a whole recheck.
 - **That a no is right,** or that the reads in an answer are whole. A panic, an overflow and a limit count as refusals; at the first two, `antt-core` checks the inputs again in order, and doesn't pass.
-- **That the door runs as described.** `Session.lean` and `Exchanges.lean` describe by hand how `kernels/proved/src/lib.rs` drives the translated code.
+- **That the door runs as described.** `Session.lean` and `Exchanges.lean` describe by hand how `kernels/proved/src/lib.rt` drives the translated code.
 
 ## What a yes rests on
 
-- `kernels/proved`, as the head of its `lib.rs` says; `knot.rs`; the store's `raw.rs`, `pool.rs` and `life.rs`, against `Refine/Store/Raw.lean`; `antt-proved-wide` and `num-bigint`, against `Refine/Std.lean`. Miri runs over the store and over small sessions (`kernels/proved/miri.sh`), but not over a heap that grows.
-- That each function under `advice/` and in the store's `hint.rs` depends on its arguments alone, but that `hint.rs` may unwind for lack of room and picks addresses at random; that neither advice nor `shelf.rs` keeps a tree past a task; that no tree of a draft heap outlives its part; and that each lasting heap lives as long as its session.
+- `kernels/proved`, as the head of its `lib.rt` says; `knot.rt`; the store's `raw.rt`, `pool.rt` and `life.rt`, against `Refine/Store/Raw.lean`; `antt-proved-wide` and `num-bigint`, against `Refine/Std.lean`. Miri runs over the store and over small sessions (`kernels/proved/miri.sh`), but not over a heap that grows.
+- That each function under `advice/` and in the store's `hint.rt` depends on its arguments alone, but that `hint.rt` may unwind for lack of room and picks addresses at random; that neither advice nor `shelf.rt` keeps a tree past a task; that no tree of a draft heap outlives its part; and that each lasting heap lives as long as its session.
 - Charon, Aeneas and its models of std, both with patches of ours; the two scripts that drive them; Lean's kernel; rustc. Overflow checks must be on, which `Kernel::open` tests for the four crates and not for `num-bigint`.
 - The statements themselves: `Main`, `Session`, `Exchanges`, `Wire/`, `Rules/`, `Syntax/`, `Model/`, and the definitions that these take from `Refine/` (`StoreSpec`, `Store/Inst`, `Door/Abs`, `Data/Wire`) and `Meta/`. Read a change to them as a change to the claim.
 
@@ -33,14 +33,14 @@ A script, which is not published, translates the crates, builds the proof from n
 
 ## How the Rust is written
 
-Texts and values are one sort of tree (`tag.rs`), and each denotes a term (`Refine/Den.lean`). The only state is the memo, and each row of it claims the postcondition of the function that wrote it (`Refine/Spec.lean`). A closure that is entered often is partially evaluated into register code (`lower.rs`, `code.rs`).
+Texts and values are one sort of tree (`tag.rt`), and each denotes a term (`Refine/Den.lean`). The only state is the memo, and each row of it claims the postcondition of the function that wrote it (`Refine/Spec.lean`). A closure that is entered often is partially evaluated into register code (`lower.rt`, `code.rt`).
 
 - `m` is the first parameter. A refusal is `want(ok, KIND)` or `no!(KIND)`, and does not return.
 - Use `while` loops, one to a function where it can be, and no closures, iterators, traits, `Option`, `?` or returned borrows. Keep functions short, since paths multiply in the proof.
-- Calls to a later module, and recursion, go through `knot.rs`, which tests the stack. A small function may call itself after `advice::stack`.
+- Calls to a later module, and recursion, go through `knot.rt`, which tests the stack. A small function may call itself after `advice::stack`.
 - What cannot turn a no into a wrong yes is advice, in safe Rust that keeps the duties above: what to unfold, budgets, reads, seals.
 
-Each thread loads and checks a part over its own copy of the table, and makes lasting nodes in a heap of its own; a pool (`pool.rs`) keeps equal trees one word. A judgment or a large body is loaded in the thread's draft heap, which shares the lasting nodes and is emptied for the next. Once such a body has passed, it is packed into bytes (`shelf.rs`), `admit::packs` tests that they unpack to the same tree, and the table gets a stub with its type. The body is unpacked, outside the session's lock, when a later part may need it.
+Each thread loads and checks a part over its own copy of the table, and makes lasting nodes in a heap of its own; a pool (`pool.rt`) keeps equal trees one word. A judgment or a large body is loaded in the thread's draft heap, which shares the lasting nodes and is emptied for the next. Once such a body has passed, it is packed into bytes (`shelf.rt`), `admit::packs` tests that they unpack to the same tree, and the table gets a stub with its type. The body is unpacked, outside the session's lock, when a later part may need it.
 
 ## Where it differs from `antt-judge`
 

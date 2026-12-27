@@ -16,7 +16,7 @@ impl NativeExtension for Ext {
     fn name(&self) -> &'static str {
         self.0
     }
-    fn requires(&self) -> &'static [&'static str] {
+    fn needs(&self) -> &'static [&'static str] {
         self.1
     }
     fn summary(&self) -> &'static str {

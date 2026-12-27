@@ -19,14 +19,14 @@
 //! 2. what the core's evaluator read (`Looks::has_read`), and the tasks that word what it found:
 //!    which admitted items' interfaces and bodies they went through ([`ReadKind::Iface`], [`ReadKind::Body`]; [`ReadKind::Entails`] for many symbols at once);
 //! 3. the kernel traces of its items' ADMISSION tasks (each admitted item's `Trace`), and of each
-//!    question that the kernel is asked beside them (`session/refining.rs`, `ask`);
+//!    question that the kernel is asked beside them (`session/refining.rt`, `ask`);
 //! 4. the elaborator's reads that bypass both of those: every table row that it looks at
 //!    ([`crate::elab::seen::Seen::row`]: also one reached from a kernel id in a value or a term, or
 //!    from another row), and kernel items read through `Globals::def/data/record` rather than the
 //!    evaluator's recorded accessors ([`crate::elab::seen::Seen::data_read`] and its siblings, and
 //!    `derived_read` for a sort's derived-definition table, whose sort may come from an inferred
 //!    type rather than a name the group wrote). What can still read a row or an item with no read
-//!    listed: the head of `elab/seen.rs`.
+//!    listed: the head of `elab/seen.rt`.
 //!
 //! 5. the constructors a term PRINTED into the group's report mentions ([`Recorder::printed`],
 //!    [`ReadKind::ConShared`]): the printer writes a constructor by its sort, `X.c`, exactly
@@ -41,7 +41,7 @@
 //!    the answer is "no" and stays "no"; recorded so that the rule does not lean on that. (About a name that a print
 //!    spells with a dot the display asks only if a binder in view has that very name: `LiveScope::concerns_a_binder`);
 //! 7. (no group has one now: the display's question whether a module is named `N`, [`ReadKind::ModuleNamed`]. A
-//!    module's checked file still has reads of that kind, of its header's qualifiers: `session/admit.rs`, `qualifier_like_a_module`);
+//!    module's checked file still has reads of that kind, of its header's qualifiers: `session/admit.rt`, `qualifier_like_a_module`);
 //! 8. each question "does a `use` line of the file's header bring `N`, or a declaration at or above the group declare it, admitted or not"
 //!    ([`Recorder::header_says_to_show`],
 //!    [`ReadKind::HeaderBrings`]), asked by the display rule that a binder which cannot be written where it is shown goes under no spelling that the
@@ -69,7 +69,7 @@
 //! The hashes of the items read are the cache's own, which cover the names of bound variables: a group's items and report hold names
 //! that they took from what the group read (`antt_text::digest::Digests::with_bound_names`).
 //! A known gap: a derived `ap_c` is tidied out of a shown value with no read. The recorder only collects; `reuse` and the
-//! session decide, and crates/antt/tests/incremental_oracle.rs holds cached = fresh.
+//! session decide, and crates/antt/tests/incremental_oracle.rt holds cached = fresh.
 
 #![allow(
     clippy::disallowed_methods,
@@ -518,7 +518,7 @@ impl Recorder {
     /// A kernel term is being PRINTED into text that can reach the group's record (a note, a
     /// goal): for every constructor it mentions, and every constructor of an eliminator's declaration, record which other data
     /// declarations share the constructor's kernel name now — the fact the printer's `c` versus
-    /// `X.c` choice rests on (antt-terms print.rs `con_name`, `Items::con_name_shared`). And record a
+    /// `X.c` choice rests on (antt-terms print.rt `con_name`, `Items::con_name_shared`). And record a
     /// read of the constructor's own declaration: the copier shows successors on a zero as a
     /// numeral if that declaration has the shape for it (`antt_text::copy::unary_shape`), and a
     /// term's hash has the constructor's name alone, which stays when the declaration gains a constructor.
@@ -581,7 +581,7 @@ impl Recorder {
                 };
                 cons.entry(name).or_default().extend(others);
                 // (A belt beside braces. The kernel's trace of a group that types such a term can list the
-                // declaration too: the test of a whole check in crates/antt/tests/incr_rule_parts.rs,
+                // declaration too: the test of a whole check in crates/antt/tests/incr_rule_parts.rt,
                 // `a_number_that_a_report_shows_goes_by_the_shape_of_its_declaration`, passes without this
                 // line, and the unit test `a_printed_constructor_is_a_read_of_its_declaration` does not. It
                 // is listed here because the text hangs on the declaration's shape, whoever else reads it.)
@@ -1327,9 +1327,9 @@ impl NameIndex {
 #[cfg(test)]
 thread_local! {
     /// A fault for a test to plant: no read is found stale, so a record or a checked file is used whatever has become of what it read. That is
-    /// so of a group's record ([`first_stale_read`]) and, in `session.rs`, of a checked file on both roads on which its reads are judged: in
+    /// so of a group's record ([`first_stale_read`]) and, in `session.rt`, of a checked file on both roads on which its reads are judged: in
     /// the session and apart from it. What else a file is held to, such as the hashes of the tables that it took whole, is still asked. A test that holds a cached check to a fresh one must fail under it
-    /// (`tests/edits.rs`, `tests/filled.rs`).
+    /// (`tests/edits.rt`, `tests/filled.rt`).
     pub(crate) static NO_READ_IS_ASKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

@@ -7,7 +7,7 @@
 -- infinitary `W n`). The inner function is lifted at the outer one's leaf (docs/elaborator/s4
 -- §4.12), a context holding the clause's DETERMINED index as a definition (matches §7) followed by the
 -- outer function's own argument — a `let`-bound entry before a λ-bound one. The lifted
--- definition binds its whole telescope first and the definitions after it (elab/meta.rs
+-- definition binds its whole telescope first and the definitions after it (elab/meta.rt
 -- `close_body_over`), which is the shape every consumer of a solution expects. Guards against a
 -- `let` at its context position between the λs, where the declaration's zonk died with
 -- "?N's solution has fewer λs than its arity" — a panic that lost the whole file (T3, PV3,

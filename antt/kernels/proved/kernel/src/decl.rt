@@ -10,7 +10,7 @@
 //! record  aux id        [NAT number of levels, UNIV, [parameters], [NAT labels], [fields]]
 //! ```
 //!
-//! derive.rs makes of that the one tree `d` that stands in the table, with a row `c` for each constructor. Its texts are those of
+//! derive.rt makes of that the one tree `d` that stands in the table, with a row `c` for each constructor. Its texts are those of
 //! the proof's rules at variables, under the declaration's levels.
 use crate::prelude::*;
 

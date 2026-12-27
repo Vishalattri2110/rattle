@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Translates an item (level.rs) into AnTT declarations (out.rs's slots).
+//! Translates an item (level.rt) into AnTT declarations (out.rt's slots).
 use crate::base;
 use crate::env::*;
 use crate::fail;

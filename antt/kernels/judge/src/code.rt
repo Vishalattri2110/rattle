@@ -3,14 +3,14 @@
 
 #![conditional]
 
-//! The lowering: a text that a task runs often becomes code for run.rs, a block when it is first reached.
+//! The lowering: a text that a task runs often becomes code for run.rt, a block when it is first reached.
 //!
-//! - Code computes the head form that eval.rs gives for the same text and values. It is the task's own, and is made for
+//! - Code computes the head form that eval.rt gives for the same text and values. It is the task's own, and is made for
 //!   one list of levels and one set of symbols, so closed values stand in it as constants.
 //! - A block runs in a frame of slots. It writes each slot once, and never one below the depth at which it began.
 //! - A variable is made when a path first needs it. What is known of it (`Bind`) holds on that path alone.
 //! - There is no join: what follows a case is lowered again in each branch, within `COPIES`, `FUEL` and `ENOUGH`. Past
-//!   these a text becomes a thunk or an application, which has an entry of its own or is left to eval.rs.
+//!   these a text becomes a thunk or an application, which has an entry of its own or is left to eval.rt.
 //! - A body is opened and a constant is forced only where the code is sure to do so next.
 
 mod lazy;
@@ -74,11 +74,11 @@ instructions!(
     PICK,
     /// to, field; cases and sort
     HYP,
-    /// to, n; sort and the scrutinee of the recursion that takes it; cases, field, arguments: force.rs `try_unroll`
+    /// to, n; sort and the scrutinee of the recursion that takes it; cases, field, arguments: force.rt `try_unroll`
     UNROLL,
     /// to, constructor's value; cases and field number
     HYP_OF,
-    /// to, n; text and how; levels and symbols; values of its variables: by eval.rs
+    /// to, n; text and how; levels and symbols; values of its variables: by eval.rt
     TREE,
     /// plus the operation. to, x; y, how, and how many words on it goes on; target unless both are literals; reference
     NATIVE
@@ -113,11 +113,11 @@ const PLAIN: u32 = FUEL / 3;
 const ENOUGH: usize = 1 << 18;
 /// How often what follows a case is copied on one path.
 const COPIES: u32 = 6;
-/// How often eval.rs runs a text before it gets an entry, in a warm task and before. What code calls gets one at once.
+/// How often eval.rt runs a text before it gets an entry, in a warm task and before. What code calls gets one at once.
 const FEW: u64 = if cfg!(antt_lower_at_once) { 0 } else { 2 };
 const MANY: u64 = 16;
 
-/// An entry is [how its calls were remembered (run.rs); aux, flag and kind of their keys; the argument that a closure
+/// An entry is [how its calls were remembered (run.rt); aux, flag and kind of their keys; the argument that a closure
 /// forces first, plus one, or first constructor and their number; targets]. The first two words stand before it once
 /// more, for cases that are not called by a hypothesis.
 #[derive(Clone, Copy, PartialEq)]
@@ -247,7 +247,7 @@ struct Block {
 pub struct Lowered {
     /// how often asked for, up to `MANY`; above that the place of the entry, or 0 for none
     entries: Exact<2>,
-    /// what shape.rs found, plus one
+    /// what shape.rt found, plus one
     strict: Exact<2>,
     binds: Grown<Bind>,
     /// a variable, the link below, one farther below (as in a skew binary number), how many there are
@@ -317,7 +317,7 @@ impl<'h> Machine<'h> {
         }
     }
 
-    /// 0: the text is left to eval.rs.
+    /// 0: the text is left to eval.rt.
     #[cold]
     fn entry(&mut self, what: Entry, id: u32, lv: Lenv, n: usize) -> usize {
         let key = Self::entry_key(what, id, lv, n);

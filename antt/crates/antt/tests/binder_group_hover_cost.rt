@@ -22,7 +22,7 @@ fn a_binder_groups_shared_type_is_recorded_once_not_once_per_binder() {
         assert_eq!(
             wide_ty, narrow_ty,
             "the shared type of a 1,500-binder group was recorded {wide_ty} times for hover, a \
-             3-binder group's {narrow_ty} times (once per binder again?): elab/mod.rs \
+             3-binder group's {narrow_ty} times (once per binder again?): elab.rt \
              `Elab::ty_of_group`"
         );
         // and the whole file's records stay proportional to its size, not to N²

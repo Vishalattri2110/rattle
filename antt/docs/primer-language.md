@@ -4,7 +4,7 @@ The short form is `primer.md`, beside this page, under the same section numbers.
 Read that first.
 §4.9 and §4.10, the tactics, are in `primer-tactics.md`.
 `rg -n '^#' docs/primer-language.md` lists what is here.
-AnTT's tests (`crates/antt/tests/primer.rs`) check the snippets and the errors named.
+AnTT's tests (`crates/antt/tests/primer.rt`) check the snippets and the errors named.
 
 ## 4. The language
 

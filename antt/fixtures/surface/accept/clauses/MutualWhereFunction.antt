@@ -9,7 +9,7 @@
 -- admitted under their own names). Inlining instantiates the lifted `λ Δ. let n ≔ … in λ m. …`
 -- — the clause's determined index (matches §7) is a definition of the helper's context — at the
 -- member's variables and must then apply it to the helper's own argument THROUGH the `let`
--- (elab/meta.rs zonk: `(let x = e in λ v. b) a` is `let x = e in b[a/v]`); guards against a
+-- (elab/meta.rt zonk: `(let x = e in λ v. b) a` is `let x = e in b[a/v]`); guards against a
 -- redex left standing, a term the kernel does not infer, with the block refused with
 -- "CannotInfer: cannot infer the type of `λ m. suc m`" in the member, or dressed as an internal
 -- error in the sibling's confirmation (E3a/E3c below). The second block

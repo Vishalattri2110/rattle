@@ -2392,7 +2392,7 @@ enum Prec {
     Bracketed,
 }
 
-/// At which precedence the head of an application, or of `@`, is written: as `print.rs`'s function
+/// At which precedence the head of an application, or of `@`, is written: as `print.rt`'s function
 /// of this name, which says why.
 fn head_prec(head: &Node) -> Prec {
     match head {
@@ -4075,7 +4075,7 @@ pub fn cut_by_brackets(text: &str, room: usize) -> std::borrow::Cow<'_, str> {
 /// Whether a space must stand between an opening brace of the surface language and `next`, the character after it. Without one the two are read as
 /// something other than a brace and what follows: `{-` opens a block comment wherever it stands, and `{!` a probe (except after the dot of a `use`
 /// line, where the space does no harm). Whoever writes a brace group for that language asks this. A test in `antt-elab` checks it against the lexer
-/// (`tests/lex.rs`, `the_lexer_says_what_a_brace_is_kept_from`).
+/// (`tests/lex.rt`, `the_lexer_says_what_a_brace_is_kept_from`).
 pub fn open_brace_needs_a_space_before(next: char) -> bool {
     matches!(next, '-' | '!')
 }
@@ -4619,7 +4619,7 @@ fn lay_out_once(
                     true => Prec::Atom,
                     false => head_prec(term.node(*f)),
                 };
-                // (as `print.rs`: a point constructor has its fields already, and the parentheses end its application)
+                // (as `print.rt`: a point constructor has its fields already, and the parentheses end its application)
                 match (syntax, term.node(*f)) {
                     (Syntax::Core, Node::Con(..)) => s.extend([T("("), N(*f, prec), T(")")]),
                     _ => s.push(N(*f, prec)),
@@ -4715,7 +4715,7 @@ fn lay_out_once(
                 let mark = term.marked_fields(id).next();
                 s.extend([T("."), mark.map_or(Projected(f), |it| R(it.1))]);
             }
-            // (as `print.rs`: a sort's bare name before a dot would be read with the label, as a constructor by its sort)
+            // (as `print.rt`: a sort's bare name before a dot would be read with the label, as a constructor by its sort)
             Node::Proj(u, f) if matches!(term.node(*u), Node::DataTy(_, ls) if ls.is_empty()) => {
                 s.extend([T("("), N(*u, Prec::Proj), T(")."), FieldLabel(f)]);
             }

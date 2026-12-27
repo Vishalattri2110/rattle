@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! antt's own tactics (spec §4.13): `rw`, `rw⁻¹`, `simp`, `search`, `grw`, `cc`, `omega`, `grind`, `grind_qf`, `hlevel`, `assumption`, `reify`, `first_of` and `cap`, which `Prim` exports ([`prim`]):
-//! their shapes, options and words. What they do is `antt_tactics::ours`. They are rows like a plug-in's, and name only what is public: `tests/our_tactics_from_outside.rs` compiles these files as another crate.
+//! their shapes, options and words. What they do is `antt_tactics::ours`. They are rows like a plug-in's, and name only what is public: `tests/our_tactics_from_outside.rt` compiles these files as another crate.
 
 pub mod cc;
 pub mod fields;
@@ -593,19 +593,19 @@ impl Tactic for GroundFacts {
 pub enum Failure<'a> {
     /// of any tactic's call: what antt itself finds while a tactic runs
     OfAnyCall(&'a antt_elab::matter::any_tactic::Finding),
-    /// found by the code of `cc.rs`
+    /// found by the code of `cc.rt`
     Cc(&'a cc::Finding),
     /// found by the code of `grind/`
     Grind(&'a grind::told::Finding),
-    /// found by the code of `grw.rs`
+    /// found by the code of `grw.rt`
     Grw(&'a grw::Finding),
-    /// found by the code of `omega.rs`
+    /// found by the code of `omega.rt`
     Omega(&'a omega::Finding),
-    /// found by the code of `rw.rs`, which is `rw`'s and `rw⁻¹`'s
+    /// found by the code of `rw.rt`, which is `rw`'s and `rw⁻¹`'s
     Rw(&'a rw::Finding),
-    /// found by the code of `simp.rs`, which is `simp`'s and `search`'s
+    /// found by the code of `simp.rt`, which is `simp`'s and `search`'s
     Simp(&'a simp::Finding),
-    /// found by the code of `elab/forms/mod.rs`, which several tactics share
+    /// found by the code of `elab/forms.rt`, which several tactics share
     OfSeveral(&'a Finding),
 }
 

@@ -7,7 +7,7 @@
 -- tools/agda2antt/README.md in antt. Runs inside Agda 2.8.0's type checker (no GHC needed);
 -- nothing here is --safe (TERMINATING pragmas on the walker) and nothing here is imported by
 -- library code.
--- No OPTIONS pragma: the driver (src/agda.rs) writes this file, as Agda2anttWork/Quote.agda (a name
+-- No OPTIONS pragma: the driver (src/agda.rt) writes this file, as Agda2anttWork/Quote.agda (a name
 -- space no library is expected to use), beside its Dump module, and the
 -- 'flags:' line of the library they share sets the flags of both.
 module Agda2anttWork.Quote where
@@ -402,7 +402,7 @@ ownMods root (n ∷ ns) acc with prefixOf root (primStringToList (primShowQName 
 ...   | true = ownMods root ns acc
 ...   | false = ownMods root ns (modOf n ∷ acc)
 
--- The sampler's entry point (agda.rs 'sample'): the normal form of a closed term, printed as one
+-- The sampler's entry point (agda.rt 'sample'): the normal form of a closed term, printed as one
 -- record (value K T), T rendered like every other term here. The driver evaluates
 -- 'value K (TERM)' through the same interaction command as 'go'.
 -- Before the value, one record (ctor C D) for each constructor C in it, D its data or record
@@ -430,7 +430,7 @@ macro
 
 -- Entry point: the driver writes  seeds = (quote M.a) ∷ (quote M.b) ∷ … ∷ []  into the generated Dump
 -- module and evaluates  go seeds  through the interaction protocol's Cmd_compute_toplevel
--- IgnoreAbstract (agda.rs), so that getDefinition sees abstract and opaque bodies.
+-- IgnoreAbstract (agda.rt), so that getDefinition sees abstract and opaque bodies.
 macro
   go : List Name → Term → TC ⊤
   go seeds hole =

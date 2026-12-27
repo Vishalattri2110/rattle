@@ -4,7 +4,7 @@
 //! The stream of one term (`docs/export-format.md`, sections 1 and 2): the bytes that
 //! `antt_text::digest::hash_term` feeds to SHA-256, less the closing byte. Written from that
 //! description and not from that module's encoder, which is private and writes into the hash.
-//! `tests/digests.rs` holds it to that module's digests.
+//! `tests/digests.rt` holds it to that module's digests.
 
 use antt_terms::level::Level;
 use antt_terms::syntax::{LevelArgs, Name, Terms, Tm, TmId};

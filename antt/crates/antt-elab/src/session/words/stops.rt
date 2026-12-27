@@ -781,7 +781,7 @@ mod where_the_steps_went_tests {
         assert!(e.words().contains("had failed within 7 steps"), "{e:?}");
     }
 
-    /// A task that a check of antt's own stopped: the place that was kept is held and said. (The long sentence whole: `matter/tests.rs`.)
+    /// A task that a check of antt's own stopped: the place that was kept is held and said. (The long sentence whole: `matter/tests.rt`.)
     #[test]
     fn a_task_that_an_internal_check_stopped_has_its_place() {
         use crate::span::Span;

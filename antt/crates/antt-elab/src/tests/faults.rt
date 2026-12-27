@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! What the session does when an invariant of antt's own breaks while a declaration is being
-//! elaborated (`session/words/runs.rs`, `TaskCx::task_or_bug`): that declaration is rejected, with an
+//! elaborated (`session/words/runs.rt`, `TaskCx::task_or_bug`): that declaration is rejected, with an
 //! `Internal` error, and the file goes on,
 //! wherever in its elaboration the break happens.
 //!
@@ -1163,12 +1163,12 @@ fn each_place_of_a_catch_has_a_name_of_its_own() {
 }
 
 /// Whoever catches a panic and goes on puts it on the session's list (`TaskCx::caught`). These are the places in this crate's sources,
-/// the folder of tests apart, where one is caught, counted by file. In `session/refining.rs`, `session/words/runs.rs` and `session/words/shown.rs` all go on, and push
+/// the folder of tests apart, where one is caught, counted by file. In `session/refining.rt`, `session/words/runs.rt` and `session/words/shown.rt` all go on, and push
 /// (round a run, and round its telling; `TaskCx::task_or_bug`; `Caught::reads`; `TaskCx::normal_forms` twice, for a goal's computed form and for a normal form; `TaskCx::normal_form_asked`; `TaskCx::for_a_list`, through its callers); two say what to do about the cache and raise the panic again, which ends the run
-/// (the loading of a checked file in `session/files.rs`, the installing of a record in `session/groups.rs`); two stand in the tests of `session/rests.rs`. Those of `session/entry.rs` go on, and
-/// push (`Entry::printing`; `Entry::print_what_was_kept`, round the scope checker's reading of the print). Those of `by_need.rs` and `artifact.rs` are of the second kind: they stand round
-/// the loading of some items of a checked file, or of a part, and round the entering of its rows, say what the loading of a whole one says, and raise the panic again. The first of `carried.rs` leaves it to be met again in `by_need.rs`; the second
-/// raises it again when the value is asked for; before that only a refusal ends the writing of parts. That of `session/fetched.rs` raises it again when the value is taken. Those of `values` hand it to whoever asked for the task. That of `session/kernel.rs` leaves a core text's refusal without words, and nothing is cached there; that of `long.rs` leaves a print without `let`s. Those of the other three files stand in their own tests. Those of `session/walks.rs` carry a job's panic to the loop, which raises it again at the module's turn. That of `session/held.rs` carries it to the caller, which raises it again, or for a later text opens a new session. A NEW CATCH fails this test: say here which kind it is, and if it goes on, have it push.
+/// (the loading of a checked file in `session/files.rt`, the installing of a record in `session/groups.rt`); two stand in the tests of `session/rests.rt`. Those of `session/entry.rt` go on, and
+/// push (`Entry::printing`; `Entry::print_what_was_kept`, round the scope checker's reading of the print). Those of `by_need.rt` and `artifact.rt` are of the second kind: they stand round
+/// the loading of some items of a checked file, or of a part, and round the entering of its rows, say what the loading of a whole one says, and raise the panic again. The first of `carried.rt` leaves it to be met again in `by_need.rt`; the second
+/// raises it again when the value is asked for; before that only a refusal ends the writing of parts. That of `session/fetched.rt` raises it again when the value is taken. Those of `values` hand it to whoever asked for the task. That of `session/kernel.rt` leaves a core text's refusal without words, and nothing is cached there; that of `long.rt` leaves a print without `let`s. Those of the other three files stand in their own tests. Those of `session/walks.rt` carry a job's panic to the loop, which raises it again at the module's turn. That of `session/held.rt` carries it to the caller, which raises it again, or for a later text opens a new session. A NEW CATCH fails this test: say here which kind it is, and if it goes on, have it push.
 #[test]
 fn every_catch_of_a_panic_in_this_crate_is_known() {
     fn sources(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
@@ -1179,7 +1179,7 @@ fn every_catch_of_a_panic_in_this_crate_is_known() {
                 if path.file_name().is_some_and(|n| n != "tests") {
                     sources(&path, out);
                 }
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 out.push(path);
             }
         }
@@ -1203,26 +1203,26 @@ fn every_catch_of_a_panic_in_this_crate_is_known() {
         })
         .collect();
     let known = [
-        ("artifact.rs", 1),
-        ("by_need.rs", 4),
-        ("carried.rs", 2),
-        ("evacuate.rs", 3),
-        ("long.rs", 1),
-        ("project.rs", 1),
-        ("session/ahead.rs", 2),
-        ("session/entry.rs", 2),
-        ("session/fetched.rs", 1),
-        ("session/files.rs", 1),
-        ("session/groups.rs", 1),
-        ("session/held.rs", 1),
-        ("session/kernel.rs", 1),
-        ("session/refining.rs", 2),
-        ("session/rests.rs", 2),
-        ("session/walks.rs", 1),
-        ("session/words/runs.rs", 1),
-        ("session/words/shown.rs", 5),
-        ("values/heads.rs", 1),
-        ("values.rs", 1),
+        ("artifact.rt", 1),
+        ("by_need.rt", 4),
+        ("carried.rt", 2),
+        ("evacuate.rt", 3),
+        ("long.rt", 1),
+        ("project.rt", 1),
+        ("session/ahead.rt", 2),
+        ("session/entry.rt", 2),
+        ("session/fetched.rt", 1),
+        ("session/files.rt", 1),
+        ("session/groups.rt", 1),
+        ("session/held.rt", 1),
+        ("session/kernel.rt", 1),
+        ("session/refining.rt", 2),
+        ("session/rests.rt", 2),
+        ("session/walks.rt", 1),
+        ("session/words/runs.rt", 1),
+        ("session/words/shown.rt", 5),
+        ("values/heads.rt", 1),
+        ("values.rt", 1),
     ];
     assert_eq!(catches, known.map(|(file, n)| (file.to_string(), n)));
 }
@@ -1965,7 +1965,7 @@ fn a_note_is_of_kind_internal_by_its_first_word() {
     assert_eq!(note_kind("the editor shows no types"), None);
 }
 
-/// What blames antt by its words alone is found too (`tests/common/internal.rs`): an error of another kind than
+/// What blames antt by its words alone is found too (`tests/common/internal.rt`): an error of another kind than
 /// `Internal`, and a note that does not begin `internal:`. `in_printed` finds an `Internal` error as it is rendered and an
 /// `internal:` note as `antt check` prints it.
 #[test]
@@ -2088,7 +2088,7 @@ fn written_rows(src: &str, c: &Checked) -> Vec<(String, &'static str)> {
 
 /// Which names a group declares, their kinds and their order are read off its syntax: the same
 /// rows in the same order whether the group is admitted or breaks anywhere in its elaboration.
-/// (The ids are given before the group is elaborated: `declare_rows` in session/groups.rs.)
+/// (The ids are given before the group is elaborated: `declare_rows` in session/groups.rt.)
 ///
 /// ONE ROW DOES HANG ON A VERDICT. An `open` declares no name. Where the session refuses it for an error that may be the user's, one
 /// row is entered, for the names it would have brought to hang on, so that their users are skipped
@@ -2774,7 +2774,7 @@ fn a_pack_that_is_mostly_dead_weight_is_rewritten_until_it_is_not() {
 
 /// A run that installs a file's groups from their records works out a row's interface hash once,
 /// however many groups read the row: validating a record's reads asks the row's memo. (That the
-/// reads ARE validated is not this test's to show: `crates/antt/tests/incremental_oracle.rs` holds
+/// reads ARE validated is not this test's to show: `crates/antt/tests/incremental_oracle.rt` holds
 /// cached equal to fresh.)
 #[test]
 fn validating_recorded_reads_hashes_a_row_once() {
@@ -3833,7 +3833,7 @@ holed r = p 0
     }
 }
 
-/// Which bit marks a ticket is antt-bytes' `span.rs`'s own affair: no other file of that crate, of antt-formats or of this one names the constant, or takes bits out of a
+/// Which bit marks a ticket is antt-bytes' `span.rt`'s own affair: no other file of that crate, of antt-formats or of this one names the constant, or takes bits out of a
 /// span's start or end.
 #[test]
 fn the_bit_that_marks_a_ticket_is_named_in_one_file() {
@@ -3851,9 +3851,9 @@ fn the_bit_that_marks_a_ticket_is_named_in_one_file() {
             let path = entry.expect("an entry").path();
             if path.is_dir() {
                 dirs.push(path);
-            } else if path.extension().is_some_and(|x| x == "rs")
-                && !path.ends_with("src/span.rs")
-                && !path.ends_with("tests/faults.rs")
+            } else if path.extension().is_some_and(|x| x == "rt")
+                && !path.ends_with("src/span.rt")
+                && !path.ends_with("tests/faults.rt")
             {
                 let text = std::fs::read_to_string(&path).expect("a text");
                 let bits = [

@@ -193,7 +193,7 @@ const N: &str = "pub data ℕ : Type 0 where\n  zero : ℕ\n  suc : ℕ → ℕ\
 const A: &str = "from N use ℕ\n\nabbrev pub a : ℕ → ℕ\na n = n\n";
 const B: &str = "from N use ℕ\n\nabbrev pub b : ℕ → ℕ\nb n = n\n";
 /// Which of `a` and `b` conversion unfolds first decides how many steps `uses` takes to solve `m`
-/// (`two_earlier_modules_that_change_places_cost_what_compared_their_definitions` in `entry.rs` says why). For two definitions of
+/// (`two_earlier_modules_that_change_places_cost_what_compared_their_definitions` in `entry.rt` says why). For two definitions of
 /// two modules that goes by the modules' numbers and not by the order of admission.
 const USES: &str = "abbrev pick : {m : ℕ} → Id ℕ (a m) (b zero) → ℕ\npick p = zero\n\nabbrev uses : ℕ\nuses = pick refl\n";
 

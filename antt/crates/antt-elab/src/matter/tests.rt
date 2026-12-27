@@ -145,7 +145,7 @@ fn the_homes_as_code() -> Vec<(String, String)> {
             .expect("a name")
             .to_string_lossy()
             .into_owned();
-        if name == "tests.rs" {
+        if name == "tests.rt" {
             continue;
         }
         let text = std::fs::read_to_string(&path).expect("a text");
@@ -163,7 +163,7 @@ fn the_homes_as_code() -> Vec<(String, String)> {
     homes
 }
 
-/// `Datum` is what keeps a plain string and a handle into a session out of a variant, so only `matter.rs` and the macro may say what is one.
+/// `Datum` is what keeps a plain string and a handle into a session out of a variant, so only `matter.rt` and the macro may say what is one.
 #[test]
 fn only_matter_rs_says_what_a_datum_is() {
     let forbidden = [
@@ -205,9 +205,9 @@ fn the_clauses_not_yet_converted_are_counted() {
                 if path.file_name().is_some_and(|n| n != "tests") {
                     walk(src, &path, found);
                 }
-            } else if path.extension().is_some_and(|e| e == "rs")
-                && !path.ends_with("matter.rs")
-                && !path.ends_with("matter/tests.rs")
+            } else if path.extension().is_some_and(|e| e == "rt")
+                && !path.ends_with("matter.rt")
+                && !path.ends_with("matter/tests.rt")
             {
                 let text = std::fs::read_to_string(&path).expect("a text");
                 // (`Legend`'s two makers of a clause from text each make one)
@@ -233,17 +233,17 @@ fn the_clauses_not_yet_converted_are_counted() {
         .iter()
         .map(|(file, count)| (&**file, *count))
         .collect();
-    // (one of `elab/shows/mod.rs`'s stands in `waits_on_in_words`, which goes with `Legend::of_checked`)
+    // (one of `elab/shows.rt`'s stands in `waits_on_in_words`, which goes with `Legend::of_checked`)
     let pinned = [
-        ("elab/error.rs", 4),
-        ("elab/mod.rs", 1),
-        ("elab/shows/mod.rs", 11),
-        ("elab/shows/told/said.rs", 2),
-        ("elab/shows/told/tactics.rs", 4),
-        ("elab/shows/told/tactics/rewriting.rs", 1),
-        ("session/words/found.rs", 11),
-        ("tactic.rs", 1),
-        ("token/found.rs", 2),
+        ("elab/error.rt", 4),
+        ("elab.rt", 1),
+        ("elab/shows.rt", 11),
+        ("elab/shows/told/said.rt", 2),
+        ("elab/shows/told/tactics.rt", 4),
+        ("elab/shows/told/tactics/rewriting.rt", 1),
+        ("session/words/found.rt", 11),
+        ("tactic.rt", 1),
+        ("token/found.rt", 2),
     ];
     assert_eq!(
         found, pinned,
@@ -252,7 +252,7 @@ fn the_clauses_not_yet_converted_are_counted() {
 }
 
 /// The frame of the sentence on an elaboration that met a limit: where the place and the question stand, and the order of the clauses that are still words. Each expected
-/// sentence is typed from the pieces of `session::limit_built` as they stood before the sentence was made of data. (The shares: `session/words/stops.rs`'s tests.)
+/// sentence is typed from the pieces of `session::limit_built` as they stood before the sentence was made of data. (The shares: `session/words/stops.rt`'s tests.)
 #[test]
 fn the_frame_of_an_elaboration_that_met_a_limit_says_what_it_said() {
     use super::at_a_limit::{Question, Stretch, WhereATaskStopped};
@@ -502,7 +502,7 @@ fn a_name_gives_back_what_it_was_made_of() {
 
 /// A name and a quoted text are made of the THING, by the makers of the display, the parser's, the scope checker's and the session's: no other file of the crate's product code calls the raw makers.
 /// A file's path is made by the session's alone.
-/// (One maker is of no thing: `NamedItem::as_code_spells_it`, in `matter.rs` itself, takes a literal of the code's.)
+/// (One maker is of no thing: `NamedItem::as_code_spells_it`, in `matter.rt` itself, takes a literal of the code's.)
 #[test]
 fn the_makers_of_a_datum_are_called_in_six_files() {
     fn walk(dir: &std::path::Path, calls: &[&str], found: &mut Vec<String>) {
@@ -510,7 +510,7 @@ fn the_makers_of_a_datum_are_called_in_six_files() {
             let path = entry.expect("an entry").path();
             if path.is_dir() {
                 walk(&path, calls, found);
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 let text = std::fs::read_to_string(&path).expect("a text");
                 if calls.iter().any(|call| text.contains(call)) {
                     found.push(crate::tests::slashed(&path.to_string_lossy()));
@@ -522,7 +522,7 @@ fn the_makers_of_a_datum_are_called_in_six_files() {
         let mut found = Vec::new();
         let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         walk(&src, calls, &mut found);
-        found.retain(|path| !path.ends_with("/tests.rs") && !path.contains("/src/tests/"));
+        found.retain(|path| !path.ends_with("/tests.rt") && !path.contains("/src/tests/"));
         found.sort();
         found
     };
@@ -534,12 +534,12 @@ fn the_makers_of_a_datum_are_called_in_six_files() {
         "MetaName::shown_as(",
     ]);
     let makers = [
-        "elab/mod.rs",
-        "elab/shows/mod.rs",
-        "elab/shows/told/said.rs",
-        "parse/found.rs",
-        "scope/found.rs",
-        "session/words/found.rs",
+        "elab.rt",
+        "elab/shows.rt",
+        "elab/shows/told/said.rt",
+        "parse/found.rt",
+        "scope/found.rt",
+        "session/words/found.rt",
     ];
     assert_eq!(found.len(), makers.len(), "{found:?}");
     assert!(
@@ -551,7 +551,7 @@ fn the_makers_of_a_datum_are_called_in_six_files() {
     );
     let found = files_that_call(&["FilePath::of("]);
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].ends_with("session/words/found.rs"), "{found:?}");
+    assert!(found[0].ends_with("session/words/found.rt"), "{found:?}");
     // (A `use` line that a sentence says to write is a field of what is worded, and so is a refusal of a path: [`Wording::import`]. One that is made on the spot shows as a `&`.)
     let found = files_that_call(&[".import(&", ".refused_import(&"]);
     assert!(found.is_empty(), "{found:?}");
@@ -622,7 +622,7 @@ fn what_the_kernel_refuses_of_simp_and_cc_says_what_it_said() {
     }
 }
 
-/// The refusal by which a call of `search`, `cc` or `omega` waits for what it goes by (`elab/forms/mod.rs`), where that is a listed term: no text is known to draw this form, so its words are pinned
+/// The refusal by which a call of `search`, `cc` or `omega` waits for what it goes by (`elab/forms.rt`), where that is a listed term: no text is known to draw this form, so its words are pinned
 /// here, as the place said them before it was converted. (A hypothesis: `tests::search::the_refusal_by_which_a_call_waits_is_data`.)
 #[test]
 fn a_call_that_waits_for_a_listed_term_says_what_it_said() {
@@ -658,7 +658,7 @@ fn a_call_that_waits_for_a_listed_term_says_what_it_said() {
     );
 }
 
-/// What is said of a name that is not in scope, where no other test holds the sentence: whole, as `scope.rs` said it before the sentences were made of data. (The old expressions are gone, so
+/// What is said of a name that is not in scope, where no other test holds the sentence: whole, as `scope.rt` said it before the sentences were made of data. (The old expressions are gone, so
 /// nothing else compares these words with anything.)
 #[test]
 fn what_is_said_of_a_name_that_is_not_in_scope_and_stands_in_no_other_test() {
@@ -786,7 +786,7 @@ fn what_is_said_of_a_name_that_is_not_in_scope_and_stands_in_no_other_test() {
     }
 }
 
-/// Clauses of `search`'s refusal whose words no other test holds: their words, as the place said them before it was converted (`elab/forms/simp.rs`, `search_for`). Each stands last in its sentence here, so it
+/// Clauses of `search`'s refusal whose words no other test holds: their words, as the place said them before it was converted (`elab/forms/simp.rt`, `search_for`). Each stands last in its sentence here, so it
 /// ends in no full stop.
 #[test]
 fn clauses_of_a_search_that_no_other_test_holds_say_what_they_said() {
@@ -975,7 +975,7 @@ fn clauses_of_a_search_that_no_other_test_holds_say_what_they_said() {
     }
 }
 
-/// Clauses of `omega`'s refusals whose words no other test holds. The sentences are copied from the expressions that said them before (`elab/forms/omega.rs`, `refusal`), as those stood in the commit before they were
+/// Clauses of `omega`'s refusals whose words no other test holds. The sentences are copied from the expressions that said them before (`elab/forms/omega.rt`, `refusal`), as those stood in the commit before they were
 /// deleted. (Texts draw most of these clauses. One is drawn by no text that is known, and so was never held to those expressions but here: the share that `search` gives.)
 #[test]
 fn clauses_of_omega_that_no_other_test_holds_say_what_they_said() {
@@ -1266,7 +1266,7 @@ fn the_findings_that_no_text_is_known_to_reach_say_what_their_places_said() {
     }
 }
 
-/// The findings of `session.rs` itself that no text is known to reach: their words, as the places said them before they were converted. Five say that code of antt's has broken a promise
+/// The findings of `session.rt` itself that no text is known to reach: their words, as the places said them before they were converted. Five say that code of antt's has broken a promise
 /// to other code of antt's. The two on the mark `unfoldable` are for a group that a host builds: a text is told so by the scope checker, at the word, in words of its own.
 /// The one on an elaboration that stopped on an internal check is reached only through a bug of antt's.
 #[test]
@@ -1320,7 +1320,7 @@ fn the_findings_of_the_session_that_no_text_is_known_to_reach_say_what_their_pla
     }
 }
 
-/// What is refused of the definitions that antt generates, for no fault of antt's: each sentence whole, with what was said standing as `k`. (`tests/matter_session.rs` draws them by texts, and holds each up to what the kernel said, which moves with where a limit falls.)
+/// What is refused of the definitions that antt generates, for no fault of antt's: each sentence whole, with what was said standing as `k`. (`tests/matter_session.rt` draws them by texts, and holds each up to what the kernel said, which moves with where a limit falls.)
 #[test]
 fn the_refusals_of_what_antt_generates_say_what_their_places_said() {
     use super::{Outstanding, kernel_rejected};
@@ -1358,8 +1358,8 @@ fn the_refusals_of_what_antt_generates_say_what_their_places_said() {
     }
 }
 
-/// Why a name is refused: every form, by a value made by hand, and its sentence whole, as `names.rs`, `token::bad_part_message` and `plugin::Scope` made it before it was data. (Most are told to a
-/// host's Rust code, and no text draws them. `tests/names.rs` draws many by calls.)
+/// Why a name is refused: every form, by a value made by hand, and its sentence whole, as `names.rt`, `token::bad_part_message` and `plugin::Scope` made it before it was data. (Most are told to a
+/// host's Rust code, and no text draws them. `tests/names.rt` draws many by calls.)
 #[test]
 fn why_a_name_is_refused_says_what_its_places_said() {
     use super::names::{FaultOfAnAnchor, GivenAsAnAnchor, ReadAlone, WhyNoName};
@@ -1524,7 +1524,7 @@ fn why_a_name_is_refused_says_what_its_places_said() {
     }
 }
 
-/// What antt tells a front end of the front end's own call, and two things of its kin: each sentence whole, as `plugin.rs`, `session/entry.rs` and `names::no_level_name` made it before it was data. (`tests/plugin.rs` draws the first
+/// What antt tells a front end of the front end's own call, and two things of its kin: each sentence whole, as `plugin.rt`, `session/entry.rt` and `names::no_level_name` made it before it was data. (`tests/plugin.rt` draws the first
 /// three by plug-ins that misbehave.)
 #[test]
 fn what_antt_tells_a_plugin_of_its_call_says_what_its_places_said() {
@@ -1620,7 +1620,7 @@ fn what_antt_tells_a_plugin_of_its_call_says_what_its_places_said() {
     }
 }
 
-/// Why a file is no module of a library: the words, whole, as `session::resolver_under` made them before they were data, and what a host's own resolver says. (`tests/matter_session.rs` draws
+/// Why a file is no module of a library: the words, whole, as `session::resolver_under` made them before they were data, and what a host's own resolver says. (`tests/matter_session.rt` draws
 /// the six, and holds their data.)
 #[test]
 fn why_a_file_is_no_module_says_what_it_said() {
@@ -1687,8 +1687,8 @@ fn why_a_file_is_no_module_says_what_it_said() {
     }
 }
 
-/// What stops a module: the words, whole, as the places said them before they were converted. Tests draw most of these (`tests/carried.rs`, `below.rs`, `modules.rs`, `faults.rs`, `plugin.rs`,
-/// `tactics.rs`), but hold a part of the sentence, or one of its forms. Two no test draws: a native extension's module, and an artifact that is removed or stuck.
+/// What stops a module: the words, whole, as the places said them before they were converted. Tests draw most of these (`tests/carried.rt`, `below.rt`, `modules.rt`, `faults.rt`, `plugin.rt`,
+/// `tactics.rt`), but hold a part of the sentence, or one of its forms. Two no test draws: a native extension's module, and an artifact that is removed or stuck.
 #[test]
 fn what_stops_a_module_says_what_its_place_said() {
     use super::internal::Retired;
@@ -1976,7 +1976,7 @@ fn an_empty_clause_still_parts_two_strings() {
     );
 }
 
-/// The findings of `elab/decl.rs` that no text is known to reach, so that old beside new never looks at them: no text writes a parameter without a name, and a definition whose
+/// The findings of `elab/decl.rt` that no text is known to reach, so that old beside new never looks at them: no text writes a parameter without a name, and a definition whose
 /// endpoints are implicit is refused where it is declared. (A front end's tree can reach the parameter without a name.) Each says what its place said.
 #[test]
 fn the_findings_that_no_text_reaches_say_what_their_places_said() {
@@ -2114,7 +2114,7 @@ fn the_makers_of_declared_syntax_are_called_in_one_file() {
             let path = entry.expect("an entry").path();
             if path.is_dir() {
                 walk(&path, found);
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 let text = std::fs::read_to_string(&path).expect("a text");
                 let calls = [
                     "DeclaredSyntax::of_a_shape(",
@@ -2131,9 +2131,9 @@ fn the_makers_of_declared_syntax_are_called_in_one_file() {
         &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
         &mut found,
     );
-    found.retain(|path| !path.ends_with("/tests.rs") && !path.contains("/src/tests/"));
+    found.retain(|path| !path.ends_with("/tests.rt") && !path.contains("/src/tests/"));
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].ends_with("elab/shows/tactic.rs"), "{found:?}");
+    assert!(found[0].ends_with("elab/shows/tactic.rt"), "{found:?}");
 }
 
 /// The labels of two parts that disagree are written out by hand ([`SideIs::words`]): each is held to what the former's part is called.
@@ -2211,7 +2211,7 @@ fn the_makers_of_the_lexers_data_are_called_in_one_file() {
             let path = entry.expect("an entry").path();
             if path.is_dir() {
                 dirs.push(path);
-            } else if path.extension().is_some_and(|e| e == "rs") {
+            } else if path.extension().is_some_and(|e| e == "rt") {
                 let text = std::fs::read_to_string(&path).expect("a text");
                 if text.contains("ImportedSyntax::of(") || text.contains("EndingToken::of(") {
                     found.push(crate::tests::slashed(&path.display().to_string()));
@@ -2219,13 +2219,13 @@ fn the_makers_of_the_lexers_data_are_called_in_one_file() {
             }
         }
     }
-    found.retain(|path| !path.ends_with("matter/tests.rs"));
+    found.retain(|path| !path.ends_with("matter/tests.rt"));
     assert_eq!(found.len(), 1, "{found:?}");
-    assert!(found[0].ends_with("token/found.rs"), "{found:?}");
+    assert!(found[0].ends_with("token/found.rt"), "{found:?}");
 }
 
-/// The lexer's findings that no row of `tests/matter_syntax.rs` draws: a file of 2 GiB; what is found in a stretch of antt text inside a plug-in's syntax, which wants the plug-in's reader
-/// (`tests/extent.rs` and `tests/plugin.rs` draw those, and hold parts of their words).
+/// The lexer's findings that no row of `tests/matter_syntax.rt` draws: a file of 2 GiB; what is found in a stretch of antt text inside a plug-in's syntax, which wants the plug-in's reader
+/// (`tests/extent.rt` and `tests/plugin.rt` draw those, and hold parts of their words).
 #[test]
 fn the_lexers_findings_that_no_plain_file_draws_say_what_their_places_said() {
     use super::parse::{Finding, Token};

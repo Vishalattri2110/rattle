@@ -16,7 +16,7 @@ pub struct State {
     seen: HashSet<u64>,
     ways: VecDeque<(usize, usize)>,
     now: (usize, usize),
-    /// of each definition that was met, its type as laws.rs writes it
+    /// of each definition that was met, its type as laws.rt writes it
     types: HashMap<u64, u64>,
     /// the root's body, if that is another definition
     alias: Option<u64>,

@@ -11,7 +11,7 @@
 //!
 //! What is decided here and why it cannot change a verdict: the ORDER items are checked in, and
 //! on which thread. A verdict is a function of the item, the arena as published and the items it can
-//! read (its bound, `published.rs`), all fixed before Phase B; the schedule only decides when that
+//! read (its bound, `published.rt`), all fixed before Phase B; the schedule only decides when that
 //! function runs. The outcome of the LOAD is defined as the sequential one: the first rejected
 //! item in file order is the error and nothing after it counts, whatever was checked. So once an
 //! item fails, no item after it is started (items before it still are — one of them may turn out
@@ -957,7 +957,7 @@ fn xorshift(s: &mut u64) -> u64 {
 #[cfg(test)]
 mod tests {
     //! `submit` / `Ticket::join` against `run`'s contract (the corpus-wide determinism oracle,
-    //! `antt/tests/parallel_oracle.rs`, and `tests.rs` cover `run` itself).
+    //! `antt/tests/parallel_oracle.rt`, and `tests.rt` cover `run` itself).
     use super::*;
     use crate::tests::judged;
     use antt_terms::Globals;
@@ -987,7 +987,7 @@ mod tests {
 
     /// Under an address-space limit the helpers' stacks take at most a quarter of what it leaves beyond
     /// the 2 GiB taken at the start, whatever was asked for; with no limit, what was asked for. (That
-    /// a pool goes by the process's own limit: `crates/antt/tests/cli_address_space_limit.rs`.)
+    /// a pool goes by the process's own limit: `crates/antt/tests/cli_address_space_limit.rt`.)
     #[test]
     fn helpers_stacks_fit_a_quarter_of_an_address_space_limit() {
         const GIB: usize = 1 << 30;

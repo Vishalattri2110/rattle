@@ -635,7 +635,7 @@ impl<'a, 't> Scoper<'a, 't> {
     #[expect(
         clippy::disallowed_methods,
         clippy::disallowed_fields,
-        reason = "a file whose report asks of an entry is held to what these tables say of the name (session/walks.rs)"
+        reason = "a file whose report asks of an entry is held to what these tables say of the name (session/walks.rt)"
     )]
     fn passed_on(&self) -> (ByName<String>, ByName<crate::elab::PassedOn>) {
         let said = self.globals.looks().as_its_table_says();

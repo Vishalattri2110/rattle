@@ -7,7 +7,7 @@
 //! the first run elaborates every module and writes its artifact, the second LOADS every module
 //! (nothing is elaborated, every kernel item is admitted on trust, and it says so) and reports the
 //! same number of declarations admitted. Goes through the real binary and file system, which the in-process
-//! test of the same property (`antt-elab`'s `tests/modules.rs`,
+//! test of the same property (`antt-elab`'s `tests/modules.rt`,
 //! `a_library_check_loads_its_own_unchanged_modules_and_re_elaborates_above_an_edit`) does not.
 
 mod common;

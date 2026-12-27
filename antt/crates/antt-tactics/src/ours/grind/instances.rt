@@ -50,7 +50,7 @@ const POINTS: usize = 8;
 
 undone! {
     pub struct Instances {
-        /// the terms in sight by their tops, and how far the lists of equal.rs have been gone through
+        /// the terms in sight by their tops, and how far the lists of equal.rt have been gone through
         by_top: Lists<Top, N>,
         seen: Number,
         joined: Number,

@@ -1,7 +1,7 @@
 # tools/invisible-characters
 
-`invisible_characters.py` writes `crates/antt-text/src/invisible_table.rs`, the table of characters that no AnTT text may hold because a reader cannot count on seeing them where they stand.
-The rule that uses the table is `is_forbidden` in `crates/antt-text/src/lexer.rs`.
+`invisible_characters.py` writes `crates/antt-text/src/invisible_table.rt`, the table of characters that no AnTT text may hold because a reader cannot count on seeing them where they stand.
+The rule that uses the table is `is_forbidden` in `crates/antt-text/src/lexer.rt`.
 The devloop runs the tool with `--check`, which fails if the committed table is not what the tool writes.
 Neither mode needs the network.
 

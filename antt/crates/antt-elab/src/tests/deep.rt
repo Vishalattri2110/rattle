@@ -182,8 +182,8 @@ fn a_walk_handed_more_depth_than_there_is_stack_does_not_overflow_it() {
 #[test]
 fn a_goal_with_a_long_numeral_is_read_in_a_loop() {
     // (Three walks still go one frame down for each link while the goal is worded: `Machine::as_computed`
-    // (`antt-values/src/read.rs`), `Writer::new_term` (`antt-values/src/write.rs`) and, deepest,
-    // `termmap::map_nodes_remembering` (`antt-elab/src/elab/termmap.rs`). On Linux 128 MiB is too little for 300,000
+    // (`antt-values/src/read.rt`), `Writer::new_term` (`antt-values/src/write.rt`) and, deepest,
+    // `termmap::map_nodes_remembering` (`antt-elab/src/elab/termmap.rt`). On Linux 128 MiB is too little for 300,000
     // links and 192 MiB is enough. On Windows (MSVC) the frames are bigger and 192 MiB is not enough: the run then
     // ends at the stack limit and the goal is shown as "…". So the room doubles there.)
     const ROOM: usize = if cfg!(windows) { 384 << 20 } else { 192 << 20 };

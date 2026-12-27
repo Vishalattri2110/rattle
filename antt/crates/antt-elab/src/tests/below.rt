@@ -880,7 +880,7 @@ fn a_checked_file_in_part_is_not_taken_from_below() {
     }
 }
 
-/// The one door by which the place of a file that was read leaves `session/below.rs` as a path is `ReadFrom::told`, and
+/// The one door by which the place of a file that was read leaves `session/below.rt` as a path is `ReadFrom::told`, and
 /// two lines call it, each for a report: of a module that was visited, and of a root that stands as judged. (What that file's head says of writes rests on this.)
 #[test]
 fn the_place_of_a_file_that_was_read_goes_out_to_the_report_alone() {

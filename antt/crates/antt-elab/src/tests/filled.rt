@@ -3,7 +3,7 @@
 
 //! The incremental oracle's edits, made under a plug-in that FILLS the fixture's modules.
 //!
-//! `tests/edits.rs` makes those edits under a host that drives an entry, and holds a check from the groups' records to one from none. It
+//! `tests/edits.rt` makes those edits under a host that drives an entry, and holds a check from the groups' records to one from none. It
 //! says what it leaves out: a built module's CHECKED FILE. That is held here. A plug-in serves the modules of the oracle's `incr`
 //! fixture as built modules ([`crate::plugin::BuiltModule`]): its `fill` has antt's own scope checker read the module's text, and builds
 //! each group that the surface builder can express again through it, at tickets. The tree is checked by [`check_modules`].
@@ -37,9 +37,9 @@
 //!   the text. What is judged by its reads is the files of the modules that IMPORT the edited one.
 //! - **A plug-in's own reads by name.** What this plug-in itself takes of an import is the whole table, to hand it to the scope checker. A
 //!   plug-in that asks by name ([`Filling::named`]) has its files held to the rows that it read, which is finer, and where a look that
-//!   goes unrecorded would be a stale yes. Only `tests/plugin_looks.rs` holds that. (The reads by name that are
+//!   goes unrecorded would be a stale yes. Only `tests/plugin_looks.rt` holds that. (The reads by name that are
 //!   held here are antt's own, for a `use` line.)
-//! - A change of [`crate::plugin::PluginModule::identity`] with no change of the text; a plug-in's syntax and tactics. `tests/identity.rs` holds
+//! - A change of [`crate::plugin::PluginModule::identity`] with no change of the text; a plug-in's syntax and tactics. `tests/identity.rt` holds
 //!   those over a small tree of its own. No edit is made there, and none of the three is met here.
 //! - No control spoils a pack as it is written out. The one for the packs puts old ones in their place.
 //! - The three modules that name a module by a whole path alone ([`BY_PATH_ALONE`]); a project file; any tree but the fixture.
@@ -95,10 +95,10 @@ struct Fills {
     stands_below: bool,
 }
 
-/// antt's scope checker as the front end of a filling: `tests/entry.rs`'s `Driver`, over a [`Filling`].
+/// antt's scope checker as the front end of a filling: `tests/entry.rt`'s `Driver`, over a [`Filling`].
 struct Filler<'a, 'e, 't, 's> {
     m: &'a mut Filling<'e, 't>,
-    /// The text's tokens as a table, twice: under the brand that `tests/build.rs` builds by, and under the filling's. The two are
+    /// The text's tokens as a table, twice: under the brand that `tests/build.rt` builds by, and under the filling's. The two are
     /// asked for the same tickets in the same order.
     names: &'a NameTable<'s, 'static>,
     lent: &'a NameTable<'s, 't>,
@@ -899,7 +899,7 @@ pub(super) fn kernel_items(c: &LibraryChecked) -> Vec<(String, String, String)> 
 /// pack counts how often it was written, and keeps a record that nobody uses any more for some rewrites
 /// ([`crate::records::KEEP_GENERATIONS`]), so a warm run's differs from a cold one's by design. What a pack is good for is held by a run
 /// that must read it ([`a_share_of_the_edits`], the last pair of runs). The records of what was judged (`crate::judged`; [`super::records_in`]) are left out too: only a run that may leave modules unopened
-/// makes one, so of two roads that are compared here one often has none, and a warm run's keeps lines that a cold run has no cause to make. `tests/standing.rs` holds the records.
+/// makes one, so of two roads that are compared here one often has none, and a warm run's keeps lines that a cold run has no cause to make. `tests/standing.rt` holds the records.
 pub(super) fn files(dir: &Path) -> BTreeMap<std::path::PathBuf, Vec<u8>> {
     let (mut out, mut folders) = (BTreeMap::new(), vec![dir.to_path_buf()]);
     while let Some(folder) = folders.pop() {

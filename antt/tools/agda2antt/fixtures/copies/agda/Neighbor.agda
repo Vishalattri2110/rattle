@@ -3,7 +3,7 @@
 
 -- An inner module with a parameter of the record's own type right before the record it opens:
 -- types alone cannot tell which a copy's clause is about. Inner's own 'app' (a copy of R's) binds
--- both and calls R's at c, which tells src/dropped.rs that c is the record under Re and ReV.
+-- both and calls R's at c, which tells src/dropped.rt that c is the record under Re and ReV.
 module Neighbor where
 
 open import Base

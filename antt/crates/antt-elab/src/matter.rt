@@ -18,7 +18,7 @@
 //!
 //! **A variant is drawn from what antt KNEW, not from what the sentence prints.**
 //!
-//! NO `use` AT THE HEAD OF THIS FILE, and whole paths in its types: `evacuate.rs` holds by a look at the text that no type here can come to hold a term handle. The
+//! NO `use` AT THE HEAD OF THIS FILE, and whole paths in its types: `evacuate.rt` holds by a look at the text that no type here can come to hold a term handle. The
 //! files below declare their types through [`crate::shaped!`], where that look sees nothing. There each field's type must be a [`Datum`], and a test
 //! (`tests::only_matter_rs_says_what_a_datum_is`) holds that none of those files says what is one, or names a `String` or a handle. Neither the look nor that test sees
 //! what stands behind a `Box<dyn OfATactic>`: it is declared in a tactic's own crate, which should leave it to `shaped!` to say what a datum is. Nothing checks that: plug-ins are trusted.
@@ -640,7 +640,7 @@ pub mod unreachable_clause;
 pub mod unsupported;
 
 /// The homes in which nothing is converted yet, each an empty enum `Finding` in a module of its own here. Whoever converts a kind's first place takes its line out, writes
-/// `matter/<home>.rs`, and adds the `pub mod` line above: the public path stays.
+/// `matter/<home>.rt`, and adds the `pub mod` line above: the public path stays.
 macro_rules! stubs {
     ($($kind:ident => $home:ident),+ $(,)?) => {
         $(
@@ -1698,7 +1698,7 @@ pub struct HeldMessage(Box<(crate::elab::error::ElabErrorKind, crate::message::M
 
 impl HeldMessage {
     /// The one maker: of an error's kind and its message. [`crate::elab::error::ElabError::told_anew`] and [`crate::elab::error::ElabError::held`] make an error's message a finding's field by it; so does
-    /// `names.rs`, of a refusal of a name that is no error yet.
+    /// `names.rt`, of a refusal of a name that is no error yet.
     pub(crate) fn of(
         kind: crate::elab::error::ElabErrorKind,
         mut message: crate::message::Message,
@@ -2146,7 +2146,7 @@ pub struct ImportedSyntax {
 }
 
 impl ImportedSyntax {
-    /// FOR THE LEXER'S MAKER, in `token/found.rs`, ALONE (`tests::the_makers_of_the_lexers_data_are_called_in_one_file`).
+    /// FOR THE LEXER'S MAKER, in `token/found.rt`, ALONE (`tests::the_makers_of_the_lexers_data_are_called_in_one_file`).
     pub(crate) fn of(import: &crate::token::SyntaxImport) -> ImportedSyntax {
         ImportedSyntax {
             word: import.word.clone(),
@@ -2187,7 +2187,7 @@ impl ImportedSyntax {
 pub struct EndingToken(Box<str>);
 
 impl EndingToken {
-    /// FOR THE LEXER'S MAKER, in `token/found.rs`, ALONE (`tests::the_makers_of_the_lexers_data_are_called_in_one_file`).
+    /// FOR THE LEXER'S MAKER, in `token/found.rt`, ALONE (`tests::the_makers_of_the_lexers_data_are_called_in_one_file`).
     pub(crate) fn of(until: &str) -> EndingToken {
         EndingToken(until.into())
     }
@@ -2202,7 +2202,7 @@ impl EndingToken {
 pub struct NamePart(Box<str>);
 
 impl NamePart {
-    /// FOR `scope/found.rs` ALONE (`tests::the_makers_of_a_datum_are_called_in_six_files`).
+    /// FOR `scope/found.rt` ALONE (`tests::the_makers_of_a_datum_are_called_in_six_files`).
     pub(crate) fn of(part: &str) -> NamePart {
         NamePart(part.into())
     }
@@ -2213,13 +2213,13 @@ impl NamePart {
 }
 
 /// The author's own text, quoted on one line. Made of a place in the source, by `Elab::quoted`, of a piece of the text that was kept earlier, by `Elab::quoted_as_kept`, or of a
-/// token's text, a name's or a character's, by the reader: the lexer, the layout pass and the parser (`parse/found.rs`). By that last maker too: a string that a front end handed over as a name,
-/// or a piece of one (`names.rs`). Such a string is quoted as it came, and may hold anything, a line's end too.
+/// token's text, a name's or a character's, by the reader: the lexer, the layout pass and the parser (`parse/found.rt`). By that last maker too: a string that a front end handed over as a name,
+/// or a piece of one (`names.rt`). Such a string is quoted as it came, and may hold anything, a line's end too.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Quoted(Option<Box<str>>);
 
 impl Quoted {
-    /// FOR `Elab::quoted`, `quoted_as_kept` AND `parse/found.rs` ALONE (`tests::the_makers_of_a_datum_are_called_in_six_files`). `None`: what stands there was built by a host and stands in no text.
+    /// FOR `Elab::quoted`, `quoted_as_kept` AND `parse/found.rt` ALONE (`tests::the_makers_of_a_datum_are_called_in_six_files`). `None`: what stands there was built by a host and stands in no text.
     pub(crate) fn of_the_source(text: Option<String>) -> Quoted {
         Quoted(text.map(Into::into))
     }
@@ -2236,7 +2236,7 @@ impl Quoted {
 pub struct FilePath(Box<str>);
 
 impl FilePath {
-    /// FOR `session/words/found.rs` ALONE (`tests::the_makers_of_a_datum_are_called_in_six_files`).
+    /// FOR `session/words/found.rt` ALONE (`tests::the_makers_of_a_datum_are_called_in_six_files`).
     pub(crate) fn of(path: &std::path::Path) -> FilePath {
         FilePath(path.display().to_string().into())
     }
@@ -2252,7 +2252,7 @@ impl FilePath {
 pub struct DeclaredSyntax(&'static str);
 
 impl DeclaredSyntax {
-    /// FOR `elab/shows/tactic.rs` ALONE, as the next is (`tests::the_makers_of_declared_syntax_are_called_in_one_file`).
+    /// FOR `elab/shows/tactic.rt` ALONE, as the next is (`tests::the_makers_of_declared_syntax_are_called_in_one_file`).
     pub(crate) fn of_a_shape(shape: &crate::tactic::Shape) -> DeclaredSyntax {
         DeclaredSyntax(shape.shown)
     }
@@ -2290,7 +2290,7 @@ pub struct NamedItem {
 }
 
 impl NamedItem {
-    /// FOR `Elab`'s MAKERS, in `elab/mod.rs`, THE SCOPE CHECKER's, in `scope/found.rs`, AND THE SESSION's, in `session/words/found.rs`, ALONE: a test holds that no other file calls it
+    /// FOR `Elab`'s MAKERS, in `elab.rt`, THE SCOPE CHECKER's, in `scope/found.rt`, AND THE SESSION's, in `session/words/found.rt`, ALONE: a test holds that no other file calls it
     /// (`tests::the_makers_of_a_datum_are_called_in_six_files`). `module`: the name of the module that declares the item, which is the beginning of `whole` up to one of its dots;
     /// anything else is not kept.
     pub(crate) fn made(
@@ -2525,7 +2525,7 @@ impl ShownTerm {
 pub struct WordsOfATactic(Box<str>);
 
 impl WordsOfATactic {
-    /// FOR `No::in_words`'s ANSWER, in `elab/shows/tactic.rs`, ALONE.
+    /// FOR `No::in_words`'s ANSWER, in `elab/shows/tactic.rt`, ALONE.
     pub(crate) fn said(words: String) -> WordsOfATactic {
         WordsOfATactic(words.into())
     }
@@ -2593,11 +2593,11 @@ pub enum Outstanding {
     WhatMakesItAPretype,
     /// how to name what a nested action of a `do` statement gave, which is made of the action's text (`scope::how_to_name_what_it_gave`); converted with the scope checker's file
     HowToNameWhatAnActionGave,
-    /// the edit that decides a metavariable, "give it as `f {A = …}`" (`Elab::decided_by`); converted with the rest of `elab/mod.rs`
+    /// the edit that decides a metavariable, "give it as `f {A = …}`" (`Elab::decided_by`); converted with the rest of `elab.rt`
     WhatDecidesAMetavariable,
     /// what must be determined before the kernel is asked about it: "the goal", "this clause's body"
     WhatIsToBeDetermined,
-    /// why a sort has no derived definition (`Elab::underived`); converted with the rest of `elab/mod.rs`
+    /// why a sort has no derived definition (`Elab::underived`); converted with the rest of `elab.rt`
     WhyNothingIsDerived,
     /// what is checked against an extension type's boundary
     WhatMeetsABoundary,
@@ -2606,9 +2606,9 @@ pub enum Outstanding {
     /// what an internal check of antt's said when it failed and stopped a task (`TaskStopped::Bug`): a panic's words; converted when what stops a task gets a type of its own, with the
     /// session's refusals of a task's end
     WhatAnInternalCheckSaid,
-    /// Why a module, or what was written of it, cannot be had or used, in the words of whoever loads it (`session.rs`'s graph, `artifact.rs`, a host's resolver); converted with the loader. Two of
+    /// Why a module, or what was written of it, cannot be had or used, in the words of whoever loads it (`session.rt`'s graph, `artifact.rt`, a host's resolver); converted with the loader. Two of
     /// its places flatten what is a value already, a `message::WhyNot`: a root that did not load (`load_roots`), and the import that cannot be had, which goes in with its name. They stay words
-    /// here since each stands inside a sentence of the loader's that is made of strings. That change is also to send `session/tree.rs`'s `text_of_a_part`, which says
+    /// here since each stands inside a sentence of the loader's that is made of strings. That change is also to send `session/tree.rt`'s `text_of_a_part`, which says
     /// `part-from-a-lower-step-cannot-be-used`'s sentence as a why of its own, to that variant.
     WhyOfTheLoader,
     /// what is wrong with the native extensions that a project file names (`session::natives_of`, a public function that gives a sentence); converted with that function's answer
@@ -2620,9 +2620,9 @@ pub enum Outstanding {
     /// what `antt-text` says of a quoted text, a numeral or a character that no text may hold, as a string (`quoted::Fault::why`, `Numeral::read`, `lexer::forbidden`, `forbidden_what`);
     /// converted with `antt-text`
     WhatAnttTextSays,
-    /// why what governs a file could not be found out (`project::Project::locate`, which gives a sentence); converted with `project.rs`
+    /// why what governs a file could not be found out (`project::Project::locate`, which gives a sentence); converted with `project.rt`
     WhyAProjectFileCannotBeUsed,
-    /// why a module's name is not usable (`project::Project::usable_module`, which gives a sentence); converted with `project.rs`
+    /// why a module's name is not usable (`project::Project::usable_module`, which gives a sentence); converted with `project.rt`
     WhyAModuleNameIsNotUsable,
     /// why a text is no module, in the words of a host's own resolver (`ide::ResolverFor`, a public type whose answer is a sentence); they stay the host's words until that type gives more
     WhyAHostSaysThatATextIsNoModule,
@@ -2634,7 +2634,7 @@ pub enum Outstanding {
     /// by which steps a proof of `cc`'s went (which its note and its hover say too); converted with those
     HowAProofOfCcWent,
     /// what a plug-in said where it refused a use of its syntax at no place of the text, or what was said of a body that a plug-in gave to the formatter when that was read again (by antt's lexer,
-    /// by the plug-in's own reader, or in blame of it): another message's words, quoted in a sentence that blames the plug-in (`plugin::extent`, `fmt.rs`); converted with a finding of the
+    /// by the plug-in's own reader, or in blame of it): another message's words, quoted in a sentence that blames the plug-in (`plugin::extent`, `fmt.rt`); converted with a finding of the
     /// reader's that holds another message
     WhatWasSaidOfAUseOfASyntax,
     /// what a task was deciding when a limit stopped it, and what is told about that question (`Deciding::doing`, `about`): the clause compiler's question, the examination of a signature's, a

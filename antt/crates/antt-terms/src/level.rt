@@ -91,7 +91,7 @@ impl Level {
 
     /// The level whose NORMAL-FORM summands are `(n, params)` — the inverse of
     /// [`Level::summands`] with nothing re-normalized: for the term arena reading back a level it
-    /// stored itself (`syntax.rs`, the shared level payloads). The invariant is asserted.
+    /// stored itself (`syntax.rt`, the shared level payloads). The invariant is asserted.
     pub(crate) fn from_normal_summands(
         n: u64,
         summands: impl ExactSizeIterator<Item = (LevelParam, u64)>,

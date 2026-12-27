@@ -356,7 +356,7 @@ pub(crate) enum How {
     /// If that mends it, it stays so.
     Again,
     /// Other names did not mend it, so it is written once more, under its first names, with each operator that has all its arguments in prefix form, `◌+◌ a b`. What a reader makes of
-    /// `a + b` hangs on every name in scope that begins like `◌+◌` (`fixity.rs`, `led_fixity`), and on whether other constructors share the name. If that mends it, it stays so.
+    /// `a + b` hangs on every name in scope that begins like `◌+◌` (`fixity.rt`, `led_fixity`), and on whether other constructors share the name. If that mends it, it stays so.
     Prefix,
     /// it is written, under a line that says with what words antt's own scope checker refuses it
     Refused(String),
@@ -381,7 +381,7 @@ pub(crate) enum Held {
     /// the print does not hold it: a line stands for it
     No,
     /// The print holds it, as the text that scopes to its tree. (The shapes that a host can build and no text gives, and that mean the same as one which a text does give, are evened
-    /// out on both sides before the trees are compared: `print/net.rs`.)
+    /// out on both sides before the trees are compared: `print/net.rt`.)
     AsBuilt,
 }
 
@@ -1635,7 +1635,7 @@ enum Where {
 }
 
 /// In which of the layers that a reader looks a bare name up in a [`Bound`] lies, in the reader's order: whatever lies in an earlier layer is found first, and
-/// within a layer what came into view last (`scope/plain_names.rs`, `Scoper::named_spelled`). Behind them all lie the module's earlier declarations and what its header brings.
+/// within a layer what came into view last (`scope/plain_names.rt`, `Scoper::named_spelled`). Behind them all lie the module's earlier declarations and what its header brings.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Layer {
     /// a variable, a parameter of a `module _` block among them
@@ -2446,7 +2446,7 @@ impl<'a> Pen<'a> {
             (self.by_name.get(first_name(s))).map_or(0, |alike| alike.iter().filter(hides).count())
         };
         // Where a bare name for `g` cannot stand though it means `g`. A tactic's name that is a part of an operator in scope: in parentheses it takes no list and no option. A name to
-        // unfold that the prelude brings: a reader unfolds by a bare name only what a line of the header or the module itself gives the right to (`scope/blocks.rs`, `unfolded`).
+        // unfold that the prelude brings: a reader unfolds by a bare name only what a line of the header or the module itself gives the right to (`scope/blocks.rt`, `unfolded`).
         // And where it means the type that `g` stands behind, `use Prim.{Dec as yes}`: [`Pen::a_row_hides`] lets that pass, for the first name of a path behind the type.
         let a_tactic = matches!(row.kind, GlobalKind::Tactic(..));
         let bare_ways: Vec<Spelling> = match row.kind {
@@ -2586,7 +2586,7 @@ impl<'a> Pen<'a> {
     /// Whether a reader who has passed every name in view finds something else where `name` is written for the item `g`: a bare name that the header brings
     /// or the module has declared is spelled like `name`, or like its first name as a reader takes it ([`first_name`]), and means neither `g` nor the type that `g` is written behind. (A
     /// reader looks the first name of a path up as a term's before it takes it for a library's or the prelude's, and then reads the rest as
-    /// projections: `scope/means.rs`, `head`. But a name that the header gives a module comes before what `use` lines and the prelude bring: a path to `g` behind it, and its first
+    /// projections: `scope/means.rt`, `head`. But a name that the header gives a module comes before what `use` lines and the prelude bring: a path to `g` behind it, and its first
     /// name, are hidden only where a member of the item covers the path.) A bare name under which the header brings several constructors means them all, so it hides
     /// each of them that is meant alone.
     fn a_row_hides(&self, name: &str, g: GlobalId) -> bool {
@@ -3523,7 +3523,7 @@ impl<'a> Pen<'a> {
         self.rw(Rw::Open);
         let first = self.words.len();
         self.tm(ast, openee, Want::Sequence, false);
-        // (The parser refuses a hole's token there, and with it the whole text: `parse.rs`, `open_decl`. A front end may build one: it is a hole in a body.)
+        // (The parser refuses a hole's token there, and with it the whole text: `parse.rt`, `open_decl`. A front end may build one: it is a hole in a body.)
         if self.a_hole_since(first) {
             self.cannot_be_read_back(|| A_HOLE_IN_AN_OPEN.to_string());
         }
@@ -3548,7 +3548,7 @@ impl<'a> Pen<'a> {
                 return pen.enter(None, no);
             }
             // The name is respelled if no text could bring it here: the module has declared it, a line of this block or of one around it brings it, a
-            // variable in scope has it (`scope/open.rs`, `open_line`). And if an earlier walk found it in the way of a later group's names, or the print has written it
+            // variable in scope has it (`scope/open.rt`, `open_line`). And if an earlier walk found it in the way of a later group's names, or the print has written it
             // above, where a reader would refuse it.
             let no = pen.new_bound(name.into(), false, false, Where::Nowhere);
             // (all but the definition that the line itself makes of its value)
@@ -4458,7 +4458,7 @@ impl<'a> Pen<'a> {
     }
 
     /// What `t` was in its author's text, if that was a statement of a `do` block with statements after it; with the head that the block looked up, and under which name.
-    /// A `do` block is sugar, and is gone from the tree (`scope/expr.rs`, `expr_do`): `b ← e` and the rest are `◌>>=◌ e (λ b. rest)`, with the head placed at the `←`; `e` and
+    /// A `do` block is sugar, and is gone from the tree (`scope/expr.rt`, `expr_do`): `b ← e` and the rest are `◌>>=◌ e (λ b. rest)`, with the head placed at the `←`; `e` and
     /// the rest are `◌>>◌ e rest`, with the head placed where its application to `e` stands, at the whole statement, and the rest after it.
     fn was_a_statement<'x>(
         &self,
@@ -4657,7 +4657,7 @@ impl<'a> Pen<'a> {
         }
     }
 
-    /// Whether the binder whose name is the token `x` is one that the scope checker made for a nested action (`scope/expr.rs`, `nested_action`).
+    /// Whether the binder whose name is the token `x` is one that the scope checker made for a nested action (`scope/expr.rt`, `nested_action`).
     fn stands_for_an_action(&self, x: TokIx) -> bool {
         use crate::names::Origin;
         matches!(self.rows.tk.origin(x), Origin::Generated { by, .. } if crate::scope::nested_action_of(by).is_some())

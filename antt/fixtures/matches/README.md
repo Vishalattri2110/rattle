@@ -1,6 +1,6 @@
 # Terms written by hand, and texts that the rules refuse
 
-441 small projects that hold the compiler of matches to its rules, `docs/elaborator/matches/`. `crates/antt/tests/matches_terms.rs` runs them all on every gate (half a minute of one core's work; with its eight workers, 5 to 40 seconds, by the machine's load).
+441 small projects that hold the compiler of matches to its rules, `docs/elaborator/matches/`. `crates/antt/tests/matches_terms.rt` runs them all on every gate (half a minute of one core's work; with its eight workers, 5 to 40 seconds, by the machine's load).
 
 **The test.** The compiler's term for a function's clauses must CONVERT, by `refl` at open arguments, with a term for the same function that the compiler did not make. The kernel compares stuck eliminators whole, motives and methods too, so another order of binders, another side of an equation or another set of entries bound again shows.
 

@@ -44,7 +44,7 @@ fn look_below(folder: &Path, found: &mut Vec<String>) {
         }
         if path.is_dir() {
             look_below(&path, found);
-        } else if path.extension().is_some_and(|it| it == "rs") {
+        } else if path.extension().is_some_and(|it| it == "rt") {
             let text = fs::read_to_string(&path).expect("a source file");
             let lines = statics(&text).into_iter();
             found.extend(lines.map(|n| format!("{}:{n}", path.display())));

@@ -31,7 +31,7 @@ A tactic computes the terms that it sees: beside a hypothesis on `count 50000000
 (At a plain proposition, such as an order, `grind` and `grind_qf` put such a hypothesis off, and are refused only if the goal needs it.)
 Keep the hypothesis out by `only`; or take `abbrev` off the function that the refusal names, and prove what you need as lemmas.
 After such a refusal a `first_of` goes on; a call that runs out of the run's stack ("deep recursion") ends it.
-AnTT's tests (`crates/antt/tests/primer.rs`) check the snippets and the errors named.
+AnTT's tests (`crates/antt/tests/primer.rt`) check the snippets and the errors named.
 
 ## 4.9 `rw`: rewrite the goal, or a hypothesis, by an equation (for `rewrite`, `subst`)
 
@@ -566,7 +566,7 @@ The short form is `primer.md` §6.3.
   A lemma with one premise that `omega` does not read is a rule, and serves only where that premise is at hand.
   Premises come last. Each is looked for among the hypotheses and fields, or proved by `omega`; a refusal names those that were not.
   A hypothesis or a field that is a function counts unlisted, at an atom and never as a rule; and from `h : a < b → P`, the goal `P` is proved from `a < b`.
-  So a library's own integers are read as `up z - down z`, by a `ruleset` with a lemma for each operation and a rule for each test (`crates/antt/tests/omega.rs` has one).
+  So a library's own integers are read as `up z - down z`, by a `ruleset` with a lemma for each operation and a rule for each test (`crates/antt/tests/omega.rt` has one).
   Such an `h` must be bound on the left of the clause. List it too if `P` is a data type with no index, such as `∥ A ∥₁` or `A ⊎ B`.
 - **A goal with parts.** A goal is read by what it computes to. A record or a pair is proved field by field, and one with no field, `Unit`, is closed.
   A function is entered: its argument is one more hypothesis, the nearest, whatever its name, and what the function ends in is the goal.
@@ -685,7 +685,7 @@ It also names the lemmas in the list, and the hypotheses about all values of a v
 List what the call needs after `only`, or prove a part as a lemma.
 In a signature, an `abbrev`, an `unfoldable` definition, a `let`'s value or a `where` function a later attempt may wait until the first search is refused.
 It waits at a goal that is a sum, holds a value or lies in an indexed family.
-It wants the extension `nat`. (The examples of this one are in `crates/antt/tests/grind.rs`.)
+It wants the extension `nat`. (The examples of this one are in `crates/antt/tests/grind.rt`.)
 
 ### `grind_qf L`: does it follow from the facts alone?
 

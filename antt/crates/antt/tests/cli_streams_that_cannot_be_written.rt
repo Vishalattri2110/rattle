@@ -119,7 +119,7 @@ impl Laid {
         panic!("the cache has no file that begins {begins:?}")
     }
 
-    /// The commands: the roads on which `crates/antt-cli/src/lib.rs` prints, but for `antt print --json` and `antt lsp`, which have tests of their own below.
+    /// The commands: the roads on which `crates/antt-cli/src/lib.rt` prints, but for `antt print --json` and `antt lsp`, which have tests of their own below.
     fn commands(&self) -> Vec<Vec<String>> {
         let core = concat!(
             env!("CARGO_MANIFEST_DIR"),
@@ -172,7 +172,7 @@ impl Drop for Laid {
     }
 }
 
-/// The lines that say that standard output could not be written: [`Out`]'s in `lib.rs`, and those of the commands that write a whole document.
+/// The lines that say that standard output could not be written: [`Out`]'s in `lib.rt`, and those of the commands that write a whole document.
 fn says_that_it_could_not_be_written(err: &str) -> bool {
     err.lines().any(|line| {
         line.starts_with("antt: ")

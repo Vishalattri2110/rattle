@@ -52,7 +52,7 @@ pub struct Block {
 /// 'taken' says yes to it (decl::emit passes Emitter::name_taken, the names this rendering gave
 /// to folded λs aside) or when the texts already use it for something else. The
 /// texts are rewritten token by token; a variable's binder in them cannot be spelled like a
-/// helper (names.rs sanitize_binder).
+/// helper (names.rt sanitize_binder).
 pub fn renumber(
     helpers: &mut [(String, String, String)],
     others: &mut [&mut String],

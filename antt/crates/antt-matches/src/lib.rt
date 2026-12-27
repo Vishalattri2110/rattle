@@ -37,7 +37,7 @@
 //! that it does not compile. (The error's number is checked on a nightly toolchain alone; so each
 //! stands beside a text of the same shape that does compile.) The same attempts, and those that can
 //! only be made inside the crate or by an implementation, are the specification's eleven texts
-//! `bad4_*.rs` (19.1, "Tried").
+//! `bad4_*.rt` (19.1, "Tried").
 //!
 //! What is allowed: to hand a value back to a judgment, and to read the answer.
 //! ```

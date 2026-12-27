@@ -2,121 +2,121 @@
 # SPDX-License-Identifier: Apache-2.0
 
 files:
-  - {"path": "antt/crates/antt-appendvec/src/lib.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/ast.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/build.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/by_need.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/seen.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/shows/kcx.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/shows/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/shows/told.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/shows/told/hovers.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/shows/told/said.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/elab/spans.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/fillings/tree/tests.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/fixity.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/ide/helper.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/incr/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/matter.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/names.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/pieces.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/print.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/records.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/scope/header.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/ahead.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/checking.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/checks.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/files.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/graph.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/options.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/recorded.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/refining.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/rests.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/walks.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/words/shown.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/session/words/telling.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/tactic.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/trees/lower.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/values.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/src/values/lets.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-elab/tests/a_kernel_that_a_host_gives.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-formats/src/parts.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-matches/src/judge/map.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-matches/src/lower/carry.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-matches/src/text.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/ahead.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/block.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/cube.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/data.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/data_cons.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/data_faces.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/decl.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/derived/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/drive.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/ends.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/face.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/former.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/head.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/hole.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/hover.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/items.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/lam.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/look.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/abbrev.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/clauses.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/given.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/pats.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/stated.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/subject.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/pass.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/record.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/record_decl.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/section.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/forms/inner.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/forms/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/forms/reserve.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/forms/row.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/hand.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/task/sight.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/src/text.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-refiner/tests/common/mod.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/calls.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/clauses.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/chosen.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/probe.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/propositions.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/says.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/splits.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/grind/sums.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/linear/narrow.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/linear/simplex.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/linear/tableau.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/list.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/omega/atoms.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/omega/solve.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/omega/write.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/rules/equations.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/rw/head.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/rw/open.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/search/sides.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tactics/src/task.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-terms/src/globals.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-terms/src/inline_buf.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-text/src/door/client.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-text/src/door/two.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-text/src/hashed.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-text/src/show.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tree/src/syntax.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-tree/src/walk.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-values/src/machine.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-values/src/scope.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt-values/src/term.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/crates/antt/tests/walks_oracle.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/kernels/judge/src/globals.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/kernels/judge/src/kan.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/kernels/judge/src/load.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
-  - {"path": "antt/third_party/gcd/crates/antt-tactics/src/int.rs", "change": "edited", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-appendvec/src/lib.rs", "change": "renamed to antt/crates/antt-appendvec/src/lib.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/ast.rs", "change": "renamed to antt/crates/antt-elab/src/ast.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/build.rs", "change": "renamed to antt/crates/antt-elab/src/build.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/by_need.rs", "change": "renamed to antt/crates/antt-elab/src/by_need.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/mod.rs", "change": "renamed to antt/crates/antt-elab/src/elab.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/seen.rs", "change": "renamed to antt/crates/antt-elab/src/elab/seen.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/shows/kcx.rs", "change": "renamed to antt/crates/antt-elab/src/elab/shows/kcx.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/shows/mod.rs", "change": "renamed to antt/crates/antt-elab/src/elab/shows.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/shows/told.rs", "change": "renamed to antt/crates/antt-elab/src/elab/shows/told.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/shows/told/hovers.rs", "change": "renamed to antt/crates/antt-elab/src/elab/shows/told/hovers.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/shows/told/said.rs", "change": "renamed to antt/crates/antt-elab/src/elab/shows/told/said.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/elab/spans.rs", "change": "renamed to antt/crates/antt-elab/src/elab/spans.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/fillings/tree/tests.rs", "change": "renamed to antt/crates/antt-elab/src/fillings/tree/tests.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/fixity.rs", "change": "renamed to antt/crates/antt-elab/src/fixity.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/ide/helper.rs", "change": "renamed to antt/crates/antt-elab/src/ide/helper.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/incr/mod.rs", "change": "renamed to antt/crates/antt-elab/src/incr.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/matter.rs", "change": "renamed to antt/crates/antt-elab/src/matter.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/names.rs", "change": "renamed to antt/crates/antt-elab/src/names.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/pieces.rs", "change": "renamed to antt/crates/antt-elab/src/pieces.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/print.rs", "change": "renamed to antt/crates/antt-elab/src/print.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/records.rs", "change": "renamed to antt/crates/antt-elab/src/records.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/scope/header.rs", "change": "renamed to antt/crates/antt-elab/src/scope/header.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session.rs", "change": "renamed to antt/crates/antt-elab/src/session.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/ahead.rs", "change": "renamed to antt/crates/antt-elab/src/session/ahead.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/checking.rs", "change": "renamed to antt/crates/antt-elab/src/session/checking.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/checks.rs", "change": "renamed to antt/crates/antt-elab/src/session/checks.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/files.rs", "change": "renamed to antt/crates/antt-elab/src/session/files.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/graph.rs", "change": "renamed to antt/crates/antt-elab/src/session/graph.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/options.rs", "change": "renamed to antt/crates/antt-elab/src/session/options.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/recorded.rs", "change": "renamed to antt/crates/antt-elab/src/session/recorded.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/refining.rs", "change": "renamed to antt/crates/antt-elab/src/session/refining.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/rests.rs", "change": "renamed to antt/crates/antt-elab/src/session/rests.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/walks.rs", "change": "renamed to antt/crates/antt-elab/src/session/walks.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/words/shown.rs", "change": "renamed to antt/crates/antt-elab/src/session/words/shown.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/session/words/telling.rs", "change": "renamed to antt/crates/antt-elab/src/session/words/telling.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/tactic.rs", "change": "renamed to antt/crates/antt-elab/src/tactic.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/trees/lower.rs", "change": "renamed to antt/crates/antt-elab/src/trees/lower.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/values.rs", "change": "renamed to antt/crates/antt-elab/src/values.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/src/values/lets.rs", "change": "renamed to antt/crates/antt-elab/src/values/lets.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-elab/tests/a_kernel_that_a_host_gives.rs", "change": "renamed to antt/crates/antt-elab/tests/a_kernel_that_a_host_gives.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-formats/src/parts.rs", "change": "renamed to antt/crates/antt-formats/src/parts.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-matches/src/judge/map.rs", "change": "renamed to antt/crates/antt-matches/src/judge/map.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-matches/src/lower/carry.rs", "change": "renamed to antt/crates/antt-matches/src/lower/carry.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-matches/src/text.rs", "change": "renamed to antt/crates/antt-matches/src/text.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/ahead.rs", "change": "renamed to antt/crates/antt-refiner/src/ahead.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/block.rs", "change": "renamed to antt/crates/antt-refiner/src/block.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/cube.rs", "change": "renamed to antt/crates/antt-refiner/src/cube.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/data.rs", "change": "renamed to antt/crates/antt-refiner/src/data.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/data_cons.rs", "change": "renamed to antt/crates/antt-refiner/src/data_cons.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/data_faces.rs", "change": "renamed to antt/crates/antt-refiner/src/data_faces.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/decl.rs", "change": "renamed to antt/crates/antt-refiner/src/decl.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/derived/mod.rs", "change": "renamed to antt/crates/antt-refiner/src/derived.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/drive.rs", "change": "renamed to antt/crates/antt-refiner/src/drive.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/ends.rs", "change": "renamed to antt/crates/antt-refiner/src/ends.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/face.rs", "change": "renamed to antt/crates/antt-refiner/src/face.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/former.rs", "change": "renamed to antt/crates/antt-refiner/src/former.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/head.rs", "change": "renamed to antt/crates/antt-refiner/src/head.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/hole.rs", "change": "renamed to antt/crates/antt-refiner/src/hole.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/hover.rs", "change": "renamed to antt/crates/antt-refiner/src/hover.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/items.rs", "change": "renamed to antt/crates/antt-refiner/src/items.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/lam.rs", "change": "renamed to antt/crates/antt-refiner/src/lam.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/look.rs", "change": "renamed to antt/crates/antt-refiner/src/look.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/abbrev.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/abbrev.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/clauses.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/clauses.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/given.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/given.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/pats.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/pats.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/stated.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/stated.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/subject.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/subject.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/pass.rs", "change": "renamed to antt/crates/antt-refiner/src/pass.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/record.rs", "change": "renamed to antt/crates/antt-refiner/src/record.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/record_decl.rs", "change": "renamed to antt/crates/antt-refiner/src/record_decl.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/section.rs", "change": "renamed to antt/crates/antt-refiner/src/section.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/forms/inner.rs", "change": "renamed to antt/crates/antt-refiner/src/task/forms/inner.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/forms/mod.rs", "change": "renamed to antt/crates/antt-refiner/src/task/forms.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/forms/reserve.rs", "change": "renamed to antt/crates/antt-refiner/src/task/forms/reserve.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/forms/row.rs", "change": "renamed to antt/crates/antt-refiner/src/task/forms/row.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/hand.rs", "change": "renamed to antt/crates/antt-refiner/src/task/hand.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/mod.rs", "change": "renamed to antt/crates/antt-refiner/src/task.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/task/sight.rs", "change": "renamed to antt/crates/antt-refiner/src/task/sight.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/src/text.rs", "change": "renamed to antt/crates/antt-refiner/src/text.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-refiner/tests/common/mod.rs", "change": "renamed to antt/crates/antt-refiner/tests/common.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/calls.rs", "change": "renamed to antt/crates/antt-tactics/src/calls.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/clauses.rs", "change": "renamed to antt/crates/antt-tactics/src/clauses.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/chosen.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/chosen.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/probe.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/probe.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/propositions.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/propositions.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/says.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/says.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/splits.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/splits.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/grind/sums.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/grind/sums.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/linear/narrow.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/linear/narrow.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/linear/simplex.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/linear/simplex.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/linear/tableau.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/linear/tableau.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/list.rs", "change": "renamed to antt/crates/antt-tactics/src/list.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/omega/atoms.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/omega/atoms.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/omega/solve.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/omega/solve.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/omega/write.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/omega/write.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/rules/equations.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/rules/equations.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/rw/head.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/rw/head.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/rw/open.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/rw/open.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/search/sides.rs", "change": "renamed to antt/crates/antt-tactics/src/ours/search/sides.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tactics/src/task.rs", "change": "renamed to antt/crates/antt-tactics/src/task.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-terms/src/globals.rs", "change": "renamed to antt/crates/antt-terms/src/globals.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-terms/src/inline_buf.rs", "change": "renamed to antt/crates/antt-terms/src/inline_buf.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-text/src/door/client.rs", "change": "renamed to antt/crates/antt-text/src/door/client.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-text/src/door/two.rs", "change": "renamed to antt/crates/antt-text/src/door/two.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-text/src/hashed.rs", "change": "renamed to antt/crates/antt-text/src/hashed.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-text/src/show.rs", "change": "renamed to antt/crates/antt-text/src/show.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tree/src/syntax.rs", "change": "renamed to antt/crates/antt-tree/src/syntax.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-tree/src/walk.rs", "change": "renamed to antt/crates/antt-tree/src/walk.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-values/src/machine.rs", "change": "renamed to antt/crates/antt-values/src/machine.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-values/src/scope.rs", "change": "renamed to antt/crates/antt-values/src/scope.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt-values/src/term.rs", "change": "renamed to antt/crates/antt-values/src/term.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/crates/antt/tests/walks_oracle.rs", "change": "renamed to antt/crates/antt/tests/walks_oracle.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/kernels/judge/src/globals.rs", "change": "renamed to antt/kernels/judge/src/globals.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/kernels/judge/src/kan.rs", "change": "renamed to antt/kernels/judge/src/kan.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/kernels/judge/src/load.rs", "change": "renamed to antt/kernels/judge/src/load.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
+  - {"path": "antt/third_party/gcd/crates/antt-tactics/src/int.rs", "change": "renamed to antt/third_party/gcd/crates/antt-tactics/src/int.rt", "why": "Written in the forms that both rustc and Rattle compile (#2077)"}
   - {"path": "rattle/library/std/src/shared.rt", "change": "edited", "why": "What antt needs to build with Rattle (#2077)"}

@@ -1023,12 +1023,12 @@ fn the_cores_rules_catch_no_unwind() {
     assert_eq!(
         all,
         [
-            "audit.rs",
-            "derived/mod.rs",
-            "drive.rs",
-            "ends.rs",
-            "solver.rs",
-            "told.rs"
+            "audit.rt",
+            "derived.rt",
+            "drive.rt",
+            "ends.rt",
+            "solver.rt",
+            "told.rt"
         ]
     );
 }
@@ -11533,7 +11533,7 @@ fn the_probes_of_a_four_sort_block_fit() {
 }
 
 /// A case that is left open in a block's header changes nothing in an inner header. The text is the fixture with a block for its last data type. It is no
-/// fixture: a tactic's note in a header keeps the block's declarations out of the cache as a text but not at one ticket, and `tickets.rs` compares those counts.
+/// fixture: a tactic's note in a header keeps the block's declarations out of the cache as a text but not at one ticket, and `tickets.rt` compares those counts.
 #[test]
 fn a_case_that_is_left_open_in_a_header_changes_no_inner_header() {
     let mut src = include_str!(

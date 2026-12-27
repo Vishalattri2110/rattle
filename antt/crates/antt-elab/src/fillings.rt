@@ -346,7 +346,7 @@ fn answer_by(req: &Request<'_>, runs: &mut Runs<'_, '_>) -> Answer {
         let home = base.modules.iter().find(|m| m.file == g.site.file)?;
         (!g.private).then(|| paths.to(&home.name, &g.name))
     };
-    // (no probe: a leaf is one level deep. `fillings/source.rs` probes at every node before it asks for
+    // (no probe: a leaf is one level deep. `fillings/source.rt` probes at every node before it asks for
     // one, and the margin below that probe covers it. A probe here could unwind where nothing catches it)
     let leaf = |t: antt_terms::syntax::TmId, levels: &[std::sync::Arc<str>]| {
         antt_text::print::Printer::of(&base.globals, antt_terms::StackBudget::UNLIMITED)

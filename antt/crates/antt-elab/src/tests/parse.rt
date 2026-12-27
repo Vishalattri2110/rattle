@@ -1010,7 +1010,7 @@ fn the_marks_and_the_unfolding_line_as_the_parser_reads_them() {
 }
 
 /// A tactic's name is a name to the parser: declared, bound, used, a field, a constructor, a part of an operator's name.
-/// (What the scope checker makes of it: `tests/tactics.rs`.)
+/// (What the scope checker makes of it: `tests/tactics.rt`.)
 #[test]
 fn a_tactics_name_is_a_name_to_the_parser() {
     for src in [
@@ -1044,7 +1044,7 @@ fn a_reserved_word_before_a_broken_brace_group_keeps_its_own_error() {
 }
 
 /// The note on a pattern only adds to the error that was made, and the escape is shown once.
-/// (Where the escape is advised, and that it is then taken: `tests/elab.rs`
+/// (Where the escape is advised, and that it is then taken: `tests/elab.rt`
 /// `a_reserved_word_meant_as_a_name_is_told_the_escape_and_the_escape_is_taken`.)
 #[test]
 fn the_note_on_a_reserved_word_in_a_pattern_only_adds_to_the_error() {

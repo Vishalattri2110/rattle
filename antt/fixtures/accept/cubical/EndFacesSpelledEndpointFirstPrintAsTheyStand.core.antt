@@ -5,7 +5,7 @@
 -- variable first. A boundary with the two end faces in that ORDER but an endpoint first in one
 -- equation or in both is another term, convertible with it. It is stored as written, and the printer
 -- writes it as it stands, so that the print reads back as the stored term (the test
--- crates/antt-export/tests/reads_back.rs walks this file). The last definition holds that the two
+-- crates/antt-export/tests/reads_back.rt walks this file). The last definition holds that the two
 -- spellings are one type.
 both : (A : Type 0) (a b : A) → Type 0
 both = λ A a b. Ext (i. A) [0 = i ↦ a | 1 = i ↦ b]

@@ -10,7 +10,7 @@
 -- still folded, so the solver for `?a` read the other side back, found `?a` at its head and
 -- called it an occurrence of `?a` in its own solution — "BoundaryMismatch" on an admissible
 -- program. Now an occurs verdict read off a FOLDED definition is retried once on its unfolding,
--- where the same-metavariable rules decide it (congruence here; unify.rs flex_rigid).
+-- where the same-metavariable rules decide it (congruence here; unify.rt flex_rigid).
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

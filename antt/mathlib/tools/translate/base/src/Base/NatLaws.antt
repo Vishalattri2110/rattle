@@ -81,7 +81,7 @@ shr n (suc m) =
 pub Nat-shift_right_native : (n m : ℕ) → Nat-shift_right n m ≡ shift_right n m
 Nat-shift_right_native n m = shr n m ∙ sym (shift_right-div n m)
 
--- For tools/translate/src/twin.rs: each native operation with Lean's order of arguments,
+-- For tools/translate/src/twin.rt: each native operation with Lean's order of arguments,
 -- and each equation above as a path between functions.
 abbrev pub Nat-add-nat : (a b : ℕ) → ℕ
 Nat-add-nat a b = b + a

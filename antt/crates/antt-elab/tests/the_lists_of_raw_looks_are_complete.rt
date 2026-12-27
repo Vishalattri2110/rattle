@@ -37,7 +37,7 @@ const TYPES: &[(&str, &str, &[&str], usize)] = &[
     (
         "Shared",
         "antt_elab::elab::Shared",
-        &["antt-elab/src/elab/mod.rs", "antt-elab/src/elab/hand.rs"],
+        &["antt-elab/src/elab.rt", "antt-elab/src/elab/hand.rt"],
         0,
     ),
     (
@@ -767,7 +767,7 @@ fn sources(under: &Path, into: &mut Vec<PathBuf>) {
     for at in entries {
         if at.is_dir() {
             sources(&at, into);
-        } else if at.extension().is_some_and(|x| x == "rs") {
+        } else if at.extension().is_some_and(|x| x == "rt") {
             into.push(at);
         }
     }

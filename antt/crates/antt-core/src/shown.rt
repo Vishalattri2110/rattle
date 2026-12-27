@@ -192,7 +192,7 @@ pub fn show(
     while let Some(t) = todo.pop() {
         if met.insert(t) {
             ts.each_child(t, &mut |child| todo.push(child));
-            // (as `mentions_in` in the kernel's globals.rs)
+            // (as `mentions_in` in the kernel's globals.rt)
             named.extend(match ts.get(t) {
                 Tm::Def(d, _) | Tm::CofSym(d) => Some(ItemRef::Def(d)),
                 Tm::DataTy(s, _) | Tm::Elim(s, _) => Some(ItemRef::Data(s.data)),

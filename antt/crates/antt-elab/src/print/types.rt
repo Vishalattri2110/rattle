@@ -193,7 +193,7 @@ impl<'s> Items<'s> {
         }
         // What was recorded, by what it is about. A node that was recorded more than once keeps its last reading in each branch
         // ([`Info::add_reading`]). A name keeps each distinct reading, in the order met, and so does a name that heads an
-        // application, of its type at that use. (An editor keeps the same of a text: `ide.rs`.)
+        // application, of its type at that use. (An editor keeps the same of a text: `ide.rt`.)
         let mut nodes: Map<About, Vec<(Option<Run>, &Info)>> = Map::default();
         let mut names: Map<About, Vec<&Info>> = Map::default();
         let mut at_their_use: Map<About, Vec<&Info>> = Map::default();

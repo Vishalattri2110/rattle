@@ -27,7 +27,7 @@ fn casts() -> &'static Map<Name, (usize, usize, usize, usize)> {
     C.get_or_init(|| CASTS.iter().filter_map(|&(s, a, b, x, n)| Some((find(s)?, (a, b, x, n)))).collect())
 }
 #[derive(Default)]
-struct St { has: Map<E, bool>, done: Map<E, E>, ctx: Vec<E>, cases: bool, fired: bool, /// prune.rs: in a proof, with the names of the variables
+struct St { has: Map<E, bool>, done: Map<E, E>, ctx: Vec<E>, cases: bool, fired: bool, /// prune.rt: in a proof, with the names of the variables
     proofs: bool, names: Map<E, Name> }
 /// An index of the family at a case analysis: a variable, or a constructor (of this type, at these levels and parameters) on variables.
 #[derive(Clone)]

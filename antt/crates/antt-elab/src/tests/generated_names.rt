@@ -216,7 +216,7 @@ fn the_scoping_checks_hold_a_generated_binder_too() {
 
 /// Where a binder's name is also a label, which text finds by its spelling, a generated one is a
 /// misuse: an implicit binder, a record's field. (A product's named component is no label: its components are projected by `.0`, `.1`.
-/// `shapes_that_no_text_gives_read_back` in src/tests/print.rs builds one under a generated name.)
+/// `shapes_that_no_text_gives_read_back` in src/tests/print.rt builds one under a generated name.)
 #[test]
 fn a_generated_name_is_no_label() {
     let refused = |build: &dyn for<'t> Fn(&mut NameTable<'_, 't>, &mut Group<'t>, Var<'t>)| {

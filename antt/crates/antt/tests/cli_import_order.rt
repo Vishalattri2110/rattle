@@ -5,7 +5,7 @@
 
 //! `antt check` refuses a `use` line that puts two constructors of one data type under one spelling
 //! (`a as t, b as t`), whichever comes first, and a `use` line below a declaration.
-//! The rules' cases are unit tests of `antt_elab` (`tests/modules.rs`). This holds what
+//! The rules' cases are unit tests of `antt_elab` (`tests/modules.rt`). This holds what
 //! the binary does with each refusal: exit code 1, also over a cache that holds the records of a
 //! like text that is accepted.
 

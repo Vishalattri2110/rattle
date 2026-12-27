@@ -61,7 +61,7 @@ atAnEnd f = f i0
 atANegation : (.(i : I) → Nat) → I → Nat
 atANegation f j = f (primINeg j)
 
--- A set truncation's constructor is written as a hub and a spoke (src/emit/trunc.rs). Not if it is
+-- A set truncation's constructor is written as a hub and a spoke (src/emit/trunc.rt). Not if it is
 -- erased: it is left as written, with the hole.
 data ErasedSquash : Set where
   inc : Nat → ErasedSquash

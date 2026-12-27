@@ -6,7 +6,7 @@
 
 A debug-only place is a line of code that mentions debug_assert!, debug_assert_eq!, debug_assert_ne!
 or debug_assertions. Places are counted by file and enclosing item, not by line, so that an edit
-elsewhere in the file changes nothing. It reads src and build.rs of each crate under crates/ and kernels/, but
+elsewhere in the file changes nothing. It reads src and build.rt of each crate under crates/ and kernels/, but
 for folders that hold a file NOT-LISTED, and except the files of a module declared under #[cfg(test)]. A test inside another file is read like any other code:
 to skip it the program would have to find where it ends, and a slip there would hide real code.
 
@@ -93,7 +93,7 @@ def test_modules(path, code):
         path.parent if path.stem in ("lib", "main", "mod") else path.parent / path.stem
     )
     for m in TEST_MODULE.finditer(code):
-        yield home / (m.group(1) + ".rs")
+        yield home / (m.group(1) + ".rt")
         yield home / m.group(1)
 
 
@@ -155,7 +155,7 @@ def found():
     """({(file, item): places}, [what is wrong]) for the tree, but for folders that hold a file NOT-LISTED."""
     files = [
         p
-        for part in ("src/**/*.rs", "build.rs")
+        for part in ("src/**/*.rt", "build.rt")
         for at in ("crates/*", "kernels/*", "kernels/*/*")
         for p in sorted(ROOT.glob(f"{at}/{part}"))
         if not any((it / "NOT-LISTED").exists() for it in p.parents)
@@ -266,32 +266,32 @@ CASES = [
 # A file's path and text, and the module files that test_modules leaves out.
 MODULE_CASES = [
     (
-        "src/lib.rs",
+        "src/lib.rt",
         "#[cfg(test)]\n#[allow(\n clippy::x,\n)]\nmod tests;\nmod real;",
-        ["src/tests.rs", "src/tests"],
+        ["src/tests.rt", "src/tests"],
     ),
-    ("src/a/mod.rs", "#[cfg(test)]\npub(crate) mod t;", ["src/a/t.rs", "src/a/t"]),
+    ("src/a/mod.rt", "#[cfg(test)]\npub(crate) mod t;", ["src/a/t.rt", "src/a/t"]),
     (
-        "src/interval.rs",
+        "src/interval.rt",
         '#[cfg(test)] mod dense;\n#[cfg(feature = "x")]\nmod other;',
-        ["src/interval/dense.rs", "src/interval/dense"],
+        ["src/interval/dense.rt", "src/interval/dense"],
     ),
 ]
 # A table's text, the rows that listed reads, and how many faults it finds.
 TABLE_CASES = [
     (
-        "| `crates/a/src/x.rs` | `T::f` | 2 | R P | why \\| so |",
-        {("crates/a/src/x.rs", "T::f"): 2},
+        "| `crates/a/src/x.rt` | `T::f` | 2 | R P | why \\| so |",
+        {("crates/a/src/x.rt", "T::f"): 2},
         0,
     ),
     (
-        "| crates/a/src/x.rs | f | 1 | R | why |\n| crates/a/src/x.rs | f | 2 | N | why |",
-        {("crates/a/src/x.rs", "f"): 1},
+        "| crates/a/src/x.rt | f | 1 | R | why |\n| crates/a/src/x.rt | f | 2 | N | why |",
+        {("crates/a/src/x.rt", "f"): 1},
         1,
     ),
-    ("| crates/a/src/x.rs | f | 0 | R | why |", {}, 1),
-    ("| crates/a/src/x.rs | f | 1 | Z | why |", {}, 1),
-    ("| crates/a/src/x.rs | f | 1 | R | |", {}, 1),
+    ("| crates/a/src/x.rt | f | 0 | R | why |", {}, 1),
+    ("| crates/a/src/x.rt | f | 1 | Z | why |", {}, 1),
+    ("| crates/a/src/x.rt | f | 1 | R | |", {}, 1),
     ("| file | item | places | letter | why |\n|---|---|---|---|---|", {}, 0),
 ]
 

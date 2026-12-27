@@ -2950,7 +2950,7 @@ def cases():
     )
     # The words by which a message is read are antt's: a change to them there has to be made here too.
     sources = os.path.join(HERE, "..", "..", "crates", "antt-elab", "src")
-    with open(os.path.join(sources, "report.rs"), encoding="utf8") as f:
+    with open(os.path.join(sources, "report.rt"), encoding="utf8") as f:
         report_rs = f.read()
     for words in [lead for lead, _ in LEADS] + [
         "(expected)",
@@ -2962,7 +2962,7 @@ def cases():
         "but this has type",
     ]:
         expect(
-            f"antt's report.rs still has the words: {words}", words in report_rs, True
+            f"antt's report.rt still has the words: {words}", words in report_rs, True
         )
 
     class Waits(StandIn):

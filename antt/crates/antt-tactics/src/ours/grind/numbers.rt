@@ -826,7 +826,7 @@ impl Search<'_, '_, '_> {
         Some(self.pf(Pf::Refuted(number, list.into()), Of::Type(ty)))
     }
 
-    /// For write.rs: the closed function of `Pf::Refuted`, which is to be applied to that proof's list.
+    /// For write.rt: the closed function of `Pf::Refuted`, which is to be applied to that proof's list.
     pub fn refutation(&mut self, which: u32) -> Tm {
         let (it, _, kept) = &mut self.of_numbers.refuted[which as usize];
         let term = kept.unwrap_or_else(|goal| {

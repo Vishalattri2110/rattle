@@ -4,8 +4,8 @@
 -- (A call writes the implicit argument on which it descends: matches §11.2.)
 -- Each function has two implicit arguments named `n`, one before its first explicit argument and one after it. `f` and `g` match on the second and write it in their
 -- recursive calls. Two passes read a call's text before anything is elaborated, to see which induction hypotheses and which memo the splits must carry
--- (matches §11.7; `clauses/scan.rs`, `lower.rs` `memo_wanted`). Guards against knowing an implicit argument by its name alone and taking the second `{n = …}` for the first,
--- where the call ended in an internal error: "its call scan (clauses/scan.rs) misread this call", and two constructors down "the pre-scan (lower.rs
+-- (matches §11.7; `clauses/scan.rs`, `lower.rt` `memo_wanted`). Guards against knowing an implicit argument by its name alone and taking the second `{n = …}` for the first,
+-- where the call ended in an internal error: "its call scan (clauses/scan.rs) misread this call", and two constructors down "the pre-scan (lower.rt
 -- `memo_wanted`) did not ask for a memo". They know an implicit argument whose name another shares by its place among the function's arguments.
 data ℕ : Type 0 where
   zero : ℕ

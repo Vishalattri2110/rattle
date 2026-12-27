@@ -65,6 +65,6 @@ theorem fin_eq_out' {n : Nat} {a b : Fin n} (h : id (a = b)) : a.val = b.val := 
 theorem fin_ne_out' {n : Nat} {a b : Fin n} (h : id (¬ a = b)) : a.val ≠ b.val := fin_ne_out h
 end Arith
 
-/-- A ruleset: the translator writes its list (dec_arith.rs, RULES). -/
+/-- A ruleset: the translator writes its list (dec_arith.rt, RULES). -/
 theorem nat_arith : True := trivial
 theorem fin_arith : True := trivial

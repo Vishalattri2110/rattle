@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! The session's entry below the parser (src/session/entry.rs), driven here by antt's own scope
+//! The session's entry below the parser (src/session/entry.rt), driven here by antt's own scope
 //! checker one group at a time, so that what it returns can be held against a file check of the
 //! same text.
 
@@ -188,7 +188,7 @@ thread_local! {
 
 /// Two digests of a group as the scope checker made it: of the group exactly as made (spans, token
 /// numbers, arena order, block numbers: ANY difference shows), and of its canonical form
-/// (`tests/build.rs` `canon`: arena order aside and unreachable nodes dropped, spans and block
+/// (`tests/build.rt` `canon`: arena order aside and unreachable nodes dropped, spans and block
 /// numbers kept: what must never move).
 fn group_digests(g: &Scoped) -> (String, String) {
     let hex = |s: String| antt_text::hash::Sha256::digest(s.as_bytes()).to_hex();
@@ -684,7 +684,7 @@ fn driven(
         // (so that a path goes down from a module that a line brings, as in a file)
         .with_mentioned(loaded)
         .named(module);
-        // (the prelude is open in every antt file: session/texts.rs `import_prelude`)
+        // (the prelude is open in every antt file: session/texts.rt `import_prelude`)
         for i in &prelude.names {
             scoper.import(i.clone());
         }
@@ -942,7 +942,7 @@ pub(super) struct AtTickets {
 }
 
 /// The file at `path` driven through the entry as the scope checker makes its groups, and then
-/// with every group built again through the surface builder (`tests/build.rs`), with and without
+/// with every group built again through the surface builder (`tests/build.rt`), with and without
 /// records: the reports agree declaration by declaration. How many groups were rebuilt, and
 /// whether the file could be driven at all.
 pub(super) fn replayed_through_the_builder(
@@ -2913,7 +2913,7 @@ fn the_keys_of_a_fixed_text_are_what_they_were() {
     );
 }
 
-/// A key takes the token of a named hole as it is written. Only a likeness drops the token's `?` (`incr/key.rs`, `Head::Hole`).
+/// A key takes the token of a named hole as it is written. Only a likeness drops the token's `?` (`incr/key.rt`, `Head::Hole`).
 #[test]
 fn the_key_of_a_group_with_a_named_hole_is_what_it_was() {
     let keys = keys_of("data ℕ : Type 0 where\n  zero : ℕ\n\nh : ℕ\nh = ?q\n");

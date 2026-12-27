@@ -5,7 +5,7 @@
 -- A solved FUNCTION metavariable applied to a λ, read back folded into a `let`'s type: `?f` is
 -- solved to `λ h. h tt` and the let's type is `P (?f (λ y. y))`; zonking must β-reduce not only
 -- `(λ h. h tt) (λ y. y)` but the redex that substitution creates inside, `(λ y. y) tt` — the
--- kernel infers an application's head and a λ is checkable only (elab/termmap.rs, the β in
+-- kernel infers an application's head and a λ is checkable only (elab/termmap.rt, the β in
 -- `map_vars`). `test2` is the twin where
 -- `?f` is solved AFTER the `let`'s type was read back,
 -- as a folded application.

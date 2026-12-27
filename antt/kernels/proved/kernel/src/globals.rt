@@ -4,13 +4,13 @@
 //! The table of items: one lasting tree, its row, for each kind and id.
 //!
 //! - DEF: an entry, a LIST with its number of levels for aux: [type, body or none, seal or none], closed texts. A symbol has a PRF.
-//! - DATA, RECORD: see decl.rs.
-//! - APP, a definition's id: what native.rs keeps of an operation. NAT, 0 to 2: of the sorts nat, char and string.
-//! - COE, 0: kan.rs's texts.
+//! - DATA, RECORD: see decl.rt.
+//! - APP, a definition's id: what native.rt keeps of an operation. NAT, 0 to 2: of the sorts nat, char and string.
+//! - COE, 0: kan.rt's texts.
 use crate::prelude::*;
 
 pub struct G {
-    /// none, but while declare.rs checks the faces of this declaration, at this stage
+    /// none, but while declare.rt checks the faces of this declaration, at this stage
     pub draft: T,
     pub stage: u64,
     pub pages: Vec<Vec<T>>,

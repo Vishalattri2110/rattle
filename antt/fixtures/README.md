@@ -37,7 +37,7 @@ names it on the last line of its comment instead:
 
 The area `theory` is keyed by the rows of the written theory (`docs/kernel/theory.md` and the files beside
 it), so that a reader goes from a row to its fixtures and back. `docs/kernel/theory-index.md` has the tables,
-and `crates/antt/tests/theory_index.rs` holds the tables and the headers to each other.
+and `crates/antt/tests/theory_index.rt` holds the tables and the headers to each other.
 - A name begins with the id of the chief row it holds: `G1HcomGoesUnderASharedConstructor`,
   `HU2CoeAtAComposite`, `J0CasesNeedEveryCase`. File names are ASCII: Δ2 is spelled `Delta2`, HE.1a `HE1a`,
   X1-face `X1Face`. (`B5Read…`, `B6Read…` and `B6…Reading` hold the clauses B5ᴰ and B6ᴰ. `E…` and `G…` without a
@@ -67,7 +67,7 @@ and no per-run judgment; and a fixture joins the gate in the same change that ma
 kernel agree with it, so the gate is green at every commit and a fixture, once in, never
 regresses.
 
-The gate is `crates/antt/tests/fixture_gate.rs` (`cargo test -p antt --test fixture_gate`,
+The gate is `crates/antt/tests/fixture_gate.rt` (`cargo test -p antt --test fixture_gate`,
 and part of `./devloop.sh`): it walks this directory in sorted order, loads every fixture into a
 fresh session on the kernel's large stack, and reports every failure at the end. It refuses to
 pass vacuously: an accept fixture that admits no definition fails, and so does an empty tree. To try one
@@ -93,7 +93,7 @@ Same header convention, read per declaration: `-- expect: accept`
 means every declaration must be admitted; `-- expect: reject [Kind] <name>` names the one
 declaration that must end rejected and the kind of its first error — an elaborator kind
 (`ImplicitRequired`, `TypeMismatch`, `ConstructorOfWrongType`, `NotStrictlyPositive`,
-`DependsOnUnadmitted`, …; `crates/antt-elab/src/elab/error.rs`), the pseudo-kind `Unsolved` for a
+`DependsOnUnadmitted`, …; `crates/antt-elab/src/elab/error.rt`), the pseudo-kind `Unsolved` for a
 declaration withheld because a metavariable was left undetermined (no error; its `-- message:`
 lines are matched against the reported obligations), `HasHoles` for one that has goals and no error, or, when the kernel rejected the
 elaborated term, the kernel's own kind — while no other declaration may be rejected (one with
@@ -121,7 +121,7 @@ axiom that its library's project file lists under `"axioms"`. The gate also hold
 module's by its whole name); `<user> ->`, with nothing after the arrow, pins that the user rests on none. The `axioms/` areas and the
 library `libraries/axioms/` hold these; a reject fixture may import a module that declares an axiom. A refusal that stops the whole
 file is no fixture of this gate: the parser's refusals of a misplaced `axiom` are unit tests
-(`crates/antt-elab/src/tests/axioms.rs`). `-- nf:` and
+(`crates/antt-elab/src/tests/axioms.rt`). `-- nf:` and
 a `.nf` sidecar work as above (the file is plain `.antt`, so the editor front ends read it as the
 surface language; the `-- expect:` line pins the verdict only). `<area>` follows the elaborator specification's
 topics (core, records, signatures, clauses, cubical, …).
@@ -145,7 +145,7 @@ their goals (context entries, the assumed cofibration, the boundary a filler mus
 probe's outcome, an unreachable hole: each has a `-- report: <what it pins>` first line and the
 argued comments, and is checked only through the golden `<Name>.report.json` beside it, which is
 `antt report fixtures/surface/report/<Name>.antt` run from the workspace root with the wall-clock counters
-and step counts zeroed (`crates/antt/tests/report.rs` `report_goldens`; the verdict surface gate
+and step counts zeroed (`crates/antt/tests/report.rt` `report_goldens`; the verdict surface gate
 does not walk this tree, since a file with holes is neither an accept nor a reject fixture). A few
 accept/reject fixtures carry such a golden too (an obligation's `decided_by`, a skipped
 dependent, an error's `related`, the notes on an accepted declaration, which no header line can pin). A golden is expected output like any fixture: renewing one
@@ -166,10 +166,10 @@ A library may carry a `README.md`
 beside its project file saying what it is for; `libraries/incr/` is the one whose modules exist
 for INCREMENTAL checking — each depends on the others in one stated way, and its README tabulates
 which declarations a given edit must re-elaborate (the incremental-checking oracle,
-`crates/antt/tests/incremental_oracle.rs`, runs over it).
+`crates/antt/tests/incremental_oracle.rt`, runs over it).
 
 ## Two folders that are no trees of accept and reject
 
 - `matches/`: small projects that hold the compiler of matches to `docs/elaborator/matches/`: a function's clauses beside a term for it that the compiler did not make, with which the
-  compiler's must convert; and texts that the rules refuse, each with its code and, for many, its remedy. Its own `README.md` says what a folder holds; `crates/antt/tests/matches_terms.rs` runs them.
-- `calls/`: a corpus of attacks on the spot where a recursive call is served, with tables of what AnTT must say of each. Its own `README.md`; `crates/antt/tests/calls_table.rs`.
+  compiler's must convert; and texts that the rules refuse, each with its code and, for many, its remedy. Its own `README.md` says what a folder holds; `crates/antt/tests/matches_terms.rt` runs them.
+- `calls/`: a corpus of attacks on the spot where a recursive call is served, with tables of what AnTT must say of each. Its own `README.md`; `crates/antt/tests/calls_table.rt`.

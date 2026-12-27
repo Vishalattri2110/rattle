@@ -2275,7 +2275,7 @@ what-does-not-bear-on-the-goal c x h = cc
     });
 }
 
-/// What the code of `cc.rs` finds, as data: of each row's text the place of the refusal, its whole matter as `antt report` writes it, and its sentence whole. Then values made
+/// What the code of `cc.rt` finds, as data: of each row's text the place of the refusal, its whole matter as `antt report` writes it, and its sentence whole. Then values made
 /// by hand: all the bounds at once, of which some take a long text to meet, and two forms that no text is known to draw.
 #[test]
 fn refusals_as_data() {

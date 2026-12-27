@@ -10,7 +10,7 @@
 -- occurrence" in the folded form is final (a folded head mentions at least the variables its
 -- unfolding does), and only an occurrence reported there is confirmed unfolded (a folded
 -- transport can fake one). `hdLight` is the same program over a constant index function, cheap
--- either way; `crates/antt/tests/occurs_check_cost.rs` bounds both.
+-- either way; `crates/antt/tests/occurs_check_cost.rt` bounds both.
 data T : Type 0 where
   c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15 : T
 data Li : Type 0 where

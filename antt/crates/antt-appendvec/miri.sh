@@ -90,15 +90,15 @@ for model in "stacked borrows:" "tree borrows:-Zmiri-tree-borrows"; do
   MIRIFLAGS="${COMMON} ${model#*:}" cargo miri test -p antt-appendvec
 done
 # Under Miri a CPU feature counts as present only if the build enables it, so the passes above never come to the code
-# for the CPU's SHA instructions (src/sha_ni.rs). This pass enables that code's features and runs its tests on Miri's
+# for the CPU's SHA instructions (src/sha_ni.rt). This pass enables that code's features and runs its tests on Miri's
 # own model of the instructions. One seed: nothing there is threaded.
 SHA_FEATURES="+sha,+ssse3,+sse4.1"
-echo "== miri, src/sha_ni.rs with ${SHA_FEATURES}"
+echo "== miri, src/sha_ni.rt with ${SHA_FEATURES}"
 SHA_OUT=$(MIRIFLAGS="-Zmiri-strict-provenance -Zmiri-symbolic-alignment-check" RUSTFLAGS="-C target-feature=${SHA_FEATURES}" \
   cargo miri test -p antt-appendvec --lib sha_ni -- --nocapture 2>&1) || { echo "$SHA_OUT"; exit 1; }
 echo "$SHA_OUT"
 if grep -q "no SHA instructions" <<<"$SHA_OUT"; then
-  echo "miri.sh: the pass for src/sha_ni.rs never came to the SHA instructions; nothing recorded" >&2
+  echo "miri.sh: the pass for src/sha_ni.rt never came to the SHA instructions; nothing recorded" >&2
   exit 1
 fi
 if [[ "$(key)" != "$BEFORE" ]]; then
@@ -107,6 +107,6 @@ if [[ "$(key)" != "$BEFORE" ]]; then
 fi
 {
   echo "$BEFORE"
-  echo "Miri passed on the crate with this key on $(date -u +%Y-%m-%d) ($(cargo miri --version), $(rustc --version)): cargo miri test -p antt-appendvec under Stacked Borrows and under Tree Borrows, each with ${COMMON}; then the tests of src/sha_ni.rs with -C target-feature=${SHA_FEATURES}. Written by crates/antt-appendvec/miri.sh; a claim by whoever ran it, which the gate checks for staleness and cannot check for truth."
+  echo "Miri passed on the crate with this key on $(date -u +%Y-%m-%d) ($(cargo miri --version), $(rustc --version)): cargo miri test -p antt-appendvec under Stacked Borrows and under Tree Borrows, each with ${COMMON}; then the tests of src/sha_ni.rt with -C target-feature=${SHA_FEATURES}. Written by crates/antt-appendvec/miri.sh; a claim by whoever ran it, which the gate checks for staleness and cannot check for truth."
 } >"$RECORD"
 echo "miri green (antt-appendvec, both aliasing models, seeds ${SEEDS}); recorded in $RECORD: key $BEFORE"

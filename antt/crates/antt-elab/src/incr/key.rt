@@ -25,7 +25,7 @@
 //! (children are hashed in place in a fixed order, so the hash is of the TREE).
 //!
 //! The walk, and [`rhash`], take each struct apart with every field named and no `..`, so that a
-//! field added later stops the build (for `rhash`: in `incr/row.rs`) until someone says whether it goes in. That makes them
+//! field added later stops the build (for `rhash`: in `incr/row.rt`) until someone says whether it goes in. That makes them
 //! decide; it does not decide for them. A field that is only a PLACE stays out, like every span.
 //! Within the group's own text that text fixes a place, counted from where the group begins, and a
 //! record counts its places from there. Outside it (an enclosing block's header) a place reaches no
@@ -354,7 +354,7 @@ impl<'a, 't> GroupKey<'a, 't> {
     /// whose binder is not in force or is a written `_`, with the span of the node that holds it, or a name bound inside
     /// its own binder's scope; or, in place of these, that the group nests too deep for
     /// `budget`. `None` if none. The session calls this on every group of a checked file or an
-    /// entry before it admits it (`session/entry.rs` `check_group`), and on every group of a module
+    /// entry before it admits it (`session/entry.rt` `check_group`), and on every group of a module
     /// that imports syntax, but not on another module elaborated as an import: there
     /// [`Self::finish_checked`] gives such a group no key.
     ///
@@ -856,7 +856,7 @@ impl<'a, 't> GroupKey<'a, 't> {
     }
     /// A use of a local variable: returns what is hashed for it, its distance in binders from the
     /// top of the stack to its binder (what was its de Bruijn index when a use carried one: the
-    /// keys are the same keys, `tests/entry.rs` `the_keys_of_a_fixed_text_are_what_they_were`). A
+    /// keys are the same keys, `tests/entry.rt` `the_keys_of_a_fixed_text_are_what_they_were`). A
     /// binder's id is a byte offset, or a number in the front end's table, and must not reach a key.
     /// A use whose binder is not in force is remembered ([`Self::finish_checked`] then gives no key)
     /// and counts as distance 0. A use of a written `_` is remembered too, whatever its distance. Every use of a variable comes here: a term's, an operator's head, a
@@ -1012,13 +1012,13 @@ impl<'a, 't> GroupKey<'a, 't> {
         self.len(modules.len());
         self.in_context = true;
         // the enclosing module blocks' parameters come into force from nothing, outermost first. A
-        // where-function lists no blocks (scope/decls.rs `where_function`) and stands under what it was
+        // where-function lists no blocks (scope/decls.rt `where_function`) and stands under what it was
         // reached with, its enclosing clauses' binders over the blocks' parameters: that stack is
         // put back
         let enclosing = std::mem::take(&mut self.stack);
         for (crate::scope::ModuleId(id), binders, nlev) in modules {
             // the block's NUMBER is part of the key: rows record it and sibling application
-            // compares it (elab/mod.rs ModulePrefix) — an inserted block above re-elaborates below
+            // compares it (elab.rt ModulePrefix) — an inserted block above re-elaborates below
             if !self.likeness {
                 self.u32(*id);
             }

@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! The machine that runs lowered code (code.rs) to a head form.
+//! The machine that runs lowered code (code.rt) to a head form.
 //!
 //! What waits for a result is a record on the stack; each names the one before, down to the run's first. Below
 //! `floor` lie the records, the frames to which they return and the keys that they may remember, and none of it is
@@ -20,7 +20,7 @@ use crate::term::{self, Labels, Name, Tm};
 use crate::value::*;
 use std::cmp::Ordering::{Equal, Greater, Less};
 
-/// The work from which on a task is warm: it lowers texts sooner (code.rs `hot`).
+/// The work from which on a task is warm: it lowers texts sooner (code.rt `hot`).
 const WARM: u64 = 1 << 14;
 /// The work from which a call's head form is remembered, and from which it is kept until the item ends.
 const WORTH: [u64; 2] = [32, 2048];
@@ -352,7 +352,7 @@ impl<'h> Machine<'h> {
                 }
                 _ => 0,
             },
-            // what eval.rs would force first
+            // what eval.rt would force first
             kind => {
                 let first = match kind {
                     Kind::Op => (self.parts(v).from(1).iter())
@@ -378,7 +378,7 @@ impl<'h> Machine<'h> {
         (code_of(target), self.memory().from(self.r.floor))
     }
 
-    /// By eval.rs.
+    /// By eval.rt.
     #[inline(never)]
     fn stepped_on(&mut self, v: Val) -> Out<'h> {
         self.meter.probe();
@@ -417,7 +417,7 @@ impl<'h> Machine<'h> {
         self.begun(entry, target, len)
     }
 
-    /// Cases at a value, or a function, at the arguments from this place on: by eval.rs.
+    /// Cases at a value, or a function, at the arguments from this place on: by eval.rt.
     #[inline(never)]
     fn by_rule(&mut self, f: Val, on: Option<Val>, from: usize) -> Out<'h> {
         let args = Args::Values(self.between(from, self.sp));

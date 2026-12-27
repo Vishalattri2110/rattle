@@ -780,7 +780,7 @@ fn pass_in(
             return Ok(new);
         }
         Err(format!(
-            "agda2antt's own check failed on {}: with the calls put back, it does not read as it did (a fault in src/passed.rs, please report it)",
+            "agda2antt's own check failed on {}: with the calls put back, it does not read as it did (a fault in src/passed.rt, please report it)",
             g.text
         ))
     };
@@ -1105,7 +1105,7 @@ fn past_the_record(
     xs: &Args,
     around: &[Around],
 ) -> Option<(usize, Term)> {
-    // (as in params.rs: the number of leading unknowns is Agda's own count of what it left out)
+    // (as in params.rt: the number of leading unknowns is Agda's own count of what it left out)
     let left_out = |a: &&Arg<Rc<Term>>| matches!(*a.value, Term::Unknown);
     let k = xs.iter().take_while(left_out).count();
     if !cx.read_off || k == 0 || xs.len() <= k {

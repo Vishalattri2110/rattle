@@ -7,7 +7,7 @@
 -- `k` ignores its argument, so a question about `bad` with `k` written out no longer holds the faulty text. When the check of the
 -- written clauses (matches §13) stops at the second clause and asks the kernel about the compiled function, `k` therefore stays
 -- folded. Otherwise the kernel would say yes, and what would be left to say is "internal error in the clause compiler".
--- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rs), which checks this text with the premise left to the kernel.
+-- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rt), which checks this text with the premise left to the kernel.
 -- `good` is the same function with a `vin` whose components agree.
 data Bool : Type 0 where
   true false : Bool

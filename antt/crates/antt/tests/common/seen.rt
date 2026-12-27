@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! What tests/schedule_oracle.rs and tests/walks_oracle.rs compare of two runs, and how.
+//! What tests/schedule_oracle.rt and tests/walks_oracle.rt compare of two runs, and how.
 #![allow(dead_code)]
 
 use antt_text::digest::HashedAsStored as _;
@@ -349,7 +349,7 @@ pub fn options(
         shows_goals: |_, _| true,
         lists_tactics: |_| false,
         interfaces: Default::default(),
-        // (nobody listens; that a listener moves nothing of what is seen here: antt-elab's `tests::progress`, and a case of walks_oracle.rs)
+        // (nobody listens; that a listener moves nothing of what is seen here: antt-elab's `tests::progress`, and a case of walks_oracle.rt)
         progress: None,
         places: None,
         kernel: None,

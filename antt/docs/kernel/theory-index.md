@@ -118,8 +118,8 @@ From a row to the committed programs that hold it, and back. The area `theory` o
 
 - *Accepted:* the row's equation or formation, as the row states it.
 - *Refused:* the same with one premise broken, or an equation that the text says AnTT does NOT have. A fixture of the area says what was broken on its `-- twin:` line, or in its comment. Where an older fixture's name does not say it, the notes do, in their order.
-- Every gate runs all of them (`fixture_gate`). The text front end answers 22 of the refused ones before the kernel is asked (`Parse`, `UnboundName`, `NotStrictlyPositive`), the cases of positivity at S3 to S5 among them: where an item names itself or a later one, `crates/antt-text/tests/doors/an_own_item_is_not_in_view.rs` asks the kernel. The reference checker, which is not published, ran them, with mutants of each, before every change to a kernel.
-- `crates/antt/tests/theory_index.rs` holds the two tables to the files: every name exists, and the tables and the `-- theory:` lines agree.
+- Every gate runs all of them (`fixture_gate`). The text front end answers 22 of the refused ones before the kernel is asked (`Parse`, `UnboundName`, `NotStrictlyPositive`), the cases of positivity at S3 to S5 among them: where an item names itself or a later one, `crates/antt-text/tests/doors/an_own_item_is_not_in_view.rt` asks the kernel. The reference checker, which is not published, ran them, with mutants of each, before every change to a kernel.
+- `crates/antt/tests/theory_index.rt` holds the two tables to the files: every name exists, and the tables and the `-- theory:` lines agree.
 
 ### Sections 2 to 13
 

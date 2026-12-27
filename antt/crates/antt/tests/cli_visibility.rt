@@ -4,7 +4,7 @@
 #![dialect(Rust)]
 
 //! Who can name what, through the real file system, the built binary and the cache (docs/packaging.md §1, §2.2, §4.3a):
-//! what the in-process tests (`antt-elab`'s `tests/visibility.rs`) do not reach. A verdict rests on
+//! what the in-process tests (`antt-elab`'s `tests/visibility.rt`) do not reach. A verdict rests on
 //! the `mod` lines above the modules that a file names, which are no part of any cached file: they are read in every
 //! run.
 

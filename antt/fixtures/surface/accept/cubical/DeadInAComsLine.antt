@@ -5,7 +5,7 @@
 -- `k = 0` (it is in the A of a V type) and `k = 1` (the partial type it is checked at), so neither visit
 -- elaborates it: a dead position. The kernel is handed `[]` in its place, and one note at the text says
 -- so, not one for each visit (docs/kernel/cubical.md "Dead positions", "Surface text"; held by
--- `text_that_is_passed_over_on_several_visits_gets_one_note`, crates/antt-elab/src/tests/elab.rs).
+-- `text_that_is_passed_over_on_several_visits_gets_one_note`, crates/antt-elab/src/tests/elab.rt).
 abbrev Path {ℓ} : (A : Type ℓ) → A → A → Type ℓ
 Path A a b = (j : 𝕀) → A [ j = 0 ↦ a | j = 1 ↦ b ]
 

@@ -4,7 +4,7 @@
 #![dialect(Rust)]
 
 //! `antt nf --shared FILE NAME`: a closed value of first-order data printed as a module of definitions
-//! that keeps the sharing the value has in memory (`crates/antt-elab/src/shared.rs`). What it prints is
+//! that keeps the sharing the value has in memory (`crates/antt-elab/src/shared.rt`). What it prints is
 //! only text, so each test hands the text back to antt: it must check, and `refl` must prove it equal
 //! to the definition that it was printed from.
 

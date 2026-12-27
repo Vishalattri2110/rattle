@@ -8,7 +8,7 @@
 //! made up one by one, most of them for a thing that such a line ALONE looks at, or that a report prints and no text writes: a name that no
 //! declaration uses, a record's field, a fixity, a row that denotes a module, a qualifier spelled as a library is named.
 //!
-//! How a case is run, and what must be the same: `common/edited.rs`.
+//! How a case is run, and what must be the same: `common/edited.rt`.
 //!
 //! Eighteen of the cases failed when they were written. In twelve the cache said yes to a text that a check from
 //! scratch refuses; in one of those it accepted a theorem whose statement, as the text read after the edit, its proof did not prove.

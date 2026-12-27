@@ -1619,7 +1619,7 @@ impl<'a> Elab<'a> {
     /// the projection function `R.f` past the record's parameters and the record position — with
     /// the name messages use, `R.f`. `None` for a record with no entry in this session's table
     /// (none today: every admitted record is entered with its fields — by the session when it
-    /// elaborates the record, by `artifact.rs` when it loads the record's module).
+    /// elaborates the record, by `artifact.rt` when it loads the record's module).
     fn field_skeleton(
         &self,
         id: antt_terms::syntax::RecordId,

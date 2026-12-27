@@ -462,7 +462,7 @@ pub fn all(
     made
 }
 
-// Declarations, as decl.rs lays them out.
+// Declarations, as decl.rt lays them out.
 
 fn roots(m: &mut M, made: &Vec<T>, ks: &Vec<u64>, mut first: usize, stride: usize) -> T {
     let mut out = buffer(m);

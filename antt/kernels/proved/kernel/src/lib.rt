@@ -22,7 +22,7 @@
 extern crate antt_proved_store as store;
 extern crate antt_proved_wide as wide;
 
-/// Refuses, with one of the kinds of tag.rs.
+/// Refuses, with one of the kinds of tag.rt.
 macro_rules! no {
     ($kind:expr) => {{
         crate::advice::refuse($kind);

@@ -1223,24 +1223,24 @@ fn emit(
     };
     mark("reading the dumps", &mut took);
     // the arguments Agda dropped from calls are written back while a copy's type still says what
-    // the copy was applied to (params.rs)
+    // the copy was applied to (params.rt)
     let before = params::recover(&mut lib);
-    mark("arguments left out of calls (params.rs)", &mut took);
+    mark("arguments left out of calls (params.rt)", &mut took);
     // before names and roots are computed: what a module application copies becomes the
     // original, and the copies get no names
     let mut passes = copies::resolve(&mut lib)?.lines();
-    mark("module-application copies (copies.rs)", &mut took);
+    mark("module-application copies (copies.rt)", &mut took);
     // before the calls' left-out arguments are read off types again: a copied projection's clause
     // gets the parameters Agda left out of it, and its record argument becomes a plain variable
-    // (dropped.rs)
+    // (dropped.rt)
     let dropped = dropped::apply(&mut lib, o.explicit);
     passes.extend(dropped.lines());
-    mark("copied fields' clauses (dropped.rs)", &mut took);
+    mark("copied fields' clauses (dropped.rt)", &mut took);
     // and again: a value declared through another application of the module had another copy of
     // the record in its type, and only now do that type and the function's type name the same
     // record
     let after = params::recover(&mut lib);
-    mark("arguments left out of calls again (params.rs)", &mut took);
+    mark("arguments left out of calls again (params.rt)", &mut took);
     if before.written + after.written + after.left > 0 {
         passes.insert(
             0,
@@ -1252,19 +1252,19 @@ fn emit(
         );
     }
     // after the copies pass, so that every call of a with-function is a call of the original
-    // (withs.rs)
+    // (withs.rt)
     let reordered = withs::reorder(&mut lib);
     passes.extend(reordered.lines());
-    mark("with-functions' argument order (withs.rs)", &mut took);
+    mark("with-functions' argument order (withs.rt)", &mut took);
     // a with-function that keeps a recursive field as its own argument: its calls of the parent
-    // on that copy are made in the clause (lift.rs)
+    // on that copy are made in the clause (lift.rt)
     let lifted = lift::apply(&mut lib, &reordered.partly);
     passes.extend(lifted.lines());
     mark(
-        "with-functions' calls on recursive fields (lift.rs)",
+        "with-functions' calls on recursive fields (lift.rt)",
         &mut took,
     );
-    // every other call of a parent from its where- and with-functions (passed.rs)
+    // every other call of a parent from its where- and with-functions (passed.rt)
     // (a group with a hand-written override is left alone: the override was written against the
     // signatures as they are. The names are not assigned yet, so the file is looked for by the
     // Agda name's last part, under the part before the first anonymous module)
@@ -1282,19 +1282,19 @@ fn emit(
     };
     let passed = passed::apply(&mut lib, &overridden);
     passes.extend(passed.lines());
-    mark("helpers' calls of their parents (passed.rs)", &mut took);
+    mark("helpers' calls of their parents (passed.rt)", &mut took);
     // withs::reorder reads a with-function's arguments as Agda made them, so this runs after it
-    // (uncurry.rs)
+    // (uncurry.rt)
     let uncurried = uncurry::apply(&mut lib);
     passes.extend(uncurried.lines());
-    mark("record arguments taken apart (uncurry.rs)", &mut took);
+    mark("record arguments taken apart (uncurry.rt)", &mut took);
     // last, because the passes above change types and this one compares signatures: a copy that
     // is its original applied to only some arguments binds the rest where the two differ, and a
-    // definition given as a λ with hidden arguments binds those on the left (eta.rs)
+    // definition given as a λ with hidden arguments binds those on the left (eta.rt)
     let refused = dropped.refused.iter().map(|(f, _)| f.clone()).collect();
     let expanded = eta::apply(&mut lib, o.explicit, &refused);
     passes.extend(expanded.lines());
-    mark("arguments bound on the left (eta.rs)", &mut took);
+    mark("arguments bound on the left (eta.rt)", &mut took);
     for line in &passes {
         eprintln!("agda2antt: {line}");
     }
@@ -1457,7 +1457,7 @@ fn emit(
 
 /// 'sample': the values Agda computes for a list of closed terms, written as VALUES.json; with
 /// --first-order the list is made first, from the types in the dumps, and written beside it as
-/// TERMS.json (src/sample.rs; README.md, "The name table and the value sampler"). Agda runs on
+/// TERMS.json (src/sample.rt; README.md, "The name table and the value sampler"). Agda runs on
 /// copies of the libraries under the work directory.
 fn sample(o: &Opts, libraries: &[agda::AgdaLib]) -> R<bool> {
     let out = o
@@ -1713,7 +1713,7 @@ mod fixture_tests {
     /// 2.8.0: its README says how) must emit exactly the library fixture
     /// fixtures/surface/libraries/agda2antt-NAME, whose modules antt's fixture gate requires to
     /// be admitted in full. Each module there is the emitted text below the gate's header line and the license
-    /// lines; a file that holds 'mod' lines alone (tree.rs) has the license lines alone above it.
+    /// lines; a file that holds 'mod' lines alone (tree.rt) has the license lines alone above it.
     /// AGDA2ANTT_BLESS_FIXTURES=1 rewrites the library from what is emitted: read the new text
     /// against the Agda sources before committing it. Returns the run's emit-summary.txt.
     ///
@@ -2802,7 +2802,7 @@ mod fixture_tests {
             assert!(wp.contains("\npl = suc zero\n"), "{order:?}: {wp}");
             // the copies pass resolves the copy, which was made for 'one' alone and lists the
             // original's 'two' (the emitter's rule for a constructor that two types list has a
-            // unit test of its own in emit/mod.rs)
+            // unit test of its own in emit.rt)
             let summary = std::fs::read_to_string(o.work.join("emit-summary.txt")).unwrap();
             assert!(
                 summary.contains("resolved to their originals: 1 data types")
@@ -3020,7 +3020,7 @@ mod fixture_tests {
     #[test]
     fn the_slips_fixture_emits_the_library_antt_s_fixture_gate_admits() {
         let summary = emits_its_library("slips", None);
-        // what src/params.rs said: eight calls of functions in Dropped, five in DroppedHidden, one
+        // what src/params.rt said: eight calls of functions in Dropped, five in DroppedHidden, one
         // in WithDetermines ('untag h' in 'span'); calls of record fields do not count; none left
         assert!(
             summary.contains(

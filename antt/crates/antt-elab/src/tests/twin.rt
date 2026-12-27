@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Which abbreviations get a twin, what the two items are, and who cites the twin (spec §4.12; `crate::elab::twin`).
-//! Prints are tested in `twin_prints.rs`.
+//! Prints are tested in `twin_prints.rt`.
 
 use antt_terms::globals::DefBody;
 use antt_terms::syntax::{DefId, Tm, TmId};

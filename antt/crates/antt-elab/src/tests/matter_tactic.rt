@@ -10,7 +10,7 @@ use serde_json::json;
 use super::matter_decl::{NAT, PATH, bare, first_error, hold};
 
 /// A call that is only ever checked, where nothing supplies a type: an untyped `let` asks its term for one. (None of `Prim`'s tactics has one way alone of being called under a goal: the fifth
-/// finding, of a call at its full arity, is drawn by a plug-in's tactic in `tests/tactics.rs`.)
+/// finding, of a call at its full arity, is drawn by a plug-in's tactic in `tests/tactics.rt`.)
 #[test]
 fn a_call_that_has_no_goal() {
     let at = |call: &str| {

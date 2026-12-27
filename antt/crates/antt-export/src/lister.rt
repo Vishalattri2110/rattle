@@ -3,7 +3,7 @@
 
 //! THE LISTER: what the kernel says of the session and of each item it holds. NO READER OF A FILE
 //! CAN CHECK MOST OF WHAT THIS MODULE GIVES (`docs/export-format.md`, "What is believed and what is
-//! checked"); only a test inside antt can, and `tests/asks_the_kernel.rs` does. A reader believes
+//! checked"); only a test inside antt can, and `tests/asks_the_kernel.rt` does. A reader believes
 //! that the list is the session's, whole and in order, that the name and admission written
 //! for an item are the ones that the kernel's public API gives for that one item, that its digests are
 //! `antt_text::digest`'s of that item, and that the session's

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Parts follow Lean, Mathlib or other projects, whose authors NOTICE.md names.
 
-//! Lean's terms and universe levels. Each thread imports terms from the dump (env.rs) into an arena of its own, a Cx, where equal terms
+//! Lean's terms and universe levels. Each thread imports terms from the dump (env.rt) into an arena of its own, a Cx, where equal terms
 //! are equal numbers. The kernel and the translator work on these. Bound variables are de Bruijn indices. A local (a free variable) is
 //! its level, a number above those of the locals in its scope, with its type and a tag, so caches hold across scopes.
 use crate::big::Big;

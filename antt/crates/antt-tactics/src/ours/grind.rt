@@ -3,15 +3,15 @@
 
 //! `grind` and `grind_qf` (s4 §4.13): one search over equality, arithmetic on ℕ, cases and instances of lemmas.
 //!
-//! A *call* (courses.rs) makes searches. A *search* reads values as terms (terms.rs) and types as statements (says.rs), takes the
-//! goal apart (goal.rs), and in each *case* goes through its *means*, its ways of making progress, in a fixed order (search.rs).
-//! What a case adds is undone when it is left (trail.rs). A proof is noted as a graph (proof.rs), and written as a term at the end
-//! (write.rs).
+//! A *call* (courses.rt) makes searches. A *search* reads values as terms (terms.rt) and types as statements (says.rt), takes the
+//! goal apart (goal.rt), and in each *case* goes through its *means*, its ways of making progress, in a fixed order (search.rt).
+//! What a case adds is undone when it is left (trail.rt). A proof is noted as a graph (proof.rt), and written as a term at the end
+//! (write.rt).
 //!
 //! *The text* is what the author wrote: the goal, the list and the hypotheses. A proof is *at hand* if it is among the facts of the
 //! case. A term is *in sight* once the case counts it among those that lemmas, splits and arithmetic may use. *The values* are
 //! numbers that satisfy all constraints known in the case. A *try* is work on a share of the steps whose failure does not end the
-//! search. A *count* is a limit, of steps, splits, instances and the like (told.rs).
+//! search. A *count* is a limit, of steps, splits, instances and the like (told.rt).
 
 mod anew;
 mod asked;

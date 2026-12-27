@@ -10,7 +10,7 @@ fn ty(g: &Globals, l: u32) -> TmId {
     g.terms().add(Tm::Type(g.terms().level(Level::constant(l))))
 }
 
-/// (The third door, a native extension, needs one compiled in: `crates/antt/tests/cli_native_flag.rs`
+/// (The third door, a native extension, needs one compiled in: `crates/antt/tests/cli_native_flag.rt`
 /// holds `antt report`'s `trust.native_extensions` to the extensions the run enabled.)
 #[test]
 fn a_fresh_session_is_clean_and_assumed_and_trusted_items_show_by_name() {

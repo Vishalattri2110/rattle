@@ -97,7 +97,7 @@ fn reference_module() -> String {
 /// a small operand against a HUGE one (2⁶⁴−1, 2⁶⁴, 2⁶⁴+1, 10³⁰, 2¹²⁷): those reach `reduce`'s large
 /// branch and `checked_add`'s overflow seam while the body stays affordable. (Two huge operands,
 /// `*`'s large branch except `0 * huge`, and every power whose value passes 400, except `huge ^ 0`, are beyond the
-/// unary body; `native_ops_large.rs` and `crates/antt-native/tests/nat_second_oracle` hold those to another oracle.)
+/// unary body; `native_ops_large.rt` and `crates/antt-native/tests/nat_second_oracle` hold those to another oracle.)
 fn samples() -> Vec<(u128, u128)> {
     let mut v = Vec::new();
     for a in 0..=12u128 {

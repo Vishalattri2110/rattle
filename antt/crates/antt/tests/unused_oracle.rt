@@ -27,10 +27,10 @@
 //! UNOPENED. In each state a second run goes over a copy of the cache as the state found it, with `CheckOptions::session_wanted` false, the flag
 //! that `antt check DIR` sets. It leaves a file that holds unopened, and says of the module what the file's head says, the unused leaves among
 //! that. It is held to the run from nothing in the same things, but that it need not hold an item: its session holds none of a module that
-//! was left unopened (tests/incremental_oracle.rs holds that module by module).
+//! was left unopened (tests/incremental_oracle.rt holds that module by module).
 //!
-//! UNDER `-j`, besides: tests/walks_oracle.rs and tests/schedule_oracle.rs hold a run on threads to a run on one, in what
-//! tests/common/seen.rs sees, and each module's unused leaves and its header's other warnings are among that.
+//! UNDER `-j`, besides: tests/walks_oracle.rt and tests/schedule_oracle.rt hold a run on threads to a run on one, in what
+//! tests/common/seen.rt sees, and each module's unused leaves and its header's other warnings are among that.
 //!
 //! NOT COVERED: leaves one by one (all of a file's go at once).
 

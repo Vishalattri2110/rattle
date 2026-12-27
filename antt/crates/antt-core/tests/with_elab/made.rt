@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The maker of `built-in/`, and what holds `src/built_in.rs` to the elaborator.
+//! The maker of `built-in/`, and what holds `src/built_in.rt` to the elaborator.
 
 use super::*;
 use antt_elab::session::kernel::judged;
@@ -9,7 +9,7 @@ use antt_terms::globals::DataName;
 use antt_text::names::text_name;
 use antt_text::session::{print_items, with_what_they_mention};
 
-const HEAD: &str = "-- Made by tests/with_elab/made.rs from the elaborator's terms. Do not edit.\n\n\
+const HEAD: &str = "-- Made by tests/with_elab/made.rt from the elaborator's terms. Do not edit.\n\n\
     -- First, what native code is bound to, and what that mentions. That native code computes as these items do is trusted.\n\n";
 const REST: &str = "-- The rest. Native code is bound to none of it.\n\n";
 
@@ -213,6 +213,6 @@ fn the_format_is_the_elaborators() {
     assert_eq!(
         (built_in::FORMAT, built_in::LINE_KEYS),
         (antt_elab::artifact::FORMAT, &*keys),
-        "the format of checked files has moved: hold `head` in src/files.rs against the new one, then renew these two constants in src/built_in.rs"
+        "the format of checked files has moved: hold `head` in src/files.rt against the new one, then renew these two constants in src/built_in.rt"
     );
 }

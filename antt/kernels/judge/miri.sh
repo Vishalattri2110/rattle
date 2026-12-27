@@ -2,7 +2,7 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
 
-# Miri over src/raw.rs, the crate's file of unsafe code: its own tests (src/raw/tests.rs), under both aliasing
+# Miri over src/raw.rt, the crate's file of unsafe code: its own tests (src/raw/tests.rt), under both aliasing
 # models, on Linux's road and on that of other systems. crates/antt-appendvec/miri.sh says where to run it.
 #
 #   kernels/judge/miri.sh       # run; when green, record it in kernels/judge/miri-checked (commit it)
@@ -74,6 +74,6 @@ if [[ "$(key)" != "$BEFORE" ]]; then
 fi
 {
   echo "$BEFORE"
-  echo "Miri passed on src/raw.rs with this key on $(date -u +%Y-%m-%d) ($(cargo miri --version), $(rustc --version)): its tests under Stacked Borrows and under Tree Borrows, with and without tools/cfg/any-unix.toml, each with $COMMON; those with threads over seeds $SEEDS. Written by kernels/judge/miri.sh; a claim by whoever ran it, which the gate checks for staleness and cannot check for truth."
+  echo "Miri passed on src/raw.rt with this key on $(date -u +%Y-%m-%d) ($(cargo miri --version), $(rustc --version)): its tests under Stacked Borrows and under Tree Borrows, with and without tools/cfg/any-unix.toml, each with $COMMON; those with threads over seeds $SEEDS. Written by kernels/judge/miri.sh; a claim by whoever ran it, which the gate checks for staleness and cannot check for truth."
 } >"$RECORD"
-echo "miri green (antt-judge's raw.rs); recorded in $RECORD: key $BEFORE"
+echo "miri green (antt-judge's raw.rt); recorded in $RECORD: key $BEFORE"

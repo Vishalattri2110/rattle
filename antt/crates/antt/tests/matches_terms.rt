@@ -50,7 +50,7 @@ fn said(module: &Value) -> Said {
     let text = |v: &Value| v.as_str().map(str::to_string);
     let (kind, code) = match firsts.first() {
         Some(e) => (text(&e["kind"]), text(&e["matter"]["code"])),
-        // (a declaration that is withheld for what it leaves undetermined has no error: the pseudo-kind of fixture_gate.rs)
+        // (a declaration that is withheld for what it leaves undetermined has no error: the pseudo-kind of fixture_gate.rt)
         None if module["counts"]["undetermined"] != 0 => (Some("Unsolved".to_string()), None),
         None => (None, None),
     };

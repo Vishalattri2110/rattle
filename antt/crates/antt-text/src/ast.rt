@@ -197,7 +197,7 @@ pub enum Raw {
 /// spines `f x₁ … xₙ`, projection chains, `∧`/`∨` chains, the binders of one `λ x₁ … xₙ.` or
 /// `⟨i₁ … iₙ⟩`, a telescope `(x₁ : A) (x₂ : B) … → C` (twenty million arguments are a 40 MB
 /// file and would be twenty million nested frames) — and the rest by a recursion it probes
-/// against the reading thread's stack (`parser.rs`, `antt_terms::stack`). Rather than keep a
+/// against the reading thread's stack (`parser.rt`, `antt_terms::stack`). Rather than keep a
 /// list of which is which, every node's children are moved onto a work list here and freed one
 /// at a time, so no drop of a `Raw` recurses more than one level whatever built it. `Clone` is
 /// still the derived, recursive one: nothing clones a parsed term (the parser moves them).

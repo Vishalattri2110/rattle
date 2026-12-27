@@ -524,7 +524,7 @@ pub struct SharedTerms {
     level_ix: Arc<AtomicIndex>,
     lit_ix: Arc<AtomicIndex>,
     name_ix: Arc<AtomicIndex>,
-    /// The next scratch id of each kind, for every arena over these tables but a hand's (`syntax/scratch.rs`).
+    /// The next scratch id of each kind, for every arena over these tables but a hand's (`syntax/scratch.rt`).
     scratch_ids: Arc<ScratchIds>,
 }
 
@@ -765,7 +765,7 @@ impl Writers {
     }
 }
 
-/// An arena's own tables, numbered in scratch ids (`syntax/scratch.rs`) and dropped whole.
+/// An arena's own tables, numbered in scratch ids (`syntax/scratch.rt`) and dropped whole.
 /// Interned SHARED-FIRST: a value the shared arena already holds, visibly to this
 /// arena, keeps its shared id ([`Terms::level`]; a level asked for before is answered from
 /// `level_ids`, which holds that same answer).
@@ -815,7 +815,7 @@ enum Backing {
 /// snapshot, plus what this thread appends — for the session's driver, the shared tables' own
 /// unpublished tail (through the [`Writers`] it holds: its ids are final, `close_block` is O(1),
 /// nothing it holds is ever renumbered); for a pool task ([`Terms::over`]), scratch tables
-/// numbered in scratch ids (`syntax/scratch.rs`), which die with the task. Append-only, and
+/// numbered in scratch ids (`syntax/scratch.rt`), which die with the task. Append-only, and
 /// appendable through a shared reference. Nothing hands out a borrow of the
 /// interior except the payload views (`with_level`, `name_str`). A scratch node may name a final
 /// one; nothing final names a scratch one ([`Terms::add`]).
@@ -915,7 +915,7 @@ fn arena_full() -> ! {
     arena_full_at(ArenaFull::IdSpace, u64::from(u32::MAX))
 }
 
-/// The session's scratch ids of one kind are spent (`syntax/scratch.rs`): 3 × 2³⁰, counted as they are
+/// The session's scratch ids of one kind are spent (`syntax/scratch.rt`): 3 × 2³⁰, counted as they are
 /// drawn, whatever is kept.
 #[cold]
 #[inline(never)]
@@ -1358,7 +1358,7 @@ impl Terms {
 
     /// An empty scratch arena over the shared arena AS PUBLISHED NOW: reads see that snapshot,
     /// then the scratch; writes go to the scratch, under scratch ids, which no other arena over
-    /// these tables but a hand's issues, now or later (`syntax/scratch.rs`). What a pool task builds in
+    /// these tables but a hand's issues, now or later (`syntax/scratch.rt`). What a pool task builds in
     /// ([`crate::globals::Worker`]). It closes no blocks.
     /// Its tables of nodes and runs are bounded as a region's are ([`Terms::scratch`]).
     pub fn over(shared: &Arc<SharedTerms>) -> Terms {
@@ -2541,7 +2541,7 @@ impl Terms {
     /// `0..n`), is built from those binders and `0`, `1` alone — the side condition that makes
     /// the former Kan (`docs/kernel/extension-types.md` §1). Syntactic, before evaluation, like
     /// cooltt's elaboration of the cofibration in the empty local environment.
-    #[inline(never)] // (kept out of its callers' frames, which recurse: `stack.rs`)
+    #[inline(never)] // (kept out of its callers' frames, which recurse: `stack.rt`)
     pub fn ext_cof_closed(&self, phi: TmId, n: u32) -> bool {
         let dim = |r: TmId| match self.get(r) {
             Tm::I0 | Tm::I1 => true,
@@ -2573,7 +2573,7 @@ impl Terms {
     }
 
     /// Computes a result for the cofibration TERM `phi` bottom-up over its `∧` and `∨`, in stack that
-    /// does not grow with their nesting (why: `stack.rs`). The calls come in the order a plain
+    /// does not grow with their nesting (why: `stack.rt`). The calls come in the order a plain
     /// recursion would make them: `atom` for each subterm that is neither, the first `Err` ending
     /// it, and `join` for a connective (`true`: `∧`) from its operands' results.
     pub fn fold_cof<T, E>(
@@ -2654,7 +2654,7 @@ impl Terms {
     /// `t` with its free variables of index `≥ cutoff` shifted up by `by` (weakening under `by`
     /// binders inserted at `cutoff`). Variables below the cutoff and constants are shared; other nodes
     /// are rebuilt, a subterm that `t` shares once per use. The stack it uses does not grow with `t`'s
-    /// nesting, so it is safe on a term that nothing has yet refused for its depth (`stack.rs`).
+    /// nesting, so it is safe on a term that nothing has yet refused for its depth (`stack.rt`).
     ///
     /// # Panics
     /// If an index, or the cutoff under `t`'s binders, would pass `u32::MAX`.
@@ -2973,7 +2973,7 @@ impl Terms {
     /// explicit stack, not a recursion, because the terms it meets — a data declaration's index,
     /// field and boundary terms at PREPARE time, before any stack-probed check has seen them —
     /// are as deep as flat source makes them (an application spine is one `App` per argument;
-    /// `stack.rs`). Children are finished left to right before their parent.
+    /// `stack.rt`). Children are finished left to right before their parent.
     pub fn rebuild_free_vars<E>(&self, t: TmId, var: &mut FreeVar<'_, E>) -> Result<TmId, E> {
         self.rebuild_free_vars_each(t, None, var, |_| Ok(()))
     }

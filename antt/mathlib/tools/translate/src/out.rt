@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! AnTT's terms and declarations, as the translation builds them and print.rs writes them out.
+//! AnTT's terms and declarations, as the translation builds them and print.rt writes them out.
 //! Each translated item has one arena of terms (Out), in which equal terms are one node. Variables are named.
 use crate::big::Big;
 use crate::util::*;
@@ -70,7 +70,7 @@ pub const INLINE: u32 = u32::MAX - 2;
 pub struct Var {
     pub hint: Sym,
     /// Twice the level of the Lean local that the variable stands for, and one more for that local's code (README.md), so inner binders are deeper.
-    /// A variable of the interval has twice the level where its line starts, and those of ind.rs's own terms have 0.
+    /// A variable of the interval has twice the level where its line starts, and those of ind.rt's own terms have 0.
     pub depth: u32,
 }
 
@@ -84,7 +84,7 @@ pub struct Out {
     listtable: Map<Vec<u32>, List>,
     pub nats: Vec<Big>,
     pub vars: Vec<Var>,
-    /// The steps that kernel.rs took for the item.
+    /// The steps that kernel.rt took for the item.
     pub steps: u64,
     /// The variables for which subst has put terms.
     pub replaced: Set<V>,

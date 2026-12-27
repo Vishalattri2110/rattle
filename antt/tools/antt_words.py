@@ -3,7 +3,7 @@
 
 """antt's reserved words and lexical patterns, for programs that read antt's text without running antt.
 
-The words are in words/words.json, which the test in crates/antt-elab/src/tests/words.rs writes from the lexer.
+The words are in words/words.json, which the test in crates/antt-elab/src/tests/words.rt writes from the lexer.
 The patterns below are written by hand. --check tests them against the samples in words.json, each a text with the lexer's reading of it.
 
     python3 tools/words/words.py --write    rewrite the TextMate grammar, editors/antt.tmLanguage.json

@@ -21,7 +21,7 @@ impl ModuleId {
 }
 
 /// A declaration group ready for elaboration, with its own term arena. It, its kind and a clause are compared and
-/// printed by loops (`scope/nested.rs`).
+/// printed by loops (`scope/nested.rt`).
 pub struct Scoped {
     pub ast: Ast,
     pub kind: ScopedKind,

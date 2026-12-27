@@ -5,7 +5,7 @@
 -- metavariable, where the check that every clause holds (matches §13) does not look when it restates the calls at the
 -- clause's own leading arguments through one binding of `size A`. It shares that binding's evaluation all the same, by the evaluator's
 -- memory of calls: the binding is the second evaluation of `size A`, the one that is remembered.
--- crates/antt/tests/parametrized_clause_check_cost.rs bounds the steps.
+-- crates/antt/tests/parametrized_clause_check_cost.rt bounds the steps.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

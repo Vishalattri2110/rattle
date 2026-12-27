@@ -7,7 +7,7 @@
 -- read), and the types of the arguments after the matched value it writes NORMALIZED: 's :
 -- Same k' stands there as 's : k ≡ k'. The converter puts a function spelled with-N back under
 -- its clause by the names of its leading arguments and by its calls, not by how those
--- arguments' types are written (src/lifted.rs, type_prefix).
+-- arguments' types are written (src/lifted.rt, type_prefix).
 module WithNormalized where
 open import Base
 

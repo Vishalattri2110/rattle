@@ -6,7 +6,7 @@
 -- clause holds (matches §13) lets the left-hand side and the calls at the clause's own leading arguments share one
 -- evaluation of that eliminator. An inferred argument stands as a solved metavariable applied to the whole context, the function's
 -- own entry included: that entry is no call, and must not keep the calls beside it from being shared.
--- crates/antt/tests/parametrized_clause_check_cost.rs bounds the steps.
+-- crates/antt/tests/parametrized_clause_check_cost.rt bounds the steps.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

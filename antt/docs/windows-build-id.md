@@ -4,7 +4,7 @@ AnTT's cache stores what one build of `antt` has checked, and an entry is only s
 
 ## What the build id is
 
-`crates/antt/build.rs` passes `/Brepro` to Microsoft's linker. The linker then writes a hash that it computes from the file's content into the file's debug directory, as the entry of type 16, `IMAGE_DEBUG_TYPE_REPRO` ([PE format, "Debug Type"](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#debug-type)). With the linker of Visual Studio 2022 it has 32 bytes. `repro_hash_of` in [`artifact.rs`](../crates/antt-elab/src/artifact.rs) reads it.
+`crates/antt/build.rt` passes `/Brepro` to Microsoft's linker. The linker then writes a hash that it computes from the file's content into the file's debug directory, as the entry of type 16, `IMAGE_DEBUG_TYPE_REPRO` ([PE format, "Debug Type"](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#debug-type)). With the linker of Visual Studio 2022 it has 32 bytes. `repro_hash_of` in [`artifact.rt`](../crates/antt-elab/src/artifact.rt) reads it.
 
 ## Why not the GUID of the PDB
 

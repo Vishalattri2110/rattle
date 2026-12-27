@@ -89,7 +89,7 @@ fn names_are_maximal_runs() {
 
 /// The lexer has no rule on the parts of a name: `_` is a name character like another to it. (That
 /// each part between `_` places be a name is a rule of antt's operator notation, which the scope
-/// checker holds the names antt's own text declares and binds to: tests/scope.rs.)
+/// checker holds the names antt's own text declares and binds to: tests/scope.rt.)
 #[test]
 fn a_names_parts_are_not_the_lexers_business() {
     use TokKind::*;
@@ -838,7 +838,7 @@ fn the_translators_keyword_list_names_every_reserved_word() {
         if rw.is_wordlike() {
             assert!(
                 translator.contains(&format!("\"{word}\"")),
-                "tools/agda2antt/src/names.rs RESERVED lacks `{word}`"
+                "tools/agda2antt/src/names.rt RESERVED lacks `{word}`"
             );
         }
     }

@@ -13,7 +13,7 @@
 //! purpose too. Each is held here to the holes that its report shows, and to nothing else.
 //!
 //! Why it is here: an exercise or a fixture project has a hole on purpose, so it can never be admitted in full, which is
-//! what the project gate asks of a project (`project_gate.rs`). The gate leaves them to this test.
+//! what the project gate asks of a project (`project_gate.rt`). The gate leaves them to this test.
 
 use std::path::{Path, PathBuf};
 

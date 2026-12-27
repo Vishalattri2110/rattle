@@ -10,7 +10,7 @@ use super::*;
 impl Elaborating {
     /// The state an ENTRY's declaration groups are admitted into: the file a check names
     /// ([`check_entry_file`]) or a module another front end submits group by group
-    /// (session/entry.rs). `module`: its name, the prefix of its kernel names.
+    /// (session/entry.rt). `module`: its name, the prefix of its kernel names.
     pub(super) fn for_entry(
         t: EntryTables,
         module: &str,
@@ -240,7 +240,7 @@ pub(super) fn added_natives(natives: antt_terms::native::NativeSet) -> String {
     let said = |(_, it): (_, antt_terms::native::ExtensionRef)| {
         let computes = it.scalar().map(|it| (it.sort(), it.ops()));
         let ships = (it.module(), it.children());
-        format!("{:?}", (it.name(), it.requires(), computes, ships))
+        format!("{:?}", (it.name(), it.needs(), computes, ships))
     };
     let all = names.iter().filter_map(|name| all.get(name));
     let added = Vec::from_iter(all.filter(|it| !it.1.comes_with_antt()).map(said));

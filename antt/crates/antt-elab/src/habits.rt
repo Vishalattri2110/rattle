@@ -4,12 +4,12 @@
 //! What somebody who comes to antt from another proof assistant or programming language is apt to write, and antt's way of saying it.
 //! (One spelling, `arith`, is antt's own: its hint is the line that brings it.)
 //!
-//! A refusal that stands at such a spelling goes on with the hint: a name that is not in scope (`scope/plain_names.rs`, `not_in_scope_at`), a syntax
-//! error (`parse.rs`, `written_so_elsewhere`). A hint is a true sentence about antt whatever the author meant, and is only ever added
+//! A refusal that stands at such a spelling goes on with the hint: a name that is not in scope (`scope/plain_names.rt`, `not_in_scope_at`), a syntax
+//! error (`parse.rt`, `written_so_elsewhere`). A hint is a true sentence about antt whatever the author meant, and is only ever added
 //! to a refusal, so it moves no verdict. A name in a term that the file binds or declares elsewhere is the file's own, and gets none (but for a `b` with a quoted text right behind it).
 
 /// The spellings, each group with antt's way: a clause with no capital and no full stop, which shows what to write.
-/// (`tests/habits.rs` has a text for each but four, which does as the hint says and is admitted.)
+/// (`tests/habits.rt` has a text for each but four, which does as the hint says and is admitted.)
 pub(crate) const WAYS: &[(&[&str], &str)] = &[
     (&["->"], "a function type is written with `→`, `A → B`"),
     (

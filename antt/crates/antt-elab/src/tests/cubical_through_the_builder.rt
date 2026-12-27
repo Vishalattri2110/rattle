@@ -12,7 +12,7 @@
 //! Their declarations must be ADMITTED by the kernel, but for the few that a test says must not be.
 //!
 //! What it shows: nothing cubical needs antt's parser. What it does not show: that the trees are
-//! the ones antt's own scope checker would make of the same program (`build.rs`, beside
+//! the ones antt's own scope checker would make of the same program (`build.rt`, beside
 //! this file, holds the builder to that over the fixtures and the libraries).
 
 use antt_elab::ast::{BinderKind, Derived, Fixity, GlobalId};

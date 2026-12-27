@@ -79,10 +79,10 @@ pub fn type_prefix(lib: &Library, g: &QName, cl: &Clause) -> bool {
 
 /// Are the leading binders' TYPES compared as written too? Not for a function spelled 'with-N'
 /// (Agda's name for the function it makes for a 'with'; a user's own function of that spelling
-/// is treated alike, src/withs.rs): Agda writes the types of the binders that come after the
+/// is treated alike, src/withs.rt): Agda writes the types of the binders that come after the
 /// matched value NORMALIZED in a with-function's type (a one-clause name unfolded, a module
 /// application's copy written through to its original, any other name that reduces), so they
-/// need not read as the clause's do. uncurry.rs private_helper asks the shape of a 'sibling', where
+/// need not read as the clause's do. uncurry.rt private_helper asks the shape of a 'sibling', where
 /// it decides whether another function's argument list is the converter's to change. For a
 /// where-helper the written types are what tells a lifted helper from a top-level function that
 /// merely fits, so there they stay.

@@ -4,7 +4,7 @@
 
 """The catalog of the codes of antt's findings: the pages under docs/elaborator/codes/, made from the sources.
 
-A finding is a variant of an enum that the macro `shaped!` declares (crates/antt-elab/src/matter.rs;
+A finding is a variant of an enum that the macro `shaped!` declares (crates/antt-elab/src/matter.rt;
 docs/elaborator/messages-as-data.md). Each has a code, a doc comment and typed fields. This reads those
 declarations as text, so it needs no build, and writes a page for each enum of findings (five for the largest: SPLIT),
 a page for each file's types of fields, which the same macro declares, and README.md, which lists the pages.
@@ -40,7 +40,7 @@ TYPE = re.compile(r"^pub (?:(enum|struct) (\w+) \{|struct (\w+)\(pub (.+)\);)$")
 CALL = re.compile(r"^(?:\w+::)*shaped! ?[{(]")
 # `Form`, then `{`, `{ fields },` or `,`
 FORM = re.compile(r"^    (\w+)\s*(.*)$")
-# `impl Datum for Name {` in matter.rs: what a field's type may name beside the types that `shaped!` declares
+# `impl Datum for Name {` in matter.rt: what a field's type may name beside the types that `shaped!` declares
 BASIC = re.compile(r"^impl(?:<T: Datum>)? Datum for (?:\w+::)*(\w+)(?:<T>)? \{$", re.M)
 
 
@@ -171,7 +171,7 @@ def docs_over(lines, i):
 
 
 def hyphened(name):
-    """`DoNotUnfold` as `do-not-unfold`: as `hyphened` in crates/antt-elab/src/report.rs, which writes a form's name so. (ASCII's capitals alone, as there.)"""
+    """`DoNotUnfold` as `do-not-unfold`: as `hyphened` in crates/antt-elab/src/report.rt, which writes a form's name so. (ASCII's capitals alone, as there.)"""
     return re.sub(
         r"[A-Z]", lambda c: c.group().lower(), re.sub(r"(?<!^)([A-Z])", r"-\1", name)
     )
@@ -254,22 +254,22 @@ def cell(text):
 
 
 def named(where):
-    """What a file's pages are named after: the file, or the folder of a tactic whose findings stand in its `told.rs`."""
+    """What a file's pages are named after: the file, or the folder of a tactic whose findings stand in its `told.rt`."""
     path = Path(where)
-    return (path.parent.name if path.name == "told.rs" else path.stem).replace("_", "-")
+    return (path.parent.name if path.name == "told.rt" else path.stem).replace("_", "-")
 
 
 def pages():
     """The pages, by their file names."""
     files = (
-        [SRC / "matter.rs"]
-        + sorted((SRC / "matter").glob("*.rs"))
-        + sorted((SRC / "elab/forms").rglob("*.rs"))
+        [SRC / "matter.rt"]
+        + sorted((SRC / "matter").glob("*.rt"))
+        + sorted((SRC / "elab/forms").rglob("*.rt"))
     )
     # (No count stands on a page, for the reason at SPLIT.)
     homes, tactics, of_fields = [], [], []
     for path in files:
-        if path.name == "tests.rs":
+        if path.name == "tests.rt":
             continue
         where = path.relative_to(ROOT / "crates/antt-elab").as_posix()
         text = path.read_text(encoding="utf-8")
@@ -280,7 +280,7 @@ def pages():
             of_fields.append((where, declared))
     made = "*Made by `tools/codes-page/codes.py --write` from the declarations in the sources. `devloop.sh` fails if they differ, so do not edit it by hand.*"
 
-    basic = sorted(set(BASIC.findall((SRC / "matter.rs").read_text(encoding="utf-8"))))
+    basic = sorted(set(BASIC.findall((SRC / "matter.rt").read_text(encoding="utf-8"))))
     known = set(basic) | {name for _, declared in of_fields for name, _, _ in declared}
 
     def all_told_of(type_texts, of, where):
@@ -289,8 +289,8 @@ def pages():
             named = not_told_of(t, known)
             if named:
                 raise SystemExit(
-                    f"codes.py: crates/antt-elab/{where}: `{t}`, in {of}, names `{named}`, and I find no declaration of it. Declare it by `shaped!` in matter.rs, "
-                    "matter/ or elab/forms/; or, if it is a basic datum, add `impl Datum for` it to matter.rs"
+                    f"codes.py: crates/antt-elab/{where}: `{t}`, in {of}, names `{named}`, and I find no declaration of it. Declare it by `shaped!` in matter.rt, "
+                    "matter/ or elab/forms/; or, if it is a basic datum, add `impl Datum for` it to matter.rt"
                 )
 
     def held(fields, of, where):
@@ -440,7 +440,7 @@ def pages():
                 "",
                 "## Of tactics",
                 "",
-                "A tactic declares the enum of what its own code finds; `crates/antt-elab/src/matter/any_tactic.rs` has what antt finds of a call of any tactic.",
+                "A tactic declares the enum of what its own code finds; `crates/antt-elab/src/matter/any_tactic.rt` has what antt finds of a call of any tactic.",
                 "Each variant names the error's kind and a class, which a caller can go by without knowing the tactic.",
                 'In the report such a finding\'s fields stand under `"found"`.',
                 "",

@@ -8,7 +8,7 @@
 -- keeps it, written as the clause's own constructor; `hA`: the call varies it), with the siblings
 -- left variables (`nq`, `nr`: the call keeps them as they stand; `nm`: beside a call that varies them), and where a sibling's
 -- closure would bring ANOTHER argument's memo along and is therefore not taken (`gQ3`). A kept argument is read at the
--- memo's match (lower.rs `structural_call`).
+-- memo's match (lower.rt `structural_call`).
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

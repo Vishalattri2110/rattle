@@ -31,7 +31,7 @@ fn surface_files(dir: &Path, out: &mut Vec<PathBuf>) {
 /// The roots held to the canonical form: the native extensions' modules, and for lib/, the libraries below it and every tree under port/ that has a
 /// project file, the source roots of the libraries that tree holds itself (a library it lists
 /// from another tree, by relative path, is that tree's to check). A port directory with modules but no project file, and a library no tree
-/// holds, are port_gate's failures (tests/port_gate.rs, same test run), so not re-checked here.
+/// holds, are port_gate's failures (tests/port_gate.rt, same test run), so not re-checked here.
 fn library_roots(antt: &Path) -> Result<Vec<PathBuf>, String> {
     let port = antt.join("port");
     let mut trees: Vec<PathBuf> = std::fs::read_dir(&port)

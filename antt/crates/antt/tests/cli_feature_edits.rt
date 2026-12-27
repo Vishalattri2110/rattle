@@ -6,13 +6,13 @@
 //! Features of the language, held over the cache: tactics and sets
 //! of lemmas, `unfolding` lines and the marks `unfoldable` and `abbrev`, `pub`, `use` and `mod`, `do`, quoted texts, a constructor behind
 //! the name of its data type, `rw`'s rules for a side condition, the names that antt makes up. The incremental oracle makes every edit of
-//! its kinds in one fixture library, and `cli_header_alone.rs` has what a header alone looks at; these cases were made up one by one. In
+//! its kinds in one fixture library, and `cli_header_alone.rt` has what a header alone looks at; these cases were made up one by one. In
 //! most of them a module is edited so that a check from scratch says something else of a READER: another module, whose text stays.
 //!
 //! A NOTE is what antt prints on an accepted declaration and keeps in the module's checked file. A HINT is a binder's name in a type, by
 //! which antt shows a variable that a clause binds as `_`: a MADE-UP name. A module SHOWS what it has `pub`. A set is a `ruleset`.
 //!
-//! How a case is run, and what must be the same: `common/edited.rs`. `ANTT_FEATURE_CASES=words` runs only the cases whose names hold those
+//! How a case is run, and what must be the same: `common/edited.rt`. `ANTT_FEATURE_CASES=words` runs only the cases whose names hold those
 //! words (`ANTT_ONE_FILE_CASES` for the second test). A case named "the same …" or "turned round …" goes by a case shortly before it.
 
 mod common;
@@ -45,7 +45,7 @@ const POS: &str = "pub data Pos : ℕ → Type 0 where\n  pos : (n : ℕ) → Po
 /// A box, and a bind for it.
 const MON: &str = "pub data Box (A : Type 0) : Type 0 where\n  box : A → Box A\n\ninfixl 1 ◌>>=◌\nabbrev pub ◌>>=◌ : {A C : Type 0} → Box A → (A → Box C) → Box C\n◌>>=◌ (box a) k = k a\n\n";
 
-/// `cli_header_alone.rs`'s `LAWS`: a data type of three constructors, a name for it, and a law whose statement holds the constructor `z`.
+/// `cli_header_alone.rt`'s `LAWS`: a data type of three constructors, a name for it, and a law whose statement holds the constructor `z`.
 const LAWS: &str = "pub data N : Type 0 where\n  z : N\n  s : N → N\n  o : N\n\nabbrev pub T : Type 0\nT = N\n\nabbrev pub naught : T\nnaught = z\n\ninfix 4 ◌≡◌\nabbrev pub ◌≡◌ : T → T → Type 0\na ≡ b = (i : 𝕀) → T [ i = 0 ↦ a | i = 1 ↦ b ]\n\nabbrev pub Law : (T → T → T) → Type 0\nLaw g = (n : T) → g n z ≡ n\n";
 
 /// The first declaration of [`LAWS`], and the rest of it: for a case that keeps the two in two modules.
@@ -2048,7 +2048,7 @@ const UNDER: &[(Case, Under)] = &[
             flags: &[],
         },
     ),
-    // (A native extension's module that a text names by a path alone. That the key goes is tried in cli_native_flag.rs: there the
+    // (A native extension's module that a text names by a path alone. That the key goes is tried in cli_native_flag.rt: there the
     // old cache keeps its file on purpose, for a run that has the key again, where a new cache gets a marker.)
     (
         Case {

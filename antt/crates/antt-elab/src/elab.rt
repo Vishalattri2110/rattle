@@ -282,7 +282,7 @@ pub(crate) struct Natives<'n> {
     pub proof_fields: &'n [(DataId, u32, u32)],
 }
 
-/// How many terms or values are looked at to find what one stuck call of a native operation waits for (`session/words/asked.rs`).
+/// How many terms or values are looked at to find what one stuck call of a native operation waits for (`session/words/asked.rt`).
 /// (Such calls share arguments, so a walk with no bound could take time exponential in their depth.)
 pub(crate) const NATIVE_ARGUMENTS: usize = 1 << 10;
 
@@ -705,7 +705,7 @@ pub struct Table {
     /// numbered, in its goal's id and wherever it is shown. It says nothing of any other declaration
     pub(crate) holes_of_the_group: meta::HolesOfTheText,
     supposed: std::cell::RefCell<Supposing>,
-    /// while a trial run of the help with `unfolding` is under way, whose prints get less work (`seen.rs`, `MOST_MEASURED`)
+    /// while a trial run of the help with `unfolding` is under way, whose prints get less work (`seen.rt`, `MOST_MEASURED`)
     pub(crate) in_a_trial: std::cell::Cell<bool>,
     /// the module that is being checked, for whatever is printed meanwhile: its own items are written as they
     /// are written inside it. It is the default, no module, while none is being checked
@@ -2629,7 +2629,7 @@ impl Table {
     }
 
     /// What a check has LEFT in the table, with no number of this run in it: each entry under a kind and a stable name. It is for a test that holds a session over
-    /// the cache to a fresh one (`crates/antt/tests/incremental_oracle.rs`). A group that is installed from its record, and a module that is loaded from its
+    /// the cache to a fresh one (`crates/antt/tests/incremental_oracle.rt`). A group that is installed from its record, and a module that is loaded from its
     /// file, are entered by other code than a group that is elaborated. A later group asks the table, so installing, loading and elaborating must leave the same.
     /// Ask it only when the check has ended: it asks every row's hash, which is then kept ([`Table::rhash`]).
     ///
@@ -3611,7 +3611,7 @@ pub(crate) struct NfSide {
     /// the side as the refusal's message quotes it. With `at`, this ties the job to its refusal: if
     /// elaboration went past that refusal and ended in another, the job is dropped
     pub quoted: String,
-    /// the side as a term, over the refusal's context, definitions not unfolded. `session/words/asked.rs` walks the two sides'
+    /// the side as a term, over the refusal's context, definitions not unfolded. `session/words/asked.rt` walks the two sides'
     /// normal forms together. A side that is plainly its own normal form is walked as this term; and so are both sides
     /// where there is no pair of normal forms, because one was not computed or could not be
     pub term: TmId,
@@ -3641,7 +3641,7 @@ pub(crate) struct NfSide {
     pub of_a_later_refusal: Option<usize>,
     /// A side that holds a hole or something undetermined is not normalized, and its job has no [`NfSpec`]. This is then
     /// the context that it stands over, as a later task can rebuild it: a part of the side in which no metavariable stands can still
-    /// be computed there (`session/words/asked.rs`). Its `goal` is this side. `None` otherwise. `None` too where this side has
+    /// be computed there (`session/words/asked.rt`). Its `goal` is this side. `None` otherwise. `None` too where this side has
     /// nothing in it to compute, and where either side mentions the constant of an `unfold … in`.
     pub over: Option<NfSpec>,
     /// `what` and `is` as data, where the place that refuses gives them as data too ([`shows::Elab::the_sides_are`]): what the session then puts before the sentence is data as well
@@ -4338,7 +4338,7 @@ pub enum MadeFor {
     /// the open place of a section, `(◌⊕ b)`
     ASection,
     /// An argument that a function's clauses match, shown at a point that the match has not yet reached. The number is its position, counting from 1 and including implicit arguments.
-    /// No printer sets this: a refusal of the compiler of matches adds it to what the printer listed (`shows/matches_sem/owned.rs`).
+    /// No printer sets this: a refusal of the compiler of matches adds it to what the printer listed (`shows/matches_sem/owned.rt`).
     AMatchedArgument(u32),
     /// A function whose clauses were being read, and which stood as a variable meanwhile: its name. For a refusal that is told when it stands so no more ([`shows::Elab::were_in_hand`]).
     AFunction(Name),
@@ -4598,7 +4598,7 @@ pub(crate) const BY_VALUE_ROUNDS: usize = 32;
 const _: () = assert!(SHOWN_STEPS == antt_text::readback::SHOWN_STEPS);
 
 /// The most definitions that a trial run is given to try where they are only named by a hint and nothing is known to wait on them:
-/// [`shows::Elab::shut_among_all_mentioned`], and a refusal's own hints where the walk over its two sides finds nothing (`session.rs`). A judgment, not measured.
+/// [`shows::Elab::shut_among_all_mentioned`], and a refusal's own hints where the walk over its two sides finds nothing (`session.rt`). A judgment, not measured.
 pub(crate) const TRIED_AT_MOST: usize = 4;
 
 /// What a message has in the place of a value that [`shows::read_back_to_show`] gave up on. (The number is

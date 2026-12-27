@@ -3,7 +3,7 @@
 
 #![dialect(Rust)]
 
-//! Appendix A of the elaborator's specification (docs/elaborator/appendix-grammar-and-names.md) is the grammar that `parse.rs` reads. This program reads
+//! Appendix A of the elaborator's specification (docs/elaborator/appendix-grammar-and-names.md) is the grammar that `parse.rt` reads. This program reads
 //! the appendix, turns it into plain rules, and holds an Earley recognizer over those rules to the parser: what the parser reads the grammar derives, and
 //! what the grammar derives the parser reads, except for the conditions that the appendix lists above the grammar.
 

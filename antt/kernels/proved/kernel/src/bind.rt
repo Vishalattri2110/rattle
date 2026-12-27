@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Bindings are checked: the item has to satisfy laws.rs, with every seal open.
+//! Bindings are checked: the item has to satisfy laws.rt, with every seal open.
 use crate::prelude::*;
 use crate::{check, cof, data, globals, laws, level, native};
 

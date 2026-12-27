@@ -4,7 +4,7 @@
 //! Which terms are equal in the case at hand, and why.
 //!
 //! Two terms are the *same* if a path joins them at their one type. They are *alike* if they are the same, or have one head over
-//! parts that are alike, whatever their types: keys fit by that, and lines.rs looks for a path where it holds.
+//! parts that are alike, whatever their types: keys fit by that, and lines.rt looks for a path where it holds.
 //!
 //! Each join of two classes adds one edge to a forest. The way between two terms never changes once they are joined, and an edge's
 //! reason names only terms that were joined before it, so no proof is circular.

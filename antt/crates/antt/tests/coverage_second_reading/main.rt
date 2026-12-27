@@ -31,7 +31,7 @@
 //! function, and if it compares next to nothing. Every other count is printed only, per tree in words
 //! and once more as JSON on the last line, which begins `COVERAGE-JSON`.
 //!
-//! `read.rs` gets the patterns and declarations out of a text, `decide.rs` decides, `strikes.rs` shows
+//! `read.rt` gets the patterns and declarations out of a text, `decide.rt` decides, `strikes.rt` shows
 //! on small programs that the test bites.
 
 mod decide;
@@ -828,7 +828,7 @@ fn the_two_readings_of_coverage_agree() {
     let red: Vec<&String> = total.clauses.red.iter().chain(&total.elims.red).collect();
     assert!(
         red.is_empty(),
-        "the two readings of coverage differ in {} place(s). Either may be at fault: the clause compiler, or this test's reading (decide.rs). To see both verdicts on a small program, put it in a directory and run this test with ANTT_COVER_EACH=<that directory>.\n{red:#?}",
+        "the two readings of coverage differ in {} place(s). Either may be at fault: the clause compiler, or this test's reading (decide.rt). To see both verdicts on a small program, put it in a directory and run this test with ANTT_COVER_EACH=<that directory>.\n{red:#?}",
         red.len()
     );
     // (a guard against reading next to nothing, set far below what the trees hold)

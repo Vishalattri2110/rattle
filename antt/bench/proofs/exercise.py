@@ -9,7 +9,7 @@ PROJECT_FILE = "antt-project.json"
 LIB_FILE = Path("src") / "Lib.antt"
 MARKER = b"?answer"
 
-# ASCII reserved words from antt/crates/antt-elab/src/token.rs (never valid identifiers).
+# ASCII reserved words from antt/crates/antt-elab/src/token.rt (never valid identifiers).
 _RESERVED_WORDS = frozenset(
     {
         "_",

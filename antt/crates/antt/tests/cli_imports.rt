@@ -8,7 +8,7 @@
 //! imports through the project file ABOVE it — found from a relative path and a working directory
 //! inside the library, not only from absolute paths — reports imported modules' own errors in
 //! their files, and exits 1 when an import cycle passes through the file it was given. These go through the real file
-//! system and the built binary, which the in-process tests (`antt-elab`'s `tests/modules.rs`) do not.
+//! system and the built binary, which the in-process tests (`antt-elab`'s `tests/modules.rt`) do not.
 
 mod common;
 

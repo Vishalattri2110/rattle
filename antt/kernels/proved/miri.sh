@@ -17,7 +17,7 @@ MANIFEST=Cargo.toml
 # The files that make, lend and empty heaps, their tests and this script; the edition, the profiles and the compiler.
 key() {
   {
-    sha256sum "$STORE"/src/{hint,life,pool,raw}.rs "$STORE"/src/{raw,life}/*.rs "$CRATE"/src/{lib,shelf}.rs "$CRATE"/{tests/*.rs,miri.sh} \
+    sha256sum "$STORE"/src/{hint,life,pool,raw}.rt "$STORE"/src/{raw,life}/*.rt "$CRATE"/src/{lib,shelf}.rt "$CRATE"/{tests/*.rt,miri.sh} \
       && awk '/^\[/ { keep = /^\[workspace\.package\]|^\[profile\./ } keep && !/^[[:space:]]*(#|$)/' "$MANIFEST" \
       && rustc --version
   } | sha256sum | cut -d' ' -f1

@@ -109,7 +109,7 @@ server now answers for both of AnTT's file formats:
   **`antt report FILE.antt`** is the
   check of a surface file as ONE JSON document on stdout, in the shapes of
   `docs/elaborator/s7-report-and-formatter.md` §7.1–§7.2 (built;
-  `crates/antt-elab/src/report.rs` holds the data and both renderings) — verdict; one entry per
+  `crates/antt-elab/src/report.rt` holds the data and both renderings) — verdict; one entry per
   declaration with kind, how far its signature got, status (`skipped` with
   `depends_on_unadmitted` for one that only mentions something unadmitted), the KERNEL's view of it (`kernel` and `depends_on`, below), its cost in
   steps (elaboration, kernel check, generated definitions) and counters (metavariables created and
@@ -126,9 +126,9 @@ server now answers for both of AnTT's file formats:
   `<declaration>/?<k>`) and `mentions`, the info tree of §7.3 and `explain`; `notes`,
   `stopped`, `modules` and the status `unsolved` are this build's additions to §7.1. Some sixty
   fixtures carry a `.report.json` golden beside them pinning the shape
-  (`crates/antt/tests/report.rs`).
-- **The surface front end** (`crates/antt-elab/src/ide.rs`, over the session of
-  `crates/antt-elab/src/session.rs`) claims plain `.antt` files; coloring and navigation come
+  (`crates/antt/tests/report.rt`).
+- **The surface front end** (`crates/antt-elab/src/ide.rt`, over the session of
+  `crates/antt-elab/src/session.rt`) claims plain `.antt` files; coloring and navigation come
   from what the scope checker knows (§3.3 of `docs/elaborator/`: "available after phase 4
   even when elaboration fails"), types and declaration diagnostics from elaborating the file
   through the kernel (`session::try_check_with`):
@@ -176,7 +176,7 @@ server now answers for both of AnTT's file formats:
   carries the boundary and `⊢ T`; the hover and `antt check` show the context), and types at occurrences inside
   declarations the elaborator does not reach (after its first error in that declaration). Also not yet: recovery inside a declaration —
   after its first scope error nothing past it in that declaration is resolved.
-- **The core-format front end** (`crates/antt-text/src/ide.rs`) claims `.core.antt` files — the
+- **The core-format front end** (`crates/antt-text/src/ide.rt`) claims `.core.antt` files — the
   core format's extension, kernel fixtures included — and the surface front end every other
   `.antt`, so the two claims are disjoint by extension alone: tokens from the lexer classified by how the scopes resolved
   each identifier (definition, constructor, sort, record, projection, level, hole, bound
@@ -237,7 +237,7 @@ dependents, into one kernel session. Holes are counted; `--goals` also prints th
   the file is checked alone (antt-elab `tests::modules`, the sibling test).
 - *Verdicts are the per-file ones.* The same declarations reach the same kernel front door in an
   order that respects every module's imports; kernel names carry the module's name, so
-  same-named declarations of two siblings coexist. `crates/antt/tests/library_session_oracle.rs`
+  same-named declarations of two siblings coexist. `crates/antt/tests/library_session_oracle.rt`
   checks it on the library itself — every module's one-session report equals its per-file report,
   declaration by declaration and message by message — and antt-elab's module tests do the same on
   an in-memory library with a diamond, a rejected declaration, a module that stops, a cycle and
@@ -318,12 +318,12 @@ The editor, `antt info` and `antt tokens` take those that are mounted, on trust 
 A check reads of an interface what it needs, and finds damage there alone; `--recheck-links`, the editor and `antt print` of a whole file hold the whole interface to its sum.
 `antt print --json FILE.iantt` says what an interface holds, and by which names.
 What comes as an interface counts as a dependency does: its axioms and native extensions matter where a text that is checked rests on them, and the rest was its own step's to accept.
-A host that runs the steps itself can hand on interfaces of the modules that its plug-ins make (`crates/antt-elab/src/interface.rs`, A HOST).
+A host that runs the steps itself can hand on interfaces of the modules that its plug-ins make (`crates/antt-elab/src/interface.rt`, A HOST).
 A module is a text in the steps above its own, or an interface in all of them: where a step had the one and another the other, the check is refused if both show an abstract definition of it. An interface that names a module which the text above it does not list is refused too.
 
 ## A project's check as JSON (as built)
 
-**`antt report DIR`** gives what `antt check DIR` says, as one JSON document on standard output. DIR is what `antt check` takes: a project's folder, the source root of one library, a folder below it, or the project file itself. It takes the flags of `antt check DIR`, including `-j` and `--goals`, and checks in the same way. The numbers, the verdict and the exit status of the two commands are one tally, made once (`tally` in `crates/antt-cli/src/lib.rs`), which one says in words and the other as data.
+**`antt report DIR`** gives what `antt check DIR` says, as one JSON document on standard output. DIR is what `antt check` takes: a project's folder, the source root of one library, a folder below it, or the project file itself. It takes the flags of `antt check DIR`, including `-j` and `--goals`, and checks in the same way. The numbers, the verdict and the exit status of the two commands are one tally, made once (`tally` in `crates/antt-cli/src/lib.rt`), which one says in words and the other as data.
 
 **Goals across a project.** Use `antt report --goals DIR` to read the open goals in one run. Each entry of `modules[].declaration_reports[]` for a requested module keeps `goal_count` and adds `goals`, the same array as in [a file's report](elaborator/s7-report-and-formatter.md). Each goal gives its location, context, expected type and boundary. For an unreachable hole, the expected type is null and `unreachable` gives the impossible condition. The entry also includes notes explaining those goals. Modules reached only by import still give counts alone. A file report already includes the file's own goals.
 
@@ -379,7 +379,7 @@ By default a project report omits the array, which can be large. Asking for it c
 
 **What is promised.** The keys below are meant to stay across formats: a new format adds keys. Every list is in the file's own order, entry for entry: nothing is sorted, merged or dropped, and what stands twice is given twice. What that order is goes with the format. Four things are handed on as the file has them and are no promise inside: `interface`, `why`, each `message`, and each `report`.
 
-**Nothing of the header is left out.** `Header::json` takes the parsed header apart with every field named, so a new line does not compile until somebody says what the object gives of it. It also refuses a file with a line that the table below lacks. The table is `artifact::LINE_KEYS`, and `crates/antt/tests/cli_print_json.rs` checks the files that AnTT writes, the table and this page against each other.
+**Nothing of the header is left out.** `Header::json` takes the parsed header apart with every field named, so a new line does not compile until somebody says what the object gives of it. It also refuses a file with a line that the table below lacks. The table is `artifact::LINE_KEYS`, and `crates/antt/tests/cli_print_json.rt` checks the files that AnTT writes, the table and this page against each other.
 
 | The line | Its key | |
 |---|---|---|
@@ -534,7 +534,7 @@ record {
 }
 ```
 
-Built as `antt fmt` (`crates/antt-elab/src/fmt.rs`); the canonical form in full, with its width of 100 columns, and the tested guarantees (parse-stability, idempotence, one layout), are `elaborator/s7-report-and-formatter.md` §7.5. It writes through a link, by the fixities of the project in which it is run: in a tree that you did not write it can so change what a file outside says, so use `--check` there.
+Built as `antt fmt` (`crates/antt-elab/src/fmt.rt`); the canonical form in full, with its width of 100 columns, and the tested guarantees (parse-stability, idempotence, one layout), are `elaborator/s7-report-and-formatter.md` §7.5. It writes through a link, by the fixities of the project in which it is run: in a tree that you did not write it can so change what a file outside says, so use `--check` there.
 
 ## `antt check --no-advice`
 

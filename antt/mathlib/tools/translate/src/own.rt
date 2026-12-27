@@ -10,7 +10,7 @@
 use crate::env::*;
 use crate::util::*;
 
-/// Lean writes this sign behind names that can't be typed, and names.rs drops it.
+/// Lean writes this sign behind names that can't be typed, and names.rt drops it.
 pub const MARK: char = '✝';
 pub type Print = [u8; 32];
 

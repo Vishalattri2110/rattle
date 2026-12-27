@@ -3,7 +3,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- As InPlaceDeferredFieldThenALaterFieldsType, but both types of `x` are path types. Were the type of `y` on the right evaluated
 -- at a variable of the LEFT type of `x`, then `x @ 0` would fire the left type's end, `zero`, and `zero` would be applied. The rest
--- of two record types is compared only once the field before it is (conv.rs, `Goal::RecTail`). A type error, never a kernel panic.
+-- of two record types is compared only once the field before it is (conv.rt, `Goal::RecTail`). A type error, never a kernel panic.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

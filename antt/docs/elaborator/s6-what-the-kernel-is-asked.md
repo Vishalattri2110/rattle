@@ -3,7 +3,7 @@
 ### 6.8 What the kernel is asked beside a definition
 
 Four things: that every written clause holds by computation; that text which is read and dropped is well typed (s4 §4.16), and a twin equal to what it stands for (s4 R4.12.11); whether two sides of a long comparison are equal (s4 R4.1.12); and, while a tactic runs, whether its proof has the goal's type.
-Code: `antt-refiner`'s `matches/clauses.rs`, `stated.rs`, `called.rs`, `again.rs`; `lift.rs`.
+Code: `antt-refiner`'s `matches/clauses.rt`, `stated.rt`, `called.rt`, `again.rt`; `lift.rt`.
 
 **Every written clause holds by `refl`** (matches §13).
 A clause `f p̄ = e` states an equation, and the function is admitted only if it holds of what was compiled.

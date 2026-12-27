@@ -888,7 +888,7 @@ const DEP: [(&str, &[&str]); 2] = [("@dep/Lib", &["pub mod K\n"]), ("@dep/K", &[
 const READS_Y: &str = "\npub p : Y\np = y0\n";
 
 /// What a path's first name means can change with one edit: of the file's own header, of another module's text, of the project file. How a case is run, and what must be the
-/// same over the old cache, with `--no-cache` and into a new cache: `common/edited.rs`. In all but the first two the text of the reader `P` stays as it is.
+/// same over the old cache, with `--no-cache` and into a new cache: `common/edited.rt`. In all but the first two the text of the reader `P` stays as it is.
 const CASES: &[Case] = &[
     Case {
         name: "an alias comes that covers the library",

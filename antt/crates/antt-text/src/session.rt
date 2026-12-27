@@ -131,7 +131,7 @@ pub struct Session<G = Globals> {
 }
 
 /// How the last [`Session::load`] went, in time: preparing the file (parse, scope, derive,
-/// freeze — sequential), then checking it (`pool.rs`).
+/// freeze — sequential), then checking it (`pool.rt`).
 #[derive(Clone, Debug, Default)]
 pub struct LoadStats {
     pub preparing: std::time::Duration,
@@ -439,7 +439,7 @@ impl<G: std::borrow::BorrowMut<Globals>> Session<G> {
     }
 
     /// [`Session::load`] with the checking phase run on `pool`'s threads as well as this one,
-    /// under `schedule` (`pool.rs`): items starting as soon as everything they mention is
+    /// under `schedule` (`pool.rt`): items starting as soon as everything they mention is
     /// admitted. The outcome, the error, the refs and the resulting table are the same for every
     /// pool and schedule. The pool may be shared with other sessions; their loads take turns.
     pub fn load_on(
@@ -719,7 +719,7 @@ impl<G: std::borrow::BorrowMut<Globals>> Session<G> {
         }
     }
 
-    /// Phase B of a load: check every prepared item (pool.rs) — or, under a grant of trusted
+    /// Phase B of a load: check every prepared item (pool.rt) — or, under a grant of trusted
     /// admission, admit each in file order unchecked — then install them in file order and
     /// build the sequential outcome. `src` is the text the items were read from, for the
     /// position of a kernel error; `None` for items that came from a module's binary form
@@ -1442,7 +1442,7 @@ impl<G: std::borrow::BorrowMut<Globals>> Session<G> {
 //
 // The printers above as free functions of a kernel table, so that a caller holding a `Globals`
 // that is not this crate's session (the surface elaborator writing a checked module back as core
-// text: antt-elab's `artifact.rs`) prints exactly what `antt print` prints.
+// text: antt-elab's `artifact.rt`) prints exactly what `antt print` prints.
 
 /// What stands where a term was to be shown and nests too deep to print, for a caller whose other
 /// texts are worth more than a refusal of them all (an editor's hovers, a check's report).
@@ -1612,7 +1612,7 @@ pub type Shortens = fn(&Globals, ItemRef, StackBudget) -> Option<(Shortened, u64
 
 /// How many nodes one item may have, written out as a tree, for [`print_items`] to print it. A text has no sharing, and an item's terms are a
 /// graph: forty nodes, each of which holds the one before it twice, are a text of 2⁴⁰ leaves. It is the bound of a cached file's listing
-/// (`PRINT_NODE_BUDGET` in `binary.rs`, whose comment gives the measurement).
+/// (`PRINT_NODE_BUDGET` in `binary.rt`, whose comment gives the measurement).
 pub const MOST_NODES_AS_A_TREE: u64 = crate::binary::PRINT_NODE_BUDGET;
 
 /// [`print_items`], with the bound given.

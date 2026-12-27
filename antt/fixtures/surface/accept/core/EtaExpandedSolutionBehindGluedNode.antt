@@ -7,7 +7,7 @@
 -- solution against `?f w` at a Π type, which is conversion's η to decide (`?f w n ≡ ?f w n`) —
 -- the handler must see the λ THROUGH the glued node, not read `λ n. ?f w n` back as ?f's own
 -- solution ("?f occurs in itself"). Also two binders (t3) and inside a Σ endpoint (t4).
--- (unify.rs `through_solved`.)
+-- (unify.rt `through_solved`.)
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

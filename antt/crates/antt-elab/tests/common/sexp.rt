@@ -3,8 +3,8 @@
 
 //! An S-expression rendering of the CST without spans or trivia: what the formatter's
 //! parse-stability test compares, and a readable dump for debugging the parser. For tests alone: it
-//! recurses as deep as the tree and never checks the stack. `src/tests/mod.rs` and
-//! `tests/fmt_properties.rs` each take it in by path, so it says `antt_elab::`, never `crate::`.
+//! recurses as deep as the tree and never checks the stack. `src/tests.rt` and
+//! `tests/fmt_properties.rt` each take it in by path, so it says `antt_elab::`, never `crate::`.
 
 use antt_elab::cst::*;
 use antt_elab::token::{TokIx, Tokens};

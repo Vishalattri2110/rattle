@@ -8,7 +8,7 @@
 -- at the clause's own leading arguments once, for the left-hand side and for the recursive calls at
 -- those arguments: conversion then meets the eliminator's motive and cases by identity. Without
 -- that, each recursive call compared all 24 cases, and the check cost the square of the number of clauses
--- (crates/antt/tests/parametrized_clause_check_cost.rs bounds it).
+-- (crates/antt/tests/parametrized_clause_check_cost.rt bounds it).
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

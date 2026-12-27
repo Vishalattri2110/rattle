@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The surface builder (src/build.rs) held against antt's own scope checker: every group the scope
+//! The surface builder (src/build.rt) held against antt's own scope checker: every group the scope
 //! checker makes of a text is built again through the builder's public formers and must come out
 //! the same tree, and a module checked with the rebuilt groups must be reported as it is with the
 //! scope checker's own. Whatever the builder cannot express shows here at once.
@@ -1062,10 +1062,10 @@ fn what_a_block_says_of_unfolding_is_rebuilt_the_same() {
 /// The same over the three ported libraries, the largest body of realistic antt there is. Their
 /// modules import one another deeply, so the runs share a cache directory: a module's imports are
 /// elaborated once and loaded from their checked form after that (the module driven is itself
-/// never cached, so each is scoped, rebuilt and elaborated in full both times). 48 minutes: not part of every run; run it by name when `build.rs` or the scoped tree changes
+/// never cached, so each is scoped, rebuilt and elaborated in full both times). 48 minutes: not part of every run; run it by name when `build.rt` or the scoped tree changes
 /// (`cargo test -p antt-elab --lib -- --ignored every_group_of_the_ported`).
 #[test]
-#[ignore = "about 48 minutes: run by name when build.rs or the scoped tree changes"]
+#[ignore = "about 48 minutes: run by name when build.rt or the scoped tree changes"]
 fn every_group_of_the_ported_libraries_is_rebuilt_the_same() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let mut files: Vec<std::path::PathBuf> = Vec::new();
@@ -4140,7 +4140,7 @@ fn what_belongs_to_no_group_cannot_carry_a_misuse_into_a_clean_one() {
     let m = g.function(x, ty).expect_err("refused");
     assert_eq!(m.kind, MisuseKind::OtherGroup);
     assert!(
-        crate::tests::slashed(m.caller.file()).ends_with("tests/build.rs"),
+        crate::tests::slashed(m.caller.file()).ends_with("tests/build.rt"),
         "{}",
         m.caller
     );
@@ -4167,7 +4167,7 @@ fn direct_constructions_in_the_scope_checker_are_counted() {
     };
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let read = |file: std::path::PathBuf| std::fs::read_to_string(file).expect("a source file");
-    let mut scope = read(src.join("scope.rs"));
+    let mut scope = read(src.join("scope.rt"));
     for folder in ["scope", "scope/named"] {
         let files = std::fs::read_dir(src.join(folder)).expect("a folder");
         for file in (files.map(|it| it.expect("an entry").path())).filter(|it| it.is_file()) {
@@ -4178,42 +4178,42 @@ fn direct_constructions_in_the_scope_checker_are_counted() {
     let fixity = include_str!("../fixity.rt");
     // (file, its text, spelling, lines today)
     let pinned: &[(&str, &str, &str, usize)] = &[
-        ("scope.rs and scope/", scope, ".node(", 8),
-        ("scope.rs and scope/", scope, "ast.push(", 0),
-        ("scope.rs and scope/", scope, "raw_push(", 1),
-        ("scope.rs and scope/", scope, "raw_take(", 2),
-        ("scope.rs and scope/", scope, "placed(", 16),
-        ("scope.rs and scope/", scope, "raw_take_here(", 2),
-        ("scope.rs and scope/", scope, "raw_node(", 24),
-        ("scope.rs and scope/", scope, "raw_faces(", 1),
-        ("scope.rs and scope/", scope, "raw_level(", 1),
-        ("scope.rs and scope/", scope, "raw_ast()", 6),
-        ("scope.rs and scope/", scope, "ast.replace(", 0),
-        ("scope.rs and scope/", scope, "ast.graft(", 0),
-        ("scope.rs and scope/", scope, "Ast::default()", 0),
-        // (Here, and of `Case {` and `Clause {`, one builds nothing: `shared_names` takes it apart. Nor do the five `Scoped {` and five `Clause {` of scope/nested.rs, which compares and shows groups and clauses.)
-        ("scope.rs and scope/", scope, "Scoped {", 12),
-        ("scope.rs and scope/", scope, "close_group(", 0),
+        ("scope.rt and scope/", scope, ".node(", 8),
+        ("scope.rt and scope/", scope, "ast.push(", 0),
+        ("scope.rt and scope/", scope, "raw_push(", 1),
+        ("scope.rt and scope/", scope, "raw_take(", 2),
+        ("scope.rt and scope/", scope, "placed(", 16),
+        ("scope.rt and scope/", scope, "raw_take_here(", 2),
+        ("scope.rt and scope/", scope, "raw_node(", 24),
+        ("scope.rt and scope/", scope, "raw_faces(", 1),
+        ("scope.rt and scope/", scope, "raw_level(", 1),
+        ("scope.rt and scope/", scope, "raw_ast()", 6),
+        ("scope.rt and scope/", scope, "ast.replace(", 0),
+        ("scope.rt and scope/", scope, "ast.graft(", 0),
+        ("scope.rt and scope/", scope, "Ast::default()", 0),
+        // (Here, and of `Case {` and `Clause {`, one builds nothing: `shared_names` takes it apart. Nor do the five `Scoped {` and five `Clause {` of scope/nested.rt, which compares and shows groups and clauses.)
+        ("scope.rt and scope/", scope, "Scoped {", 12),
+        ("scope.rt and scope/", scope, "close_group(", 0),
         // (all but one build nothing: they match on `Item::SigmaBinder`)
-        ("scope.rs and scope/", scope, "Binder {", 6),
-        ("scope.rs and scope/", scope, "Face {", 1),
-        ("scope.rs and scope/", scope, "Tube {", 1),
-        ("scope.rs and scope/", scope, "Case {", 3),
-        ("scope.rs and scope/", scope, "Clause {", 9),
-        ("scope.rs and scope/", scope, "ConDecl {", 1),
-        ("scope.rs and scope/", scope, "DataDecl {", 1),
+        ("scope.rt and scope/", scope, "Binder {", 6),
+        ("scope.rt and scope/", scope, "Face {", 1),
+        ("scope.rt and scope/", scope, "Tube {", 1),
+        ("scope.rt and scope/", scope, "Case {", 3),
+        ("scope.rt and scope/", scope, "Clause {", 9),
+        ("scope.rt and scope/", scope, "ConDecl {", 1),
+        ("scope.rt and scope/", scope, "DataDecl {", 1),
         // (the type and its `impl`)
-        ("scope.rs and scope/", scope, "RecordDecl {", 2),
-        ("scope.rs and scope/", scope, "mem::take(&mut self.ast)", 0),
+        ("scope.rt and scope/", scope, "RecordDecl {", 2),
+        ("scope.rt and scope/", scope, "mem::take(&mut self.ast)", 0),
         (
-            "scope.rs and scope/",
+            "scope.rt and scope/",
             scope,
             "mem::replace(&mut self.ast",
             0,
         ),
-        ("fixity.rs", fixity, "ast.push(", 5),
-        ("fixity.rs", fixity, "ast.replace(", 1),
-        ("fixity.rs", fixity, "Binder {", 1),
+        ("fixity.rt", fixity, "ast.push(", 5),
+        ("fixity.rt", fixity, "ast.replace(", 1),
+        ("fixity.rt", fixity, "Binder {", 1),
     ];
     let off: Vec<String> = (pinned.iter())
         .filter_map(|(file, text, spelling, most)| {
@@ -4221,7 +4221,7 @@ fn direct_constructions_in_the_scope_checker_are_counted() {
             (n != *most).then(|| {
                 if n > *most {
                     format!(
-                        "{file}: `{spelling}` is on {n} lines, pinned at {most}: make the new node through a method of `Group` in crates/antt-elab/src/build.rs; if the line builds nothing, or cannot go through the builder yet, change the number in this test and say why in the change"
+                        "{file}: `{spelling}` is on {n} lines, pinned at {most}: make the new node through a method of `Group` in crates/antt-elab/src/build.rt; if the line builds nothing, or cannot go through the builder yet, change the number in this test and say why in the change"
                     )
                 } else {
                     format!("{file}: `{spelling}` is on {n} lines, pinned at {most}: lower the number in this test to {n} in this change")
@@ -4231,7 +4231,7 @@ fn direct_constructions_in_the_scope_checker_are_counted() {
         .collect();
     assert!(
         off.is_empty(),
-        "the scope checker and fixity.rs are being moved onto the surface builder, and the lines that build a scoped tree directly are counted: {off:#?}"
+        "the scope checker and fixity.rt are being moved onto the surface builder, and the lines that build a scoped tree directly are counted: {off:#?}"
     );
 }
 

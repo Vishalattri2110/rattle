@@ -23,12 +23,12 @@ antt-process-sys = { path = "../antt-process-sys" }
 antt-text = { path = "../antt-text" }
 serde_json.workspace = true
 
-# a program of its own, not a libtest harness: its legs run one after another, each on many threads (tests/walks_oracle.rs)
+# a program of its own, not a libtest harness: its legs run one after another, each on many threads (tests/walks_oracle.rt)
 [[test]]
 name = "walks_oracle"
 harness = false
 
-# likewise (tests/one_session_oracle.rs)
+# likewise (tests/one_session_oracle.rt)
 [[test]]
 name = "one_session_oracle"
 harness = false

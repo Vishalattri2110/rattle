@@ -3,7 +3,7 @@
 The short form is `primer.md`, beside this page, under the same section numbers.
 Read that first.
 `rg -n '^#' docs/primer-goals.md` lists what is here.
-AnTT's tests (`crates/antt/tests/primer.rs`) check the snippets, the quoted output and the errors named.
+AnTT's tests (`crates/antt/tests/primer.rt`) check the snippets, the quoted output and the errors named.
 
 ## 2. The loop: `antt check`, holes `?`, probes `{! e !}`, goals, errors, exit status
 
@@ -586,7 +586,7 @@ Also read upward to the `open` lines of those sections.
   For most such names a second note on stderr says so, and says what to leave out if you paste the print inside those blocks.
   A definition below the block that names the block's items gets no note.
 - `antt print FILE NAME` prints what the kernel holds for the declaration NAME, and `antt print FILE` for every declaration of FILE.
-  It is written in the core text format (`.core.antt`; its grammar is the head of `crates/antt-text/src/lib.rs`).
+  It is written in the core text format (`.core.antt`; its grammar is the head of `crates/antt-text/src/lib.rt`).
   Every argument is written (but a point constructor stands without its type's levels and parameters), a clause is the eliminator that it was compiled to, and nothing is unfolded.
   A name is written whole and in quotes, `"std.Nat.◌+◌"`.
   The terms are printed from the kernel's tables alone, by the printer of core text (`crates/antt-text`).

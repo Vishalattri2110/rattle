@@ -3,7 +3,7 @@
 
 -- A function that other files may call and that matches a constructor ('refl') inside a declared
 -- pair that stands directly UNDER another constructor ('inl', 'inr'): it keeps its argument list
--- and is left one clause for each of them, which calls a new function (src/uncurry.rs)
+-- and is left one clause for each of them, which calls a new function (src/uncurry.rt)
 module PairUnder where
 open import Base
 

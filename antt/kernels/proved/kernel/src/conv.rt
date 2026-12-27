@@ -102,7 +102,7 @@ pub fn eq_opened(m: &mut M, g: &G, cx: T, ty: T, a: T, b: T) -> bool {
     yes
 }
 
-/// Two terms of one type, of which `ty` tells as conv_base.rs says.
+/// Two terms of one type, of which `ty` tells as conv_base.rt says.
 #[inline(always)]
 pub fn eq(m: &mut M, g: &G, cx: T, ty: T, a: T, b: T) -> bool {
     if same(a, b) {

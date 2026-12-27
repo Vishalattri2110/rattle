@@ -2,7 +2,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
 -- Type (1 ⊔ (α+1)) ≡ Type (α+1): levels are compared in saturated max-plus
--- normal form (docs/kernel/core.md "Universes"; level.rs), so the two are the same universe.
+-- normal form (docs/kernel/core.md "Universes"; level.rt), so the two are the same universe.
 
 same {α} : Type ((α + 1) + 1)
 same = Type (1 ⊔ (α + 1))

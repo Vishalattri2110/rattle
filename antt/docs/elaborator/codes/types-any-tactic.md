@@ -1,4 +1,4 @@
-# The types of fields that `crates/antt-elab/src/matter/any_tactic.rs` declares
+# The types of fields that `crates/antt-elab/src/matter/any_tactic.rt` declares
 
 *Made by `tools/codes-page/codes.py --write` from the declarations in the sources. `devloop.sh` fails if they differ, so do not edit it by hand.*
 

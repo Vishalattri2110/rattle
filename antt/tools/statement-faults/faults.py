@@ -15,7 +15,7 @@ SWITCH = "ANTT_STATEMENT_FAULTS"
 R, V = "crates/antt-refiner/src/", "crates/antt-values/src/"
 
 # Added at the end of this file of the copy. The product has no such function and reads no such variable.
-HELPER_FILE = V + "lib.rs"
+HELPER_FILE = V + "lib.rt"
 HELPER = """
 /// Planted by tools/statement-faults/run.py in a copy of the tree: is this planted fault switched on?
 pub fn planted(fault: &str) -> bool {
@@ -35,7 +35,7 @@ TRACERS = [
         "the kernel has not said yes to a part (Elaborating::put)",
         [
             (
-                "crates/antt-elab/src/session/refining.rs",
+                "crates/antt-elab/src/session/refining.rt",
                 "        match said {\n            Ok(true) => Answer::Yes,",
                 """        if !matches!(said, Ok(true)) {
             let what = if let What::Question(_) = part.what { "question" } else { "kernel-task" };
@@ -55,7 +55,7 @@ FAULTS = [
         "the elaborator's own comparison of two types takes a mismatch for a match (meet_or)",
         [
             (
-                R + "rules.rs",
+                R + "rules.rt",
                 "        let (out, found) = self.coerced_for(cx, at, out, ty, wanted)?;\n",
                 """        let (out, found) = self.coerced_for(cx, at, out, ty, wanted)?;
         if antt_values::planted("ill") {
@@ -73,7 +73,7 @@ FAULTS = [
         "no question about dropped text is put to the kernel (ask_dropped)",
         [
             (
-                R + "lift.rs",
+                R + "lift.rt",
                 "    pub fn ask_dropped(&mut self) -> Res {\n",
                 """    pub fn ask_dropped(&mut self) -> Res {
         if antt_values::planted("noL3") {
@@ -88,7 +88,7 @@ FAULTS = [
         "the question about every dropped text reads 'Type 0 is a type' (ask_dropped)",
         [
             (
-                R + "lift.rs",
+                R + "lift.rt",
                 "    pub fn ask_dropped(&mut self) -> Res {\n",
                 """    pub fn ask_dropped(&mut self) -> Res {
         if antt_values::planted("b3") {
@@ -105,7 +105,7 @@ FAULTS = [
         "dropped text stays owed, and nobody asks about it (ask_dropped): the last guard is to refuse",
         [
             (
-                R + "lift.rs",
+                R + "lift.rt",
                 "    pub fn ask_dropped(&mut self) -> Res {\n",
                 """    pub fn ask_dropped(&mut self) -> Res {
         if antt_values::planted("forget") && !self.looks.around().prefix.starts_with("Prim") {
@@ -120,7 +120,7 @@ FAULTS = [
         "a function's clauses are not checked (check_clauses): the last guard is to refuse",
         [
             (
-                R + "matches/clauses.rs",
+                R + "matches/clauses.rt",
                 "        for &(d, [f, ty]) in stands_for {\n",
                 """        if antt_values::planted("skip") && !self.looks.around().prefix.starts_with("Prim") {
             return Ok(());
@@ -135,7 +135,7 @@ FAULTS = [
         "a call of 'ign' is written as its last argument, so that the kernel does not see the one before (whole_call)",
         [
             (
-                R + "call.rs",
+                R + "call.rt",
                 "        self.hover_head(cx, e, prefix);\n        self.apply(cx, e, prefix, Gives { text, more }, end, want)\n",
                 """        self.hover_head(cx, e, prefix);
         let mut it = self.apply(cx, e, prefix, Gives { text, more }, end, want)?;
@@ -156,7 +156,7 @@ FAULTS = [
         "a where function's type is its value read back, not its text (where_function)",
         [
             (
-                R + "lift.rs",
+                R + "lift.rt",
                 "            let goal = self.eval(cx, ty);\n            // (it takes what",
                 """            let goal = self.eval(cx, ty);
             let ty = if antt_values::planted("c1") { self.quote(cx, goal) } else { ty };
@@ -169,7 +169,7 @@ FAULTS = [
         "no question is owed for an entry of a tactic's list (owe_entry)",
         [
             (
-                R + "task/mod.rs",
+                R + "task.rt",
                 "    fn owe_entry(&mut self, met: &Met, tm: Tm, ty: Tm, text: TmId) {\n",
                 """    fn owe_entry(&mut self, met: &Met, tm: Tm, ty: Tm, text: TmId) {
         if antt_values::planted("s1") {
@@ -184,7 +184,7 @@ FAULTS = [
         "a λ binder's annotation is not compared with the domain (annotation)",
         [
             (
-                R + "lam.rs",
+                R + "lam.rt",
                 "            [written.val, dom],\n",
                 """            [if antt_values::planted("b4") { dom } else { written.val }, dom],\n""",
             ),
@@ -195,14 +195,14 @@ FAULTS = [
         "a blank or an omitted argument is filled with t where 'suc t' was found (Machine::solve, assign)",
         [
             (
-                V + "blank.rs",
+                V + "blank.rt",
                 "        assert!(!self.is_frozen(id) && self.row(id).value == Val::NONE);\n        let term",
                 """        let twisted = self.twisted(value);
         let (value, term) = (twisted, term.filter(|_| twisted == value));
         let term""",
             ),
             (
-                V + "blank.rs",
+                V + "blank.rt",
                 "    pub fn solve_level(",
                 """    pub fn twisted(&mut self, v: Val) -> Val {
         let past = crate::PAST_THE_PRELUDE.load(std::sync::atomic::Ordering::Relaxed);
@@ -219,14 +219,14 @@ FAULTS = [
     pub fn solve_level(""",
             ),
             (
-                R + "fit.rs",
+                R + "fit.rt",
                 "p: usize, v: Val, typed: bool) -> bool {\n",
                 """p: usize, v: Val, typed: bool) -> bool {
         let v = self.m.twisted(v);
 """,
             ),
             (
-                "crates/antt-elab/src/session/prelude.rs",
+                "crates/antt-elab/src/session/prelude.rt",
                 "prelude.table.folds = opts.folds;",
                 """antt_values::PAST_THE_PRELUDE.store(true, std::sync::atomic::Ordering::Relaxed);
     prelude.table.folds = opts.folds;""",
@@ -235,10 +235,10 @@ FAULTS = [
     ),
     (
         "e2",
-        "the pass that reads patterns for the statement swaps a constructor's two variable patterns (matches/stated.rs)",
+        "the pass that reads patterns for the statement swaps a constructor's two variable patterns (matches/stated.rt)",
         [
             (
-                R + "matches/stated.rs",
+                R + "matches/stated.rt",
                 "        let wanted = wanted.fields(el, c);\n        let mut all = el.m.params(ty).to_vec();",
                 """        let mut wanted = wanted.fields(el, c);
         let var = |w: &Wanted| matches!(*w, Wanted::Pat(p) if matches!(el.tree[p], Pat::Var(_)));
@@ -251,10 +251,10 @@ FAULTS = [
     ),
     (
         "e3",
-        "the compiler of matches swaps a constructor's two variable patterns (antt-matches, tree/cases.rs, sort)",
+        "the compiler of matches swaps a constructor's two variable patterns (antt-matches, tree/cases.rt, sort)",
         [
             (
-                "crates/antt-matches/src/tree/cases.rs",
+                "crates/antt-matches/src/tree/cases.rt",
                 "            let written = spread(s, &st.label, decl, nth, explicit, named, *at)?;",
                 """            let mut written = spread(s, &st.label, decl, nth, explicit, named, *at)?;
             // (the crate cannot call the helper)
@@ -272,7 +272,7 @@ FAULTS = [
         "the questions about written clauses are not put to the kernel (put_part)",
         [
             (
-                R + "items.rs",
+                R + "items.rt",
                 "bytes: Vec<u8>, place: Place) -> Res<bool> {\n",
                 """bytes: Vec<u8>, place: Place) -> Res<bool> {
         if what == What::Question(About::Clause) && antt_values::planted("noCl") {
@@ -287,7 +287,7 @@ FAULTS = [
         "the two names of the clause 'konst a b = a', a clause of variables only, are swapped (peel)",
         [
             (
-                R + "decl.rs",
+                R + "decl.rt",
                 "                Some(Pat::Var(x)) => Called::Var(x),\n",
                 """                Some(Pat::Var(x)) if antt_values::planted("v1") && self.own_name(d) == "konst" => {
                     let all = self.tree[clause.pats.unwrap_or_default()].iter().filter_map(|it| match *it {

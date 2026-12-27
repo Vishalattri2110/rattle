@@ -107,7 +107,7 @@ u5-b : u5 wB n1 (tag n1 nil) ≡ cons n2 (cons n3 (cons n2 (cons n3 (cons n3 (co
 u5-b = refl
 
 -- The helper matches on its first argument, so what it binds from there on are its OWN variables in
--- the sense of src/passed.rs: the calls are abstracted over them too, and the types read off the
+-- the sense of src/passed.rt: the calls are abstracted over them too, and the types read off the
 -- record's type are stated over them. Two calls, with variables of one type in another order.
 record Run (m : ℕ) (F : ℕ → Set) : Set where
   constructor mkRun

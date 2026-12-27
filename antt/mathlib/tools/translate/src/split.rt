@@ -1,8 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Cuts large proofs into lemmas while tr.rs translates them, so that antt can check each part in little time and memory.
-//! run.rs translates each item through `translate` here, which tries again with smaller parts if the text is still too long.
+//! Cuts large proofs into lemmas while tr.rt translates them, so that antt can check each part in little time and memory.
+//! run.rt translates each item through `translate` here, which tries again with smaller parts if the text is still too long.
 use crate::base;
 use crate::kernel::T;
 use crate::level;
@@ -33,7 +33,7 @@ fn fill_cost(t: &str) -> usize {
 thread_local! { static LIMIT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) } }
 /// The limit that served for an item, for its next translation.
 static CHOSEN: LazyLock<std::sync::Mutex<Map<level::ItemId, usize>>> = LazyLock::new(Default::default);
-/// The slots of an item. If the translation fails, it is tried again without the rules of lines.rs.
+/// The slots of an item. If the translation fails, it is tried again without the rules of lines.rt.
 pub fn translate(t: &mut Tr, i: level::ItemId) -> crate::decl::Done {
     let chosen = CHOSEN.lock().unwrap().get(&i).copied();
     let mut limit = chosen.unwrap_or(FIRST_LIMIT);

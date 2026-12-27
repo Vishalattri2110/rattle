@@ -6,8 +6,8 @@
 //! Edits of the PROJECT FILES. Things are taken out of them one at a time: one of a library's `mounts`, a whole `mounts` key, a library
 //! (from the `mounts` of the library that mounts them all, and from every `mounts`), a name of `native-extensions`, that whole key. After each,
 //! `antt check DIR` over the cache as it stood before the edit must say what `antt check --no-cache DIR` says. No
-//! module's text moves, so no hash of a text sees such an edit. `incremental_oracle.rs` edits inside one module, and
-//! `cli_whole_file_edits.rs` adds and removes modules' files. The keys `name` and `src` stay.
+//! module's text moves, so no hash of a text sees such an edit. `incremental_oracle.rt` edits inside one module, and
+//! `cli_whole_file_edits.rt` adds and removes modules' files. The keys `name` and `src` stay.
 
 mod common;
 

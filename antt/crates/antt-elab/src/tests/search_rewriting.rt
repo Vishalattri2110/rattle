@@ -357,7 +357,7 @@ fn equations_that_go_on_for_ever_end_the_rule() {
             assert!(said.contains("Not every way was tried"), "{text}: {said}");
         }
     }
-    // The clause WHOLE, as far as the words that follow it, and what the refusal's data hold of the stop. It quotes `simp`'s sentence (`what_goes_on_for_ever_is_said_whole` in tests/simp.rs has those), without the "`simp`: " that two of
+    // The clause WHOLE, as far as the words that follow it, and what the refusal's data hold of the stop. It quotes `simp`'s sentence (`what_goes_on_for_ever_is_said_whole` in tests/simp.rt has those), without the "`simp`: " that two of
     // the four begin with; the other two begin "`simp` came back …", and are quoted as they are.
     let mut wrong = Vec::new();
     for (text, clause, datum) in [

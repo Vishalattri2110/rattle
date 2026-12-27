@@ -9,7 +9,7 @@
 -- route this `f` exhausts the default step limit (twenty-one `let`s take 8.4 M steps). The
 -- shortcut steps aside when the product of the `let`-bound variables' use counts
 -- passes 2^12 and the kernel's conversion decides (264 k steps here) — the same verdict by either
--- route, up to the step limit; crates/antt/tests/nested_let_readback_cost.rs holds the count.
+-- route, up to the step limit; crates/antt/tests/nested_let_readback_cost.rt holds the count.
 data Bool : Type 0 where
   true false : Bool
 

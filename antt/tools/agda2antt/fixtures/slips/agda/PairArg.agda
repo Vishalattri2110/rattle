@@ -3,7 +3,7 @@
 
 -- A function that other files may call and that matches a constructor ('refl') INSIDE a declared
 -- pair: antt has no pattern for a declared record, and the function's argument list must stay.
--- Its clauses go to a new function that takes the pair's fields one by one (src/uncurry.rs)
+-- Its clauses go to a new function that takes the pair's fields one by one (src/uncurry.rt)
 module PairArg where
 open import Base
 

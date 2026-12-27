@@ -8,7 +8,7 @@
 -- the kernel, and the kernel's refusal is what is told (matches §13). `cnt`'s root eliminator mentions no variable of the
 -- context, so its nodes keep their source positions (matches §9.8a): the refusal stands at the `vin`, not
 -- at the name `cnt`.
--- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rs), which checks this text with the premise left to the kernel, and the place of the refusal.
+-- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rt), which checks this text with the premise left to the kernel, and the place of the refusal.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

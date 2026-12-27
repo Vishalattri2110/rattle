@@ -58,7 +58,7 @@ pub struct Built<'t> {
 }
 
 impl<'t> PartialEq for Built<'t> {
-    /// The trees are compared, by a loop (`scope/nested.rs`), and not whose they are.
+    /// The trees are compared, by a loop (`scope/nested.rt`), and not whose they are.
     fn eq(&self, other: &Built<'t>) -> bool {
         self.group == other.group
     }
@@ -1715,7 +1715,7 @@ impl<'t> Entry<'t> {
     /// [`crate::build::MisuseKind::TooDeep`], which its closer returns. In a group that held no misuse
     /// when antt was called, a misuse that is made while a plug-in builds a use of its syntax, a `TooDeep`
     /// included, is an `Err` instead and does not stay on `g`. In a group that held one, that one stays,
-    /// and antt may answer `Ok`. antt does not yet count every kind of node that it makes (`build.rs`,
+    /// and antt may answer `Ok`. antt does not yet count every kind of node that it makes (`build.rt`,
     /// "the scope checker's doors").
     /// After an `Err` the group can be gone on with. It holds nodes that nothing mentions, and whatever a
     /// plug-in gave it for the declaration before the refusal, which is not a plug-in's to do
@@ -6099,7 +6099,7 @@ pub(super) fn declared_of(group: &Scoped) -> Vec<(crate::token::TokIx, GlobalKin
 /// scope; and a name that binds an instance does so wherever it binds in the group.
 ///
 /// The last three are asked of the incremental key's walk, which knows which form binds what
-/// (`incr/key.rs` `GroupKey::scoping_fault_and_binders`). The checks before them are work lists, except that
+/// (`incr/key.rt` `GroupKey::scoping_fault_and_binders`). The checks before them are work lists, except that
 /// [`Checks::group`] recurses once for each `where` block nested in another. The key's walk
 /// recurses as deep as the group nests. Both check `stack`; a group too deep for either is refused.
 ///

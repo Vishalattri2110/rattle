@@ -45,7 +45,7 @@ const _: () = assert!(PRINT_CAP == antt_text::print::SHOWN_BYTES);
 
 /// The most bytes that a goal's record holds of one of its texts: the type as stated, computed and unfolded, a line of the context, a face of the
 /// boundary. A text that is cut cannot be pasted back, and a name that cannot be written at the hole is printed unfolded only if the whole print then fits
-/// (`elab/seen.rs`), so a small cap costs marks as well as cuts. A bound is needed: a term is printed as a tree, whatever it shares.
+/// (`elab/seen.rt`), so a small cap costs marks as well as cuts. A bound is needed: a term is printed as a tree, whatever it shares.
 /// `antt report` gives the record as it is. `antt check` shows less: [`WHOLE_IN_TEXT`].
 pub const GOAL_CAP: usize = 16 * SHOWN_CAP;
 
@@ -54,10 +54,10 @@ pub const GOAL_PRINT_CAP: usize = GOAL_CAP - 1 - antt_text::print::CUT_MARKER.le
 
 /// Where the printer stops the two sides of a refusal when they are printed once more, for the question where they part alone
 /// ([`where_they_differ_further_on`], [`what_they_compute_to`]). As far as a goal's text goes, less one byte: a copy that is told a goal's own cap shows what cannot be named unfolded wherever that
-/// fits a goal's room (`elab/seen.rs`, `one_line_of`), and this print is to read as the message's own does, only further.
+/// fits a goal's room (`elab/seen.rt`, `one_line_of`), and this print is to read as the message's own does, only further.
 pub const MATCHED_PRINT_CAP: usize = GOAL_PRINT_CAP - 1;
 
-/// Where the printer stops the computed form of a term that a refusal quotes, which is shown only if it is short. It has a goal's room for what cannot be named (`elab/seen.rs`, `one_line_of`).
+/// Where the printer stops the computed form of a term that a refusal quotes, which is shown only if it is short. It has a goal's room for what cannot be named (`elab/seen.rt`, `one_line_of`).
 pub const COMPUTED_PRINT_CAP: usize = GOAL_PRINT_CAP / 4;
 
 /// The most bytes of one text of a goal's record that `antt check` shows whole. Its reader pays for every word. A
@@ -1955,7 +1955,7 @@ fn is_short_but_for_a_text(shown: &str) -> bool {
 /// computing shows nothing that the quoted sides do not. The rules: docs/elaborator/s7, section 7.2.
 ///
 /// `whatever_they_show`: the clause is made even if computing seems to show nothing that the quoted sides do not. For sides in whose normal forms
-/// eliminators are shown as calls (`elab/shown_calls.rs`): WHETHER the clause is said is asked of the same sides with none shown, since a call that
+/// eliminators are shown as calls (`elab/shown_calls.rt`): WHETHER the clause is said is asked of the same sides with none shown, since a call that
 /// a clause has left reads as the call that was written, and yet something has computed. `read`: how many bytes of each text are read.
 pub(crate) fn what_they_compute_to(
     what: &str,
@@ -2146,7 +2146,7 @@ pub(crate) fn parts_at_an_eliminator(clause: &str) -> bool {
 pub(crate) const UNLIKE_CAP: usize = DIFFERENCE_CAP.0;
 
 /// The one pair in which the normal forms of a refusal's two sides differ: a clause for the front of its message, without the ": "
-/// that joins it on, in [`what_they_compute_to`]'s place and words. It is made from the two terms (`session/words/unlike.rs`), not from their
+/// that joins it on, in [`what_they_compute_to`]'s place and words. It is made from the two terms (`session/words/unlike.rt`), not from their
 /// texts, which end at [`SHOWN_CAP`] bytes. Its two halves are terms, which a front end spells in its own syntax. Each side is
 /// its label and its half. `places`: at how many places the two sides have the pair.
 pub(crate) fn the_one_pair(
@@ -2611,7 +2611,7 @@ impl Note {
     }
 
     /// Adds this note to `told`, unless `told` has it already: a text may be read more than once. If `told` holds a whole note that a tactic was called while something was open
-    /// (`went_by` in `elab/forms/mod.rs`), another such note is cut to its first sentence: one open blank gives a note to every call below it.
+    /// (`went_by` in `elab/forms.rt`), another such note is cut to its first sentence: one open blank gives a note to every call below it.
     pub(crate) fn joins(mut self, told: &mut Vec<Note>) {
         const GOES_ON: &str = " It went by what is known";
         if self.kind != NoteKind::Tactic {
@@ -3877,7 +3877,7 @@ pub struct Goal {
     /// computed at all, being stuck on a variable. Where the normal form reads as the type does, that is said first
     /// ([`READS_THE_SAME`]). Last, that the normal form has another module's private field
     pub normal_note: Option<String>,
-    /// the type computed where something fires or a long call shrinks (`values/simplified.rs`), capped as
+    /// the type computed where something fires or a long call shrinks (`values/simplified.rt`), capped as
     /// `goal`'s texts are; `…` stands for what was not reached within the display's steps. `None` where it reads as `goal.glued`, where it
     /// could not be computed, and where it has another module's private field
     pub computed: Option<String>,
@@ -4481,7 +4481,7 @@ pub fn caught_json(c: &Caught) -> Value {
 }
 
 /// How many times a refused declaration is run again at most, each time with what the last refusal asked for added
-/// (`session/words/unfolding_help.rs`).
+/// (`session/words/unfolding_help.rt`).
 pub const TRIAL_RUNS: u32 = 16;
 
 /// No trial run of a refused declaration is begun once the runs have taken 1/`TRIAL_SHARE` of a task's step limit, and no elaboration in a run may take
@@ -5372,7 +5372,7 @@ const TO_PASTE: &str = "to paste this, add: ";
 /// What to do about operations of native extensions that do not unfold, for a refusal and for the note of the unfolding help: what follows "… does not
 /// unfold here: ". `operations`: their whole names, `Prim.Native.Nat.◌+◌`. The line to write comes first, since readers cut long lines. It is said
 /// only if the rule set has clauses of one of the operations. The names are those of `lib/native` and of the extension's own module;
-/// `the_advice_at_a_native_operation_is_what_the_library_runs` (`crates/antt/tests/fixture_gate.rs`) runs the lines.
+/// `the_advice_at_a_native_operation_is_what_the_library_runs` (`crates/antt/tests/fixture_gate.rt`) runs the lines.
 pub(crate) fn native_operations<'a>(operations: impl IntoIterator<Item = &'a str>) -> String {
     native_laws_in_words(&native_laws(operations)).to_string()
 }
@@ -5612,7 +5612,7 @@ pub(crate) const AN_ITEM_IN_A_MARK: &str = "`‹private …›`, `‹out of reac
 /// Under a goal whose type or context shows `‹g..›`.
 const ARGUMENTS_IN_A_MARK: &str = "`‹..›` stands for arguments that are left out, and `‹x..›` for such with fields of `x`; a text that shows one does not paste back";
 
-/// Under a goal whose type or context shows `x.@unfold-1` (`elab/unfold.rs`).
+/// Under a goal whose type or context shows `x.@unfold-1` (`elab/unfold.rt`).
 pub(crate) const A_FORMS_CONSTANT: &str = "A name such as `x.@unfold-1` is the constant that an `unfold … in` stands for. No text can write that name, so a print that holds one does not paste back: write `_` for the name and its arguments, which serves where antt can infer them. To name the constant, move the term under that `unfold … in` into a definition of its own, with an `unfolding` line";
 
 /// Under a goal with [`Goal::left_blank`].
@@ -5641,7 +5641,7 @@ pub fn line_on_a_forms_constant(text: &str) -> Option<&'static str> {
     marks_in(text).form.then_some(A_FORMS_CONSTANT)
 }
 
-/// The marks on names in `text`, a print in surface syntax. A mark is what the surface lexer refuses as one (`token.rs`, "a name with a mark"): an `@` right behind a
+/// The marks on names in `text`, a print in surface syntax. A mark is what the surface lexer refuses as one (`token.rt`, "a name with a mark"): an `@` right behind a
 /// name, with a number right behind it. A mark for an item begins with one of three words behind `‹`. Nothing in a quoted text or in an escaped atom, `«a@1»`, is one.
 pub(crate) fn marks_in(text: &str) -> Marks {
     use antt_text::atoms::{ESCAPE_CLOSE, ESCAPE_OPEN};
@@ -6484,7 +6484,7 @@ pub fn cascades(decls: &[crate::session::DeclReport]) -> Vec<Cascade> {
 }
 
 /// How the description of a term that waits for its type ends where the term's text is known, "the term
-/// `x`, whose …" (`Origin::describe` in `elab/meta.rs`): a clause set off by a comma. Where no text is
+/// `x`, whose …" (`Origin::describe` in `elab/meta.rt`): a clause set off by a comma. Where no text is
 /// known it is "a term whose type antt has not confirmed", which has no comma and wants none.
 pub(crate) const NOT_CONFIRMED: &str = ", whose type antt has not confirmed";
 
@@ -7007,7 +7007,7 @@ pub fn definition_name(
 
 /// [`KernelView`] for each of `checked`'s own declarations, in their order; `None` where the
 /// kernel holds nothing for the declaration. A declaration's item is the one the elaborator's
-/// table records at the declaring name's place (the rule `session.rs`'s `depends_on_holes` uses:
+/// table records at the declaring name's place (the rule `session.rt`'s `depends_on_holes` uses:
 /// exact, so a refused second declaration of a name does not get the first one's item), and its
 /// auxiliaries are the definitions its report already lists
 /// ([`crate::session::DeclReport::auxiliary`]), by those names. The definitions GENERATED under a

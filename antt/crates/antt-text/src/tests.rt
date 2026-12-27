@@ -866,7 +866,7 @@ four : ℕ
 four = add two two
 ";
 
-/// One pool serving several sessions at once, load after load (`pool.rs`): callers on
+/// One pool serving several sessions at once, load after load (`pool.rt`): callers on
 /// different threads take turns, every load ends, and what each session admits is what it
 /// admits alone — the property the language server (one pool for every document) and the
 /// parallel oracle (pools reused across the corpus) rely on.
@@ -907,7 +907,7 @@ fn a_pool_serves_many_sessions_in_turn() {
     });
 }
 
-/// The pool starts threads only for work that can pay for them (`pool.rs`, `THREAD_START_MICROS`):
+/// The pool starts threads only for work that can pay for them (`pool.rt`, `THREAD_START_MICROS`):
 /// a file whose items form a chain never has two items ready at once and starts none, however
 /// large the pool; a file with many independent non-trivial items starts some, and never more
 /// than the pool's size.
@@ -1500,7 +1500,7 @@ fn the_scope_pass_refuses_a_term_nested_deeper_than_the_stack() {
 /// chains, the binders of one `λ`/`⟨⟩`, a telescope — are as deep as the text is long, not as
 /// it is nested, so no parser probe bounds them and the derived drop, one frame per node,
 /// overflowed on a flat application of some twenty million arguments on the 1 GiB thread.
-/// `Raw`'s drop frees every subterm off a work list (`ast.rs`): six million such links, stacked,
+/// `Raw`'s drop frees every subterm off a work list (`ast.rt`): six million such links, stacked,
 /// are freed on a 4 MiB thread; and end to end, a flat application of two hundred thousand
 /// arguments read on that thread is refused by the probed scope pass and then freed.
 #[test]
@@ -1616,7 +1616,7 @@ fn the_ide_front_end_classifies_resolves_and_reports() {
     use antt_ide::{Analysis, DefSite, TokenKind};
     antt_terms::with_large_stack(|_| {
         // on two helper threads, as the language server analyzes (the answers do not depend on
-        // the pool; parallel_oracle.rs holds the whole corpus to that)
+        // the pool; parallel_oracle.rt holds the whole corpus to that)
         let pool = crate::Pool::new(2);
         let analyze = |src: &str| {
             crate::ide::analyze(src, &pool, antt_terms::StackBudget::UNLIMITED, &opened)
@@ -1892,7 +1892,7 @@ fn builtins_print_by_their_module_and_a_files_own_name_wins_in_queries() {
 }
 
 /// Constructor names shared between sorts in the text format (`docs/kernel/signatures.md`,
-/// "Names"; the grammar in `lib.rs`): a bare name denotes the one constructor in view bearing it,
+/// "Names"; the grammar in `lib.rt`): a bare name denotes the one constructor in view bearing it,
 /// `X.c` sort `X`'s always, an ambiguous bare name is `AmbiguousName` naming the spellings, the
 /// printer qualifies exactly where needed and what it prints loads back, `print_all` of the
 /// declarations reads back too, a local shadows a sort's name (the text is then a projection),
@@ -2817,7 +2817,7 @@ fn a_word_of_the_format_is_quoted_and_an_ordinary_name_is_not() {
 }
 
 // ============================================================ characters no text may hold
-// (lexer.rs `is_forbidden`; the table is generated: tools/invisible-characters)
+// (lexer.rt `is_forbidden`; the table is generated: tools/invisible-characters)
 
 /// What the lookup's binary search and its ASCII short cut rely on: the ranges are in order, do
 /// not overlap, hold only code points a `char` can be, and start above ASCII. Two ranges of one
@@ -3396,7 +3396,7 @@ fn trusted_admission_refuses_taken_names_and_believes_types() {
 }
 
 // ============================================================ the binary form of a module's items
-// (`crate::binary`; what a checked-module artifact's body holds — antt-elab's `artifact.rs`)
+// (`crate::binary`; what a checked-module artifact's body holds — antt-elab's `artifact.rt`)
 
 use crate::{Item, Pool, Schedule};
 
@@ -5645,7 +5645,7 @@ fn a_trust_report_and_the_native_flags_refusals_in_words() {
         (
             NativeSelectError::MissingRequirement {
                 name: "list",
-                requires: "nat",
+                needs: "nat",
             },
             r#"--allow-native-ext: "list" requires "nat"; name it too (nat,list)"#,
         ),

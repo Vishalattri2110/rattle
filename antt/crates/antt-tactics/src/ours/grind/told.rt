@@ -107,7 +107,7 @@ pub fn ill_typed(tc: &Tc, call: &Call, proof: Tm) -> Box<No> {
         .with("refusal", Part::Kernel(call.cx, proof, call.goal))
 }
 
-/// Whether this refusal says that the count `Nesting` was met. task.rs asks, to add the field `recurs`.
+/// Whether this refusal says that the count `Nesting` was met. task.rt asks, to add the field `recurs`.
 pub fn nested_too_deep(no: &No) -> bool {
     no.code == COUNT_MET && count_of(no) == Some("Nesting")
 }

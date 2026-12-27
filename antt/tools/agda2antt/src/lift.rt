@@ -5,7 +5,7 @@
 
 //! A with-function's recursive calls on its own copy of a field, made in the clause instead.
 //!
-//! src/withs.rs lets a with-function g keep some of its parent clause's variables as arguments of
+//! src/withs.rt lets a with-function g keep some of its parent clause's variables as arguments of
 //! its own (a with-clause matches on one, its match determines one, or one's type mentions such a
 //! variable). Where one of those is a recursive field y of the parent p's clause, a call 'p … y …'
 //! inside g is on a COPY of the field, which is no part of the clause's pattern. But the call depends only on
@@ -218,7 +218,7 @@ pub(crate) fn bare(t: &Term, n: usize, under: usize) -> Option<usize> {
 }
 
 /// The parent's root split: the leftmost argument at which every clause has a data constructor's
-/// pattern or a number (as emit/unlift.rs root_split reads it; antt's exact-split choice).
+/// pattern or a number (as emit/unlift.rt root_split reads it; antt's exact-split choice).
 fn root_split(lib: &Library, cs: &[Clause]) -> Option<usize> {
     let data_constructor = |c: &QName| match lib.entries.get(c).map(|e| &e.defn) {
         Some(Defn::DataCons { data, .. }) => matches!(
@@ -483,7 +483,7 @@ fn plan(lib: &Library, g: &QName, own: usize) -> Result<Option<(QName, usize, Li
                 );
             }
             // a 'with' nested in a with-clause of g (a with-function that g's clauses alone name):
-            // it is arranged against g's clauses as they are (src/withs.rs), which one more
+            // it is arranged against g's clauses as they are (src/withs.rt), which one more
             // argument would upset
             let nested = |h: &QName| {
                 h != g

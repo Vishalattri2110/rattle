@@ -706,7 +706,7 @@ fn surface_fixture_gate() {
                     }
                     Some("nf") if p.with_extension("antt").exists() => {}
                     _ if *p == root.join(under).join(antt_elab::project::PROJECT_FILE) => {}
-                    // a report golden beside its fixture (tests/report.rs `report_goldens`)
+                    // a report golden beside its fixture (tests/report.rt `report_goldens`)
                     Some("json")
                         if name.ends_with(".report.json")
                             && p.with_extension("").with_extension("antt").exists() => {}
@@ -1011,7 +1011,7 @@ fn native_library_gate() {
 
 /// What a refusal at a native operation advises is what works. `Numerals.antt` proves six mismatches that authors met by the
 /// two lines that the refusal names, and [`native_library_gate`] has those admitted. Here each is given `h` alone, in a copy of the library: it is
-/// refused. Where `omega` reads the goal and its operations the refusal names that (`tests/omega.rs` follows that advice); else its note names the laws' module, the rule set and both lines.
+/// refused. Where `omega` reads the goal and its operations the refusal names that (`tests/omega.rt` follows that advice); else its note names the laws' module, the rule set and both lines.
 #[test]
 fn the_advice_at_a_native_operation_is_what_the_library_runs() {
     use antt_elab::session::Status;

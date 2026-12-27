@@ -5,7 +5,7 @@
 //! where a printed argument determines it exactly; and a head's level arguments likewise. So two terms that
 //! read alike in one context are definitionally equal, but for what an introduction form has from the type that is expected of it.
 //! That what is printed reads back to the term that was printed is tested over whole libraries in
-//! `crates/antt/tests/printed_types_read_back.rs`.
+//! `crates/antt/tests/printed_types_read_back.rt`.
 
 use crate::elab::error::ElabErrorKind as EK;
 use crate::session::{Checked, Status, check_file};
@@ -4743,8 +4743,8 @@ refused = λ _. e
             .find(|d| d.name == "refused")
             .expect("refused");
         let said: Vec<String> = d.errors.iter().map(|e| e.message.to_string()).collect();
-        let requires = format!("requires `d {LITERAL}`");
-        assert!(said.iter().any(|m| m.contains(&requires)), "{said:?}");
+        let needs = format!("requires `d {LITERAL}`");
+        assert!(said.iter().any(|m| m.contains(&needs)), "{said:?}");
     });
 }
 

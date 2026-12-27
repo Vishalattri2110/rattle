@@ -4,7 +4,7 @@
 
 import Mathlib
 /-! Shortcuts: an instance whose result does not tell all its arguments (an out-parameter), taken at each named type of maps; and instances at closed types.
-src/inst.rs reads TrVia.dump (tables.sh) and TrVia.tsv, the names that this file prints. -/
+src/inst.rt reads TrVia.dump (tables.sh) and TrVia.tsv, the names that this file prints. -/
 open Lean Meta Elab Command
 
 def roads : List Name := [``AlgEquivClass.toRingEquivClass, ``AlgHomClass.toRingHomClass, ``ContinuousSemilinearEquivClass.continuousSemilinearMapClass,

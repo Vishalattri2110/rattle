@@ -1119,7 +1119,7 @@ with-the-field-listed c = search (step, q-suc, c.low)
 of-type : (A : Type 0) → A → A
 of-type A a = a
 
--- a call inside a call's text: the inner one breaks off (that it is the one named: `crates/antt/tests/cli_a_call_breaks_off.rs`)
+-- a call inside a call's text: the inner one breaks off (that it is the one named: `crates/antt/tests/cli_a_call_breaks_off.rt`)
 the-inner-call : Q (spin many)
 the-inner-call = search (of-type (Q (spin many)) (search q-suc))
 

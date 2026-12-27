@@ -900,7 +900,7 @@ f (b1 (b1 x)) = b1 (f x)
 const NOT_DRAWN: &[(&str, &str)] = &[
     (
         "match-constructor-of-two-types",
-        "it takes two modules: a test in `modules.rs` draws it",
+        "it takes two modules: a test in `modules.rt` draws it",
     ),
     (
         "match-name-bound-twice",

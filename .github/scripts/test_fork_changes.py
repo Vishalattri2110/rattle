@@ -104,7 +104,7 @@ class CrissCross(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
             git_env(d, "init", "-q", "-b", "main")
-            core = "antt/crates/antt-core/src/lib.rs"
+            core = "antt/crates/antt-core/src/lib.rt"
             (d / core).parent.mkdir(parents=True)
             (d / core).write_text("pub fn core() {}\n")
             (d / "docs").mkdir()

@@ -4,16 +4,16 @@
 #![dialect(Rust)]
 
 //! The `nat` extension's operations on large numerals, through the kernel: both numerals large, but for a power's exponent.
-//! The unary bodies of `native_ops_law.rs` cannot reach them. The right answers are `big::Big`'s, by schoolbook arithmetic
+//! The unary bodies of `native_ops_law.rt` cannot reach them. The right answers are `big::Big`'s, by schoolbook arithmetic
 //! that shares no code with `nat`'s library.
 
 use antt_elab::elab::error::ElabErrorKind;
 use antt_elab::report::note_kind;
 use antt_elab::session::{CheckOptions, DeclReport, Status, check_file_with};
 
-// Rattle's gate builds this test under Bazel from a list of exactly two files, this one and `big.rs`. A third file
+// Rattle's gate builds this test under Bazel from a list of exactly two files, this one and `big.rt`. A third file
 // taken in here builds under Cargo and breaks their gate. So this test asks for itself most of what other tests ask through
-// `antt-elab/tests/common/internal.rs`.
+// `antt-elab/tests/common/internal.rt`.
 mod big;
 
 /// Each claim has a twin that claims one more, or for `compare` another constructor. The twin must be refused: a kernel

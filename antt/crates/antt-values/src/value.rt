@@ -5,7 +5,7 @@
 //!
 //! Bit 0 set: a numeral below 2⁶³ in the other bits. Else bits 1 to 4 are the tag, bit 5 says that a
 //! term variable may occur, bits 6 to 21 are for dimensions, blanks and symbols, and the rest is the payload. An object
-//! lies in the heap as [cells] row header parts… (machine.rs says what the row is for), and the offset is that of its first
+//! lies in the heap as [cells] row header parts… (machine.rt says what the row is for), and the offset is that of its first
 //! part. Every part is a value, but for the bytes of a literal.
 
 use crate::held::Held;
@@ -165,7 +165,7 @@ kinds! {
     Var => Var,
     /// aux: a blank; [the environment at which it stands, lenv]
     Blank => Ne,
-    /// aux: how many entries, over a mark; [the entries before, the last entry, earlier links…]: scope.rs
+    /// aux: how many entries, over a mark; [the entries before, the last entry, earlier links…]: scope.rt
     Link => Obj,
     /// aux: definition; [lenv, arguments…]: an axiom, a sealed constant outside its face, or an operation that does not answer
     Rigid => Ne,

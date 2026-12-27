@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! A function's report and rows, once the core and the kernel have answered (`refining.rs`).
+//! A function's report and rows, once the core and the kernel have answered (`refining.rt`).
 
 use super::*;
 

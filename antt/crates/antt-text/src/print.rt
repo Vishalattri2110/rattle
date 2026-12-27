@@ -4,7 +4,7 @@
 #![conditional]
 
 //! A plain printer for core terms. The kernel prints nothing: a refusal of its carries the terms that it shows, and
-//! `refusal.rs`, beside this file, prints them by this. It knows the core syntax and the binder-name hints
+//! `refusal.rt`, beside this file, prints them by this. It knows the core syntax and the binder-name hints
 //! and nothing else, and uses the kernel's public items only. The kernel's unit tests compile this
 //! file by its path, which is why it says `antt_terms::` and never `crate::`.
 //!
@@ -134,7 +134,7 @@ pub struct Printer<'g> {
     /// [`Printer::numbering_the_metavariables`]
     metas: MetaNumbers,
     /// Printing recurses as deep as the term, and probes this budget like the kernel's other
-    /// recursions (`stack.rs`): see [`Printer::new`].
+    /// recursions (`stack.rt`): see [`Printer::new`].
     stack: antt_terms::StackBudget,
     /// Stop printing once the output holds this many bytes ([`Printer::with_output_cap`]): the
     /// text ends there with [`CUT_MARKER`] and nothing beneath is visited — for displays that
@@ -213,7 +213,7 @@ pub const SHOWN_BYTES: usize = 4_096 - 1 - CUT_MARKER.len();
 /// taken with no position ([`Names::reserve`]) or replaced in place ([`Names::rename`]) — both
 /// undoably, rolled back to a [`Names::mark`] or with the pop of the innermost name of the time.
 /// (The printer itself only pushes, pops and asks for fresh names. The undoable half is for
-/// `live_scope.rs` in `antt-elab`, which keeps a context's names in this table and prints
+/// `live_scope.rt` in `antt-elab`, which keeps a context's names in this table and prints
 /// through it.) Everything is O(1) per name, up to hashing it, the suffixes one base carries (a sorted
 /// map: logarithmic in their number) and the positions that hold one exact name (a sorted list, in which a
 /// name replaced in place is inserted or removed: few, since binders' names are made to differ); scanning instead made each print quadratic in the depth
@@ -681,7 +681,7 @@ impl std::ops::Index<usize> for Names {
 
 /// Display names for a whole scope, settled once by [`Printer::scope`] and reused by
 /// [`Printer::term_in`] for every term printed in that scope (the core text front end's `print`;
-/// the surface elaborator keeps its names live instead: `live_scope.rs` in `antt-elab`).
+/// the surface elaborator keeps its names live instead: `live_scope.rt` in `antt-elab`).
 pub struct Scope {
     taken: Names,
     floor: usize,

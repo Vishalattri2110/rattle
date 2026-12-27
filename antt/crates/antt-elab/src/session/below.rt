@@ -1151,7 +1151,7 @@ type Read = Result<CachedFile, Result<String, std::io::Error>>;
 /// then its place in each directory of `below` that may hold it, in the list's order. Whatever file is met first is
 /// the module's file, be it valid, stale, damaged or a source-only marker, and no later place is looked at: so a
 /// marker in the cache's own directory hides a bad file below it. (In a check that could hold a part the caller looks again, below alone, for
-/// some modules: `read_for_the_visit` in session/files.rs.) With the place where it was met; where no place has a file, the cache's
+/// some modules: `read_for_the_visit` in session/files.rt.) With the place where it was met; where no place has a file, the cache's
 /// own, and that read's error.
 pub(crate) fn read_first(
     cache: &Cache,

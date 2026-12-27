@@ -3,7 +3,7 @@
 
 //! What a match on an indexed data type makes equal: the index equations of a point, as the text gives
 //! them ([`read`]), and what follows from them for the sizes at its places ([`solve`]). The header of
-//! main.rs states the equations, what is derived from them and why that is sound.
+//! main.rt states the equations, what is derived from them and why that is sound.
 //!
 //! Nothing here is evaluated, but in a type: a definition of one clause whose patterns are all variables is
 //! replaced by its body (up to eight, one inside another), as `coverage_second_reading` does. A written term is read as far as

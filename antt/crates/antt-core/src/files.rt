@@ -32,7 +32,7 @@ struct Head {
     items: Arc<[u8]>,
 }
 
-/// A second reader of the format of `antt-elab/src/artifact.rs`. `None`: the file is damaged, has a kind of line that is not among [`LINE_KEYS`], or repeats a line that may stand once.
+/// A second reader of the format of `antt-elab/src/artifact.rt`. `None`: the file is damaged, has a kind of line that is not among [`LINE_KEYS`], or repeats a line that may stand once.
 fn head(bytes: &[u8]) -> Option<Head> {
     let (mut at, mut sum) = (0, Xxh64::new());
     let (mut imports, mut saw, mut lines) = (Vec::new(), Vec::new(), BTreeMap::new());
@@ -309,7 +309,7 @@ pub fn input<'a>(at: &'a str, threads: usize, missing: &mut Missing) -> Result<I
         }
         for it in antt_native::ALL {
             if head.natives.split(' ').any(|named| named == it.name()) {
-                natives.extend(it.requires().iter().copied().chain([it.name()]));
+                natives.extend(it.needs().iter().copied().chain([it.name()]));
             }
         }
         if head.is_a_part {

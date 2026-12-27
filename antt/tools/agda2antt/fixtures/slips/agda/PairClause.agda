@@ -1,7 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
 
--- Matches inside a declared pair that the converter judges CASE BY CASE (src/uncurry.rs,
+-- Matches inside a declared pair that the converter judges CASE BY CASE (src/uncurry.rt,
 -- matches_solvable): where a clause has constructors at earlier arguments, antt meets the
 -- component at the type with those constructors in it
 module PairClause where

@@ -6,7 +6,7 @@
 -- broke: a candidate solution read back with solved implicits FOLDED hides an UNSOLVED implicit
 -- inside one of them (here the implicits of `◌≡◌`/`pathJ` around `idToPath (pathToId p)`), so its
 -- scope cannot be judged nor it be pruned at its real arguments — the unifier must re-read the
--- candidate through solved implicits before deciding (unify.rs, `inner_unsolved` in the
+-- candidate through solved implicits before deciding (unify.rt, `inner_unsolved` in the
 -- read-back ladder); with the folded reading two level implicits were left apart and the
 -- declaration failed as "expected ◌≡◌ {?ℓ7} …, but this has type ◌≡◌ {?ℓ4} …".
 data ℕ : Type 0 where

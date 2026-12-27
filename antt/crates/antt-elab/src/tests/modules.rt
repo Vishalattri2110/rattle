@@ -447,7 +447,7 @@ fn each_modules_report_is_written_for_its_own_reader() {
 
 /// In module `lib.P`, an item of the module `lib.P.S` beneath it is another module's, and stays whole unless the header makes `S` a
 /// qualifier. (What lies under `lib.P.S.` where no such module is reached is the module's own:
-/// crates/antt/tests/the_copy_prints_what_the_plain_printer_prints.rs.)
+/// crates/antt/tests/the_copy_prints_what_the_plain_printer_prints.rt.)
 #[test]
 fn a_module_beneath_is_another_module() {
     let beneath = format!("{OWN_NAT}\n");
@@ -7854,7 +7854,7 @@ fn what_is_not_visible_is_printed_unfolded() {
     }
 }
 
-/// What one walk looks at to find out what can be shown unfolded is bounded, all told (`seen.rs`, `MOST_MEASURED`).
+/// What one walk looks at to find out what can be shown unfolded is bounded, all told (`seen.rt`, `MOST_MEASURED`).
 /// - `a`, `b`: `pick` recurses down a numeral, and has a case of 3,000 nodes that is never taken and mentions the pattern's variable. Each step puts the arguments into the
 ///   whole case, so it walks that too. Both calls are within the steps, so that bound tells them apart: past it `pick` is bound by a `let`.
 /// - A term without free variables is the same under any binders: it is measured once in a walk, and the passes do not enter it. `c`: a recursion down
@@ -18224,7 +18224,7 @@ snd-dup = λ _. four
     // 2: warm, B's artifact AND record pack removed so that B is elaborated and
     // checked against the trusted A (with its pack left in place B's groups would be installed
     // from their records, on trust too; that path is
-    // crates/antt/tests/cli_cache_on_trust.rs's): A's items admitted on trust, counted; B
+    // crates/antt/tests/cli_cache_on_trust.rt's): A's items admitted on trust, counted; B
     // identical to the reference
     std::fs::remove_file(&b_path).expect("B's artifact was written");
     let _ = std::fs::remove_file(cache().records_path_of("B"));
@@ -19940,7 +19940,7 @@ fn a_damaged_file_is_found_out_at_the_modules_own_turn() {
             .map(|(n, s)| (n.to_string(), s.to_string()))
             .collect();
         let cache = cache();
-        // (Without the record of what was judged: a root that stands by it is not visited, and of its file only the length is looked at. `tests/standing.rs` has that limit.)
+        // (Without the record of what was judged: a root that stands by it is not visited, and of its file only the length is looked at. `tests/standing.rt` has that limit.)
         super::without_the_record(&cache.dir);
         let checked = antt_terms::with_large_stack(move |stack| {
             check_modules(
@@ -23164,14 +23164,14 @@ fn the_rejected_class_looks_through_imports() {
 }
 
 /// The cache key's walk is antt's statement, outside the scope checker and the elaborator, of
-/// which form binds what (`incr/key.rs`): the session asks it of every group of a checked file
+/// which form binds what (`incr/key.rt`): the session asks it of every group of a checked file
 /// whether some use of a local has no binder in force, and refuses the group as malformed if so;
 /// and a group that is keyed without that check (an import's) gets no record. So a binding form
 /// the walk has wrong would refuse a right declaration, or stop a module's records. Here every
 /// surface fixture (accepted, rejected, and the report fixtures with their holes) and every library
 /// module is checked with a cache: no declaration anywhere is refused as malformed (a checked
 /// file's own groups), and a key is taken for each group of the modules it imports: in a build with
-/// debug assertions, which `cargo test` is, `session/recorded.rs` `admit_recorded` stops on a group that
+/// debug assertions, which `cargo test` is, `session/recorded.rt` `admit_recorded` stops on a group that
 /// gets none. The three ported libraries are not swept here
 /// (each file would be checked with its imports); a library check of each with a cache and
 /// `ANTT_CACHE_DEBUG=1` asks the same of their groups, and its notes say if one got no key.
@@ -24335,7 +24335,7 @@ fn the_header_read_before_parsing_is_the_parsed_texts() {
 /// thread, which aborts the test run.)
 ///
 /// The chain is right, and antt finds nothing wrong with it: it could not tell. So the stop is marked with the limit, each module above it "could not be checked, because a limit was met", and the
-/// verdict is `out-of-stack`, with which the command exits 3 (`crates/antt/tests/cli_out_of_room.rs`).
+/// verdict is `out-of-stack`, with which the command exits 3 (`crates/antt/tests/cli_out_of_room.rt`).
 #[test]
 fn a_chain_of_imports_too_long_for_the_stack_is_not_judged() {
     use crate::elab::error::{ElabError, Limit};

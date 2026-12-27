@@ -7,7 +7,7 @@ pub use super::Rewritten;
 use super::*;
 
 antt_elab::shaped! {
-/// What the code of `rw.rs` finds, of a call of `rw` or of `rw⁻¹`. `tactic`: which of the two it was, by the name that `Prim` exports it under.
+/// What the code of `rw.rt` finds, of a call of `rw` or of `rw⁻¹`. `tactic`: which of the two it was, by the name that `Prim` exports it under.
 pub enum Finding of a tactic {
     /// Neither what is rewritten nor the list settles an argument that the equation leaves open. The error's place is the equation.
     ArgumentIsNotSettled = "rw-argument-is-not-settled" in RewriteUndetermined, EntryUnusable { what: Box<NotSettled> },

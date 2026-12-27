@@ -165,7 +165,7 @@ fn an_element_of_a_subtype_at_a_type_that_is_none() {
 // ---- data signatures ----
 
 /// A declaration with no sort. "at least one sort" is the first condition on a signature's shape
-/// (`data.rs`, `check_shape`).
+/// (`data.rt`, `check_shape`).
 #[test]
 fn a_data_declaration_with_no_sort() {
     let mut g = judged(Globals::on(antt_terms::StackBudget::UNLIMITED));
@@ -174,7 +174,7 @@ fn a_data_declaration_with_no_sort() {
 }
 
 /// A constructor of sort #1, in a declaration whose one sort is #0. "every constructor's target
-/// sort and every recursive field's sort in range" (`data.rs`, `check_shape`).
+/// sort and every recursive field's sort in range" (`data.rt`, `check_shape`).
 #[test]
 fn a_constructor_of_a_sort_the_declaration_does_not_have() {
     let mut g = judged(Globals::on(antt_terms::StackBudget::UNLIMITED));
@@ -238,7 +238,7 @@ fn a_face_on_two_ends_is_told_whether_it_always_or_never_holds() {
 }
 
 // A face is a term of `ConSig::boundary`, in a closed grammar (`docs/kernel/signatures.md`, BdryTm;
-// its rules, and the words quoted below, are `bdry_term_ok`'s in `data.rs`). Each test breaks one
+// its rules, and the words quoted below, are `bdry_term_ok`'s in `data.rt`). Each test breaks one
 // rule and asks both doors: on trust nothing is typed, so there the grammar alone refuses the face.
 
 /// What a checked door (`Globals::add_data` and its like) and the door on trust
@@ -513,7 +513,7 @@ fn the_faces_below_are_admitted_when_well_formed() {
 
 /// `hcom 0 1 ty [] pt` for `ty` one of `O {α} A`, `T {α}` and `A`. A face is composed at "this
 /// declaration's sort at its own level parameters and exactly its parameter variables"
-/// (`data.rs`, `bdry_sort_instance_ok`).
+/// (`data.rt`, `bdry_sort_instance_ok`).
 #[test]
 fn a_face_composed_at_a_type_that_is_not_the_sort_at_its_parameters() {
     let elsewhere = with_face(|s| hcom(s.ts, sort(s.ts, s.other, &[alpha()], &[s.a]), s.pt));
@@ -1209,7 +1209,7 @@ fn a_definition_that_names_itself() {
     assert_eq!(doors, refused_alike(ErrorKind::UnknownDefinition));
 }
 
-/// "A verdict never depends on what else has been checked by then" (`published.rs`): an item of a load
+/// "A verdict never depends on what else has been checked by then" (`published.rt`): an item of a load
 /// sees the items before it and no later one, though the later one has been admitted and published.
 /// `early = late` is prepared before `late`, naming the id that `late` will get, and is shown to
 /// each door after `late` was admitted. The twin: the two prepared in the other order.

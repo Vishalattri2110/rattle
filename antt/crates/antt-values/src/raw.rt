@@ -436,7 +436,7 @@ impl Words {
     }
 
     /// Writes two runs past the first `skip` free words, which stay free until `take`. What it gives is to be dropped before the
-    /// next `lay` on this chunk, unless `take` has taken those words: term.rs alone calls it, once for the node in hand.
+    /// next `lay` on this chunk, unless `take` has taken those words: term.rt alone calls it, once for the node in hand.
     #[inline(always)]
     pub fn lay(&self, c: &Chunk, skip: usize, front: &[u32], rest: &[u32]) -> &[u32] {
         let (at, len) = (c.next + skip, front.len() + rest.len());

@@ -151,31 +151,31 @@ pub struct Emitter<'a> {
     pub ctors: HashMap<QName, (QName, usize)>,
     pub force_explicit: bool,
     /// --qualified-labels: a field's label is written with its record's module and name before
-    /// it, so that a label alone says which record it belongs to (term.rs field_local)
+    /// it, so that a label alone says which record it belongs to (term.rt field_local)
     pub qualified_labels: bool,
     sigs: RefCell<HashMap<QName, Rc<Sig>>>,
     /// accumulators for the declaration being emitted
     pub refs: RefCell<BTreeSet<QName>>,
     pub holes: RefCell<Vec<String>>,
-    /// names pattern variables were printed under, as far as the printers record them (decl.rs
-    /// pattern, the cases of an inline pattern-matching λ in term.rs, the left-hand sides the
+    /// names pattern variables were printed under, as far as the printers record them (decl.rt
+    /// pattern, the cases of an inline pattern-matching λ in term.rt, the left-hand sides the
     /// emitter writes itself; checked against the constructors the module ends up with in
     /// scope, emit_module)
     pub pattern_vars: RefCell<BTreeSet<String>>,
     /// the dotted name of the hand-written support module (PathP, ◌≡◌, the interval fillers)
-    /// that generated modules import from (main.rs sets it from --support)
+    /// that generated modules import from (main.rt sets it from --support)
     pub support_module: String,
     /// library (shim) names used, e.g. "rev", "PathP": imported from the support module
     /// (Emitter::support_ex records them as it writes them)
     pub support: RefCell<BTreeSet<&'static str>>,
-    /// names used from the hub-and-spoke support module (trunc.rs)
+    /// names used from the hub-and-spoke support module (trunc.rt)
     pub support2: RefCell<BTreeSet<&'static str>>,
     /// hub/spoke-rewritten data types the declaration being emitted pattern-matches on: their
     /// generated constructors hub/spoke must be imported with them
     pub elim_on: RefCell<HashSet<QName>>,
     /// while printing a data declaration: its own sort takes no level arguments inside it
     pub current_data: RefCell<Option<QName>>,
-    /// the definition decl::emit is printing (term.rs fold_refl_composite unfolds rather than
+    /// the definition decl::emit is printing (term.rt fold_refl_composite unfolds rather than
     /// folds inside the two definitions a fold would make self-referential)
     pub current_def: RefCell<Option<QName>>,
     /// every name that gets an antt declaration (units, their constructors and fields)
@@ -189,27 +189,27 @@ pub struct Emitter<'a> {
     /// definition's name is checked against all of them; a where block's names only against
     /// the top-level ones, since two where blocks of one declaration may share names. Emptied
     /// at each rendering of a function (decl::emit; nothing is invented for another kind of
-    /// declaration) and rolled back with an abandoned rendering (fold.rs Snapshot); the
+    /// declaration) and rolled back with an abandoned rendering (fold.rt Snapshot); the
     /// top-level ones join 'current_locals' when the function is done.
     pub invented: RefCell<BTreeMap<String, bool>>,
     /// the rewritings the declaration at hand went through so far, by short tags ('fired'):
     /// what emit-names.tsv's sixth column says of it. Rolled back with an abandoned rendering.
     pub paths: RefCell<BTreeSet<&'static str>>,
     /// the definitions whose argument lists the uncurry pass and the with pass changed
-    /// (main.rs sets them from the passes' reports)
+    /// (main.rt sets them from the passes' reports)
     pub uncurried: HashSet<QName>,
     pub with_reordered: HashSet<QName>,
-    /// (src/passed.rs) the helpers whose calls of their parent are passed to them
+    /// (src/passed.rt) the helpers whose calls of their parent are passed to them
     pub calls_passed_in: HashSet<QName>,
-    /// the functions whose clause does not line up with their type and that dropped.rs could not
+    /// the functions whose clause does not line up with their type and that dropped.rt could not
     /// rewrite, with the reason: printed as holes
     pub clause_refused: HashMap<QName, String>,
     /// imported names that must be written qualified in the module being emitted because two
     /// imported modules (or an import and the support module) spell them alike
     pub qualify: RefCell<HashSet<QName>>,
-    /// the named modules (modules.rs) that the module being emitted writes by their last names, 'S.x'
+    /// the named modules (modules.rt) that the module being emitted writes by their last names, 'S.x'
     short_modules: RefCell<HashSet<String>>,
-    /// the declarations that overrides leave out (modules.rs)
+    /// the declarations that overrides leave out (modules.rt)
     pub dropped: HashSet<QName>,
     /// hand-written replacements: overrides/<Module>/<local>.antt
     pub overrides: Option<std::path::PathBuf>,
@@ -217,12 +217,12 @@ pub struct Emitter<'a> {
     /// and how to regenerate it
     pub provenance: String,
     /// while translating the fields of a copattern definition g as where-bound 'self-f'
-    /// definitions (decl.rs copattern_fields): g's name and the printed patterns of the explicit
+    /// definitions (decl.rt copattern_fields): g's name and the printed patterns of the explicit
     /// arguments its left-hand side binds — so that 'R.f (g x̄)' inside a later field (Agda
     /// allows it; the projection reduces) is spelled 'self-f' instead of a reference to the
     /// definition being defined
     pub self_record: RefCell<Option<SelfRecord>>,
-    /// while translating the cases of a function rewritten to one 'elim' (decl.rs trunc_elim):
+    /// while translating the cases of a function rewritten to one 'elim' (decl.rt trunc_elim):
     /// the function, and for each recursive field of the case's constructor the name of its
     /// induction hypothesis — a recursive call through that field becomes the hypothesis
     pub rec_hyps: RefCell<Option<RecHyps>>,
@@ -234,13 +234,13 @@ pub struct Emitter<'a> {
     pub expected: RefCell<Option<(Rc<Term>, usize)>>,
     /// overrides found but not applied because their signature went stale (emit fails then)
     pub stale_overrides: std::cell::Cell<usize>,
-    /// (unlift.rs) plan_infinitary's plans, by function
+    /// (unlift.rt) plan_infinitary's plans, by function
     pub plans: RefCell<HashMap<QName, unlift::Plan>>,
     /// for members of cycles that stay holes, why
     pub cycle_reason: RefCell<HashMap<QName, String>>,
-    /// (src/passed.rs) a function whose helpers call it and could not be rewritten, and why
+    /// (src/passed.rt) a function whose helpers call it and could not be rewritten, and why
     pub declined: HashMap<QName, String>,
-    /// (fold.rs) the function declaration being rendered and the pattern λs folded into
+    /// (fold.rt) the function declaration being rendered and the pattern λs folded into
     /// private definitions for it so far
     pub fold: RefCell<fold::State>,
 }
@@ -258,7 +258,7 @@ pub struct SelfRecord {
     pub g: QName,
     pub args: Vec<Option<String>>,
     /// what the where block's names begin with: `self-` or a primed `self'-`; empty until
-    /// decl.rs copattern_fields sets it
+    /// decl.rt copattern_fields sets it
     pub prefix: String,
 }
 
@@ -270,7 +270,7 @@ pub struct SelfRecord {
 /// Comparing locals by NAME is sound because every term-level local of one Cx comes from
 /// Cx::fresh (distinct from all live names and the taboo set, which holds the forced prefix
 /// names and the hypothesis names), and the one place a binder REUSES a name — a pattern-λ
-/// applied to plain variables takes their names for its own telescope (term.rs pat_lam) — the
+/// applied to plain variables takes their names for its own telescope (term.rt pat_lam) — the
 /// two denote the same value.
 pub struct RecHyps {
     pub f: QName,
@@ -710,9 +710,9 @@ impl<'a> Emitter<'a> {
     /// 'top_level': it names a definition printed at the module's top level. The names of the
     /// helper definitions (a folded λ's, a split's, a pointwise function's) and of a copattern
     /// definition's where block come from here. Each holds a '-', so no binder made from an
-    /// Agda variable's name can be spelled like one (names.rs sanitize_binder). (The
+    /// Agda variable's name can be spelled like one (names.rt sanitize_binder). (The
     /// constructors hub and spoke of a rewritten truncation are fixed spellings, not
-    /// inventions: trunc.rs.)
+    /// inventions: trunc.rt.)
     pub fn invent(
         &self,
         mut candidates: impl Iterator<Item = String>,
@@ -739,7 +739,7 @@ impl<'a> Emitter<'a> {
         // Another where block of the same declaration may use the same names, so of the
         // inventions only a top-level one counts here. That rests on where blocks never
         // nesting: two of one declaration stand under different clauses, neither in scope in
-        // the other (a field that projects again is written as a literal: decl.rs).
+        // the other (a field that projects again is written as a literal: decl.rt).
         let word = words
             .find(|w| {
                 members
@@ -884,7 +884,7 @@ impl<'a> Emitter<'a> {
     /// must inspect is not constructor-headed (the application is stuck, so no clause may be
     /// chosen), when no clause matches, or for clause shapes this matcher does not read
     /// (projection or absurd patterns). A small first-order evaluator over dump terms with two
-    /// users: absurd_scrutinee (decl.rs), looking through TYPE-level definitions such as
+    /// users: absurd_scrutinee (decl.rt), looking through TYPE-level definitions such as
     /// `Bool→Type* false` or `⊎Path.Cover (inl a) (inr b)` to decide what an absurd pattern
     /// eliminates, and Emitter::level, reading `ℓ-maxList (ℓ₁ ∷ … ∷ [])`; a term that needs
     /// real computation is simply not unfolded.
@@ -1103,7 +1103,7 @@ impl Emitter<'_> {
     /// side under the rest of the spine (redexes inside that right-hand side are not revisited:
     /// they print as before). One kind of redex is LEFT: the definition at
     /// the clause's own left-hand-side arguments projected at a field that comes before the
-    /// clause's own — that is the where-bound 'self-f' by name (decl.rs copattern_fields), and
+    /// clause's own — that is the where-bound 'self-f' by name (decl.rt copattern_fields), and
     /// unfolding it would only copy that field's body into every use. Bottom-up over 't' (a
     /// term under 'd' binders past the clause telescope), repeated while it applies (bounded).
     pub fn reduce_own_redexes(
@@ -1374,7 +1374,7 @@ fn known_file(text: &str) -> Option<(&'static str, u64)> {
 /// The names in 'names' that read like a name of one of 'KNOWN_FILES' and are declared in
 /// another file (or were dumped by an Agda that hashes module names otherwise), with the file
 /// each reads like: the emitter takes none of them for the known name, and says so once
-/// (main.rs puts it into emit-summary.txt), since the holes that follow give other reasons.
+/// (main.rt puts it into emit-summary.txt), since the holes that follow give other reasons.
 pub fn namesakes<'a>(names: impl Iterator<Item = &'a QName>) -> Vec<(&'a QName, &'static str)> {
     let mut out: Vec<(&QName, &'static str)> = names
         .filter_map(|q| {
@@ -1831,7 +1831,7 @@ pub fn ordered_units(em: &Emitter<'_>, module: &str) -> Vec<(QName, bool)> {
         }
     }
     // A function and its lifted helpers are no cycle once the helpers' calls of it are passed in
-    // (src/passed.rs). What is left is a group that pass declined, whose holes give its reason, or
+    // (src/passed.rt). What is left is a group that pass declined, whose holes give its reason, or
     // functions that call each other.
     let locals: HashSet<String> = in_module
         .iter()
@@ -2127,7 +2127,7 @@ pub fn emit_module(em: &Emitter<'_>, library: &AnttLibrary, module: &str) -> Mod
                             .insert((path.to_string(), target.clone()));
                     }
                     // a data constructor, and with it the others of its type: a catch-all clause
-                    // is printed once for each of them (cover.rs), whatever the entry mentions
+                    // is printed once for each of them (cover.rt), whatever the entry mentions
                     if let Some((owner, _)) = em.ctors.get(&target)
                         && !em.records.contains_key(owner)
                         && let Some(Defn::Data { cons, .. }) =
@@ -2367,7 +2367,7 @@ pub fn emit_module(em: &Emitter<'_>, library: &AnttLibrary, module: &str) -> Mod
                     imports.entry(path).or_default().insert(local);
                 }
                 // a hub/spoke-rewritten type this declaration eliminates brings its two
-                // generated constructors, named by the truncation's level (trunc.rs)
+                // generated constructors, named by the truncation's level (trunc.rt)
                 if em.elim_on.borrow().contains(&u)
                     && let Some((path, _)) = imported(&u)
                     && let Some((_, lv)) = em.squash_of(&u)
@@ -2646,7 +2646,7 @@ fn name_rows(em: &Emitter<'_>, module: &str, decls: &[Decl]) -> Vec<NameRow> {
                 .contains_key(*q)
                 .then(|| format!(".{}", em.field_local(q))),
             // (a truncation's squash constructor is written under a '-- @generated' line of its
-            // own inside its data declaration's text, decl.rs: that block is what 'prune' keeps
+            // own inside its data declaration's text, decl.rt: that block is what 'prune' keeps
             // or drops for it)
             // (an override replaces the whole declaration's text, that block with it)
             unit: if em.ctors.get(*q).is_some_and(|(owner, _)| {
@@ -2825,7 +2825,7 @@ fn fills_holes(ours: &str, theirs: &str) -> bool {
 /// that collides with a top-level name of the module) compare equal.
 fn alpha_normal(line: &str) -> String {
     // binder introductions look like "(name :" and "{name :", and "{ -name :" for a hidden
-    // binder that begins with a hyphen, where a space follows the brace (antt.rs 'braced')
+    // binder that begins with a hyphen, where a space follows the brace (antt.rt 'braced')
     let mut names: Vec<String> = Vec::new();
     let toks: Vec<&str> = line.split(' ').collect();
     for (k, w) in toks.windows(2).enumerate() {
@@ -3449,7 +3449,7 @@ mod tests {
             em.invent_family(Emitter::primed("self"), &[], &taboo),
             "self-"
         );
-        // an abandoned rendering's invention is taken back with it (fold.rs Snapshot)
+        // an abandoned rendering's invention is taken back with it (fold.rt Snapshot)
         em.invented.borrow_mut().clear();
         let snap = em.snapshot();
         assert_eq!(em.invent(numbered("m"), &taboo, true), "m-λ₀");

@@ -4,7 +4,7 @@
 #![dialect(Rust)]
 
 //! A checked file in part (docs/packaging.md §4.3a) under the command itself: a project with one failing proof, checked run after run over one cache directory. The
-//! planted cases are in antt-elab's own `tests/standing/in_part.rs`. Here: that what the command PRINTS and COUNTS of a module which it takes from such a file is what it prints and counts where it
+//! planted cases are in antt-elab's own `tests/standing/in_part.rt`. Here: that what the command PRINTS and COUNTS of a module which it takes from such a file is what it prints and counts where it
 //! elaborates the module; that `antt report` tells such a file apart; that threads change nothing; and that the check of one file, and a print, go over such files as over no cache.
 
 mod common;

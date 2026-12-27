@@ -109,7 +109,7 @@ fn other_checks_write_no_notes() {
     }
     let source = tree.0.join("antt/crates/antt-cli/src");
     std::fs::create_dir_all(&source).expect("a folder");
-    std::fs::write(source.join("project_yaml.rs"), "").expect("a file");
+    std::fs::write(source.join("project_yaml.rt"), "").expect("a file");
     let (code, out, err) = tree.antt(&["check", "."]);
     assert_eq!(code, Some(0), "{out}{err}");
     assert!(!err.contains("project notes"), "{err}");

@@ -540,7 +540,7 @@ impl Emitter<'_> {
         cx: &mut Cx,
         m: &str,
     ) -> Option<Vec<(Cof, Sourced)>> {
-        // (fold.rs) whatever is rendered from here on stands under a face
+        // (fold.rt) whatever is rendered from here on stands under a face
         self.fold.borrow_mut().under_face += 1;
         let out = self.faces_inner(t, default, cx, m);
         self.fold.borrow_mut().under_face -= 1;

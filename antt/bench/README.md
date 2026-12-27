@@ -40,7 +40,7 @@ frames deep per `Below` level through the outermost `double`, 32,768 levels; its
 from the 142 MB above to 327 MB as the cubical stages' Kan rules added their locals to the
 frames of `eval`, `inst`, `force_thunk` and `elim_apply` (the compiler sizes a frame for the
 largest match arm, so every program paid for them), and fell to 246 MB when those arms were
-moved out of line (`eval.rs`, the note on `Ev::eval`), with CPU time about 15 % lower in
+moved out of line (`eval.rt`, the note on `Ev::eval`), with CPU time about 15 % lower in
 interleaved runs (0.31 → 0.25 s user, six pairs on a shared machine — fewer stack pages touched
 are fewer pages faulted in). For `n64k` the deep recursion is not evaluation but reading the 65,536-deep
 numeral back (`quote_in`), whose frame the same treatment did not shrink, so its peak, 74–75 MB,

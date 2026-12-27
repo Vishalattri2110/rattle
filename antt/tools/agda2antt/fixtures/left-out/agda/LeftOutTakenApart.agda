@@ -3,7 +3,7 @@
 
 {-# OPTIONS --with-K --erasure #-}
 -- A record argument that a clause matches inside is taken apart: the converter gives a private helper
--- the record's fields as arguments of its own (src/uncurry.rs). Not if the argument has a mark, which
+-- the record's fields as arguments of its own (src/uncurry.rt). Not if the argument has a mark, which
 -- the fields would not have: 'go' keeps its argument, with the hole.
 module LeftOutTakenApart where
 open import Base

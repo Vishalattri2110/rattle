@@ -51,7 +51,7 @@ use std::borrow::Cow;
 use std::marker::PhantomData;
 
 /// Which table a name is a name of, as a part of its type: an invariant phantom lifetime, as the kernel
-/// marks a task's values in `crates/antt-terms/src/store/table.rs`. (The kernel calls this marker `Brand`;
+/// marks a task's values in `crates/antt-terms/src/store/table.rt`. (The kernel calls this marker `Brand`;
 /// here [`Brand`] is what a table is made from.) It takes no room. Every type that holds a name's number
 /// has the parameter `'t`, through a field of this type or through a field that has one.
 pub(crate) type Mark<'t> = PhantomData<fn(&'t ()) -> &'t ()>;

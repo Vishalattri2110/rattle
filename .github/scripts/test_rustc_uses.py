@@ -61,7 +61,7 @@ class Calls(unittest.TestCase):
         for path in ("antt.sh", "stack/antt/build.sh", "rattle/tests/run.sh", "tools/build.sh"):
             self.assertEqual(count(path, f"{R} -O a.rs", f"{C} build"), 2, path)
         self.assertEqual(count("tools/build.sh", f"{C} build -p antt", f"cd antt && {C} build"), 0)
-        self.assertEqual(count("tools/build.sh", f"{R} -O antt.rs", f"{C} build -p antthill"), 2)
+        self.assertEqual(count("tools/build.sh", f"{R} -O antt.rt", f"{C} build -p antthill"), 2)
 
 
 class Commit(unittest.TestCase):

@@ -3,7 +3,7 @@
 -- Parts follow Lean, Mathlib or other projects, whose authors NOTICE.md names.
 
 import Mathlib
-/-! The notation of the readable layer (src/note.rs reads this text and TrNote.dump; tables.sh makes the dump).
+/-! The notation of the readable layer (src/note.rt reads this text and TrNote.dump; tables.sh makes the dump).
 note NAME "MAIN FORM FIXITY FLAGS" x y := term     an abbrev MAIN with the explicit arguments x y; where the term stands, MAIN is written.
   FORM: for a proposition, MAIN is its code and FORM its type; else -. FIXITY: l70, r80, n50 or -.
   FLAGS: @MODULE (base has it there: no slot), num=x (only if x is made of numerals), lit=x (only if x is a numeral), also (a further pattern of MAIN),

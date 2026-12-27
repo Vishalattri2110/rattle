@@ -3984,7 +3984,7 @@ ruleset Turned = (zero-+)
 "#;
 
 /// What `simp` finds of its list, that what it is to rewrite is not determined, and that it leaves no path to close, as data: of each row's text the place of the refusal and its whole matter, as `antt report` writes it, so that every field is held, printed or
-/// not; and its words, whole. Every variant that is `simp`'s alone has a row, and every form of [`crate::elab::forms::simp::EntryIs`]. (What `simp` and `search` find alike of an entry: `tests/search.rs`.)
+/// not; and its words, whole. Every variant that is `simp`'s alone has a row, and every form of [`crate::elab::forms::simp::EntryIs`]. (What `simp` and `search` find alike of an entry: `tests/search.rt`.)
 #[test]
 fn refusals_as_data() {
     use super::matter_decl::{admitted, bare, first_error, hold, hold_words};
@@ -4206,7 +4206,7 @@ fn what_is_tried_for_an_argument_is_said_once() {
 }
 
 /// What `simp` says of rounds that go on for ever, WHOLE (spec §4.13, "What goes on for ever"): its four refusals, none of which advises anything apart, and the note that the rounds for a side condition make of one. Other tests
-/// hold parts of these sentences. `search` quotes them too: `equations_that_go_on_for_ever_end_the_rule` in tests/search_rewriting.rs.
+/// hold parts of these sentences. `search` quotes them too: `equations_that_go_on_for_ever_end_the_rule` in tests/search_rewriting.rt.
 #[test]
 fn what_goes_on_for_ever_is_said_whole() {
     use super::matter_decl::first_error;
@@ -4336,7 +4336,7 @@ fn what_goes_on_for_ever_as_data() {
 }
 
 /// One text for each way in which `simp` says that it has rewritten nothing: each opening, each reason why an equation was not applied, and what can follow. With each: what was found, whole, `{TRIED}` and `{PLACES}` standing for the
-/// two standing paragraphs; what is advised; how many places are related. (The clause on a numeral wants the native extension: `simp_names_an_equation_that_a_numeral_kept_out` in crates/antt/tests/cli_native_flag.rs.)
+/// two standing paragraphs; what is advised; how many places are related. (The clause on a numeral wants the native extension: `simp_names_an_equation_that_a_numeral_kept_out` in crates/antt/tests/cli_native_flag.rt.)
 const NOTHING_REWRITTEN: [(&str, &str, Option<&str>, usize); 19] = [
     // no instance
     (

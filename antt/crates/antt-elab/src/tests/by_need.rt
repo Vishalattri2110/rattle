@@ -3,7 +3,7 @@
 
 //! LOADING BY NEED (`crate::by_need`): a check whose caller wants nothing of the session afterward loads, of a cached module that it opens, the data
 //! declarations, the records and the definitions that are asked for. What such a run says and writes is what a run says and writes that loads every module whole. Each text here
-//! is run both ways, over copies of one cache. (Over some sixty kinds of edit of a whole library: `tests/filled.rs`, whose runs that leave files unopened load by need; there
+//! is run both ways, over copies of one cache. (Over some sixty kinds of edit of a whole library: `tests/filled.rt`, whose runs that leave files unopened load by need; there
 //! all that was left out enters at the end, and the kernel and the table are held to a whole load's.)
 
 use super::axioms::{Room, over, run_over};

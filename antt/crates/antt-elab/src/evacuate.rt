@@ -291,7 +291,7 @@ fn copy_out(globals: &Globals, scratch: &ScratchRegion<'_>, held: &mut dyn Handl
         place_of_row(row(t)).unwrap_or_else(|| {
             panic!(
                 "a term that is kept in the term arena names one that is not ({t:?}): a bug in antt's \
-                 elaborator (evacuate.rs), please report it"
+                 elaborator (evacuate.rt), please report it"
             )
         })
     };
@@ -434,7 +434,7 @@ fn copy_out(globals: &Globals, scratch: &ScratchRegion<'_>, held: &mut dyn Handl
     assert!(
         (0..4).all(|k| ts.final_lengths()[k] <= start[k] + need[k]),
         "the copy out of the term arena's scratch region wrote more entries than were counted for \
-         it: a bug in antt's elaborator (evacuate.rs), please report it"
+         it: a bug in antt's elaborator (evacuate.rt), please report it"
     );
     drop(turn);
     for at in 0..news.len() {
@@ -474,7 +474,7 @@ fn copy_out(globals: &Globals, scratch: &ScratchRegion<'_>, held: &mut dyn Handl
         assert!(
             alike && left.next().is_none(),
             "a term changed while it was copied out of the term arena's scratch region ({old:?}): a bug \
-             in antt's elaborator (evacuate.rs), please report it"
+             in antt's elaborator (evacuate.rt), please report it"
         );
     }
     // (and the handles rewritten are those that were collected, in their order)
@@ -1594,21 +1594,21 @@ mod tests {
     fn the_types_said_to_hold_no_handle_name_only_each_other_and_plain_data() {
         let mut seen = Vec::new();
         for (file, text) in [
-            ("report.rs", include_str!("report.rt")),
-            ("elab/error.rs", include_str!("elab/error.rt")),
-            ("message.rs", include_str!("message.rt")),
-            ("matter.rs", include_str!("matter.rt")),
+            ("report.rt", include_str!("report.rt")),
+            ("elab/error.rt", include_str!("elab/error.rt")),
+            ("message.rt", include_str!("message.rt")),
+            ("matter.rt", include_str!("matter.rt")),
             (
-                "antt-text's show.rs",
+                "antt-text's show.rt",
                 include_str!("../../antt-text/src/show.rt"),
             ),
-            ("span.rs", include_str!("../../antt-bytes/src/span.rt")),
+            ("span.rt", include_str!("../../antt-bytes/src/span.rt")),
         ] {
             let (offense, types) = first_offense(text);
             assert_eq!(
                 offense, None,
                 "by this line a type of {file} might hold a term handle: import the name where it is \
-                 used, or give the file's types a field-by-field `Handles` (evacuate.rs)"
+                 used, or give the file's types a field-by-field `Handles` (evacuate.rt)"
             );
             seen.extend(types);
         }

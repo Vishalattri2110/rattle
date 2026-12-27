@@ -270,7 +270,7 @@ impl Emitter<'_> {
                 {
                     return self.term(&t, cx, m);
                 }
-                // one already folded behind a private definition of this declaration (fold.rs):
+                // one already folded behind a private definition of this declaration (fold.rt):
                 // that definition, applied
                 if let Some((head, _)) = self.fold_pat_lam(None, clauses, cx, m) {
                     return self.apply_plain(head, None, args, cx, m);
@@ -373,7 +373,7 @@ impl Emitter<'_> {
             Term::Pi(a, x, b) => self.pi(a, x, b, cx, m),
             Term::Sort(s) => self.sort(s, cx),
             Term::Lit(l) => self.literal(l, cx, m),
-            // (fold.rs) the emitter's own mark for a folded λ applied: levels, then arguments
+            // (fold.rt) the emitter's own mark for a folded λ applied: levels, then arguments
             Term::Meta(s, args) if let Some((nlev, name)) = super::fold::marked(s) => {
                 let nlev = nlev.min(args.len());
                 let levels: Option<Vec<Lvl>> = args[..nlev]
@@ -470,7 +470,7 @@ impl Emitter<'_> {
             vec![]
         };
         // nested implicit Πs are not allowed in antt: explicit here; declaration signatures
-        // are built by decl.rs from the Sig, not through this path
+        // are built by decl.rt from the Sig, not through this path
         Ex::pi(
             vec![PiB {
                 names,
@@ -519,7 +519,7 @@ impl Emitter<'_> {
                 ty = pi_body(&ty, &a.value);
                 continue;
             }
-            // the argument as the rest of the type sees it: a folded λ by its name (fold.rs)
+            // the argument as the rest of the type sees it: a folded λ by its name (fold.rt)
             let mut inst = a.value.clone();
             e = match &ty {
                 // the domain is known: a partial-element argument ('[φ] → A', Agda's λ over
@@ -902,7 +902,7 @@ impl Emitter<'_> {
                         // does, and antt types 'δ a b p k' as a function of its last dimension,
                         // which it checks against that path type by η-expansion but not against
                         // 'H'. The dimensions are the declared type's literal PathP/≡ nesting,
-                        // as decl.rs path_target reads them for the declaration; the type is
+                        // as decl.rt path_target reads them for the declaration; the type is
                         // then used as a variable's line type is (apply_one): a family when the
                         // later endpoints mention this dimension — rev_p, whose formal composite
                         // type antt cannot yet apply further —, else rev's '{A = …}'
@@ -1138,7 +1138,7 @@ impl Emitter<'_> {
     fn apply_def(&self, f: &QName, args: &[Arg<Rc<Term>>], cx: &mut Cx, m: &str) -> Ex {
         // an application's arguments are not at the stated type
         let _restore = ExpectGuard::clear(&self.expected);
-        // inside a case of a function rewritten to one 'elim' (decl.rs trunc_elim): a recursive
+        // inside a case of a function rewritten to one 'elim' (decl.rt trunc_elim): a recursive
         // call through a recursive field of the case's constructor, every other argument the
         // clause's own variable, is that field's induction hypothesis applied to the field's own
         // arguments ('rec₊ hB g (f x)' ↦ 'fᴰ x'); any other self-call stays as written (and
@@ -1284,7 +1284,7 @@ impl Emitter<'_> {
             // inside its own declaration the sort takes no level arguments: each must be the
             // declaration's own level parameter (the parameters are the first locals there).
             // (Left out, 'd : D lzero → D ℓ' would be 'd : D → D'.)
-            // (A level that is an index is a hole in the declaration's head: decl.rs data_decl.)
+            // (A level that is an index is a hole in the declaration's head: decl.rt data_decl.)
             let pars = match self.entry(f).map(|e| &e.defn) {
                 Some(Defn::Data { pars, .. }) => *pars,
                 _ => usize::MAX,
@@ -1331,7 +1331,7 @@ impl Emitter<'_> {
         let mut e: Option<Ex> = None; // set once an interval filler has been applied
         let mut k = from;
         let mut i = 0;
-        // the arguments as later binders' types see them: a folded λ by its name (fold.rs)
+        // the arguments as later binders' types see them: a folded λ by its name (fold.rt)
         let mut iargs: Vec<Arg<Rc<Term>>> = args.to_vec();
         while i < args.len() {
             let a = &args[i];
@@ -1488,7 +1488,7 @@ impl Emitter<'_> {
         (e, had_preset && consumed)
     }
 
-    /// (fold.rs) pat_lam with no preset names.
+    /// (fold.rt) pat_lam with no preset names.
     pub(super) fn pat_lam_open(
         &self,
         clauses: &[crate::syntax::Clause],
@@ -1530,7 +1530,7 @@ impl Emitter<'_> {
             clauses.iter().filter(|c| c.body.is_some()).collect();
         if live.is_empty() {
             // 'λ ()' / 'λ { (()) }' — only absurd clauses: bind the
-            // arguments and eliminate the absurd one with no cases, as decl.rs does for a
+            // arguments and eliminate the absurd one with no cases, as decl.rt does for a
             // definition with only absurd clauses (antt discharges the empty coverage)
             if let Some(c) = clauses.first()
                 && let Some(k) = c
@@ -1719,7 +1719,7 @@ impl Emitter<'_> {
         // a declared record's pattern that record_pattern_vars accepts binds one name, and its
         // variables are renamed '(r).f', '(r).f.g' as clause_cx_ps does for a clause, once
         // c0's telescope is pushed; 'render' reads the binder back off the first variable's
-        // name, as decl.rs 'pattern' does.
+        // name, as decl.rt 'pattern' does.
         let name_record_patterns = |em: &Self, cl: &crate::syntax::Clause, cx: &mut Cx| {
             fn visit(em: &Emitter<'_>, p: &Pattern, cx: &mut Cx) {
                 let Pattern::Con(_, ps) = p else { return };
@@ -1755,7 +1755,7 @@ impl Emitter<'_> {
             fn go(em: &Emitter<'_>, p: &Pattern, cx: &Cx, m: &str, named: bool) -> Option<String> {
                 // Agda's unit pattern binds and splits nothing (Prim's 'Unit' has η): '_' on
                 // either path. (⊤ is a declared record with no fields, so record_pattern_vars
-                // would take it; it is asked after, as in decl.rs 'pattern'.)
+                // would take it; it is asked after, as in decl.rt 'pattern'.)
                 if matches!(p, Pattern::Con(c, ps) if c.is(TT) && ps.is_empty()) {
                     return Some("_".into());
                 }
@@ -1792,7 +1792,7 @@ impl Emitter<'_> {
                         let sig = em.sig(c)?;
                         for (k, a) in ps.iter().enumerate() {
                             match sig.binders.get(npars + k).map(|b| &b.slot) {
-                                // (as decl.rs 'pattern' does at a hidden field)
+                                // (as decl.rt 'pattern' does at a hidden field)
                                 Some(Slot::Implicit) => match &a.value {
                                     Pattern::Var(_) | Pattern::Con(..) => {
                                         parts.push(crate::antt::braced(&format!(
@@ -2060,7 +2060,7 @@ impl Emitter<'_> {
         })
     }
 
-    /// As eta_arg; and, when the argument was folded behind a private definition (fold.rs), the
+    /// As eta_arg; and, when the argument was folded behind a private definition (fold.rt), the
     /// folded application as an Agda term, to instantiate the types of later arguments with —
     /// so that they mention the definition, not the λ. 'framed': 'expected' is in cx's de
     /// Bruijn frame (it is not on apply_sig's partial path, where only its head shape may be
@@ -2107,7 +2107,7 @@ impl Emitter<'_> {
             }
         }
         // a pattern λ whose type is known here: folded behind a private definition while a
-        // function declaration is being rendered (fold.rs), else inline
+        // function declaration is being rendered (fold.rt), else inline
         if framed
             && !partial
             && let Term::PatLam(clauses, pargs) = arg

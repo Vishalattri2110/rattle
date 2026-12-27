@@ -324,7 +324,7 @@ fn simple(c: Name, some: bool) -> bool {
     let ls: Vec<L> = decl(c).levels.iter().map(|&u| cx.lmk(LN::Param(u))).collect();
     let ls = cx.levels(&ls);
     let Kind::Def(..) = decl(c).kind else { return false };
-    // the value after decast.rs has taken its casts out
+    // the value after decast.rt has taken its casts out
     let v = attempt(|| cx.const_value(c, ls)).ok().flatten();
     let r = v.is_some_and(|v| go(&cx, v, some));
     KNOWN.write().unwrap().insert((c, some), r);

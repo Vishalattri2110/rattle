@@ -4,7 +4,7 @@
 #![conditional]
 
 //! A stuck eliminator is known by the node of its motive in a definition's body, and by all that was in scope there
-//! (`elab/shown_calls.rs`). The machine has one node for equal texts, and a closure holds only what its text names. So the bodies
+//! (`elab/shown_calls.rt`). The machine has one node for equal texts, and a closure holds only what its text names. So the bodies
 //! that it gets for what is shown have a mark under such a λ, `λ x. the MARK b`, which evaluation drops. The mark is a record:
 //! its first labels spell a number, which stands for the node `b` and the eliminator, over the definition itself, so that the closure keeps its
 //! levels and symbols; its other fields are the variables around the λ.

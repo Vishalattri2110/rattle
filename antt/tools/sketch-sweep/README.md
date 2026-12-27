@@ -146,7 +146,7 @@ No run has met either.
 For memory, how far that is turns on small things in the process's memory, such as the length of `DIR`'s path.
 With `--memory 8`, one build stopped at two sketches of `core/WhatWasKeptIsRunBeforeAnAttemptIsGivenUp` after 39.4 million steps in every run where `DIR`'s path had 21 characters, and after 29.3 million in every run where it had 22.
 With `--memory 24` each of the two takes 39.6 million steps in either place, and ends in `rejected:user`.
-For the stack, it turns on how large the build's stack frames are (`crates/antt-terms/src/stack.rs`), which a change can move without costing a step.
+For the stack, it turns on how large the build's stack frames are (`crates/antt-terms/src/stack.rt`), which a change can move without costing a step.
 So the steps of a sketch in which that happened, on either build, are neither summed nor compared.
 To compare the steps of a sketch that ran out of memory, run it again with a larger `--memory`.
 Time does depend on the load: on a busy machine a sketch that runs to AnTT's step limit has taken over two minutes.

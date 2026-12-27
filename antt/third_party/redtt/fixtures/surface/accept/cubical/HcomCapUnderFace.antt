@@ -13,7 +13,7 @@
 -- the second route cost 6.6e7 kernel steps against 8.5e3 for the first: in this
 -- file `underFace` and `underFaceLet` take 2.28e6 kernel steps each by the second route and
 -- about 1.5e3 by the first. That both are accepted is not in question — every route accepts them;
--- what is pinned, by crates/antt-elab/tests/step_bounds.rs, is that the kernel's check of each
+-- what is pinned, by crates/antt-elab/tests/step_bounds.rt, is that the kernel's check of each
 -- stays under 5e4 steps. `underFaceLet` binds the cap to a local name first, so that the value
 -- compared under the face is one a surrounding binder made, not the hcom rule's own evaluation
 -- of its cap: the repair is in forcing, not in the rule, and must cover both.

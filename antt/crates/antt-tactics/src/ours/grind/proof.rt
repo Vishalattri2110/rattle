@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Proofs as they are noted: a graph that outlasts the cases, and is written as a term only once the goal is proved (write.rs).
+//! Proofs as they are noted: a graph that outlasts the cases, and is written as a term only once the goal is proved (write.rt).
 
 use super::Search;
 use super::sets::Sets;
@@ -23,7 +23,7 @@ pub struct V(pub u32);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Under(pub u32);
 
-/// The places whose variables a term names: the number of a set (sets.rs). 0 is the empty one.
+/// The places whose variables a term names: the number of a set (sets.rt). 0 is the empty one.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Default)]
 pub struct Needs(u32);
 
@@ -84,7 +84,7 @@ pub enum Pf {
     /// From an element of this empty type, one of that type.
     Absurd(P, Val, Val),
     Cases(Rc<Cases>),
-    /// ⊥, from these facts and the refutation that numbers.rs keeps under this number
+    /// ⊥, from these facts and the refutation that numbers.rt keeps under this number
     Refuted(u32, Rc<[P]>),
     /// two numbers that are equal once both are multiplied out
     Same(Ex, Ex),

@@ -29,7 +29,7 @@ pub enum ReadKind {
     /// the constructor `name` ("<first sort> <constructor>", as the recorder names constructors);
     /// the hash covers the set of OTHER data declarations that declare a constructor of the same
     /// kernel name — what decides whether the printer writes it bare or by its sort, `X.c`
-    /// (antt-terms print.rs `con_name`)
+    /// (antt-terms print.rt `con_name`)
     ConShared,
     /// something asked whether a kernel item named exactly `name` exists (the rule that no binder
     /// prints as a global's exact name; the search for a free auxiliary name); the hash says

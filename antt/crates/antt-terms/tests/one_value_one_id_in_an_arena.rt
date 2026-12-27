@@ -19,7 +19,7 @@
 //! NOT held here: "between two resets". A task's `reset` is not public, so nothing here is held
 //! across one. And what [`interning`]'s head says that no pair with one hash can show.
 //!
-//! `a_task_reads_what_the_driver_interned.rs` has the sizes (long names, payloads past 2¹⁶ bytes)
+//! `a_task_reads_what_the_driver_interned.rt` has the sizes (long names, payloads past 2¹⁶ bytes)
 //! at one value each.
 
 mod interning;

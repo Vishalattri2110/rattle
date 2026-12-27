@@ -3,7 +3,7 @@
 
 -- A 'with' nested in a with-clause, whose inner branches call the function back. Agda makes
 -- one function for each 'with'; the inner one is lifted over the OUTER with-clause's variables
--- and is called by the outer function only (src/withs.rs; fixtures/slips/README.md)
+-- and is called by the outer function only (src/withs.rt; fixtures/slips/README.md)
 module WithNested where
 open import Base
 

@@ -18,7 +18,7 @@
 //!   keeps code from the four fields that are no part of its interface.
 //! - The session's own code holds a table: there the lints of
 //!   `crates/antt-elab/clippy.toml` are all that stands.
-//! - A question added to `directory.rs` must note its look by hand: no lint sees one that does
+//! - A question added to `directory.rt` must note its look by hand: no lint sees one that does
 //!   not.
 
 #![allow(

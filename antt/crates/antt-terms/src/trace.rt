@@ -7,7 +7,7 @@
 //! the reads on which its answer rests ([`crate::behind::Answer::reads`]), and they are stored with what is admitted
 //! (`Def::trace`, `DataDecl::trace`, `RecordDecl::trace`). A cache outside this crate keys a verdict on them, with a
 //! content hash of each item read (`antt_text::digest`). This crate's own walks record theirs through
-//! the accessors of `scope/reads.rs`.
+//! the accessors of `scope/reads.rt`.
 
 use crate::globals::ItemRef;
 use crate::syntax::{DataId, DefId, RecordId};

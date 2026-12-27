@@ -57,7 +57,7 @@ pub enum Head {
     Type(Level),
     /// a stuck match of this sort: [subject, cases, indices…]
     Elim(u32),
-    /// A text with a free variable for each part that names none of its binders (code.rs): [parts…], and last the type of a λ.
+    /// A text with a free variable for each part that names none of its binders (code.rt): [parts…], and last the type of a λ.
     Code(Code, Tm),
     /// Any other value, as a text over its variables, so that it meets only what is written alike: [variables…], and last its type
     /// unless it tells that. A type former that lacks arguments is a text over those that it has.
@@ -113,7 +113,7 @@ pub struct Brought {
     pub tall: u32,
 }
 
-/// The variables beyond the call's context that something names: the number of a set (sets.rs). 0 is the empty one.
+/// The variables beyond the call's context that something names: the number of a set (sets.rt). 0 is the empty one.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub(super) struct Names(u32);
 

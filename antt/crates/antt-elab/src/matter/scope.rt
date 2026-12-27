@@ -5,8 +5,8 @@
 //! (`Scoper::import_item`); a dotted name of a term that leads into a module which has no such name; a dotted name that is all a module's path, that a module bars, before whose last dot nothing is in scope, or whose first name a declaration hides; a field that the file may not name; a name that is a row of the module's table already, whoever wants it again; and much of what it refuses of a declaration, a
 //! block, a fixity line, a pattern, a binder, a level, a dimension, a `do` block, a tactic's option, an `open` line or a name after `unfolding`, where the refusal leans on no path; a dotted name after `unfolding` or `unfold` that leads to what the file may not see, to what is no definition, or that is written like a member; and a name that nothing binds ([`NotInScope`]). And what the session finds, of this kind:
 //! a `mutual` block of `data` declarations and definitions; a mark `unfoldable` on what unfolds already; and what stops a module before its text is read, in place of a text
-//! that there is not, or where its plug-in's tactics are entered after it. And all that the operator parser finds (`fixity.rs`), at the end; and, behind that, a name that a front end is refused
-//! (`names.rs`), whose reasons are an enum of their own ([`super::names::WhyNoName`]), what antt finds of a plug-in's own call (`plugin.rs`), and a level parameter that is named by a sign of levels.
+//! that there is not, or where its plug-in's tactics are entered after it. And all that the operator parser finds (`fixity.rt`), at the end; and, behind that, a name that a front end is refused
+//! (`names.rt`), whose reasons are an enum of their own ([`super::names::WhyNoName`]), what antt finds of a plug-in's own call (`plugin.rt`), and a level parameter that is named by a sign of levels.
 //!
 //! STILL IN WORDS ALONE elsewhere: most of what else is said of a path, what is made of another file's words (`token::bad_part_message`, `habits::way`), and `not_checked_for`, which takes a piece of its sentence from its callers. So are
 //! those of `seq_item` and `pat_paren`, of what is inlined into them (`tuple_pat_component`, `case`), of `pat_of_expr`, and "this is not a pattern: …" wherever it is said: a finding made in the first
@@ -789,7 +789,7 @@ pub enum Finding in Scope {
         /// every place at which it is bound
         places: Vec<Span>,
     },
-    // What the operator parser finds (`fixity.rs`), from here to the end. It states an operator by its spelling alone: it knows one by its number in the table of operators.
+    // What the operator parser finds (`fixity.rt`), from here to the end. It states an operator by its spelling alone: it knows one by its number in the table of operators.
     /// Where an operand is to begin stands a name part that wants one before it. The error's place is the part.
     OperandMissingBeforeAPart = "operand-missing-before-a-name-part" {
         part: NamePart,

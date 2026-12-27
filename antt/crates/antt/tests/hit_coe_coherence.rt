@@ -6,7 +6,7 @@
 //! Property test: coe along a line in the parameters of a higher inductive type agrees with its
 //! faces when restricted AFTER it is built (Cavallo–Harper, CHTT Part IV Fig. 8: the rebuilt
 //! constructor corrected by a backward fhcom; docs/kernel/kan-data.md "Coercion"), through the
-//! text front door, in the manner of universe_coherence.rs. For each configuration — a higher
+//! text front door, in the manner of universe_coherence.rt. For each configuration — a higher
 //! constructor of the suspension, the propositional truncation, a two-dimensional cylinder, a
 //! pushout all five of whose parameters move along the line (faces apply a parameter FUNCTION),
 //! a Σ-like type over a dependent two-field telescope, a triangle with a DIAGONAL face and a

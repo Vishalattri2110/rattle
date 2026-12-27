@@ -13,7 +13,7 @@ Exit status: 0 the nest is admitted (or the cases pass); 1 it is not (or a case 
 3 it could not tell, because a control failed.
 
 antt elaborates a nest of applications by functions that call one another once per level (crates/antt-refiner/src:
-rules.rs and call.rs, and for a recursive call also matches/calls.rs). So how deep a text can nest before antt runs out of stack
+rules.rt and call.rt, and for a recursive call also matches/calls.rt). So how deep a text can nest before antt runs out of stack
 turns on the sizes of their stack frames. Nothing else watches those. No test pins a frame's size: such a test would break
 at every move of the toolchain.
 
@@ -34,7 +34,7 @@ A DEV BUILD HAS AN EDGE OF ITS OWN. In the dev profile, which the tests run (opt
 sizes: a dev build admitted 266,000 calls and not 267,000. Growth that comes of what a release build inlines it cannot see.
 
 WHO RUNS IT.
-- devloop.sh, before a landing: --cases; and, among the tests, crates/antt/tests/nesting_floor_tool.rs asks the floor of the
+- devloop.sh, before a landing: --cases; and, among the tests, crates/antt/tests/nesting_floor_tool.rt asks the floor of the
   dev build under test (two tests). With that slack it sees only large
   growth. It also sees a change to antt's syntax or messages that breaks this tool's text, its controls or its reading of
   antt's verdict.

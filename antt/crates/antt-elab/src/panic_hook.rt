@@ -31,7 +31,7 @@ pub type Hook = Box<dyn Fn(&PanicHookInfo<'_>) + Sync + Send + 'static>;
 /// fixed one for refused memory) and who says it. It does so the first time it sees each kind of
 /// limit in the process; later ones of that kind are silent. It cannot tell whether the unwind will
 /// be caught. A program that catches the payload everywhere and reports it wraps this hook in one
-/// of its own, which returns at once for that payload, as `antt`'s `main.rs` does.
+/// of its own, which returns at once for that payload, as `antt`'s `main.rt` does.
 ///
 /// Any other panic goes to `default`, but for one
 /// case: when a backtrace was asked for and [`BACKTRACE_ROOM`] bytes cannot be had at that

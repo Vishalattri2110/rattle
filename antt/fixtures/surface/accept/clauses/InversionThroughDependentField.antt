@@ -8,7 +8,7 @@
 -- injectivity with `k`'s type depending on `s` — matches §7.7 solves them through `Prim.tr`, and the
 -- re-bound hypotheses and the goal would carry the transports at `refl` unless simplified
 -- (matches §7.7, clauses/lower/simp.rs). The body's implicits close over those types;
--- crates/antt/tests/inversion_dependent_field_cost.rs bounds what that costs.
+-- crates/antt/tests/inversion_dependent_field_cost.rt bounds what that costs.
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

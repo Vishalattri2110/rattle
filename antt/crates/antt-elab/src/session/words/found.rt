@@ -294,7 +294,7 @@ pub(in crate::session) fn of_what_a_task_was_deciding(said: String) -> NotYet {
 mod tests {
     use crate::matter::internal::Retired as Became;
 
-    /// Each of the four things that become of an artifact is told as itself, with the system's words where there are any. (Tests draw `Marked` and `StaysBelow`: `tests/modules.rs`, `tests/below.rs`.)
+    /// Each of the four things that become of an artifact is told as itself, with the system's words where there are any. (Tests draw `Marked` and `StaysBelow`: `tests/modules.rt`, `tests/below.rt`.)
     #[test]
     fn what_became_of_an_artifact_is_told_as_itself() {
         let system = || std::io::Error::other("no room");

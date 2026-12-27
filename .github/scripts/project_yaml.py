@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ROOT / "docs/templates/project-yaml"
 SAMPLES = TEMPLATES / "samples"
 CRATE = ROOT / "antt/crates/antt-cli/templates/project-yaml"
-TABLE = ROOT / "antt/crates/antt-cli/src/project_yaml/files.rs"
+TABLE = ROOT / "antt/crates/antt-cli/src/project_yaml/files.rt"
 
 
 def texts(folder):

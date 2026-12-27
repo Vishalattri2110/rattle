@@ -958,7 +958,7 @@ impl<'e, 't> Filling<'e, 't> {
     }
 
     /// The entry that serves the filling, for this crate's tests: they have antt's own scope checker fill a module, and that reads the
-    /// entry's table of globals after each group (`tests/filled.rs`).
+    /// entry's table of globals after each group (`tests/filled.rt`).
     #[cfg(test)]
     pub(crate) fn entry(&self) -> &Entry<'t> {
         self.entry

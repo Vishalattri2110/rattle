@@ -4,7 +4,7 @@
 -- 'refl' inside a declared record's pair pattern in a WHERE-HELPER (not under a 'with'): antt's
 -- records have no constructor patterns, and 'refl' must refine the helper's own arguments, so
 -- where nothing outside a where-helper's own clause can use it, the converter gives the helper the
--- pair's components as separate arguments, exactly as it does a with-function (src/uncurry.rs;
+-- pair's components as separate arguments, exactly as it does a with-function (src/uncurry.rt;
 -- RecordRefl is the with-function's module). Every value below tells exchanged or dropped
 -- components apart.
 module RecordReflWhere where

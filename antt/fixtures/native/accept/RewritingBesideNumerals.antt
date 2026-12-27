@@ -66,7 +66,7 @@ abbrev a-numeral-fits-itself-alone : (h : ℕ → ℕ → ℕ) (e : (x : ℕ) �
 a-numeral-fits-itself-alone h e a b = rw e rfl
 
 -- `simp` does not read `7` as `suc 6`, so nothing gives `e` its `x`, and `e` is never applied; a note says so
--- (crates/antt/tests/cli_native_flag.rs)
+-- (crates/antt/tests/cli_native_flag.rt)
 abbrev a-numeral-is-told : (f g : ℕ → ℕ) (e : (x : ℕ) → f (suc x) ≡ x) (d : (x : ℕ) → g x ≡ x) → g (f 7) ≡ f 7
 a-numeral-is-told f g e d = simp (d, e) rfl
 

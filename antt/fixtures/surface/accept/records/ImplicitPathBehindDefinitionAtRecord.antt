@@ -4,7 +4,7 @@
 -- A PATH-valued implicit of record type met only through a path application and then a
 -- projection — `kp`'s {p} below, determined by `W (rid (p i))` against `W (rid (q i))` — must be
 -- solved: `?p x̄ @ i ≡ q @ i` inverts to the one solution `?p x̄ := q` (the dimension is a pattern
--- variable). Before the record-type extension of the unfolding regime (conv.rs `at_record`) the
+-- variable). Before the record-type extension of the unfolding regime (conv.rt `at_record`) the
 -- two sides `rid (?p x̄ @ i)` and `rid (q @ i)`, one definition at a record type, were projected
 -- field by field first, so the unifier only ever met the metavariable as `(?p x̄ @ i).0` — a
 -- projection AFTER a path application, which it can neither η-split nor invert — and {p} was

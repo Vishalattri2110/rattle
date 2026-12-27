@@ -20,7 +20,7 @@
 //!
 //! The code is outside the kernel crate.
 //! The kernel's tests need it, to hold the read recorder to what a cache does with its
-//! reads, so they compile this file by its path, and antt-bytes' `hash.rs`. That is why it names the kernel as
+//! reads, so they compile this file by its path, and antt-bytes' `hash.rt`. That is why it names the kernel as
 //! `antt_terms`, SHA-256 as `super::hash`, and nothing else of this crate.
 
 #![allow(
@@ -702,7 +702,7 @@ fn record_hash(ts: &Terms, names: &dyn RefNames, d: &RecordDecl) -> Digest {
     h.finish()
 }
 
-/// A structural content hash of the term rooted at `t`: SHA-256 (`hash.rs`) over an explicit
+/// A structural content hash of the term rooted at `t`: SHA-256 (`hash.rt`) over an explicit
 /// encoding of the term's DAG as ONE byte stream — pre-order, one record per node: a tag byte
 /// per term form, fixed-width little-endian integers, length-prefixed FIELD names (binder names
 /// are printing hints, irrelevant to conversion, and are left out: α-equivalent terms hash
@@ -898,7 +898,7 @@ impl TermEncoder<'_> {
 
     /// Write the stream of the term rooted at `root`. An explicit work stack, not recursion: a
     /// term is as deep as the program's nesting (a binder group `(y0 … yN : A)` alone is N nested
-    /// Π from flat source) and this runs with no stack probe in reach (`stack.rs`). The byte stream
+    /// Π from flat source) and this runs with no stack probe in reach (`stack.rt`). The byte stream
     /// is exactly the recursive pre-order encoding's: each node's record is written when it is
     /// popped, and whatever the encoding places after it — its children in order, a name between
     /// or after them — is pushed in reverse so that it pops in order.

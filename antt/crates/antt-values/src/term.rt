@@ -30,7 +30,7 @@ ids!(
     Tm,
     /// An interned string: a label, an item's name, or a text literal.
     Name,
-    /// An interned level (level.rs).
+    /// An interned level (level.rt).
     Level,
     /// An interned list of levels.
     Levels,
@@ -156,11 +156,11 @@ pub enum Node<'a> {
     Delay(Tm),
     /// evaluated when its head form is needed
     Later(Tm),
-    /// an operation of kan.rs on the values of these
+    /// an operation of kan.rt on the values of these
     Prim(u32, &'a [Tm]),
     /// It is the first in all but that the second goes with it.
     Both(Tm, Tm),
-    /// A blank at a place (place.rs), of which the children are what is written out.
+    /// A blank at a place (place.rt), of which the children are what is written out.
     Blank(BlankId),
     /// A child of a blank's node: it gives nothing for so many levels. It has no value, and goes on the wire as stars.
     Nothing(u32),

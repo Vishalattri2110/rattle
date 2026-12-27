@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! The grammar of raw terms (raw-terms.md), after antt-judge's load.rs. It can only refuse: no yes rests on it. census.rs reads `Items`.
+//! The grammar of raw terms (raw-terms.md), after antt-judge's load.rt. It can only refuse: no yes rests on it. census.rt reads `Items`.
 use kernel::advice::door::Board;
 use kernel::advice::{Stop, stop};
 use kernel::tag::*;
@@ -220,7 +220,7 @@ const SHORT: usize = 16;
 /// A node with more free far variables than this is crowded. antt-judge tells apart 63 near and 128 far ones.
 const LISTED: usize = 192;
 
-/// After how many arguments a spine is cut. shape.rs reads a face's application of a sort, a path constructor or a recursive field
+/// After how many arguments a spine is cut. shape.rt reads a face's application of a sort, a path constructor or a recursive field
 /// as one tree, so a data declaration has room for the widest of those.
 fn max_args(body: &Body) -> u32 {
     let Body::Data(_, params, sorts, cons) = body else {

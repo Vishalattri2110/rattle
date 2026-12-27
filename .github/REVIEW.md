@@ -65,9 +65,9 @@ By reading: the diff against main and the code around it, for soundness and for 
 None.
 
 ### Doesn't block
-- `antt/kernels/proved/kernel/src/wire.rs:98`: the description says that `skip_uint()` stops at 10 bytes. The code takes up to 19, which is right for a rank of 128 bits.
-- `antt/kernels/proved/src/books.rs:285`: no test reaches the case in which the reset fails and the hand is dropped.
-- `antt/kernels/proved/src/lib.rs:316`: no test reaches the case in which half an answer is cut off before the limit is reported.
+- `antt/kernels/proved/kernel/src/wire.rt:98`: the description says that `skip_uint()` stops at 10 bytes. The code takes up to 19, which is right for a rank of 128 bits.
+- `antt/kernels/proved/src/books.rt:285`: no test reaches the case in which the reset fails and the hand is dropped.
+- `antt/kernels/proved/src/lib.rt:316`: no test reaches the case in which half an answer is cut off before the limit is reported.
 
 ### Not looked at
 - The state of the checks and of the conversations was not written down.

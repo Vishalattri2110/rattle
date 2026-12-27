@@ -1,4 +1,4 @@
-The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/recursion.rs; matches_words.rs beside that folder says how to renew this file.
+The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/recursion.rt; matches_words.rt beside that folder says how to renew this file.
 
 match-not-structural: nothing was passed over
   the call `f a (g n)` is not structural: at no argument is what it passes a proper part of that argument's own pattern (antt reads the text of the call against the patterns; a blank argument counts as what unification forces, any other blank as the pattern again)

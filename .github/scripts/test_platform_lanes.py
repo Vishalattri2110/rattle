@@ -21,7 +21,7 @@ class Decide(unittest.TestCase):
             self.assertTrue(P.needed(event, set(), ["antt/README.md"], ""), event)
 
     def test_a_plain_change_skips_the_lanes(self):
-        self.assertFalse(P.needed(PR, {"good first issue"}, ["antt/crates/antt-elab/src/lib.rs"],
+        self.assertFalse(P.needed(PR, {"good first issue"}, ["antt/crates/antt-elab/src/lib.rt"],
                                   diff("+    let x = elaborate(term);", "-    let x = 1;")))
 
     def test_the_label_builds(self):
@@ -29,8 +29,8 @@ class Decide(unittest.TestCase):
 
     def test_platform_paths_build(self):
         for f in ("antt/Cargo.lock", "antt/Cargo.toml", "antt/rust-toolchain.toml", "antt/third_party/x/a.c",
-                  "antt/crates/antt-native/src/lib.rs", "antt/crates/antt-process-sys/src/win.rs",
-                  "antt/crates/antt-core/build.rs", ".github/workflows/platforms.yml",
+                  "antt/crates/antt-native/src/lib.rt", "antt/crates/antt-process-sys/src/win.rs",
+                  "antt/crates/antt-core/build.rt", ".github/workflows/platforms.yml",
                   ".github/scripts/platform_lanes.py"):
             self.assertTrue(P.needed(PR, set(), [f], ""), f)
 

@@ -7,7 +7,7 @@ disallowed-types = [
     { path = "std::collections::HashSet", reason = "its iteration order is an accident: use antt_values::Set, or a BTreeSet where a walk in order is the point" },
 ]
 
-# What shows a fact with no read noted (antt-values, globals/reads.rs) says at each use why none is owed.
+# What shows a fact with no read noted (antt-values, globals/reads.rt) says at each use why none is owed.
 disallowed-methods = [
     { path = "antt_values::machine::Machine::literal_sort", reason = "it notes no read" },
     { path = "antt_values::machine::Machine::is_op", reason = "it notes no read of the binding" },

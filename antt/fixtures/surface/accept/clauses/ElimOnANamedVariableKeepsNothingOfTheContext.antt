@@ -7,7 +7,7 @@
 -- An `elim` on a named variable is no split of the function: it refines nothing of the context, so nothing in the context stands
 -- in its way (docs/elaborator/s4 §4.10 (ii), matches §12). The nested pattern `mk` wants `b` to be `true`; the motive ranges
 -- over `b`, and `u`, whose pretype mentions `b`, stays as it is.
--- The same match made by the function, as a bare `elim [ … ]`, is refused as `IndexEquationNotSolved` (crates/antt-elab/src/tests/lower.rs, `en3`).
+-- The same match made by the function, as a bare `elim [ … ]`, is refused as `IndexEquationNotSolved` (crates/antt-elab/src/tests/lower.rt, `en3`).
 data Bool : Type 0 where
   true false : Bool
 

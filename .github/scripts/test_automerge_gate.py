@@ -64,8 +64,8 @@ class Repo:
         self.dir = Path(self.tmp.name)
         git(self.dir, "init", "-q", "-b", "main")
         self.write("docs/guide.md", "# Guide\nSee https://openrattle.org/ for more.\n")
-        self.write("antt/crates/antt-lsp/src/lib.rs", "pub fn f() {}\n")
-        self.write("antt/crates/antt-core/src/lib.rs", "pub fn core() {}\n")
+        self.write("antt/crates/antt-lsp/src/lib.rt", "pub fn f() {}\n")
+        self.write("antt/crates/antt-core/src/lib.rt", "pub fn core() {}\n")
         self.write("rattle/examples/hello.rt", "fn main() {}\n")
         self.write("docs/sealed.rs", "#![forbid(unsafe_code)]\npub fn f() {}\n")
         self.write("rattle/examples/run.py", "print(1)\n", mode=0o755)
@@ -138,13 +138,13 @@ class Gate(Judging):
                          ("auto", []))
 
     def test_clean_code_merges(self):
-        self.assertEqual(self.judge({"antt/crates/antt-lsp/src/lib.rs": "pub fn f() {}\npub fn g() {}\n",
+        self.assertEqual(self.judge({"antt/crates/antt-lsp/src/lib.rt": "pub fn f() {}\npub fn g() {}\n",
                                      "rattle/examples/two.rt": "fn main() { print(2) }\n"},
                                     checks=LANDED_CHECKS),
                          ("auto", []))
 
     def test_antt_code_waits_for_the_landing_gate(self):
-        self.held("untested", edits={"antt/crates/antt-lsp/src/lib.rs": "pub fn f() {}\npub fn h() {}\n"})
+        self.held("untested", edits={"antt/crates/antt-lsp/src/lib.rt": "pub fn f() {}\npub fn h() {}\n"})
 
     def test_markdown_under_antt_needs_no_landing_gate(self):
         self.assertFalse(G.untested([{"path": "antt/crates/antt-lsp/README.md"}, {"path": "antt/docs/a.rs"}], []))
@@ -192,7 +192,7 @@ class Gate(Judging):
         self.held("owned", edits={".github/workflows/ci.yml": "name: pwned\n"})
 
     def test_trusted_crate_inside_an_open_folder_is_held(self):
-        self.held("owned", edits={"antt/crates/antt-core/src/lib.rs": "pub fn core() { }\n"}, checks=LANDED_CHECKS)
+        self.held("owned", edits={"antt/crates/antt-core/src/lib.rt": "pub fn core() { }\n"}, checks=LANDED_CHECKS)
 
     def test_unlisted_path_is_held(self):
         self.held("owned", edits={"site/index.md": "hi\n"})
@@ -510,7 +510,7 @@ class Approval(Judging):
         self.assertEqual(self.approved(edits, pr={"changes_requested": True}), ("hold", ["objection"]))
         self.assertEqual(self.approved(edits, pr={"open_threads": 1}), ("hold", ["threads"]))
         self.assertEqual(self.approved({"docs/a.md": "a\u202eb\n"}), ("hold", ["invisible"]))
-        self.assertEqual(self.approved({"antt/crates/antt-lsp/src/lib.rs": "pub fn z() {}\n"}), ("hold", ["untested"]))
+        self.assertEqual(self.approved({"antt/crates/antt-lsp/src/lib.rt": "pub fn z() {}\n"}), ("hold", ["untested"]))
 
     def test_proved_code_waits_for_its_proof_run_whoever_approved(self):
         for path in ("rattle/library/std/src/a.rt", "rattle/compiler/cli/proofs/A.antt"):
@@ -839,7 +839,7 @@ def criss_cross(dir):
     Returns the head commit. A diff from either one merge base can miss the
     revert; the real merge result keeps it.
     """
-    core = "antt/crates/antt-core/src/lib.rs"
+    core = "antt/crates/antt-core/src/lib.rt"
     git(dir, "checkout", "-q", "-b", "b", "main")
     (dir / core).write_text("pub fn core() { checked() }\n")
     git(dir, "commit", "-qam", "b", when="2026-01-01T00:00:00Z")

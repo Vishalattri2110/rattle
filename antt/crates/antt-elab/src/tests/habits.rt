@@ -87,8 +87,8 @@ fn a_refusal_at_each_spelling_says_antts_way() {
 }
 
 /// For each hint, by its first spelling, a text that does what the hint says to write: it is admitted. So a hint cannot outlive the
-/// syntax that it shows. Four want a second module, and other tests hold them: a `mod` line (`tests/visibility.rs`); `V`, `vin` and
-/// `vproj`, whose equivalence is a library's (`docs/primer/src/Cubes.antt`, which `crates/antt/tests/primer.rs` checks); and `grind` and the line for `arith` (`crates/antt/tests/grind.rs`).
+/// syntax that it shows. Four want a second module, and other tests hold them: a `mod` line (`tests/visibility.rt`); `V`, `vin` and
+/// `vproj`, whose equivalence is a library's (`docs/primer/src/Cubes.antt`, which `crates/antt/tests/primer.rt` checks); and `grind` and the line for `arith` (`crates/antt/tests/grind.rt`).
 #[test]
 fn what_a_hint_says_to_write_is_admitted() {
     let texts: &[(&str, &str, &str)] = &[

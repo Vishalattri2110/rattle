@@ -5,7 +5,7 @@
 -- hold by `rfl'` after ι on the left and one unfolding per recursive call on the right: each
 -- member's eliminator is bound OUTSIDE its arguments (`let e = elim P⃗ m⃗ in λ t. e t`), so two
 -- unfoldings of a member share their cases and meet by identity — the cost guard
--- crates/antt/tests/mutual_confirmation_cost.rs bounds the block's confirmation and the lemmas
+-- crates/antt/tests/mutual_confirmation_cost.rt bounds the block's confirmation and the lemmas
 -- (matches §11, §13).
 data ℕ : Type 0 where
   zero : ℕ

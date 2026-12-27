@@ -227,7 +227,7 @@ pub(crate) struct Vars {
 }
 
 /// [`scope_check`] of `t`, at a place for `place`, under `vars` and `nlevels` level parameters: the one pass
-/// that an item gets which is admitted on trust (`globals.rs`).
+/// that an item gets which is admitted on trust (`globals.rt`).
 pub(crate) fn scope_ok_at<'v>(
     ev: &Ev<'_, 'v>,
     st: &mut Store<'v>,
@@ -269,7 +269,7 @@ fn ill_sorted<T>(t: TmId, what: &str, place: Place) -> Result<T, Error> {
 }
 
 /// A level occurring in the term `t`: it mentions none but the `nlevels` parameters in scope, and is small
-/// ([`Level::is_small`] — which is what keeps level arithmetic away from its bound everywhere else, `level.rs` module doc).
+/// ([`Level::is_small`] — which is what keeps level arithmetic away from its bound everywhere else, `level.rt` module doc).
 #[inline(never)]
 pub(crate) fn level_scoped(t: TmId, l: &Level, nlevels: u32) -> R<()> {
     if !l.params_below(nlevels) {

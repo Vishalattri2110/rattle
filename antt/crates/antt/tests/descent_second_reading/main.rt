@@ -8,7 +8,7 @@
 //! the clauses DETERMINE the function: of `f zero = zero`, `f (suc n) = f (suc (suc n))` every clause
 //! holds for more than one function. They determine it if they cover, which
 //! `coverage_second_reading` reads, and if the recursive calls descend, which is the clause compiler's
-//! word alone (`crates/antt-matches/src/rec.rs`). This test reads descent a second time, from the parsed
+//! word alone (`crates/antt-matches/src/rec.rt`). This test reads descent a second time, from the parsed
 //! and scoped source and the data declarations, with code that shares nothing with the compiler. It
 //! is still not the kernel's word: the two readings would have to fail alike.
 //!
@@ -75,7 +75,7 @@
 //!   A name may stand for constructors of several data types, and which is meant is not always read, in a
 //!   form or in a call's term. Such a name is read only if all of them have as many explicit fields, of which
 //!   the same count, and an implicit field that two of them have counts in both or in neither (`fields_of`
-//!   in descent.rs); of an implicit field that counts and that only some of them have, nothing is said unless
+//!   in descent.rt); of an implicit field that counts and that only some of them have, nothing is said unless
 //!   both sides show it. A size goes by the fields that count, so BELOW, ALIKE and "the pattern's own
 //!   constructor" below hold whichever is meant.
 //!   Nothing is taken from the equations of another point, not even of the point called; from an `elim`
@@ -99,7 +99,7 @@
 //! descent of ordinals. So "is reached by calls from" is the order wanted. Nothing rests on which fields are
 //! said to count, or on the order in which the compiler splits; leaving out the fields that
 //! do not count only lets more arcs be marked ≤. Whole arguments as variables, or functions as
-//! points, justify less than antt admits: strikes.rs has the programs.
+//! points, justify less than antt admits: strikes.rt has the programs.
 //!
 //! THE REFINEMENT RESTS ON TYPES, and nothing else here does. (Types in a context that is consistent: under
 //! a face that is false all terms are equal, and there is nothing to determine.) A chain of calls that starts at well-typed
@@ -162,8 +162,8 @@
 //! what descent gives there is uniqueness up to a path. And it justifies less than ends: a size is a
 //! height and no count, so a rotation of a tree is not justified.
 //!
-//! HOW THE TEST IS TESTED. strikes.rs and red_team.rs: small programs that must be found to loop, beside
-//! programs that must not; made_equal.rs: the same for the index equations, each program that descends read
+//! HOW THE TEST IS TESTED. strikes.rt and red_team.rt: small programs that must be found to loop, beside
+//! programs that must not; made_equal.rt: the same for the index equations, each program that descends read
 //! again without them, when it must loop. Mutants: in every function that descends, each call's arguments are
 //! altered ([`descent::Group::mutants`]) and the function read again; the counts are printed. A search
 //! ([`descent::search`]): for every group of functions that descends, mutants too, small arguments are
@@ -181,8 +181,8 @@
 //! trees that still descend are listed. Every count is printed per tree in words, and once more as JSON on
 //! the line that begins `DESCENT-JSON`.
 //!
-//! `read.rs` and the declarations of `decide.rs` are `coverage_second_reading`'s: antt's parser and scope
-//! checker driven by names alone, and the table of data declarations. `descent.rs` decides.
+//! `read.rt` and the declarations of `decide.rt` are `coverage_second_reading`'s: antt's parser and scope
+//! checker driven by names alone, and the table of data declarations. `descent.rt` decides.
 
 #[allow(dead_code)]
 mod decide;
@@ -935,18 +935,18 @@ fn every_admitted_function_descends_as_written() {
     );
     assert!(
         total.red.is_empty(),
-        "antt admits {} function(s) whose recursive calls, as written, this reading cannot justify: each line names a way round through the clauses on which nothing gets smaller. Either may be at fault: the clause compiler, for admitting a text that does not determine a function, or this reading (descent.rs), for missing a descent that is there. To see the verdict on a small program, put it in a directory and run this test with ANTT_DESCENT_EACH=<that directory>.\n{:#?}",
+        "antt admits {} function(s) whose recursive calls, as written, this reading cannot justify: each line names a way round through the clauses on which nothing gets smaller. Either may be at fault: the clause compiler, for admitting a text that does not determine a function, or this reading (descent.rt), for missing a descent that is there. To see the verdict on a small program, put it in a directory and run this test with ANTT_DESCENT_EACH=<that directory>.\n{:#?}",
         total.red.len(),
         total.red
     );
     assert!(
         total.refuted.is_empty(),
-        "a fault of this test's reading (descent.rs), not of antt: it says that these descend, and the search among small values (descent/search.rs) finds arguments that lead by calls back to themselves: {:#?}",
+        "a fault of this test's reading (descent.rt), not of antt: it says that these descend, and the search among small values (descent/search.rt) finds arguments that lead by calls back to themselves: {:#?}",
         total.refuted
     );
     assert!(
         total.overlooked.is_empty(),
-        "a fault of this test's reading (descent.rs), not of antt: in these functions a recursive call seems to stand that its walk did not come by: {:#?}",
+        "a fault of this test's reading (descent.rt), not of antt: in these functions a recursive call seems to stand that its walk did not come by: {:#?}",
         total.overlooked
     );
     assert!(

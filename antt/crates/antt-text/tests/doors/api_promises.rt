@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! What the kernel's public Rust API promises a caller beyond its refusals, which
-//! `api_refusals.rs` holds. This file stands outside the crate too, so the compiler holds it to
+//! `api_refusals.rt` holds. This file stands outside the crate too, so the compiler holds it to
 //! public items. Each test is named for the promise, those on content hashes together with their
 //! module.
 

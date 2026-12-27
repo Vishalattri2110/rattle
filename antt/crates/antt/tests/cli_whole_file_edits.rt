@@ -5,7 +5,7 @@
 
 //! Edits of whole FILES of a library: a module's file removed or renamed, with its parent's `mod` line or without, a
 //! module `M.S` added where `M` declares a type `S`, two files' texts exchanged. After each, `antt check DIR` over the cache as it stood before the edit must say what
-//! `antt check --no-cache DIR` says. `incremental_oracle.rs` edits inside one file and never adds or removes one.
+//! `antt check --no-cache DIR` says. `incremental_oracle.rt` edits inside one file and never adds or removes one.
 
 mod common;
 

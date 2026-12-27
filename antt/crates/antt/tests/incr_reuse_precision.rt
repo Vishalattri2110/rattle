@@ -5,7 +5,7 @@
 
 //! PRECISION of the per-declaration reuse rule (crate::incr::reuse): which
 //! declaration groups a second check elaborates again — the cached-versus-fresh oracle
-//! (incremental_oracle.rs) proves reuse SOUND but cannot see a group that re-elaborates
+//! (incremental_oracle.rt) proves reuse SOUND but cannot see a group that re-elaborates
 //! needlessly. Each case checks a file into a private cache, changes the text (or not), checks
 //! again, and pins exactly which declarations the second check reports as NOT reused; the
 //! cross-module cases copy the `incr` fixture library to a scratch directory, edit an IMPORTED
@@ -165,7 +165,7 @@ fn an_import_more_spares_what_does_not_name_it() {
 }
 
 /// What each report says of its group's record, for a file checked over a cache directory
-/// (`DeclReport::record`; more cases are in antt-elab's src/tests/entry.rs).
+/// (`DeclReport::record`; more cases are in antt-elab's src/tests/entry.rt).
 #[test]
 fn a_report_says_that_its_record_came_from_the_cache_directory() {
     use antt_elab::session::{RecordFrom, RecordUse};

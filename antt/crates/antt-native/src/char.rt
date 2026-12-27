@@ -50,7 +50,7 @@ impl NativeExtension for Char {
     fn comes_with_antt(&self) -> bool {
         true
     }
-    fn requires(&self) -> &'static [&'static str] {
+    fn needs(&self) -> &'static [&'static str] {
         &["nat"]
     }
     fn summary(&self) -> &'static str {

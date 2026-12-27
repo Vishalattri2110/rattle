@@ -5,7 +5,7 @@
 #![dialect(Rust)]
 
 //! Immutable trees with one word for equal parts, and memo tables. To the kernel a `T` is a tree: tag, aux, kids.
-//! This file is proved against raw.rs and pool.rs.
+//! This file is proved against raw.rt and pool.rt.
 #![deny(unsafe_code)]
 // Clippy's advice here is a slice or a method of std. The proof is written over the vectors and the plain operations.
 #![allow(clippy::len_zero, clippy::ptr_arg)]

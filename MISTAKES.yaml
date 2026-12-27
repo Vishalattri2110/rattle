@@ -108,7 +108,7 @@ enforcement:
   - test:.github/scripts/test_tracked_binaries.py::test_the_landing_runs_it_before_the_push
   - gate:.github/scripts/tracked_binaries.py
   case-blind-test-trees:
-  - test:antt/crates/antt-elab/src/tests/the_walk/behind_a_row.rs::a_path_goes_down_behind_each_of_several_rows
+  - test:antt/crates/antt-elab/src/tests/the_walk/behind_a_row.rt::a_path_goes_down_behind_each_of_several_rows
   case-clash-checked-whole-paths-only:
   - test:.github/scripts/test_automerge_gate.py::test_folder_case_clash_is_a_bad_path
   changed-skill-model-name:
@@ -340,7 +340,7 @@ enforcement:
   - test:.github/scripts/test_plan.py::test_a_commit_closes_an_issue_like_the_description_does
   - workflow:.github/workflows/plan-drift.yml::Nothing open points at a closed issue (.github/scripts/plan.py)
   platform-numbers-in-syscalls:
-  - test:antt/kernels/proved/store/src/raw/tests.rs::what_a_reset_gives_back_reads_as_zero
+  - test:antt/kernels/proved/store/src/raw/tests.rt::what_a_reset_gives_back_reads_as_zero
   port-that-the-kernel-gives-out:
   - test:.github/scripts/test_stack_controls.py::test_notes_listens_below_the_ports_that_the_kernel_gives_out
   proofs-waited-for-a-hand:

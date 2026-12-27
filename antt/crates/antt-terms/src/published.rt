@@ -539,7 +539,7 @@ impl<'g> Showing<'g> {
 
 /// Everything a task reads: the term arena it works in (the session's, or a task's scratch over
 /// the shared arena), the items with the tables that they lie in, and the session's identity.
-/// The checks of `data.rs` and `record.rs` and the doors are written against this, so that they
+/// The checks of `data.rt` and `record.rt` and the doors are written against this, so that they
 /// run unchanged inside `Globals` (one item after another) and on a worker thread of a
 /// two-phase load (`Checking::worker`).
 #[derive(Clone, Copy)]

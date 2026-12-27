@@ -8,7 +8,7 @@
 //! its holes, stops on an internal check.
 //!
 //! No TEXT is known to reach any of these but the two on a tactic, which take a tactic that breaks its word, as a plug-in's may. Most say that code of antt's has broken a promise to other code
-//! of antt's. (Faults that `tests/faults.rs` plants reach eight.) Two take something from outside: `checked-artifact-failed-to-load-part-way`, a cache file that was changed by another hand, which
+//! of antt's. (Faults that `tests/faults.rt` plants reach eight.) Two take something from outside: `checked-artifact-failed-to-load-part-way`, a cache file that was changed by another hand, which
 //! the command line can draw; `module-of-a-native-extension-is-misnamed`, a host's Rust code. `elaboration-stopped-on-an-internal-check` is what a text meets when a panic stops a
 //! declaration's task and no comparison had waited.
 

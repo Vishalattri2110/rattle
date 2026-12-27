@@ -7503,7 +7503,7 @@ impl Walk<'_, '_> {
         let item = self.con(c, names);
         // (In its own module one writes such a constructor by its own name, and the type that is expected chooses among those that
         // share it. Not where a nearer name hides it. Whether this is its own module is asked where it is
-        // written out: `show.rs`.)
+        // written out: `show.rt`.)
         if let Item::BySort(sort, name) = &item
             && !sort.private
         {

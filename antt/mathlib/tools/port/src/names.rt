@@ -86,7 +86,7 @@ fn marked(c: Name, s: &str, digits: usize) -> String {
     let h = show(c).bytes().fold(0xcbf29ce484222325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100000001b3));
     format!("{s}-{}", &format!("{:016x}", h.rotate_left(29))[..digits])
 }
-/// X.cast_HASH or X.via_HASH, as seal.rs declares them
+/// X.cast_HASH or X.via_HASH, as seal.rt declares them
 fn cast_kind(c: Name) -> Option<&'static str> {
     let (k, h) = show(c).rsplit('.').next()?.split_once('_')?;
     if h.len() != 6 || !h.bytes().all(|b| b.is_ascii_hexdigit()) || decl(c).range.is_some() { return None }

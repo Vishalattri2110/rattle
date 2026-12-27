@@ -119,7 +119,7 @@ impl NativeExtension for Text {
     fn comes_with_antt(&self) -> bool {
         true
     }
-    fn requires(&self) -> &'static [&'static str] {
+    fn needs(&self) -> &'static [&'static str] {
         &["nat", "char"]
     }
     fn summary(&self) -> &'static str {

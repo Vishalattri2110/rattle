@@ -35,7 +35,7 @@ ZERO, SUC = "Agda.Builtin.Nat.zero", "Agda.Builtin.Nat.suc"
 
 
 def alias_of(module):
-    """The name under which the sampler's terms bring a module in (src/emit/mod.rs alias_of)."""
+    """The name under which the sampler's terms bring a module in (src/emit.rt alias_of)."""
     return module.replace(".", "⋅") if "." in module else module + "⋅"
 
 

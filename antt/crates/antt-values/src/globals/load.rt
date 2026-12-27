@@ -633,7 +633,7 @@ mod tests {
         assert_eq!(Reader(&u128_max).wide().unwrap(), u128::MAX);
     }
 
-    /// A char literal is written as its one char (write.rs). Other bytes are no part: they are refused where they are
+    /// A char literal is written as its one char (write.rt). Other bytes are no part: they are refused where they are
     /// read, and neither taken for their first char nor left for `build` to panic at. Other literals read as before.
     #[test]
     fn a_char_literal_that_is_not_one_char_is_refused() {

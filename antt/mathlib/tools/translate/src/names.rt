@@ -295,7 +295,7 @@ pub fn is_ctor(s: &str) -> bool {
     if s.trim_end_matches('\'').ends_with("-con") { return true }
     s.trim_end_matches('\'').ends_with(['⁰', 'ˢ']) && n.parts.read().unwrap().get(s).is_some_and(|&c| n.ctors.contains(&n.own[c as usize]))
 }
-/// The labels of a structure's fields. They differ from each other and from the names that sig.rs may give its parameters.
+/// The labels of a structure's fields. They differ from each other and from the names that sig.rt may give its parameters.
 pub fn fields(structure: Name) -> Vec<String> {
     let Kind::Ind(i) = &decl(structure).kind else { crate::fail!("names", "{} isn't an inductive type", show(structure)) };
     let raw: Vec<Name> = match &i.fields { Some(f) => f.clone(), None => env().binders(decl(i.ctors[0]).ty)[i.params..].iter().map(|b| b.0).collect() };

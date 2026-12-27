@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! AnTT text from out.rs's slots. A subterm that would print more than once under the binder of its innermost variable is bound there by a let.
+//! AnTT text from out.rt's slots. A subterm that would print more than once under the binder of its innermost variable is bound there by a let.
 use crate::out::*;
 use crate::util::*;
 use std::fmt::Write;

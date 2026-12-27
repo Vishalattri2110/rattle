@@ -7,7 +7,7 @@
 -- η-instance of ?g, for conversion's η and then congruence to decide — which the occurs check,
 -- reading it off the FOLDED `idfun`, called ?g occurring in its own solution ("TypeMismatch:
 -- expected type `Q (wrap (idfun … (?0 …)))`, but this has type `Q (wrap (?0 …))`"). Guards
--- against that refusal (unify.rs flex_rigid); `control` is the same
+-- against that refusal (unify.rt flex_rigid); `control` is the same
 -- program with the function given.
 data ℕ : Type 0 where
   zero : ℕ

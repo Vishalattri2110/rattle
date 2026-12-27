@@ -823,7 +823,7 @@ impl TaskCx<'_> {
                         .with_output_cap(most)
                         .holding(held);
                     // (`depth` is where a text's variables end. A kept value's is its own line, and it is read at the hole under the later variables too, as at the first printing
-                    // (`Later` in `live_scope.rs`). A line's type and the goal stand over the whole context, so nothing is later.)
+                    // (`Later` in `live_scope.rt`). A line's type and the goal stand over the whole context, so nothing is later.)
                     let copy = |(t, depth): (antt_terms::syntax::TmId, usize)| {
                         copier.term_of_an_earlier_line(&names, depth, re.names.by_level(), t)
                     };

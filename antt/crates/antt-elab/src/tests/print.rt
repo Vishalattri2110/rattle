@@ -488,7 +488,7 @@ fn the_prints_of_the_accepted_fixtures_and_the_library_read_back() {
 
 /// The same over the three ported libraries, which import one another deeply: so the runs share a cache directory.
 #[test]
-#[ignore = "long: run by name when print.rs or the scoped tree changes"]
+#[ignore = "long: run by name when print.rt or the scoped tree changes"]
 fn the_prints_of_the_ported_libraries_read_back() {
     let mut all = files(&[
         "port/cubical/src",

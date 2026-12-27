@@ -1,8 +1,8 @@
-# The findings of `crates/antt-elab/src/elab/forms/rw.rs`
+# The findings of `crates/antt-elab/src/elab/forms/rw.rt`
 
 *Made by `tools/codes-page/codes.py --write` from the declarations in the sources. `devloop.sh` fails if they differ, so do not edit it by hand.*
 
-What the code of `rw.rs` finds, of a call of `rw` or of `rw⁻¹`. `tactic`: which of the two it was, by the name that `Prim` exports it under.
+What the code of `rw.rt` finds, of a call of `rw` or of `rw⁻¹`. `tactic`: which of the two it was, by the name that `Prim` exports it under.
 What the columns are: `README.md`.
 
 | Code | Variant | Kind, class | What was found | Fields |

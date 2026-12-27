@@ -389,7 +389,7 @@ fn kernel_def(fin: &Finished, name: &str) -> String {
         .unwrap_or_else(|| format!("(the kernel holds no {name})"))
 }
 
-/// The file ids that the built-in texts' rows carry (AXIOM_FILE in `session.rs`, DERIVE_LIB_FILE in `session/texts.rs`; they are
+/// The file ids that the built-in texts' rows carry (AXIOM_FILE in `session.rt`, DERIVE_LIB_FILE in `session/texts.rt`; they are
 /// private constants there, and a row's site is public).
 const AXIOM_FILE: FileId = FileId(u32::MAX - 3);
 const DERIVE_FILE: FileId = FileId(u32::MAX - 2);
@@ -2522,7 +2522,7 @@ fn what_another_entrys_builder_closed_is_refused() {
         // Each thing that was kept from that entry is refused by 64 sessions made after the entry is gone.
         // This does not show that what was kept holds a share of the entry's identity and no bare
         // address: with a bare address it passes as well. The unit test `an_identity_is_no_later_owners`
-        // (src/tests/build.rs) fails with one, and pins that property.
+        // (src/tests/build.rt) fails with one, and pins that property.
         let mut refused = [0; 3];
         for kept in helpers {
             let mut later = RecordingSession::on_stack(opts.limits.stack);

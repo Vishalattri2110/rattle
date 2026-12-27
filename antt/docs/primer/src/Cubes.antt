@@ -1,6 +1,6 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- Cubes.antt: the examples of docs/primer-cubes.md, each admitted by antt (crates/antt/tests/primer.rs).
+-- Cubes.antt: the examples of docs/primer-cubes.md, each admitted by antt (crates/antt/tests/primer.rt).
 from std.Circle use S¹
 from std.Equiv use ◌≃◌
 from std.HubSpoke use hub_spoke→set

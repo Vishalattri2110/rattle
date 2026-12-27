@@ -115,7 +115,7 @@ fn a_long_chain_of_functions_by_clauses() {
     );
     assert!(
         10 * large <= 23 * small,
-        "a chain of functions by clauses: {small} elaboration steps at 128, {large} at 256: more than 2.3 times as many. Is something zonked again for each function lifted before it? See `MetaCxt::zonk_spelled_as_with_aux` in elab/meta.rs"
+        "a chain of functions by clauses: {small} elaboration steps at 128, {large} at 256: more than 2.3 times as many. Is something zonked again for each function lifted before it? See `MetaCxt::zonk_spelled_as_with_aux` in elab/meta.rt"
     );
 }
 

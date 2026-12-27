@@ -65,7 +65,7 @@ pub enum CofVar {
 /// (`cubical.md`: `r = s | φ ∧ ψ | φ ∨ ψ | ⊥ | ⊤ | α | Υ c`).
 ///
 /// A formula is nested as deeply as its source wrote it, and flat source (text with no nesting of
-/// its own: `stack.rs`) writes a chain `φ₁ ∧ φ₂ ∧ …` of any length. So nothing here recurses on
+/// its own: `stack.rt`) writes a chain `φ₁ ∧ φ₂ ∧ …` of any length. So nothing here recurses on
 /// that nesting past a fixed number of levels: every pass goes through [`CofF::fold`] or has a loop
 /// of its own, and so have dropping, comparing and printing a formula.
 #[derive(Clone)]
@@ -80,7 +80,7 @@ pub enum CofF {
 
 /// How many levels of a formula a pass reads by plain recursion before it turns to its loop. Real
 /// formulas are a few levels deep, and a recursion reads them without allocating a work list. This
-/// many frames are a few kilobytes, far inside the margin the stack probes keep (`stack.rs`).
+/// many frames are a few kilobytes, far inside the margin the stack probes keep (`stack.rt`).
 pub(crate) const SHALLOW: u32 = 32;
 
 impl Drop for CofF {
@@ -337,7 +337,7 @@ impl CofF {
     /// product is formed — so a caller that charges the units to a step budget stops an
     /// exponential normal form where it starts to be one, and pays only for the clauses really
     /// built (pruned contradictions included), not for a syntactic bound.
-    #[inline(never)] // (kept out of its callers' frames, which recurse: `stack.rs`)
+    #[inline(never)] // (kept out of its callers' frames, which recurse: `stack.rt`)
     pub(crate) fn dnf_counting(&self, work: &mut dyn FnMut(u64)) -> Vec<Clause> {
         use std::collections::VecDeque;
         // Both closures call `work`, so they share it through a `RefCell`.

@@ -6,7 +6,7 @@
 //! `antt info`'s fillings, held from outside (`antt_elab::fillings`). The promise of an answer: all its
 //! changes, made together in the text asked about, give a text that elaborates to the same statuses
 //! and the same kernel items. The driver checks that itself before it answers, by digests
-//! (`fillings/tree.rs`). Here it is checked again in another way, with none of the driver's code.
+//! (`fillings/tree.rt`). Here it is checked again in another way, with none of the driver's code.
 //!
 //! For each file of a library: the answer for the whole file, and for a few of its blanks that got a
 //! text the answer asked at that blank alone. The text and the text with the answer's changes are

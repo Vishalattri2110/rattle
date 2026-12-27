@@ -3,7 +3,7 @@
 
 //! A tactic is an item of a module (spec §4.13): `rw`, `rw⁻¹`, `simp`, `search`, `grw`, `cc` and `omega` are names that `Prim` exports.
 //! Here: how the names are brought in, renamed, qualified, handed on and shadowed, and how a call takes its items. What
-//! the tactics do is `rw.rs`'s, `rw_list.rs`'s, `simp.rs`'s, `search.rs`'s, `grw.rs`'s and `cc.rs`'s.
+//! the tactics do is `rw.rt`'s, `rw_list.rt`'s, `simp.rt`'s, `search.rt`'s, `grw.rt`'s and `cc.rt`'s.
 
 use crate::hash::Map;
 use crate::session::{CheckOptions, Checked, MemoryModules, Status, check_with};

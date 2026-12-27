@@ -5,7 +5,7 @@
 
 //! The LAW of the `char` and `string` extensions' native operations (see
 //! `antt_terms::native::ScalarLiterals::reduce`): at literals, what the extension computes IS what the module's checked
-//! body computes. The kernel cannot check it. This test samples it, through the kernel, as `native_ops_law.rs` does for
+//! body computes. The kernel cannot check it. This test samples it, through the kernel, as `native_ops_law.rt` does for
 //! `nat`: the modules' own definitions are admitted a second time under reference names (`lenᴿ`, …), which nothing binds,
 //! so they compute by their clauses over the same `Char` and `String`. For a spread of texts conversion must find the
 //! native answer and the reference's equal. The reference text is the modules' source with the operations' names changed

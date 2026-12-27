@@ -5,7 +5,7 @@
 
 //! With-functions put into the shape of lifted where-helpers.
 //!
-//! src/passed.rs leaves a helper's leading arguments alone and adds its new ones after them, so
+//! src/passed.rt leaves a helper's leading arguments alone and adds its new ones after them, so
 //! those leading arguments should be the parent clause's variables, in the clause's order. Agda lifts a
 //! with-function ('f x̄ with e') over the clause's variables in another order: those the matched
 //! values (the scrutinees) need, then the scrutinees, then the rest. This pass gives a

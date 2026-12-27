@@ -172,7 +172,7 @@ pub const BY_STEP: u8 = 1;
 pub const BY_DESCENT: u8 = 2;
 pub const BY_WHNF: u8 = 3;
 
-// The instructions of code (code.rs), and the turns by which a state is reduced (lower.rs).
+// The instructions of code (code.rt), and the turns by which a state is reduced (lower.rt).
 pub const DO_FORCE: u8 = 0;
 pub const DO_FIELD: u8 = 1;
 pub const DO_OPERATE: u8 = 2;

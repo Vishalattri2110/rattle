@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Builds a path where Lean finds two terms equal by a hard step, one that antt doesn't take (kernel.rs), and casts the proof along it.
+//! Builds a path where Lean finds two terms equal by a hard step, one that antt doesn't take (kernel.rt), and casts the proof along it.
 //! The comparison is replayed: soft steps are left to antt, a hard step is a lemma of the base, and a congruence is a line λ i. t,
 //! in which some locals of t move along paths. Only proofs are cast so. Data that need a cast get Lean's own, by `repair`, before they are translated.
 use crate::base;
@@ -605,7 +605,7 @@ impl Tr {
         let still = match self.cx.n(x.0) { Const(c, _) => ci(c).kind != CK::Def || !is_open(c) || self.cx.is_prop_head(c), Local(..) | Var(_) => true, _ => false };
         still && x.0 == y.0 && x.1.len() == y.1.len() && x.1.iter().zip(&y.1).all(|(&p, &q)| self.respelled(p, q, seen))
     }
-    /// e with the originals for its twins (twin.rs).
+    /// e with the originals for its twins (twin.rt).
     fn untwinned(&mut self, e: E) -> E {
         if let Const(k, ls) = self.cx.n(e) { return match env().twinned.get(&k) { Some(&o) if ci(k).kind == CK::Def => self.cx.mk(Const(o, ls)), _ => e } }
         if let Some(&r) = self.l.paths.untwin.get(&e) { return r }

@@ -224,7 +224,7 @@ fn arguments_by_name_left_out_and_left_open() {
     loops("abbrev f : ℕ → ℕ\nf zero = zero\nf (suc n) = let g : ℕ → ℕ = f in g n\n");
 }
 
-/// An implicit argument that a call leaves out is what the written types show it to be (the header of main.rs). In each text the
+/// An implicit argument that a call leaves out is what the written types show it to be (the header of main.rt). In each text the
 /// function matches on `{n}` alone, so that the verdict hangs on what is read there.
 #[test]
 fn an_implicit_argument_left_out_is_read_off_the_written_types() {

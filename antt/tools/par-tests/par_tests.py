@@ -611,7 +611,7 @@ def cases():
             "name": name,
             "kind": [kind],
             "src_path": "/w/%s/%s"
-            % (pkg, "tests/%s.rs" % name if kind == "test" else "src/lib.rs"),
+            % (pkg, "tests/%s.rs" % name if kind == "test" else "src/lib.rt"),
         },
     }
     names = {"/w/a/Cargo.toml": "a", "/w/b/Cargo.toml": "b"}
@@ -630,7 +630,7 @@ def cases():
     )
     expect(
         "unit tests are shown as cargo shows them",
-        got[0]["shown"] == "unittests src/lib.rs"
+        got[0]["shown"] == "unittests src/lib.rt"
         and got[1]["shown"] == "tests/slow.rs",
     )
     expect(

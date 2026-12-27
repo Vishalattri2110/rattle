@@ -230,7 +230,7 @@ pub(crate) fn keyword(word: &str) -> Option<Tok> {
 pub const PUNCTUATION: &str = "(){}:;,.=→λ×⊔?|[]@↦∧∨⊤⊥⟨⟩\"";
 
 /// Why a reader cannot count on seeing `c` where it stands, if they cannot: its class in the
-/// generated table (`invisible_table.rs`, which says what each class is).
+/// generated table (`invisible_table.rt`, which says what each class is).
 pub fn invisible(c: char) -> Option<Invisible> {
     if c.is_ascii() {
         return None;

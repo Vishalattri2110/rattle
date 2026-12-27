@@ -6,8 +6,8 @@
 
 //! `antt info`'s fillings, and `antt tokens`, through the built binary (docs/tooling.md, "What antt filled in"): the two
 //! ways to ask, the text and the JSON, `--step-limit`, and the exit statuses. What is printed for
-//! which blank is unit-tested in `antt_elab` (`tests/fillings.rs`), and that what is printed is
-//! right is held over the libraries by `fillings_oracle.rs`; this pins the command line's wiring.
+//! which blank is unit-tested in `antt_elab` (`tests/fillings.rt`), and that what is printed is
+//! right is held over the libraries by `fillings_oracle.rt`; this pins the command line's wiring.
 
 mod common;
 

@@ -1340,7 +1340,7 @@ nested p x = x
     }
 }
 
-/// No end is released (the module comment of `determined.rs`). `{h : Path T a a}` is determined by `e1`'s type (`h i`, a pattern). `e2`'s
+/// No end is released (the module comment of `determined.rt`). `{h : Path T a a}` is determined by `e1`'s type (`h i`, a pattern). `e2`'s
 /// `D T (λ i. h i)` mentions only `h`; unfolded, `D` applies the line at `0`, which by the TYPE of `h` is `a`. The check does not take that
 /// step: the variables that it examines a type on have no type, so `h @ 0` stays stuck, and `deep` has `a` by its result alone. Where `a` stands
 /// nowhere else (`ends`, `ends3`), the declared type of `h` determines it, and a use infers it.
@@ -1593,7 +1593,7 @@ fn a_settled_implicit_is_no_reason_to_open_a_definition() {
 }
 
 /// Texts written against four rules by which the check read the types of variables, after a change had moved a
-/// path's ends there. It reads none now (the module comment of `determined.rs`, "No end is released"), and these hold it to that.
+/// path's ends there. It reads none now (the module comment of `determined.rt`, "No end is released"), and these hold it to that.
 ///
 /// A definition stays folded: though a form that the capped search does not read (a path constructor applied) stands among its arguments
 /// (`L`) or in the type of a variable among them (`R`); though the type of a variable among them names an implicit: a type that computes to

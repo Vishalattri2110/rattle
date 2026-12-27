@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! The cubical findings, each on a real text, as `tests/matter_decl.rs` holds those of declarations: the error's place, and every field of the report's `matter`.
+//! The cubical findings, each on a real text, as `tests/matter_decl.rt` holds those of declarations: the error's place, and every field of the report's `matter`.
 
 use super::matter_decl::{NAT, admitted, bare, first_error, hold};
 use serde_json::{Value, json};
@@ -456,7 +456,7 @@ fn the_kernels_very_kind_comes_back() {
             K::InvalidSignature,
         ),
     ];
-    // (Four more are found at a limit, which no text here meets at the default limits: `tests/matter_session.rs` holds their kind.)
+    // (Four more are found at a limit, which no text here meets at the default limits: `tests/matter_session.rt` holds their kind.)
     let at_a_limit = 4;
     let variants = crate::matter::kernel_rejected::Finding::VARIANTS.len() - at_a_limit;
     assert_eq!(rows.len(), variants);

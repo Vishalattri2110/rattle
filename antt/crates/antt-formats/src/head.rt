@@ -23,7 +23,7 @@ pub struct Stated {
     /// direct imports: module name and, where this module's scope check went through its table, the table's hash
     /// ([`SeenLine::tables`])
     pub imports: Vec<SeenLine>,
-    /// of a PART of a module (`antt_elab::carried`; `--@ part`): which `mod` lines on the way down to the module are not `pub` (`session/tree.rs`, `lines_not_pub`)
+    /// of a PART of a module (`antt_elab::carried`; `--@ part`): which `mod` lines on the way down to the module are not `pub` (`session/tree.rt`, `lines_not_pub`)
     pub part: Option<u64>,
     /// the module's own content hash (`--@ content`, format 23); empty for a source-only marker; of a part, with `+` and its seal behind it
     pub content: String,
@@ -788,7 +788,7 @@ impl SeenLine {
 }
 
 /// The limits a run elaborated a module under, as the module's artifact states them (one
-/// `--@ limits` line; antt-elab's `artifact.rs`, VALIDITY): `antt_terms::store::Limits::max_steps` and
+/// `--@ limits` line; antt-elab's `artifact.rt`, VALIDITY): `antt_terms::store::Limits::max_steps` and
 /// `max_bytes` of that run, and how many term nodes its session's arena had room for
 /// (`Limits::arena_capacity`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

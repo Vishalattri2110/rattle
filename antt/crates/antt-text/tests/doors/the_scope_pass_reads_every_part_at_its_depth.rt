@@ -14,7 +14,7 @@
 //! on trust, and a second spelling of a number at a door that checks. Only bytes (a cache file) or
 //! a caller in Rust can ask this: no text is admitted on trust, and a front end turns a numeral
 //! into a canonical payload. Here are the forms that are not cubical, and the index terms of a
-//! signature. `api_refusals.rs` has the cubical forms (`on_trust_beneath_each_cubical_form`) and
+//! signature. `api_refusals.rt` has the cubical forms (`on_trust_beneath_each_cubical_form`) and
 //! the types in a signature.
 
 use crate::common;

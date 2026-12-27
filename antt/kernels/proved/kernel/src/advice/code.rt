@@ -220,7 +220,7 @@ fn is_recursion(g: &G, f: T) -> bool {
         && (0..decl::nc(rule::declaration(g, text(f)))).any(|at| recurs_at(g, text(f), at))
 }
 
-/// A hypothesis that is a function. It is made as eval.rs makes it, which then joins it with its arguments in one call.
+/// A hypothesis that is a function. It is made as eval.rt makes it, which then joins it with its arguments in one call.
 fn awaits_arguments(g: &G, t: T) -> bool {
     if tag(t) != APP || len(t) != 2 || !is_recursion(g, kid(t, 0)) {
         return false;

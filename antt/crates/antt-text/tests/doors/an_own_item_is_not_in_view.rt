@@ -18,7 +18,7 @@
 //! Every case is submitted by every [`Road`]. Admission on trust is not among them. It types
 //! nothing, and its scope pass has a data declaration's own names in view on purpose, so there
 //! `data D = c (e : D)` with `e` external is admitted (`PreparedData::admit_trusted`).
-//! `api_refusals.rs` asks it about a definition that names itself and about a later item.
+//! `api_refusals.rt` asks it about a definition that names itself and about a later item.
 //!
 //! After every refusal the session holds what it held: the same items under the same ids, and the
 //! same names. The refused item's id is spent, by every road ([`assert_ids_after_a_refusal`]). Then a

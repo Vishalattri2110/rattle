@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Metavariables (spec §5): omitted implicit arguments, omitted level arguments and `_`
-//! become metavariables; the unifier (rule by rule in antt's `tests/unifier_rules.rs`) solves
+//! become metavariables; the unifier (rule by rule in antt's `tests/unifier_rules.rt`) solves
 //! the ones the constraints determine and the declaration is then zonked and admitted; one that
 //! ends undetermined is not given to the kernel but reported, with its origin, its closed type
 //! and the comparisons that waited on it; a comparison that had to wait and turns out false once
@@ -1954,7 +1954,7 @@ fn id_chains_elaborate_in_linear_steps_under_a_small_limit() {
     );
 }
 
-/// The surface form of the concern `tests/unify.rs` pins at unit level: `?M : Type 1` is solved unchecked to `Zv ?a ?y`; `?a : ?P tt`
+/// The surface form of the concern `tests/unify.rt` pins at unit level: `?M : Type 1` is solved unchecked to `Zv ?a ?y`; `?a : ?P tt`
 /// is solved while `?P` is still open (a non-pattern `?P tt ≡ Bool` keeps it so), so `?a`'s
 /// recorded type is headed by an unsolved metavariable — unfit, watching nothing. When `?M`'s
 /// universe obligation re-runs, the folded inference cannot type `?a`'s position and nothing
@@ -2907,7 +2907,7 @@ test b = K arg (elim b [ true ↦ mk | false ↦ mk ])
 }
 
 /// The one corner where letting conversion's optimistic attempt look through definitions
-/// (`conv.rs` "The unfolding regime") can change an ELABORATION verdict — made by
+/// (`conv.rt` "The unfolding regime") can change an ELABORATION verdict — made by
 /// construction, no instance in any library: the placeholder `g`'s
 /// one constraint, `?g c (p2 @ r) ≡ c`, is not a pattern and waits. Without looking through, the
 /// comparison `H r (kdef g (p2 r) s r) ≡ H r (s r)` fails its attempt (`kdef …` against the

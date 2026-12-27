@@ -9,7 +9,7 @@
 //! working directory ([`Project::locate`]), makes it, or not at all (`crate::session::resolver_for`). Inside a Bazel action
 //! nothing here runs (an action gets its inputs on its command line).
 //!
-//! The format is a few lines of JSON, `antt-project.json`, one file for each project (`project/file.rs`). Any key that antt does not read is ignored, and
+//! The format is a few lines of JSON, `antt-project.json`, one file for each project (`project/file.rt`). Any key that antt does not read is ignored, and
 //! collected ([`Project::unread_note`]). A file imports modules of its own project and of those that its project mounts; any other is an error that names it.
 
 use std::collections::{BTreeMap, BTreeSet};

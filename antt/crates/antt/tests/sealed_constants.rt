@@ -5,7 +5,7 @@
 
 //! Sealed constants and proposition symbols (`docs/kernel/sealed.md`): what is argued there, asked of every
 //! accept fixture of the area `sealed`. (Subject reduction is asked of them, as of every accept fixture, by
-//! `normal_forms_recheck.rs`: a definition's normal form, taken under the hypotheses that its own λs assume and
+//! `normal_forms_recheck.rt`: a definition's normal form, taken under the hypotheses that its own λs assume and
 //! under no other, is admitted again at its declared type.)
 
 use antt_elab::session::kernel::core_session;

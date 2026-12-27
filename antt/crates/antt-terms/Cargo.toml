@@ -11,7 +11,7 @@ publish.workspace = true
 [dependencies]
 antt-appendvec = { path = "../antt-appendvec" }
 
-# a program of its own, not a libtest harness: it runs itself under an address-space limit (tests/no_room_for_the_large_stack.rs)
+# a program of its own, not a libtest harness: it runs itself under an address-space limit (tests/no_room_for_the_large_stack.rt)
 [[test]]
 name = "no_room_for_the_large_stack"
 harness = false

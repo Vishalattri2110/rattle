@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! A private definition cannot show up in a definition whose body other modules can come to see (`scope/shown.rs`).
+//! A private definition cannot show up in a definition whose body other modules can come to see (`scope/shown.rt`).
 
 use crate::session::{CheckOptions, Checked, MemoryModules, Status, check_with};
 
@@ -254,7 +254,7 @@ fn the_refusals_are_findings() {
     }
 }
 
-/// Three sentences with a plural, a list or a block in them that no other test spells: whole, as `scope/shown.rs` said them before they were made of data.
+/// Three sentences with a plural, a list or a block in them that no other test spells: whole, as `scope/shown.rt` said them before they were made of data.
 #[test]
 fn the_plurals_and_the_block_of_the_rarer_sentences() {
     const VC: &str = "pub data Vc : N → Type 0 where\n  vc : (n : N) → Vc n\n\n";

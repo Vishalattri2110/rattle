@@ -5,7 +5,7 @@
 -- `?n ≡ idn ?n` met inside a Π domain's boundary before anything fixes ?n (the third argument
 -- does, later): the right-hand side is the definition `idn` FOLDED, which the occurs check used
 -- to read as ?n occurring in its own solution — "TypeMismatch: expected type `Path ℕ ?0 ?0 →
--- Path ℕ ?0 (idn ?0)` …". Unfolded it is ?n itself: the same-metavariable case (unify.rs
+-- Path ℕ ?0 (idn ?0)` …". Unfolded it is ?n itself: the same-metavariable case (unify.rt
 -- flex_rigid; the library-shaped instance is
 -- SameMetavariableBehindADefinition).
 data ℕ : Type 0 where

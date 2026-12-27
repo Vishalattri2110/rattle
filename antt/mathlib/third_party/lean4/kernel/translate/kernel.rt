@@ -218,7 +218,7 @@ pub(crate) enum Op {
     None,
     // The base defines these by clauses.
     Add, Sub, Mul, Pow, Shl, Shr, Beq, Ble,
-    // These are native in antt: they compute on numerals and are stuck elsewhere. The N forms are the twins (twin.rs) of the ones above.
+    // These are native in antt: they compute on numerals and are stuck elsewhere. The N forms are the twins (twin.rt) of the ones above.
     Div, AddN, SubN, MulN, PowN, ShlN, ShrN, BeqN, BleN, ModCore,
     // antt runs Lean's body.
     Mod,
@@ -597,7 +597,7 @@ impl Cx {
     }
 }
 
-/// Constants, as the translation has them: twin.rs, decast.rs and the repairs of paths.rs act here, so all passes see the same terms.
+/// Constants, as the translation has them: twin.rt, decast.rt and the repairs of paths.rt act here, so all passes see the same terms.
 impl Cx {
     pub fn const_type(&mut self, c: Name, ls: Ls) -> E {
         if let Some(&t) = self.k.types.get(&(c, ls)) { return t }

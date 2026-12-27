@@ -1546,7 +1546,7 @@ pub(crate) static LOOKS: std::sync::atomic::AtomicUsize = std::sync::atomic::Ato
 pub(crate) static LOOKS_WITH_AN_ADDITION: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
 
-/// Whether [`Message::audit`] looks: only with debug assertions, as for antt's other audits (`evacuate.rs`). It is a check of
+/// Whether [`Message::audit`] looks: only with debug assertions, as for antt's other audits (`evacuate.rt`). It is a check of
 /// antt's own conversion and not of a text, and it words each message that it looks at a second time: no release build pays for it, and none can panic by it.
 /// Four more audits go by it: `ElabError::audit`, `ElabError::of_checked`, `Legend::of_checked` and `Legend::into_reason` (docs/elaborator/messages-as-data.md, section 7).
 /// Each panics where two things that should be equal are not.

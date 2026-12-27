@@ -1,4 +1,4 @@
-# The findings of `crates/antt-elab/src/elab/forms/omega.rs`
+# The findings of `crates/antt-elab/src/elab/forms/omega.rt`
 
 *Made by `tools/codes-page/codes.py --write` from the declarations in the sources. `devloop.sh` fails if they differ, so do not edit it by hand.*
 

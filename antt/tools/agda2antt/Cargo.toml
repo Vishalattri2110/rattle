@@ -9,7 +9,7 @@ publish.workspace = true
 
 [dependencies]
 mimalloc.workspace = true
-# Agda's --interaction-json protocol answers in JSON, one document per line (src/agda.rs)
+# Agda's --interaction-json protocol answers in JSON, one document per line (src/agda.rt)
 serde_json.workspace = true
 
 [lints]

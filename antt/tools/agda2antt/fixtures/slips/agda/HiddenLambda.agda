@@ -5,7 +5,7 @@
 -- and keeps the clause as written: no pattern but the enclosing module's parameters, and the λ on the
 -- right. antt brings in a signature's hidden binders by itself, so printed 'λ h k x y. …' the names h
 -- and k would bind x and y: the converter binds the λs on the left, down to the last one that its
--- signature keeps hidden (src/eta.rs).
+-- signature keeps hidden (src/eta.rt).
 module HiddenLambda where
 open import Base
 

@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- What antt prints of a core file reads back: a name that is no plain identifier of the format
 -- stands in double quotes in a printed type and a printed normal form, as it does in the file
--- (`antt nf`, `antt type`; the format: crates/antt-text/src/lib.rs; the rule:
+-- (`antt nf`, `antt type`; the format: crates/antt-text/src/lib.rt; the rule:
 -- the printer's `text_name`). Printed bare, the binder below would start a
 -- comment, `λ --. --`, and `Core.Id` would read as the field `Id` of `Core`.
 

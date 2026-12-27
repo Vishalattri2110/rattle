@@ -4,7 +4,7 @@
 #![dialect(Rust)]
 
 //! The reader of the binary item form answers a malformed body with an error in words, never with a
-//! panic (`crates/antt-text/src/binary.rs`). A system's run holds a cofibration and a term for each
+//! panic (`crates/antt-text/src/binary.rt`). A system's run holds a cofibration and a term for each
 //! clause, and a box's holds four parts and three for each tube. Each test takes an encoding that
 //! loads and gives one run a length that its form does not take.
 

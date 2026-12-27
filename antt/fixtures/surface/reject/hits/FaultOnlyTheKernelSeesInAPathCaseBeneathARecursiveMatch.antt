@@ -7,7 +7,7 @@
 -- The clause is a path constructor's case beneath a match that recursion goes through. Such a case is
 -- made a definition in the task without the kernel's word on it. When the check of the written clauses (matches §13) stops at this
 -- clause, it asks the kernel about each such definition on its own, and then about the compiled function.
--- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rs), which checks this text with the premise left to the kernel.
+-- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rt), which checks this text with the premise left to the kernel.
 -- `g` is the same function with a `vin` whose components agree.
 data Bool : Type 0 where
   true false : Bool

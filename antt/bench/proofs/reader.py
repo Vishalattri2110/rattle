@@ -173,7 +173,7 @@ def _preview(kind: str, native: dict) -> str | None:
             return shown
         unreachable = _text(native.get("unreachable"))
         if unreachable is not None:
-            # (antt check's own words for such a goal: report.rs)
+            # (antt check's own words for such a goal: report.rt)
             return f"(unreachable: it stands where `{unreachable}` would have to hold)"
         return None
     if kind in ("error", "stop"):

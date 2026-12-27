@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The message under each of an item's digests (`docs/export-format.md`, section 3): SHA-256 of
-//! these bytes is the digest. `tests/digests.rs` holds each to `antt_text::digest`'s.
+//! these bytes is the digest. `tests/digests.rt` holds each to `antt_text::digest`'s.
 
 use crate::stream::{Bytes, root};
 use antt_terms::Globals;

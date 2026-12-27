@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Twins. The twin c.nat of a definition c computes by antt's native operations on ℕ, which are fast on numerals of any size and stuck
-//! on all other terms. env.rs declares the twins. This file makes their types and values for the kernel, and moves terms onto twins
-//! for paths.rs, which does that where Lean computes on large numerals.
+//! on all other terms. env.rt declares the twins. This file makes their types and values for the kernel, and moves terms onto twins
+//! for paths.rt, which does that where Lean computes on large numerals.
 use crate::env::*;
 use crate::kernel::*;
 use crate::term::N::*;
 use crate::term::*;
 use crate::util::*;
 
-/// The base has the twins of these. kernel.rs pairs them with its operations in this order.
+/// The base has the twins of these. kernel.rt pairs them with its operations in this order.
 pub const OPS: [&str; 8] = ["Nat.add", "Nat.sub", "Nat.mul", "Nat.pow", "Nat.shiftLeft", "Nat.shiftRight", "Nat.beq", "Nat.ble"];
 #[derive(Default)]
 pub struct Memo {

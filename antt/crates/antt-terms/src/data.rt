@@ -203,7 +203,7 @@ pub struct DataDecl {
     /// The final range of the term arena that holds the derived terms (`syntax::Block`); set when
     /// the declaration is prepared.
     pub block: crate::syntax::Block,
-    /// What installing this declaration read of other admitted items (`trace.rs`).
+    /// What installing this declaration read of other admitted items (`trace.rt`).
     pub trace: crate::trace::Trace,
     /// Every other item the declaration's terms mention (`globals::ItemRef`; set at installation,
     /// like `trace`): its static dependencies, within which `trace` stays.
@@ -1941,7 +1941,7 @@ pub(crate) type ScopeNeeds = std::collections::HashMap<TmId, u32, crate::store::
 /// in [`derive`] rely on (an index past the source context would underflow there). Holes and
 /// references to items are leaves, whatever they name. A work list, not a recursion: this runs
 /// on a prepared signature BEFORE its probed check, and a front end's flat application spine in
-/// a parameter, index or field type is one `App` per argument deep (`stack.rs`). It computes,
+/// a parameter, index or field type is one `App` per argument deep (`stack.rt`). It computes,
 /// once per NODE, the least context depth the node's free variables fit in — a property of the
 /// node wherever it stands — so it is linear in the term's graph, not its tree: an elaborator's
 /// zonked type shares a β-reduct's argument among the bound variable's occurrences and can be
@@ -2464,7 +2464,7 @@ impl BdryScope<'_> {
         let (ts, depth, own) = (self.ts, self.depth, self.id);
         // a work list, in pre-order (leftmost child on top): the
         // face terms scanned here are as deep as the source makes them and no probed pass has seen
-        // them yet (`stack.rs`); binder arithmetic per child is `Terms::children_under`'s
+        // them yet (`stack.rt`); binder arithmetic per child is `Terms::children_under`'s
         let mut work = vec![(e, locals.len() as u32)];
         // a node already scanned under as many binders says nothing new (a violation returns at
         // once): one visit per (node, binders), linear in a term that shares subterms

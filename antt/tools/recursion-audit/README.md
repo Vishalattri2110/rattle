@@ -1,7 +1,7 @@
 # recursion-audit
 
 A stack overflow aborts the process: `antt check` exits with "has overflowed its stack", and a program that links AnTT dies with it.
-So a recursion that goes as deep as its input should check the stack budget (`crates/antt-terms/src/stack.rs`) before it goes deeper, or be a loop.
+So a recursion that goes as deep as its input should check the stack budget (`crates/antt-terms/src/stack.rt`) before it goes deeper, or be a loop.
 This tool lists the recursions of `antt-terms`, `antt-judge`, `antt-proved`, `antt-proved-kernel`, `antt-proved-store`, `antt-elab`, `antt-text`, `antt-refiner`, `antt-tactics`, `antt-tree` and `antt-values` that neither check it nor are excused with a reason.
 It cannot tell how deep a recursion goes.
 
@@ -41,7 +41,7 @@ In this order of preference:
    While a declaration is being checked: `st.probe_stack()` with the store in hand, `el.metas.probe_stack()` with the elaborator.
    It unwinds, the declaration's task catches that, and the declaration is refused.
    It does not count against the step limit.
-   Elsewhere nothing catches an unwinding: hold the `StackBudget` and return an error, as the parser's `probe` and `incr/key.rs`'s `gives_out` do.
+   Elsewhere nothing catches an unwinding: hold the `StackBudget` and return an error, as the parser's `probe` and `incr/key.rt`'s `gives_out` do.
    Or catch it yourself and return the error, as `termmap::outside_a_task` does for the term passes that the session runs outside any task.
 3. List one function of the cycle in `allowed.txt`, if the depth is bounded in fact: by a constant, a logarithm, fuel, a limit of the system's.
    Say by what.

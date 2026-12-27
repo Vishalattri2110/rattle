@@ -1125,7 +1125,7 @@ fn decode_reports_with(
                 })
                 .collect::<Option<Vec<_>>>()?,
             reused: true,
-            // (whoever installs the record says where it came from: session/recorded.rs `admit_recorded`)
+            // (whoever installs the record says where it came from: session/recorded.rt `admit_recorded`)
             record: crate::session::RecordUse::NotAsked,
             // (of refusals alone)
             unfolding_help: None,

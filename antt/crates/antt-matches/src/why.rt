@@ -1122,7 +1122,7 @@ pub enum Why<T: Types> {
     },
     /// 12.4: a blank is decided. `(r → h)` is the call `λ w̄. self {_ …} (r w̄)`, with a blank at every binder
     /// that the form opens (12.2), and the field's type is to decide each, by forced solutions only.
-    /// (Made by elim.rs, `the_blanks`.)
+    /// (Made by elim.rt, `the_blanks`.)
     HypothesisBlank {
         /// The name, as the call that the text lists for it.
         call: CallAt<T>,

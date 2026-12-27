@@ -12,7 +12,7 @@
 //! dropped and the remaining segments joined by '-' (antt names cannot contain '.'), and then
 //! spelled as the port's table says ([`Spellings`]); collisions within a module — distinct internal names that print alike — get subscript
 //! suffixes in dump order. A named module that is called like its file is the file: its segment is dropped too.
-//! Then [`Names::place`] moves the names of the named modules that become antt modules (emit/modules.rs).
+//! Then [`Names::place`] moves the names of the named modules that become antt modules (emit/modules.rt).
 
 use crate::antt_library::Import;
 use crate::syntax::{Defn, Entry, QName};
@@ -136,7 +136,7 @@ fn name_part(part: &str) -> String {
 /// would make the binder an operator with name parts, and then each hyphen inside it written
 /// '_'. A binder made from an operator that begins with an underscore begins with '-'. After
 /// '{' antt would read that as the start of a block comment, so the printers put a space there
-/// (antt.rs 'braced'). A front of two hyphens would be a line comment; 'sanitize' writes 'x'
+/// (antt.rt 'braced'). A front of two hyphens would be a line comment; 'sanitize' writes 'x'
 /// there instead ('_-_' is 'x', '_-ᴺ_' is 'xᴺ-'). The names that the emitter invents for its
 /// helper definitions have a hyphen inside ('f-split', 'f-λ₀', 'f-pointwise', 'self-f'), so no
 /// term or dimension binder made from an Agda variable's name can be spelled like one. (A level
@@ -223,7 +223,7 @@ struct Part {
     found_in: String,
 }
 
-/// Where the names of one file go (emit/modules.rs).
+/// Where the names of one file go (emit/modules.rt).
 pub struct Layout {
     pub file: String,
     /// the private module below the file that holds what the file both passes on and uses

@@ -9,7 +9,7 @@
 //! Agda lets a clause match inside a record: '… | u , p , refl' on a value of a declared record
 //! type, or 'entry ._ ._ (x , y , refl , refl) = …' in a 'where' block. antt's records have no
 //! constructor patterns in clauses. Where every component is a variable the emitter prints one
-//! variable for the record and reads the components by projections (emit/decl.rs,
+//! variable for the record and reads the components by projections (emit/decl.rt,
 //! record_pattern_vars); 'refl' cannot be read so, because it refines the clause's other
 //! variables. A with-function is Agda's own auxiliary, and a where-helper that nothing outside its
 //! own clause's where block uses is as private (private_helper), so the signature of either may
@@ -25,7 +25,7 @@
 //! such a helper's shape included): a COPY of its entry is taken apart instead, and the function is
 //! left one clause that calls the copy with the projections (copy_of's refusals say where none is
 //! made; a copy can still end as a hole for a reason of the emitter's). A record's pattern directly
-//! under a data constructor's pattern: dispatch_on. The built-in Σ: emit/decl.rs sigma_split.
+//! under a data constructor's pattern: dispatch_on. The built-in Σ: emit/decl.rt sigma_split.
 
 use crate::emit::Library;
 use crate::syntax::{
@@ -222,7 +222,7 @@ struct Rec {
 }
 
 // Agda's built-in pair: the emitter takes a match inside it apart itself, for any function
-// (emit/decl.rs sigma_split), so this pass takes no built-in pair apart; its pattern inside a
+// (emit/decl.rt sigma_split), so this pass takes no built-in pair apart; its pattern inside a
 // record pattern does not make the pass take the record apart, and may hold variables only.
 use crate::emit::SIGMA as BUILTIN_SIGMA;
 
@@ -813,14 +813,14 @@ fn copy_of(
         return Err("its type has fewer binders than its clauses have patterns".into());
     }
     // a name that its index keeps apart from Agda's: g's own with '-split', in g's module, with an index above
-    // every index of a dump (and below u64::MAX, which emit/decl.rs reads as a mark of its own)
+    // every index of a dump (and below u64::MAX, which emit/decl.rt reads as a mark of its own)
     *fresh += 1;
     let h = QName {
         text: format!("{}-split", g.text).into(),
         idx: (1 << 62) + *fresh,
         module_hash: g.module_hash,
     };
-    // (a user's own definition spelled like that is another QName: src/names.rs gives the later
+    // (a user's own definition spelled like that is another QName: src/names.rt gives the later
     // of two equal spellings in a module a subscript, and the copy's index sorts it last)
     let forward = Clause {
         tel: binders[..width]
@@ -1512,7 +1512,7 @@ fn record_constructor(lib: &Library, k: &QName) -> bool {
 }
 
 /// Is 't' a data type without indices applied to its parameters? (At an indexed or computed type
-/// emit/cover.rs writes no first-match clauses out.)
+/// emit/cover.rt writes no first-match clauses out.)
 fn plain_data(lib: &Library, t: &Term) -> bool {
     let Term::Def(d, _) = t else { return false };
     let Some(e) = lib.entries.get(d) else {
@@ -1558,7 +1558,7 @@ enum Unsolvable {
 /// written type 'ty', in the context of the binders before it, whose types are 'ctx_types'
 /// ('later_types': those of the arguments after it, of which only the head is read).
 ///
-/// antt takes clauses only as an exact case tree. emit/cover.rs writes Agda's first-match clauses
+/// antt takes clauses only as an exact case tree. emit/cover.rt writes Agda's first-match clauses
 /// out as Agda's coverage checker splits them: in a case it splits the leftmost argument where the
 /// FIRST clause in play has a constructor, and writes each clause with a variable there out for
 /// every constructor; only at a plain data type and where no clause in play has a dot or a literal,
@@ -1730,7 +1730,7 @@ fn matches_solvable(
     };
     let is_con = |p: &Pattern| matches!(p, Pattern::Con(k, _) if !record_constructor(lib, k));
     let generic_plain = plain_data(lib, &head_unfolded(lib, ty));
-    // can emit/cover.rs write a variable beside a constructor out at column c, among 'play'?
+    // can emit/cover.rt write a variable beside a constructor out at column c, among 'play'?
     let written_out = |c: usize, play: &[usize]| {
         !play
             .iter()
@@ -3232,7 +3232,7 @@ mod tests {
         })
     }
 
-    /// matches_solvable follows a MODEL of emit/cover.rs (which clauses the emitter writes out, and
+    /// matches_solvable follows a MODEL of emit/cover.rt (which clauses the emitter writes out, and
     /// in which order): this calls the emitter's own exact_clauses (unconditionally, which
     /// function_clauses does not). Every function that the pass takes apart in the fixtures must
     /// reach antt, after exact_clauses, as an exact case tree; else antt refuses it as no exact

@@ -4,7 +4,7 @@
 #![dialect(Rust)]
 
 //! The file of every accept fixture's session, taken to pieces by a reader written from
-//! `docs/export-format.md` (`common/reader.rs`), which shares no code with the writer.
+//! `docs/export-format.md` (`common/reader.rt`), which shares no code with the writer.
 
 mod common;
 
@@ -12,7 +12,7 @@ use antt_elab::session::kernel::core_session;
 
 /// Every byte of the file is one that the format's description accounts for; each message hashes to
 /// the digest before it; and what no digest covers agrees with what one does, as far as
-/// `common/reader.rs` lists at its head.
+/// `common/reader.rt` lists at its head.
 ///
 /// This fails if the writer and the description part ways anywhere, if a stream cannot be delimited,
 /// or if a name, a mention, a count or a scope beside the messages is not the messages'.

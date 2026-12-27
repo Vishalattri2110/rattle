@@ -91,7 +91,7 @@
 //!   the safe ones;
 //! - nothing nests deeper than the checking thread's stack can follow. antt's parser and scope
 //!   checker refuse too deep a text as they descend it, probing the stack
-//!   (`crates/antt-terms/src/stack.rs`); a front end that enters here has probed nothing. Nearly
+//!   (`crates/antt-terms/src/stack.rt`); a front end that enters here has probed nothing. Nearly
 //!   all walkers over a scoped tree probe too or are loops, but they would refuse later, without
 //!   the place of the misuse. So every node, pattern, cofibration and level knows its depth as it
 //!   is made and one past the limit is refused ([`DEPTH_BYTES`]).
@@ -115,7 +115,7 @@
 //!
 //! What it does NOT check is scoping: that every variable mentioned is bound by a binder that
 //! encloses it, and the rule on binding again (above), is one walk over the finished group, made by
-//! the session when the group is submitted (`session/entry.rs` `check_group`, whose doc comment
+//! the session when the group is submitted (`session/entry.rt` `check_group`, whose doc comment
 //! lists every check; a group that fails is refused whole, nothing of it admitted, and
 //! `Submitted::refused` says why), with the other facts about the session's tables.
 //! And no builder can know that a front end looked up the RIGHT binder for a name of its source:
@@ -177,8 +177,8 @@ use std::marker::PhantomData;
 /// | `Row::constrain`, `clauses/problem.rs` | tuple patterns in a clause | 1,790 to 1,950 | 336 to 407 |
 /// | `irrefutable`, `clauses/equations.rs` | tuple patterns in an `elim` case | 1,530 to 1,790 | 353 to 447 |
 /// | `memo_wanted`'s `build`, `clauses/lower.rs` | constructor patterns | 1,340 to 1,530 | 559 to 599 |
-/// | `GroupKey::tm`, `restrictions`, `faces`, `incr/key.rs` | restrictions, through a face's body | 1,190 to 1,340 | not measured |
-/// | `GroupKey::tm`, `operators`, `operands`, `incr/key.rs` | operators, through the second operand | 1,190 to 1,340 | not measured |
+/// | `GroupKey::tm`, `restrictions`, `faces`, `incr/key.rt` | restrictions, through a face's body | 1,190 to 1,340 | not measured |
+/// | `GroupKey::tm`, `operators`, `operands`, `incr/key.rt` | operators, through the second operand | 1,190 to 1,340 | not measured |
 pub const DEPTH_BYTES: usize = 4096;
 
 /// How deep `where` blocks may nest in one another under a LIMITED stack budget (an unlimited one
@@ -188,7 +188,7 @@ pub const WHERE_DEPTH_LIMIT: u32 = 1_000;
 
 /// What tells one group, or one entry, from every other: a share of a heap cell whose ADDRESS is the
 /// identity, as the kernel tells its sessions apart (`SessionToken` in
-/// `crates/antt-terms/src/value.rs`). The owner holds a share, and so does everything made for it
+/// `crates/antt-terms/src/value.rt`). The owner holds a share, and so does everything made for it
 /// that can outlive it. While a share lives the cell is not freed, so no later owner is given its
 /// address: what was kept from an owner that is gone is still told from every owner there is. Two
 /// are equal when they are shares of one cell. `Debug` prints neither the address nor what the cell holds.

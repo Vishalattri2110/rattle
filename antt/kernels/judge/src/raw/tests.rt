@@ -72,7 +72,7 @@ fn what_lies_before_the_mark_is_not_mended() {
     words.mended(&mut chunk, at as usize, 2);
 }
 
-/// As term.rs does: a node is found by a row of the table, or by the link of a node that was found.
+/// As term.rt does: a node is found by a row of the table, or by the link of a node that was found.
 #[test]
 fn threads_find_what_others_wrote() {
     let (words, table) = (Words::new(WORDS), zeroed::<AtomicU64>(4).expect("room"));

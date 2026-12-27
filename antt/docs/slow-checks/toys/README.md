@@ -7,7 +7,7 @@ A file's second line (below the license head, where there is one) says which pag
 
 **Verdicts.**
 A file's first line (so counted) is the header of AnTT's fixtures ([`fixtures/README.md`](../../../fixtures/README.md)), and states the verdict under `--step-limit 10000000`, a fifth of the default.
-`crates/antt/tests/project_gate.rs` holds the files to it.
+`crates/antt/tests/project_gate.rt` holds the files to it.
 Nothing holds their steps.
 
 **One toy:** `antt report --no-cache --step-limit 10000000 src/E1Fun.antt`, in this folder.

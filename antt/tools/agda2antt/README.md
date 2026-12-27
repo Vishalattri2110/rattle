@@ -12,16 +12,16 @@ Two halves:
   A generated `Agda2anttWork/Dump.agda` imports the target module and lists its exported names (found through `agda --interaction-json`'s `Cmd_show_module_contents_toplevel`, recursively into record and named submodules), and the macro `go` is run on them through the same protocol's `Cmd_compute_toplevel IgnoreAbstract` — under Agda's ignore-abstract mode, the only way reflection's `getDefinition` sees the bodies of `abstract` and `opaque` definitions (Homotopy.Hopf's `help`, Foundations.Structure's `a'`) instead of a postulate (AnTT has no abstract/opaque: they become ordinary transparent definitions — whatever the library proved about them without unfolding still checks; what the seal bought the library was checking cost, which AnTT pays or refuses at its step limit); the macro walks `getType`/`getDefinition` transitively through every name any definition mentions (where-helpers, lifted lambdas, with-functions, module-application copies, and the definition-level closure across imported modules) and prints one S-expression record per name with `debugPrint` (`-v agda2antt:10`).
   Names carry their internal identity (`primQNameToWord64s`) because distinct definitions print alike (every pattern lambda of a module is `M..extendedlambda0`).
 - `src/` (this crate, a member of AnTT's workspace so `./devloop.sh` covers it) drives Agda
-  and emits AnTT text: `syntax.rs` decodes the records, `copies.rs` turns what module
-  applications copied back into the originals, `names.rs` assigns AnTT modules and
-  identifiers, `emit/sig.rs` turns a type's Π-spine into an AnTT signature (level parameters
+  and emits AnTT text: `syntax.rt` decodes the records, `copies.rt` turns what module
+  applications copied back into the originals, `names.rt` assigns AnTT modules and
+  identifiers, `emit/sig.rt` turns a type's Π-spine into an AnTT signature (level parameters
   hoisted to the prenex `{ℓ…}` group; an Agda implicit stays implicit only where AnTT's
-  determinedness check will accept it, otherwise it becomes explicit), `emit/term.rs` and
-  `emit/cubical.rs` translate terms (the interval-expression fillers, cofibrations, systems read
-  off face clauses, the `transp`/`hcomp`/`hfill`/`comp` idioms), `emit/decl.rs`
+  determinedness check will accept it, otherwise it becomes explicit), `emit/term.rt` and
+  `emit/cubical.rt` translate terms (the interval-expression fillers, cofibrations, systems read
+  off face clauses, the `transp`/`hcomp`/`hfill`/`comp` idioms), `emit/decl.rt`
   declarations (clauses, copattern groups as record literals, data types with path constructors
-  in the explicit extension form, records), `emit/mod.rs` modules (dependency order, lines
-  `from L.X use …` from the names actually referenced), `emit/modules.rs` which named modules become modules, `antt_library.rs` the name `L` of the AnTT library, `tree.rs` the `mod` lines, `residue.rs` the worklist.
+  in the explicit extension form, records), `emit.rt` modules (dependency order, lines
+  `from L.X use …` from the names actually referenced), `emit/modules.rt` which named modules become modules, `antt_library.rt` the name `L` of the AnTT library, `tree.rt` the `mod` lines, `residue.rt` the worklist.
 
 ## Commands
 
@@ -137,7 +137,7 @@ The state says what became of the declaration that holds the name; a constructor
 - `pruned`: written by `prune --work WORK` afterward (the quick start's `prune` has no `--work` and marks nothing), for the names whose declaration block is no longer in the tree (`emit-units.tsv` beside the table names, line for line, the module that declares each name and the block that holds it).
 
 The tags name the rewritings that the declaration went through, joined by commas, or `-` (`Emitter::fired` in `src/emit`; a tag fired in a rendering that was abandoned does not count):
-- `case-tree`: the clauses written are the leaves of Agda's case tree and not Agda's own first-match list (`cover.rs`): a catch-all clause is specialized to each constructor, and a copattern definition gets one prefix per case, which can change what a projection of it computes to at a neutral argument; sometimes the clauses are only regrouped by constructor and compute as before.
+- `case-tree`: the clauses written are the leaves of Agda's case tree and not Agda's own first-match list (`cover.rt`): a catch-all clause is specialized to each constructor, and a copattern definition gets one prefix per case, which can change what a projection of it computes to at a neutral argument; sometimes the clauses are only regrouped by constructor and compute as before.
 - `short-clause`: the clauses were evened out upward: a trailing constructor pattern, or an absurd clause's absurd pattern, kept the longer clauses from moving their extra arguments to the right-hand side, so a clause with a body kept its trailing variable patterns, or, where it bound fewer arguments than the others, got a fresh variable for each argument it did not bind and its right-hand side is applied to those (`f p̄ = e` written `f p̄ x = e x`).
 - `written-out`: a call of the function itself that passed the matched argument but not every argument the function's clauses bind (as far as its declared type's binders go) was given the rest, `λ x. f ā x` for the stored `f ā`. Done only where AnTT may make the function's match by index equations (the converter is not sure that it does not), since there AnTT refuses a recursive call with arguments left off.
 - `record-pattern`: a clause matched on a (nominal) record's constructor, and the pattern is written as one variable whose fields the body projects.
@@ -150,7 +150,7 @@ The tags name the rewritings that the declaration went through, joined by commas
 - `glue`: a `Glue`, `unglue` or `glue` written as `V`, `vproj` or `vin`.
 - `truncation`: a truncation's data declaration written with a hub and a spoke, or a function that matches on such a type, or on a type with an infinitary constructor, written as one `elim`.
 - `override`, `hole`: as the state.
-What the passes before emission do otherwise (the copies pass, the arguments `params.rs` writes back) leaves no trace in the table; `emit-summary.txt` has their lines.
+What the passes before emission do otherwise (the copies pass, the arguments `params.rt` writes back) leaves no trace in the table; `emit-summary.txt` has their lines.
 
 If an Agda name has a space, a tab or a line break in it, the modules are written and the two tables are not, with an error that names it; none should exist.
 
@@ -182,7 +182,7 @@ a negation inside — `L (~ i ∧ j)`, `L (~ i ∧ ~ j)`, `L (~ i ∨ j)`, `L (~
 `meet_n`/`meet_nn`/`join_n`/`join_nn L i j`, one `hcom` along a fresh direction whose four tubes
 contract each face's own one-variable rendering to `L 0`, so that all four faces are strict too
 (any other expression gets that construction spelled out inline by the translator,
-emit/cubical.rs `square`: in two variables with the same one-variable contractions; in three or
+emit/cubical.rt `square`: in two variables with the same one-variable contractions; in three or
 more with each face's rendering one variable down contracted along the fresh direction — for a
 two-variable face by the module's stage versions of those fillers, `meet_ns`/`meet_nns`/
 `join_ns`/`join_nns`, the same `hcom` stopped at the stage, and `kmeet`/`kjoin` for
@@ -218,9 +218,9 @@ a list `from L.M use …` only if some kept block spells it, a line `use L.M as 
 qualified — an override spliced for a declaration AnTT then drops leaves no lines behind),
 leaves out of the tree any module with no declaration left (together with every `use` of it in the other
 generated modules; a hand-written module that uses it makes prune stop with an error),
-and writes the `mod` lines anew (`tree.rs`), so every
+and writes the `mod` lines anew (`tree.rt`), so every
 module under `port/cubical/src/` is admitted in full and declares something, or holds `mod`, `pub use` and `pub from` lines alone — which is what the
-port gate (`crates/antt/tests/port_gate.rs`) asserts, the same shape as `lib/`'s library gate.
+port gate (`crates/antt/tests/port_gate.rt`) asserts, the same shape as `lib/`'s library gate.
 A module left out has its dropped declarations in the residue like any other, with their causes.
 The residue is the repair worklist; it is never in the repository.
 
@@ -287,7 +287,7 @@ The residue is the repair worklist; it is never in the repository.
   `no-eta-equality`, `abstract` and `opaque` are not carried: AnTT has more equations there, none fewer.
 - A call that stands SEVERAL TIMES in one clause's right-hand side is printed once, bound by AnTT's
   `let` at the top of that right-hand side, and each copy becomes the bound name with what
-  followed the call there (a projection, further arguments) (`src/emit/share.rs`):
+  followed the call there (a projection, further arguments) (`src/emit/share.rt`):
   `both x y = let r = spread … in plus (plus r.fst r.snd) (plus r.snd r.fst)`.
   (The converter brackets every projection's head, `(r).fst`. The examples on these pages leave such brackets out.)
   Agda's own term has the copies: where the source takes a call's result apart by a
@@ -425,7 +425,7 @@ The residue is the repair worklist; it is never in the repository.
   - An equation that Agda has by `refl` because transport goes through a constructor of a type with
     parameters, `subst F p (fs x) ≡ fs (subst (F ∘ suc) p x)` (`BoundaryMismatch`). On closed terms
     transport computes.
-  The passes that foresee how AnTT will make a match (`src/emit/unlift.rs`, `src/uncurry.rs`) still
+  The passes that foresee how AnTT will make a match (`src/emit/unlift.rt`, `src/uncurry.rt`) still
   count such a parameter as a parameter. No shape is known in which that costs anything. Tried: closed,
   compound, stuck and repeated indices; `where` and `with` helpers; calls short of arguments; records
   taken apart.
@@ -491,7 +491,7 @@ The residue is the repair worklist; it is never in the repository.
   close a cycle with Agda's dependencies or an earlier override's, in which case Agda's order
   stands, the emitter says so, and the citation fails in scope. Constructor and field names and
   qualified `M.x` make no edge.
-- Truncation-style HITs (`emit/trunc.rs`): a constructor of the shape
+- Truncation-style HITs (`emit/trunc.rt`): a constructor of the shape
   `(x y : D p̄) (p q : x ≡ y) → p ≡ q` (AnTT's schema has no recursive path arguments) is
   generated as `hub : (f : Sp → D p̄) → D p̄` and `spoke : (s : Sp) (f : Sp → D p̄) (i : 𝕀) → D p̄
   [i = 0 ↦ hub f | i = 1 ↦ f s]` over the hand-written `Cubical/Core/HubSpoke.antt`'s circle, the
@@ -563,7 +563,7 @@ The residue is the repair worklist; it is never in the repository.
   clause has no body to check) — so such a field takes the elimination at the PATH type under
   its later binders instead and applies it to the dimension,
   `self-1 f i x = let p : ◌≡◌ {A = A} (self-0 x) (f x) = elim x [ ] in p i`, whose endpoint
-  rule meets the boundary (decl.rs `absurd_field_at_path`: one dimension among the field's
+  rule meets the boundary (decl.rt `absurd_field_at_path`: one dimension among the field's
   patterns, the others variables; the path type is the field's type opened at them; an
   elimination with no cases checks against any type, so AnTT still asks only that `x`'s type be
   empty); Agda's unit pattern `tt` is written `_` — Prim's `Unit` is,
@@ -577,7 +577,7 @@ The residue is the repair worklist; it is never in the repository.
   (the generated `◌∙∙◌∙∙◌` renders that tube for a variable line, `rev (λ k'. p k') k`, a stuck
   composite at a constant line: no regularity), and inside `_∙_` / `compPath-filler` themselves
   the double form is δ-unfolded instead, so their generated bodies are Agda's normal forms at refl
-  (term.rs `fold_refl_composite`; it makes e.g. GroupoidLaws' `doubleCompPath-elim`'s Agda term
+  (term.rt `fold_refl_composite`; it makes e.g. GroupoidLaws' `doubleCompPath-elim`'s Agda term
   well-typed here, but a generic `∙∙`-lemma instantiated at refl INSIDE AnTT is not folded, so a
   hand override generic in such a loop states its refl instance separately — Pushout.Properties'
   `lem₁-T₀` — and a declaration whose statement Agda spelled with a literal `refl ∙∙ …` while its
@@ -624,7 +624,7 @@ The residue is the repair worklist; it is never in the repository.
   such definition's signature counting, because AnTT would otherwise elaborate and kernel-check
   the whole lowered eliminator at every copy (`elimFin`: 2.3 M elaboration steps with its
   `funExt` endpoints inline, 0.8 M folded); a λ used once, of unknown type, with only absurd
-  clauses, in a data or record declaration, or under a face stays inline (`emit/fold.rs`, which
+  clauses, in a data or record declaration, or under a face stays inline (`emit/fold.rt`, which
   says how occurrences are matched); two imports spelled alike are referred to qualified (a qualified data type's constructors
   are still imported by name — a constructor is qualified only for its own clash), and so is an
   imported definition spelled like a name part of an operator that the module declares or
@@ -648,11 +648,11 @@ The residue is the repair worklist; it is never in the repository.
   everywhere. It writes no `unfolding` line and no `unfoldable`. A hand-written override is spliced with the marks that it has.
   The checked-in `port/cubical` is marked otherwise: it was rewritten as a library is (`unfolding` lines, `unfoldable` marks and
   fixities), and since then its files are the source. So a regeneration writes a tree of its own beside it.
-- The tree of modules (`tree.rs`). AnTT takes a file for a module because its parent's header says `mod B`, up to
+- The tree of modules (`tree.rt`). AnTT takes a file for a module because its parent's header says `mod B`, up to
   the library's root, `src/Lib.antt`. `emit`, `port` and each round of `prune` write those lines anew from the files that stand under
   the output folder, the hand-written ones too: after the last `use` line of a module that has children,
   and in a file of their own where Agda has a folder and no module (`Cubical.antt`). Such a file goes with its last child.
-- Named modules (`src/emit/modules.rs`; `fixtures/modules`). A named module `S` at the top of a file `F`, a record's too, is an AnTT
+- Named modules (`src/emit/modules.rt`; `fixtures/modules`). A named module `S` at the top of a file `F`, a record's too, is an AnTT
   module if it has three declarations or more in the dumps, or a folder under `overrides/`. Its names are short inside it and `S.x` elsewhere; constructors stay bare.
   If nothing else in the file needs it, and it is no record's, it is `F.S` and uses `F`. Otherwise it is `F.Defs.S`, what it needs of the file moves to the
   private module `F.Defs`, and `F` passes both on: of a module and its child only one can use the other.
@@ -667,7 +667,7 @@ The residue is the repair worklist; it is never in the repository.
   like a helper (a level variable keeps its hyphens; AnTT has levels in a namespace of their
   own).
   All these names, and the names `self-f` that the where block of a copattern definition gives
-  its fields' values, are chosen by `Emitter::invent` and `invent_family` (`src/emit/mod.rs`), which ask one
+  its fields' values, are chosen by `Emitter::invent` and `invent_family` (`src/emit.rt`), which ask one
   question (`Emitter::taken`). They take the first candidate that nothing else is spelled like: not
   one of the module's own names, not a helper made for a declaration emitted so far, not a
   definition in the dumps
@@ -684,7 +684,7 @@ The residue is the repair worklist; it is never in the repository.
 - Agda lifts a clause's `where` helpers, and the function it makes for a `with`, to top-level functions over the clause's variables.
   They are emitted so: top-level definitions before the function they belong to (their PARENT), under their own local names, joined by hyphens through any named where-module.
   AnTT has no recursion through a helper: a function's recursive calls stand in its own clauses, and inside a `where` block the function is not in scope.
-  `src/passed.rs`, a pass over the dump's terms before emission, takes a helper's calls of its parent out of it, in one of three ways.
+  `src/passed.rt`, a pass over the dump's terms before emission, takes a helper's calls of its parent out of it, in one of three ways.
   *A plain `with` is matched in the clause.*
   Where the with-clauses only match the one value, by constructors over variables, at a type that does not mention it, and the with-function is called once, from the parent's clause or from a case of such a match, the call becomes the match: `countZ acc (x ∷ xs) = (let e = isZero x in (elim e [ true ↦ countZ (suc acc) xs | false ↦ countZ acc xs ]))`.
   The with-function is gone, and the calls stand in the clause itself, each in its case.
@@ -715,19 +715,19 @@ The residue is the repair worklist; it is never in the repository.
   the call has one of the helper's own variables, as it stands, at a place that the parent matches on (a with-clause that matches on the recursive field and calls the parent on a part of it: at the place that the recursion goes down on, AnTT refuses a λ's variable). A place that the parent matches on only by absurd patterns does not count: such a pattern is printed as a variable, and AnTT takes the call (`fixtures/passed`, `AbsurdPlace`) unless the recursion goes down on that very place, so that the helper makes the match: there the call is written out and AnTT refuses it (`NotStructural`), as it does where the parent has only variables at the place. Under `--allow-holes`, what depends on such a function was checked against the hole's signature and then is not. `r1 false () ; r1 true v = go v where go (vs v') = … r1 true v'` has the shape; we know of no library that does. At other matched places AnTT may take one too (`docs/elaborator/matches/` §11); the converter still declines there, since it does not know which place the recursion goes down on;
   one of a helper's first arguments, those before the new ones, has the parent in its type;
   a helper that would get an argument calls itself, or helpers call each other in a circle.
-  The helpers are told by their names (`M._.g`, `with-N`; `src/lifted.rs`) and by who mentions them: a where-helper is private to its clause, so a function of such a name that anything outside the group mentions is a public definition of an anonymous module, and is left alone.
+  The helpers are told by their names (`M._.g`, `with-N`; `src/lifted.rt`) and by who mentions them: a where-helper is private to its clause, so a function of such a name that anything outside the group mentions is a public definition of an anonymous module, and is left alone.
   A group of which a member has a hand-written override is left as it is, since the override was written against the signatures as they are.
   Functions that call each other and are no helpers stay holes, or, where only one of them is mentioned from outside, are taken for a function and its helper, which AnTT may refuse: the converter emits no `mutual` function block.
   A with-function (`f x̄ with e`) is lifted over the clause's variables in an order of Agda's own: those the matched values need, then the matched values, then the rest.
-  One that calls its parent back is first given the clause's order, the matched values last, and its clauses the parent clause's names for its variables (`src/withs.rs`), so that the clause's variables are among the arguments that the pass above leaves alone.
+  One that calls its parent back is first given the clause's order, the matched values last, and its clauses the parent clause's names for its variables (`src/withs.rt`), so that the clause's variables are among the arguments that the pass above leaves alone.
   A with-clause may match on a variable of the parent's clause (`f zero y | w = …`), or its match on the matched value may determine one (`… | same refl`, where `refl : i ≡ n`).
-  Such a with-function has that variable, and every variable of the clause whose type mentions it, after the others and before the matched values (`src/withs.rs`, `stays_own`).
-  Where one of those is a recursive FIELD of the clause's constructor, because a with-clause matches on, or its match determines, a variable that the field's type mentions, its call of the parent on that copy is moved by an older pass, which makes whole argument places general (`src/lift.rs`, run between the two): `with-96 … (rec1 : ℕ → ℕ) … (yes n refl) = plus n (rec1 (suc k))` beside `size … (via {e = e} H1 H2) k = with-96 … (λ x. size … H1 x) …`.
+  Such a with-function has that variable, and every variable of the clause whose type mentions it, after the others and before the matched values (`src/withs.rt`, `stays_own`).
+  Where one of those is a recursive FIELD of the clause's constructor, because a with-clause matches on, or its match determines, a variable that the field's type mentions, its call of the parent on that copy is moved by an older pass, which makes whole argument places general (`src/lift.rt`, run between the two): `with-96 … (rec1 : ℕ → ℕ) … (yes n refl) = plus n (rec1 (suc k))` beside `size … (via {e = e} H1 H2) k = with-96 … (λ x. size … H1 x) …`.
   There an argument place that the type of the copy, or of another argument passed on, fixes (an index of the field's type) is read off that DECLARED type, not off what the with-clause writes there, which the match has refined: where `refl : e ≡ a` has made `e` and `a` one, Agda writes either.
-  `emit-summary.txt` says why that pass left a call alone; `src/passed.rs` then meets it.
-  A `with` nested in a with-clause makes a second function, lifted over the OUTER with-function's clause and called from that clause alone; `src/withs.rs` handles the outer function first (`callers_first`) and then arranges the inner one against the outer one's clause.
-  `emit-summary.txt` names the with-functions that were re-ordered, those that were only renamed, those that have some of their clause's variables as arguments of their own (with the variables), those whose calls on a copy of a recursive field were moved into the clause (`src/lift.rs`), those that `src/withs.rs` itself could only half convert (they stay holes), and each one that was left as Agda has it, with the reason.
-  One that matches a data constructor inside a declared record's pattern (`… | u , p , refl`) is then given that record's fields as separate arguments, and its calls the projections, so that its clause is an ordinary one (`src/uncurry.rs`).
+  `emit-summary.txt` says why that pass left a call alone; `src/passed.rt` then meets it.
+  A `with` nested in a with-clause makes a second function, lifted over the OUTER with-function's clause and called from that clause alone; `src/withs.rt` handles the outer function first (`callers_first`) and then arranges the inner one against the outer one's clause.
+  `emit-summary.txt` names the with-functions that were re-ordered, those that were only renamed, those that have some of their clause's variables as arguments of their own (with the variables), those whose calls on a copy of a recursive field were moved into the clause (`src/lift.rt`), those that `src/withs.rt` itself could only half convert (they stay holes), and each one that was left as Agda has it, with the reason.
+  One that matches a data constructor inside a declared record's pattern (`… | u , p , refl`) is then given that record's fields as separate arguments, and its calls the projections, so that its clause is an ordinary one (`src/uncurry.rt`).
   So is a lifted where-helper with such a clause (`entry ._ ._ (x , y , refl , refl) = …`) that nothing outside its own clause's where block uses: its type begins with the clause's variables, every clause of it binds them by plain variables, and every mention of it in the dumps at hand is a call on those variables from that clause, from itself or from another helper of that clause (a helper in a NAMED where module, which other files can name, a helper of a clause that binds no variable, where only the name would be left to go by, and any other function keep their argument lists, as the next sentence says).
   Any other function with such a clause keeps its argument list, since other files may call it, and a COPY of it is taken apart instead: the copy (`g-split`, a declaration before `g`) gets the function's clauses and the record's fields as separate arguments, and the function is left one clause that calls the copy with the projections: `pick m x2 x3 = pick-split m x2.fst x2.snd x3` beside `pick-split m _ refl k = plus m k`.
   That is done only where every clause has the record's pattern at that argument, so that the copy is the whole function and the new clause matches nothing, and not where the function calls itself, directly or through a function it mentions (AnTT cannot define it and its copy through each other); otherwise the clause stays a hole with the reason.
@@ -750,7 +750,7 @@ The residue is the repair worklist; it is never in the repository.
   All of this is asked CASE BY CASE, not of the type as the function's type writes it. AnTT takes clauses only as an exact case tree (of the clauses that reach one case, every one has a constructor at the argument split there, or none has), and the emitter writes Agda's first-match clauses out as Agda's coverage checker splits them: at the leftmost argument where the first clause still in play has a constructor, each clause in play with a variable there is written out for every constructor of that argument's type. So AnTT meets the match inside the pair with the earlier arguments at the forms that case gave them, beside exactly the clauses in play there, and the pass walks the same tree (`matches_solvable`).
   Where the walk comes to the component, it reads the component's type with the case's forms in place of the earlier arguments (a variable of such a form may be instantiated once, like a variable of the type; a dot inside it, which AnTT sees as a blank, too, unless the clause matches at another indexed or computed type, which may have solved it; a record's own pattern there refines nothing), unfolds it, and asks what is said above about the patterns of the clauses in play. Once the walk has split an argument of an indexed or computed type, what that type's indices mention may have been solved by that match: the forms at those arguments are read as fixed from then on, and a variable of the type there may not be instantiated (for such an argument after the component, every earlier argument counts). A clause that comes first in a case with an absurd pattern at the component is asked there alone; if the function, taken apart, has no constructor's pattern at all, AnTT gets one clause with an `elim` expression, in which the function's own variables cannot be instantiated, and none is.
   So `fin zero (() , k)` at `Fin n` is asked at `Fin zero`, where both constructors clash; `gapA (suc m) false (k , ())` at `R1 a b` with `q1 : R1 (dbl n) true` is asked at `R1 (suc m) false`, where `dbl n` against `suc m` is not followed, and stays a hole (taken apart, AnTT refuses it for a missing case); `tf true (n , tt) k` at `T b` is asked at `T true`, a data type; and two clauses that a LATER argument tells apart are not in play together (`laterA`).
-  The emitter writes clauses out only at an argument whose type is a data type without indices (or a record, whose one constructor it puts in) and where no clause in play has a dot or a literal (`emit/cover.rs` has the exact rule: it looks through one-clause names where the walk looks through any name that computes, so at an argument whose type is plain only after such a computation the walk may count on a writing-out that does not happen, and AnTT then refuses the clauses as no exact split; no probe shows it), and it is all or nothing: where it cannot, every clause reaches AnTT as it is, and the walk goes on in AnTT's own order (the leftmost argument where EVERY clause in play has a constructor). Where the first clause in play then has constructors left and no argument can be split, AnTT would refuse the clauses as no exact split, and the function is left alone (`mixed true (n , tt)` beside `mixed b (n , x)` at `T b`, and `around`, in `fixtures/uncurry-left-alone`). More than 64 cases, or an argument whose constructors cannot be listed, is a refusal too.
+  The emitter writes clauses out only at an argument whose type is a data type without indices (or a record, whose one constructor it puts in) and where no clause in play has a dot or a literal (`emit/cover.rt` has the exact rule: it looks through one-clause names where the walk looks through any name that computes, so at an argument whose type is plain only after such a computation the walk may count on a writing-out that does not happen, and AnTT then refuses the clauses as no exact split; no probe shows it), and it is all or nothing: where it cannot, every clause reaches AnTT as it is, and the walk goes on in AnTT's own order (the leftmost argument where EVERY clause in play has a constructor). Where the first clause in play then has constructors left and no argument can be split, AnTT would refuse the clauses as no exact split, and the function is left alone (`mixed true (n , tt)` beside `mixed b (n , x)` at `T b`, and `around`, in `fixtures/uncurry-left-alone`). More than 64 cases, or an argument whose constructors cannot be listed, is a refusal too.
   An inline pattern λ applied to constructor-headed arguments on which one of its
   clauses matches syntactically is ι-reduced (Agda's own reduction; AnTT does not infer a λ in
   head position), one applied at a RECORD pattern (`λ { (q , α) → t } x`) is reduced through
@@ -764,11 +764,11 @@ The residue is the repair worklist; it is never in the repository.
   matching) becomes a private pointwise helper, `f-pointwise : Γ → (y : D) → PathP (λ i. E y)
   (u y) (v y)`, whose clauses are f's with the dimension moved last (so it lands on the right of
   each case, where AnTT checks the case's boundary), and `f x̄ = λ i y. f-pointwise x̄ y i`;
-  the helper's universe level is read off E's syntax (decl.rs level_of), and f's own calls
+  the helper's universe level is read off E's syntax (decl.rt level_of), and f's own calls
   past the dimension are redirected to the helper.
 - Agda reads clauses first-match; AnTT wants an exact case tree (every clause at a split
   column has a constructor there) and one left-hand-side shape before a copattern definition's
-  projection. `emit/cover.rs` rewrites the one into the other as the leaves of Agda's own
+  projection. `emit/cover.rt` rewrites the one into the other as the leaves of Agda's own
   case tree: where the first clause (for copatterns, any clause) has a constructor and another
   a variable, the variable clause is specialized to each constructor of the column's data type
   (plain data types and records only — no indices, no path constructors), clauses that can no
@@ -779,7 +779,7 @@ The residue is the repair worklist; it is never in the repository.
   so an ordinary function should compute as it does in Agda; a copattern one computes a field
   only once the prefix is a constructor, where Agda, splitting on the projection first, computes
   it at a neutral prefix too.
-- Arguments Agda leaves out of calls (`src/params.rs`).
+- Arguments Agda leaves out of calls (`src/params.rt`).
   Agda may treat a function as projection-like and then drops the arguments before its record, data or postulated-type argument from every call; reflection shows `unknown`, which prints as `_`.
   A pass over the decoded dump writes them back from the type of the argument that follows, where the dump has it: a bare variable's binder type or a closed definition's declared type.
   It runs before the copies pass and again after it.
@@ -790,7 +790,7 @@ The residue is the repair worklist; it is never in the repository.
   The converter prints what it is given (`down b = b`), and AnTT, whose `Lift` carries its level, refuses it with a `TypeMismatch` between `Lift {0, l} Bool` and `Lift {0, l ⊔ l'} Bool`.
   Seeing the change of parameter needs the type of the contracted subterm, which the converter does not compute, so it can neither translate such a term faithfully in general nor recognize it to leave a hole: it stays a refusal of AnTT's, seen so far for `Lift` and its level only.
   The cure is in the Agda source, at the place where the parameter changes: a record of its own declared `no-eta-equality`, which Agda does not contract (the converter then prints `record { lower' = b.lower' }`, and AnTT admits it), or anything else that keeps the constructor's argument from being the projection itself, such as a private identity function (`lift (lift (idf (lower b)))`; not tested by us); moving the re-lift into a function of its own does not help, since that function's clause is contracted too.
-- Module applications (`src/copies.rs`, whose module comment is the account of record).
+- Module applications (`src/copies.rt`, whose module comment is the account of record).
   `open import M a`, `module X = M a` and `let open M a in …` make Agda copy every data type, record, constructor and field that `M` declares into the applying module, and reflection shows the copies (a copied data type as one whose constructors build the ORIGINAL, which AnTT refuses as a declaration).
   Before names are assigned, a pass over the decoded dump makes every use of a copy a use of the original at the arguments the module was applied to, checks that reading against Agda's own types of the copied names, and drops the copies.
   A module application whose `using` list names some constructors of a data type and not the type (`open M a using (c)`) makes a copy that lists the other constructors under the ORIGINAL's own names: such a name, at the place where the original lists it, is no copy, and the copy is resolved from the copied constructors alone (`fixtures/ownership`).
@@ -799,8 +799,8 @@ The residue is the repair worklist; it is never in the repository.
   A copy of a data type with NO constructors shows nothing of what it copies and is emitted as a new empty type; where several such types of one last name are in the closure the report lists them, and a lone one gets no line.
   Nor does a copy of a higher inductive type that has none but path constructors, which is emitted as Agda shows it.
   A copied FUNCTION (or postulate, or type family) stays a definition of its own: Agda defines it by one clause over the applying module's parameters, as the original applied to the module's arguments and to nothing more (`twice N okS M = Defs.twice N`), so what the copy's type still takes is left out on both sides.
-  The converter decides for each signature by itself which hidden arguments it must write explicit (`src/emit/sig.rs`: one that neither a later explicit argument's type nor the result type determines, or one that shares its name with another argument of that signature, as a hidden `okS` of the applied module beside the applying module's own `okS`), and AnTT refuses the clause when the FIRST argument it leaves out is hidden in one signature and explicit in the other (a `TypeMismatch` at the copy).
-  Where the two signatures write ANY left-out argument differently, a last pass over the dump (`src/eta.rs`) writes the clause out, each left-out argument bound and passed to the original as the ORIGINAL takes it: `Sem-twice N okS M okS' M' x = Defs.Sem-twice N {okS = okS'} M' x` (`FunCopy` in `fixtures/copies`); `emit-summary.txt` names the functions.
+  The converter decides for each signature by itself which hidden arguments it must write explicit (`src/emit/sig.rt`: one that neither a later explicit argument's type nor the result type determines, or one that shares its name with another argument of that signature, as a hidden `okS` of the applied module beside the applying module's own `okS`), and AnTT refuses the clause when the FIRST argument it leaves out is hidden in one signature and explicit in the other (a `TypeMismatch` at the copy).
+  Where the two signatures write ANY left-out argument differently, a last pass over the dump (`src/eta.rt`) writes the clause out, each left-out argument bound and passed to the original as the ORIGINAL takes it: `Sem-twice N okS M okS' M' x = Defs.Sem-twice N {okS = okS'} M' x` (`FunCopy` in `fixtures/copies`); `emit-summary.txt` names the functions.
   The same pass writes out a function that is a chain of field projections short of the last field's own hidden binder (`Str-pick {A = A} r {n = n} x = r.ops.pick n x`, `ProjChain` in `fixtures/slips`): a record's declaration writes every binder of a field's type explicit, so the first left-out binder differs where the function's signature keeps it hidden, and there AnTT introduces it itself and then finds the field still asking for it.
   A clause whose first left-out binder is explicit stays as Agda has it.
   The same pass has a second case, which is about no copy: a definition WITHOUT a type signature, given as a λ with hidden binders (`rule = λ {h} {k} (x : Box h) (y : Box k) → …`), which Agda stores as written, the λ on the right of a clause that binds only the enclosing module's parameters.
@@ -808,7 +808,7 @@ The residue is the repair worklist; it is never in the repository.
   It does so only where the λs are, one for one and alike in hiding, the binders that follow the clause's patterns in the type, and where the dump says that Agda takes the function for no projection.
   A FIELD (or a function Agda treats like one) copied out of an inner module that is itself still to be applied has a stored clause that leaves out the parameters between the applying module's own and the record argument: `Re.Inner.get n = λ b → Box.get b` under a type that has `Inner`'s `a` before `b`.
   Printed as stored, the λ would bind whichever of them the signature writes explicit.
-  A pass before the second run of `src/params.rs` (`src/dropped.rs`) binds them: `Inner-get n a b = b.get` (`UseInnerOpen` in `fixtures/copies`).
+  A pass before the second run of `src/params.rt` (`src/dropped.rt`) binds them: `Inner-get n a b = b.get` (`UseInnerOpen` in `fixtures/copies`).
   Where the record argument stands is Agda's own answer, not worked out from names or types, which cannot tell two parameters of one record type apart (`Neighbor` in `fixtures/copies`).
   The dump macro elaborates each function's bare name and reads the place off the result, and the function's entry in the dump ends in `(principal K)` (`agda/Agda2Antt.agda`, `rprincipal`).
   A dump made by an older agda2antt says nothing, so make such dumps again (`dump --own --closure` does that by itself for the dumps in its work directory).
@@ -819,17 +819,17 @@ The residue is the repair worklist; it is never in the repository.
   The fixture development `fixtures/copies` (its README says how its dumps are made) must emit exactly the library fixture `fixtures/surface/libraries/agda2antt-copies` at AnTT's top level, which AnTT's fixture gate requires to be admitted in full.
 - Shapes the emitter once printed wrongly are pinned the same way by the fixture development `fixtures/slips` and the library fixture `fixtures/surface/libraries/agda2antt-slips`; a new slip gets a module there.
   Shapes that need the cubical library are pinned by `fixtures/cubical-slips` and `fixtures/surface/libraries/agda2antt-cubical-slips`; its README says how the test emits it on a machine that has neither Agda nor the cubical library.
-  `fixtures/uncurry-with-k` (its README says how its dump is made) holds two clauses that Agda accepts only with K and that the uncurrying pass must leave as holes; a unit test of `src/uncurry.rs` reads its dump.
-  `fixtures/with-named-type` holds a with-function that goes back under its clause however its leading arguments' types are written (its README says how the unit test edits its dump), one that goes back keeping a variable that its match determines as an argument of its own, and three that must stay holes, each with a text that says why: a with-clause of one matches on the recursive field of the parent's clause, and two have a `with` nested in a with-clause where the outer or the inner with-function keeps a variable as its own; a unit test of `src/main.rs` reads its dump both ways.
+  `fixtures/uncurry-with-k` (its README says how its dump is made) holds two clauses that Agda accepts only with K and that the uncurrying pass must leave as holes; a unit test of `src/uncurry.rt` reads its dump.
+  `fixtures/with-named-type` holds a with-function that goes back under its clause however its leading arguments' types are written (its README says how the unit test edits its dump), one that goes back keeping a variable that its match determines as an argument of its own, and three that must stay holes, each with a text that says why: a with-clause of one matches on the recursive field of the parent's clause, and two have a `with` nested in a with-clause where the outer or the inner with-function keeps a variable as its own; a unit test of `src/main.rt` reads its dump both ways.
   The slips module `WithNormalized` has, from source, a with-function in whose type Agda wrote a clause variable's type unfolded; `WithDetermines` has four recursive functions (`reach`, `span`, `weigh`, `tilt`) whose with-clauses determine or match on a variable of the parent's clause, each closed by equations at Agda's values; `WithOwnField` has three whose with-function has a recursive field of the clause as its own argument, its calls on it made in the clause; `WithNested` has six functions with a `with` nested in a with-clause (two and three levels, a variable bound by the outer with-clause, the function called back by the inner function only or by the innermost of three only, the inner matched value the recursive call).
-  `fixtures/uncurry-left-alone` holds functions that match `refl` inside a pair pattern: two private helpers that the pass must leave as holes, each with its reason (a helper handed over as a function; a dot pattern inside the pair), and five whose argument lists it must leave as they are (four sections' definitions that are used from elsewhere, for four of the five reasons `private_helper` gives for a function that is not private to one clause, and a helper in a named where module), of which a copy is taken apart; a unit test of `src/uncurry.rs` reads its dump.
+  `fixtures/uncurry-left-alone` holds functions that match `refl` inside a pair pattern: two private helpers that the pass must leave as holes, each with its reason (a helper handed over as a function; a dot pattern inside the pair), and five whose argument lists it must leave as they are (four sections' definitions that are used from elsewhere, for four of the five reasons `private_helper` gives for a function that is not private to one clause, and a helper in a named where module), of which a copy is taken apart; a unit test of `src/uncurry.rt` reads its dump.
   The slips module `RecordReflWhere` has the helpers it takes apart, and `PairArg` ordinary functions that keep their argument lists through a copy.
-  `fixtures/own-ctor-field` holds a record whose field is spelled like an own constructor of a named submodule, which the converter writes by its whole path; a unit test of `src/main.rs` emits its dump.
-  `fixtures/glue-impostor` holds a `Glue` whose `i1` face is another module's definition called `idEquiv`, which must be a hole and not `V`; a unit test of `src/main.rs` emits its dumps.
-  `fixtures/ownership` holds a module application whose using-list names a constructor and not its data type, so that Agda makes a copy that lists the original's constructors; a unit test of `src/main.rs` emits its dumps in both orders and reads the value Agda has.
-  `fixtures/cycle-order` holds a reference cycle kept as holes in which one member's type names another, with dumps made by need, whose order is the walk's and not the source's; a unit test of `src/main.rs` emits them and reads the named member first.
+  `fixtures/own-ctor-field` holds a record whose field is spelled like an own constructor of a named submodule, which the converter writes by its whole path; a unit test of `src/main.rt` emits its dump.
+  `fixtures/glue-impostor` holds a `Glue` whose `i1` face is another module's definition called `idEquiv`, which must be a hole and not `V`; a unit test of `src/main.rt` emits its dumps.
+  `fixtures/ownership` holds a module application whose using-list names a constructor and not its data type, so that Agda makes a copy that lists the original's constructors; a unit test of `src/main.rt` emits its dumps in both orders and reads the value Agda has.
+  `fixtures/cycle-order` holds a reference cycle kept as holes in which one member's type names another, with dumps made by need, whose order is the walk's and not the source's; a unit test of `src/main.rt` emits them and reads the named member first.
   `fixtures/passed` holds helpers that call the function they belong to, with Agda's values in equations; it is emitted into the fixture library `agda2antt-passed`.
-  `fixtures/cannot-tell` holds five functions with a where-helper that only names a call of them; they were holes while the converter had to tell which arguments AnTT's induction hypothesis fixes, and come out whole now that the call is written where the name stood; a unit test of `src/main.rs` emits its dump and reads the text.
+  `fixtures/cannot-tell` holds five functions with a where-helper that only names a call of them; they were holes while the converter had to tell which arguments AnTT's induction hypothesis fixes, and come out whole now that the call is written where the name stood; a unit test of `src/main.rt` emits its dump and reads the text.
 - Not yet: 2-groupoid truncations (`∥_∥₄`: hub and spoke over a 3-sphere), two rewritten
   truncations of the SAME level meeting in one module (both would declare `hub`/`spoke`, and the
   later declaration shadows the earlier's or the import's from its point on — the names are per

@@ -1,8 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! What counts as a lemma, and when it comes into use. chosen.rs chooses its keys, matching.rs fits them to terms, levels.rs makes
-//! the instances, and instances.rs says where and how often.
+//! What counts as a lemma, and when it comes into use. chosen.rt chooses its keys, matching.rt fits them to terms, levels.rt makes
+//! the instances, and instances.rt says where and how often.
 
 use super::facts::{Fact, From};
 use super::proof::{P, Pf};
@@ -69,7 +69,7 @@ pub struct Lemma {
     pub(super) vars: Vec<Var>,
     /// the powers and shifts whose exponents name a variable
     pub(super) powers: Vec<N>,
-    /// the arguments in `⦃ ⦄` of which it takes fields, with the types and arguments in `⦃ ⦄` that their types name (anew.rs)
+    /// the arguments in `⦃ ⦄` of which it takes fields, with the types and arguments in `⦃ ⦄` that their types name (anew.rt)
     pub(super) bundles: BitSet,
 }
 

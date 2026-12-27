@@ -2,7 +2,7 @@
 
 *The grammar of a checked module's listing: its items and the s-expression notation of their terms.
 How names, binders and the mark `x@k` work, and what is promised about the format, is `packaging.md` §4.3a; this file adds the heads and the order of their parts.
-The printer is `print` in `crates/antt-text/src/binary.rs`, which is the list of record.*
+The printer is `print` in `crates/antt-text/src/binary.rt`, which is the list of record.*
 
 Where this grammar comes from, so that nobody overrates it: it was written down from the reader of the reference checker, which was itself made from samples and from a description of the printer.
 Measured once, the reader read all 34,948 items of lib, the ports, the built-in modules and the accepted surface fixtures by it, and the reference checker then accepted all but nine, on which it had no answer, so a head those items use is read as the kernel means it.
@@ -17,7 +17,7 @@ Lines that start with `--@` come first: the artifact's header, one `key value` a
 Then the items, each after what it mentions and starting in column 0. A module that was not admitted whole has a listing too: the header's `refused` and `skipped` lines name the declarations that were not admitted. A part of a module (`packaging.md` §4.3a, "Parts") has a comment line before each cluster of items, and a definition whose body the part leaves out has no `=` line: only the comment line after it tells it from an assumed one. A source-only mark has its header alone.
 Then comment lines (`--`) on what the module read of other modules.
 A term is written out as a tree, though the file's nodes are shared. An item that has more than 5,000,000 nodes as a tree, or nests too deep for the stack, has no listing: `antt print` puts comment lines in its place, with its name and, if that can be listed, its type, lists the other items and exits 3 (nothing is wrong with the file).
-The tokens, comments, quoting and layout are the core text format's (`crates/antt-text/src/lib.rs`; for what stands between a name's quotes, "Names" below).
+The tokens, comments, quoting and layout are the core text format's (`crates/antt-text/src/lib.rt`; for what stands between a name's quotes, "Names" below).
 The printer writes no comment but whole lines that begin with `--`.
 Where it cannot print a part of an item there is no listing.
 A reader whose yes is to cover the whole listing (the reference checker) takes any other comment, and any name that begins with `‹`, for an error all the same.
@@ -67,7 +67,7 @@ A sort named `_` goes by the same rule. Every name that a mark counts there is c
 **The characters that cannot stand for themselves in a quoted name**, called E below, are exactly:
 - `"` (U+0022) and `\` (U+005C);
 - the line end, U+000A;
-- every character that no AnTT text may hold anywhere: a control character (General_Category Cc), white space (the property White_Space) other than the space and the line end, and every character of the generated table `crates/antt-text/src/invisible_table.rs` (invisible, blank, format, private-use, right-to-left and unassigned characters, by Unicode 15.1.0).
+- every character that no AnTT text may hold anywhere: a control character (General_Category Cc), white space (the property White_Space) other than the space and the line end, and every character of the generated table `crates/antt-text/src/invisible_table.rt` (invisible, blank, format, private-use, right-to-left and unassigned characters, by Unicode 15.1.0).
 
 The space is not in E, also at a name's ends. In a lexer with a test `is_forbidden` for the characters that no text may hold: `c == '"' || c == '\\' || c == '\n' || is_forbidden(c)`.
 

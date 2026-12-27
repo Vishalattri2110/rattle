@@ -1,7 +1,7 @@
 -- expect: reject [Parse]
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- White space is required after the dot that ends a binder's names (crates/antt-text/src/lib.rs,
+-- White space is required after the dot that ends a binder's names (crates/antt-text/src/lib.rt,
 -- "λ x y. t"). With a bracket tight after it the dot is neither a binder's nor a projection's.
 
 N : Type 1

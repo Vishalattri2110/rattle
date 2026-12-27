@@ -171,7 +171,7 @@ abbrev pub M : Type 1
 M = Ctr × Rest
 
 -- Equating `M-op` with the operation as the model's lemmas state it through the bundle `M-ura`, as `(Ura.to_ra M-ura).op` or `(Ra.to_pcs (Ura.to_ra M-ura)).op`, is expensive (measured).
--- At a record type the checker unfolds the later-admitted of two different names first (conv.rs); `M-op` is admitted after `Ura.to_ra` and `Ra.to_pcs`, so it is unfolded first (inferred).
+-- At a record type the checker unfolds the later-admitted of two different names first (conv.rt); `M-op` is admitted after `Ura.to_ra` and `Ra.to_pcs`, so it is unfolded first (inferred).
 -- Defining it as `id (Prod.op Ctr-op Rest-op)` removes most of that cost and is not done, because it only works around that order.
 abbrev pub M-op : M → M → Part {1, 1} M
 M-op = Prod.op Ctr-op Rest-op

@@ -319,9 +319,9 @@ impl std::fmt::Display for InWords<'_, NativeSelectError> {
             NativeSelectError::NamedTwice { name } => {
                 write!(f, "--allow-native-ext: {name:?} is named twice")
             }
-            NativeSelectError::MissingRequirement { name, requires } => write!(
+            NativeSelectError::MissingRequirement { name, needs } => write!(
                 f,
-                "--allow-native-ext: {name:?} requires {requires:?}; name it too ({requires},{name})"
+                "--allow-native-ext: {name:?} requires {needs:?}; name it too ({needs},{name})"
             ),
         }
     }

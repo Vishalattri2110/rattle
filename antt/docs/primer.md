@@ -1029,12 +1029,12 @@ The refusal says which text was being elaborated, where the steps went, and ofte
 **Try `omega` first**, over the native numbers (`Prim.Native.Nat`).
 In an AnTT file it wants no import, only the extension `nat`.
 From `h : i < n` in reach, `omega` proves `i + i + 2 ≤ n + n`.
-`native.OmegaExamples` has checked examples of most things below; `crates/antt/tests/omega.rs` has the rest.
+`native.OmegaExamples` has checked examples of most things below; `crates/antt/tests/omega.rt` has the rest.
 
 - It proves `a ≤ b`, `a < b`, `a ≡ b`, `a ≢ b`, `¬ (a ≤ b)`, `¬ (a < b)` and `⊥`. For another goal from hypotheses that clash, write `absurd omega`.
 - It proves a record, a pair or a function whose every part is such a statement, part by part: `(a ≤ b) × Unit {0}`, `a ≤ b → a ≤ b + 1`.
   A declared record is proved by its fields, and a function's argument is one more hypothesis.
-  (The examples of this one are in `crates/antt/tests/omega.rs`.)
+  (The examples of this one are in `crates/antt/tests/omega.rt`.)
 - It reads those same statements among the hypotheses that you could name where the call stands. You list none of them.
   If it finds no proof from those, it reads the fields of a hypothesis that is a record or a pair, and their fields: `c.before.fits`, `h.0`.
   It does not enter a field that is a declared record with a type or a family of types in it, unless its record opens it.

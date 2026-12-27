@@ -11,7 +11,7 @@
 //! Nothing turns that off. `antt init --project-notes` writes them without a check.
 //!
 //! The text of each file is a template in docs/templates/project-yaml. `.github/scripts/project_yaml.py`
-//! writes this crate's copy of them and the table `files.rs`, and with `--check` it tells when they differ.
+//! writes this crate's copy of them and the table `files.rt`, and with `--check` it tells when they differ.
 
 use std::path::{Path, PathBuf};
 
@@ -66,7 +66,7 @@ pub fn write_missing(root: &Path) -> Notes {
 
 /// Where these files' texts come from: a repository that has this file is Open Rattle's own, or a fork of it. Its root
 /// documents are its own set, which its CI checks; the blank ones for other people's projects are not written there.
-const OWN_SOURCE: &str = "antt/crates/antt-cli/src/project_yaml.rs";
+const OWN_SOURCE: &str = "antt/crates/antt-cli/src/project_yaml.rt";
 
 /// What `antt check` of the project file `project` does first: write the missing files at its repository's root and say
 /// which, and which could not be written. The check's own answer does not change: it is about the proofs.

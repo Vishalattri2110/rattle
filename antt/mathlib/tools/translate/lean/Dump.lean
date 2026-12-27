@@ -4,7 +4,7 @@
 import Lean
 open Lean Meta
 /-! `dump OUT OPTION...` loads compiled Lean modules and writes the roots, with all the constants that they use, to the file OUT.
-The translator reads that file (src/env.rs has the format). run.sh builds this program together with dump.c.
+The translator reads that file (src/env.rt has the format). run.sh builds this program together with dump.c.
   -i MODULE   import it
   -m MODULE   import it; its constants are roots, except for meta code
   -a MODULE   import it; its constants are roots, except for unsafe and partial ones
@@ -89,7 +89,7 @@ def ident (n : Name) : BaseIO Unit := do dWord (← dName n)
 def idents (ns : List Name) : BaseIO Unit := do num ns.length; ns.forM ident
 def bit (b : Bool) (k : Nat) : Nat := if b then 1 <<< k else 0
 
-/-- Writes one declaration, in the order in which `Env::read` in src/env.rs reads it. -/
+/-- Writes one declaration, in the order in which `Env::read` in src/env.rt reads it. -/
 def emit (cs : Consts) (m : Marks) (n : Name) : IO Unit := do
   let some (c, mod) := cs[n]? | throw <| IO.userError s!"{n} isn't in the imported modules"
   let first := match c with

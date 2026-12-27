@@ -69,7 +69,7 @@ fn pinned(name: &str, now: &str) {
     assert!(
         now == pinned,
         "tests/{name} is no longer what is written. If the kernel's encoding, or what the texts in \
-         tests/vectors.rs are read as, was changed on purpose, every digest has moved: tell the \
+         tests/vectors.rt are read as, was changed on purpose, every digest has moved: tell the \
          readers of docs/export-format.md, and write the file again by running this test with \
          ANTT_EXPORT_WRITE_VECTORS=1."
     );

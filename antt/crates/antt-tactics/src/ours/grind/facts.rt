@@ -79,7 +79,7 @@ undone! {
         pub all: Stack<Fact>,
         /// the sums among them
         pub sums: Stack<(St, P)>,
-        /// the functions among them, which premises.rs and keys.rs take up
+        /// the functions among them, which premises.rt and keys.rt take up
         pub functions: Stack<Fact>,
         /// those that are terms of the text and bind a variable
         of_the_text: Once<P>,

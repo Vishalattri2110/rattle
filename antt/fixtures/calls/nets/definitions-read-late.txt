@@ -4,7 +4,7 @@
 # A net for one kind of recursive call (matches §11.2, §11.8): a pattern of the induction hypothesis names a variable that a match above
 # fixed by a definition, and the definition names a member that the call supplies at the same or a later argument. Most of
 # these texts are admitted.
-# THE FORM: a line '@@@@ NAME<tab>VERDICT' begins a text. VERDICT is what antt says of the text, alone in a project of its own (crates/antt/tests/calls_table.rs, 'verdict'). Every verdict is
+# THE FORM: a line '@@@@ NAME<tab>VERDICT' begins a text. VERDICT is what antt says of the text, alone in a project of its own (crates/antt/tests/calls_table.rt, 'verdict'). Every verdict is
 # also what the text's writer holds to be right: most of the finished right texts carry a closed check by rfl. A text's first line says what it attacks.
 @@@@ a-g1-component-of-a-later-position	accept
 -- the definition names a component of a later tuple

@@ -300,7 +300,7 @@ pub enum Ends {
     },
 }
 
-/// The unfoldings of a value, call by call. `calls.rs` builds and splices these itself. A way holds while no blank in its value is solved.
+/// The unfoldings of a value, call by call. `calls.rt` builds and splices these itself. A way holds while no blank in its value is solved.
 #[derive(Clone)]
 pub struct Way {
     /// a call's node, and the index in `over` of the innermost frame that waits for it, or 0

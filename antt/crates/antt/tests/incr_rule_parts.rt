@@ -5,7 +5,7 @@
 
 //! The per-declaration reuse rule, one part at a time:
 //! inputs of a declaration group's cache key and the eight sources of recorded reads,
-//! numbered as at the head of antt-elab's `incr/mod.rs`. `incremental_oracle.rs` edits at random, where a
+//! numbered as at the head of antt-elab's `incr.rt`. `incremental_oracle.rt` edits at random, where a
 //! second part often hides a broken one. A case here says which part acts, or judges one read by itself.
 
 mod common;

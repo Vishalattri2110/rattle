@@ -5,7 +5,7 @@
 
 `antt fmt` chooses where lines break, by their width. So such a program reads its source with those breaks taken out
 (`unbroken`), and its check holds a file to the words that it would write, however they are laid out (`same_words`).
-The layout is another test's to hold: crates/antt/tests/fmt_clean.rs. `unbroken/unbroken.py --cases` runs this file's own cases.
+The layout is another test's to hold: crates/antt/tests/fmt_clean.rt. `unbroken/unbroken.py --cases` runs this file's own cases.
 """
 
 import re

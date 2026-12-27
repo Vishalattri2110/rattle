@@ -1,21 +1,21 @@
 files:
-  - {"path": "antt/crates/antt-elab/src/matter/not_yet_supported.rs", "change": "edited", "why": "Say which matches after a dimension are supported and what each face asks (#1823)"}
+  - {"path": "antt/crates/antt-elab/src/matter/not_yet_supported.rs", "change": "renamed to antt/crates/antt-elab/src/matter/not_yet_supported.rt", "why": "Say which matches after a dimension are supported and what each face asks (#1823)"}
   - {"path": "antt/crates/antt-elab/src/tests/matches_words/cubes.golden.txt", "change": "edited", "why": "Hold the matches that are now accepted to what they compute to, and refuse those that miss a face (#1823)"}
   - {"path": "antt/crates/antt-elab/src/tests/matter_matches.golden.txt", "change": "edited", "why": "Hold the matches that are now accepted to what they compute to, and refuse those that miss a face (#1823)"}
-  - {"path": "antt/crates/antt-elab/src/tests/matter_matches.rs", "change": "edited", "why": "Hold the matches that are now accepted to what they compute to, and refuse those that miss a face (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/deriv.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/faces.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/lower.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/model/cube.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/model/mod.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/model/print.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/model/tests.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/sem.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/split.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/state.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-matches/src/why.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/mod.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
-  - {"path": "antt/crates/antt-refiner/src/matches/tm.rs", "change": "edited", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-elab/src/tests/matter_matches.rs", "change": "renamed to antt/crates/antt-elab/src/tests/matter_matches.rt", "why": "Hold the matches that are now accepted to what they compute to, and refuse those that miss a face (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/deriv.rs", "change": "renamed to antt/crates/antt-matches/src/deriv.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/faces.rs", "change": "renamed to antt/crates/antt-matches/src/faces.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/lower.rs", "change": "renamed to antt/crates/antt-matches/src/lower.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/model/cube.rs", "change": "renamed to antt/crates/antt-matches/src/model/cube.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/model/mod.rs", "change": "renamed to antt/crates/antt-matches/src/model.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/model/print.rs", "change": "renamed to antt/crates/antt-matches/src/model/print.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/model/tests.rs", "change": "renamed to antt/crates/antt-matches/src/model/tests.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/sem.rs", "change": "renamed to antt/crates/antt-matches/src/sem.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/split.rs", "change": "renamed to antt/crates/antt-matches/src/split.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/state.rs", "change": "renamed to antt/crates/antt-matches/src/state.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-matches/src/why.rs", "change": "renamed to antt/crates/antt-matches/src/why.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/mod.rs", "change": "renamed to antt/crates/antt-refiner/src/matches.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
+  - {"path": "antt/crates/antt-refiner/src/matches/tm.rs", "change": "renamed to antt/crates/antt-refiner/src/matches/tm.rt", "why": "Match an argument over a dimension beneath a face of another kind (#1823)"}
   - {"path": "antt/docs/elaborator/codes/NotYetSupported.md", "change": "edited", "why": "Say which matches after a dimension are supported and what each face asks (#1823)"}
   - {"path": "antt/docs/elaborator/matches/s01.md", "change": "edited", "why": "Say which matches after a dimension are supported and what each face asks (#1823)"}
   - {"path": "antt/docs/elaborator/matches/s05.md", "change": "edited", "why": "Say which matches after a dimension are supported and what each face asks (#1823)"}

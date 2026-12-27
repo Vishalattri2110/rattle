@@ -7,7 +7,7 @@
 -- would take 2²⁴ steps to compare: η reads neither, and neither may the kernel. (A rule that compares
 -- the arguments first pays for that here.)
 -- (The number stands in `unread`'s type and is no definition's body: two of the gate's tests,
--- normal_forms_recheck.rs and parallel_oracle.rs, normalize every definition of every fixture.)
+-- normal_forms_recheck.rt and parallel_oracle.rt, normalize every definition of every fixture.)
 
 data ℕ : Type 0 where
   zero : ℕ

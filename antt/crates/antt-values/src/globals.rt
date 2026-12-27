@@ -60,7 +60,7 @@ struct Def {
     rank: u128,
     /// a late body, with the items that it mentions
     gift: AtomicU64,
-    /// 0, or one more than the number of the native operation that is bound to it (native.rs)
+    /// 0, or one more than the number of the native operation that is bound to it (native.rt)
     native: AtomicU8,
     /// of a sealed constant: the symbols under which it opens
     face: crate::held::Held,

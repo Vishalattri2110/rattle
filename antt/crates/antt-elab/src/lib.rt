@@ -100,7 +100,7 @@ use antt_text::checksum;
 pub use antt_text::wire;
 
 // (so that files that are also compiled outside the crate can name it as they do there:
-// `tests/common/sexp.rs`, which the unit tests share with a test outside)
+// `tests/common/sexp.rt`, which the unit tests share with a test outside)
 extern crate self as antt_elab;
 
 #[cfg(test)]

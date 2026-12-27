@@ -5,7 +5,7 @@
 
 //! Holds the `nat` extension's answers on LARGE numbers to [`big::Big`], schoolbook arithmetic that does not use
 //! the library behind `nat`. The checked definitions in `modules/Nat.antt` count in unary, so they cannot reach such numbers. The tests in
-//! `src/nat.rs` compare the library with itself, or with the answers that are written out there.
+//! `src/nat.rt` compare the library with itself, or with the answers that are written out there.
 //! `nat` runs on num-bigint. The sizes and shapes are chosen for GMP's thresholds, and pass num-bigint's too (32 and 256 limbs for a product, 64 for a numeral).
 //! Every number here comes from a fixed seed, so every run tests the same numbers.
 

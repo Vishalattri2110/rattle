@@ -7,7 +7,7 @@
 -- beside the split variable in the same one (a "sibling field"), provided that drags no hypothesis
 -- in; a structural call supplies such a field by writing, at that pattern's position, a term of the
 -- pattern's form with anything where the field stands (read off there, checked at the hypothesis's
--- domain; lower.rs `read_off`). The lowering is the same nested eliminators as always — one Π more
+-- domain; lower.rt `read_off`). The lowering is the same nested eliminators as always — one Π more
 -- in that node's motive per field — i.e. nested primitive recursion ("outer on n with a motive that
 -- is a function of m, inner on m"). `results` pins closed values computed by hand.
 data ℕ : Type 0 where

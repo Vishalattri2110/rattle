@@ -4,7 +4,7 @@
 //! From the crate's refusal to the elaborator's error (the matches specification, 18.2): one function, [`owned`], an exhaustive `match` on `Why` and on the enums nested in it, so
 //! that a variant which is added in the crate does not compile until it is answered here. Each value is read back once into a `ShownTerm`, each declared thing and each entry's name
 //! into a `NamedItem`, the author's own text into a `Quoted`, each span into a `message::Place`. The findings, with their codes and their words, lie in their kinds' homes under
-//! `matter/`; what they share in `matter/matches.rs`.
+//! `matter/`; what they share in `matter/matches.rt`.
 //!
 //! [`owned`] notes the refusal, makes what every finding has, and sends each variant to the file of its sections; the files below this one hold the reading and the findings.
 

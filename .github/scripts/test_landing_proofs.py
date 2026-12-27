@@ -71,8 +71,8 @@ class Needed(unittest.TestCase):
         self.assertEqual(self.needs("rattle/compiler/types/BUILD.bazel"), ["compiler/types"])
 
     def test_antt_needs_the_proof_of_the_standard_library(self):
-        for path in ("antt/crates/antt-values/src/read.rs", "antt/crates/antt-elab/prelude/Init.antt", "antt/lib/std/Nat.antt",
-                     "antt/kernels/judge/src/lib.rs", "antt/kernels/proved/store/src/lib.rs", "antt/port/seplogic/src/A.antt",
+        for path in ("antt/crates/antt-values/src/read.rt", "antt/crates/antt-elab/prelude/Init.antt", "antt/lib/std/Nat.antt",
+                     "antt/kernels/judge/src/lib.rt", "antt/kernels/proved/store/src/lib.rt", "antt/port/seplogic/src/A.antt",
                      "antt/Cargo.lock"):
             self.assertEqual(self.needs(path), ["library/std"], path)
 

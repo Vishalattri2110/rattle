@@ -2331,7 +2331,7 @@ fn a_walk_over_a_plain_step_says_what_a_fresh_run_says() {
 }
 
 #[test]
-#[ignore = "it takes minutes of processor time: run it after a change to crates/antt-elab/src/session/standing/above.rs"]
+#[ignore = "it takes minutes of processor time: run it after a change to crates/antt-elab/src/session/standing/above.rt"]
 fn longer_walks_over_a_plain_step_say_what_a_fresh_run_says() {
     std::thread::scope(|scope| {
         let walks: Vec<_> = (2..14)

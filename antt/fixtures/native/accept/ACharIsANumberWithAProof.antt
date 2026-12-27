@@ -17,7 +17,7 @@ rfl {a = a} = λ _. a
 computes : IsScalar 97 ≡ Unit
 computes = rfl
 
--- (the upper end, 1114111 and 1114112: crates/antt/tests/native_text_law.rs. The reference checker computes `compare` by its clauses, a
+-- (the upper end, 1114111 and 1114112: crates/antt/tests/native_text_law.rt. The reference checker computes `compare` by its clauses, a
 -- layer for each unit, so numbers of that size are no text for a fixture)
 the-ends : (IsScalar 0 ≡ Unit) × (IsScalar 55295 ≡ Unit) × (IsScalar 57344 ≡ Unit)
 the-ends = (rfl, rfl, rfl)

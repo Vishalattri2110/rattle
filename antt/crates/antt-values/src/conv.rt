@@ -104,7 +104,7 @@ pub struct Cx {
     dry: bool,
     /// beneath two calls that were unfolded for want of a blank: the first wait ends the comparison
     stops: bool,
-    /// at a horizon (lib.rs): nothing is put off for its cost
+    /// at a horizon (lib.rt): nothing is put off for its cost
     pub late: bool,
     /// names what the host may do
     stage: u32,

@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Unification seen through texts (spec §5). The rules one by one are in antt's `tests/unifier_rules.rs`.
+//! Unification seen through texts (spec §5). The rules one by one are in antt's `tests/unifier_rules.rt`.
 
 use super::growth::grows_less_than;
 use crate::session::Status;

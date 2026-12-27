@@ -16,7 +16,7 @@
 //! sessions they stand. A name says nothing of what the item named is: compare that item too.
 //!
 //! A record that left something out would make two different items read the same. So each record and
-//! each item's message has one writer here, and `tree/tests.rs` reads what the same writers write as
+//! each item's message has one writer here, and `tree/tests.rt` reads what the same writers write as
 //! that module's streams, back-references and all, and holds that to its digests.
 //!
 //! No recursion and no budget, but in [`Walk::definition_as_meant`]: time and memory are linear in nodes that the session already holds.
@@ -575,7 +575,7 @@ struct Source<'a> {
 
 impl Source<'_> {
     /// The record of the node `t` as the kernel's encoder writes it, tags and all, but for the renaming
-    /// (`antt_terms`'s `trace.rs`, `TermEncoder::visit`; `docs/export-format.md`, section 2). The match
+    /// (`antt_terms`'s `trace.rt`, `TermEncoder::visit`; `docs/export-format.md`, section 2). The match
     /// has no wildcard and no `..`, and its `_` are binders' names: a form, or a field of a form, that is
     /// added to the kernel does not compile until it is written here.
     fn node(&self, t: TmId, out: &mut Parts) {

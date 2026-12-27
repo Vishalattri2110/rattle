@@ -7,7 +7,7 @@ module Slip.SharedPat where
 open import Cubical.Foundations.Prelude
 open import Cubical.Data.Nat.Base
 
--- The sharing pass (src/emit/share.rs) beside a pattern-matching λ over Agda's built-in Σ. The
+-- The sharing pass (src/emit/share.rt) beside a pattern-matching λ over Agda's built-in Σ. The
 -- converter writes such a λ with its pattern's text as the binder, 'λ (a , b). …': one string
 -- that binds two names, and the pass must take it for both (the README's entry SharedPat)
 spread : ℕ → ℕ → ℕ → ℕ → Σ ℕ (λ _ → ℕ)

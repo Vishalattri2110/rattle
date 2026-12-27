@@ -576,7 +576,7 @@ fn prelude(
             )));
         }
         if !natives.contains_ix(ix) {
-            let why = not_enabled((name, ext.requires()), project_file);
+            let why = not_enabled((name, ext.needs()), project_file);
             native_exports.push((module.name.to_string(), Err(WhyNot::whole(why))));
             continue;
         }
@@ -650,10 +650,10 @@ fn prelude(
 /// Why an import of the module of extension `name` is refused where the extension is not enabled, and the two ways to
 /// enable it together with those that it `requires`. `project_file`: the checked project's, where the session is over a project.
 fn not_enabled(
-    (name, requires): (&str, &[&str]),
+    (name, needs): (&str, &[&str]),
     project_file: Option<&std::path::Path>,
 ) -> String {
-    let all = [requires, &[name]].concat();
+    let all = [needs, &[name]].concat();
     let key = crate::project::NATIVE_EXTENSIONS;
     let key = format!("\"{key}\": [\"{}\"]", all.join("\", \""));
     // The flag is said to be `antt`'s because not every reader of these words has it: `antt lsp` takes no flag, and

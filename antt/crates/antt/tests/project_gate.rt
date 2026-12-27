@@ -30,42 +30,42 @@ mod internal;
 const ELSEWHERE: &[(&str, &str, &str)] = &[
     (
         "lib",
-        "fixture_gate.rs, library_gate",
+        "fixture_gate.rt, library_gate",
         "the same contract, and its `-- nf:` pins",
     ),
     (
         "lib/native",
-        "fixture_gate.rs, native_library_gate",
+        "fixture_gate.rt, native_library_gate",
         "the same contract, under `--allow-native-ext nat`",
     ),
     (
         "crates/antt/tests/trees/grind",
-        "grind.rs, the_library_that_the_oracle_edits_is_admitted",
+        "grind.rt, the_library_that_the_oracle_edits_is_admitted",
         "it wants the native numbers",
     ),
     (
         "lib/native-text",
-        "fixture_gate.rs, native_text_library_gate",
+        "fixture_gate.rt, native_text_library_gate",
         "the same contract, with the native extensions that its project file names",
     ),
     (
         "port/",
-        "port_gate.rs",
+        "port_gate.rt",
         "the same contract; it finds the trees under port/ by program",
     ),
     (
         "fixtures/",
-        "fixture_gate.rs",
+        "fixture_gate.rt",
         "many are meant to be refused, or take flags: each file is held to its own header; it finds them by program",
     ),
     (
         "docs/primer",
-        "primer.rs, the_project_the_primer_ships_is_the_copy_s_and_checks",
+        "primer.rt, the_project_the_primer_ships_is_the_copy_s_and_checks",
         "src/Holes.antt is unfinished on purpose; the other files are held to be admitted in full",
     ),
     (
         "docs/callers-example",
-        "callers_example.rs, the_callers_see_what_the_example_s_table_says",
+        "callers_example.rt, the_callers_see_what_the_example_s_table_says",
         "one declaration has a hole on purpose and one caller is wrong by its type on purpose; each row of the table in its header is held",
     ),
     (
@@ -75,17 +75,17 @@ const ELSEWHERE: &[(&str, &str, &str)] = &[
     ),
     (
         "crates/antt/tests/steps_bound_time",
-        "steps_bound_time_surface_guard.rs",
+        "steps_bound_time_surface_guard.rt",
         "its texts are made for a step limit of their own",
     ),
     (
         "bench/proofs/exercises/",
-        "proof_bench.rs, each_exercise_has_one_hole_that_its_solution_fills",
+        "proof_bench.rt, each_exercise_has_one_hole_that_its_solution_fills",
         "each exercise's body is the hole `?answer` on purpose; filled with its solution from answers.json, it is held to be admitted in full",
     ),
     (
         "bench/proofs/fixtures/projects/",
-        "proof_bench.rs, the_reader_s_projects_have_the_holes_of_their_reports",
+        "proof_bench.rt, the_reader_s_projects_have_the_holes_of_their_reports",
         "their saved reports, which reader.py's tests read, show holes on purpose; each is held to those holes and to nothing else",
     ),
 ];

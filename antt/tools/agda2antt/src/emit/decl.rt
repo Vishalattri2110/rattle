@@ -280,7 +280,7 @@ pub fn emit(em: &Emitter<'_>, q: &QName, m: &str, cyclic: bool, taboo: &HashSet<
                 em.hole(format!("part of a mutually recursive group: {why}"));
                 format!("{head}\n{local} = ?")
             } else {
-                // (fold.rs) pattern λs of known type in the signature and body fold into private
+                // (fold.rt) pattern λs of known type in the signature and body fold into private
                 // definitions printed ahead of this one. Renderings: (0) discovers the
                 // candidates; (1) takes all their names over from the start, so that uses
                 // preceding the defining occurrence count, and measures which are worth
@@ -428,7 +428,7 @@ fn visit_leaves(p: &Pattern, f: &mut impl FnMut(Option<usize>)) {
 /// An absurd clause brought to 'arity' patterns, the number every clause of the function is to
 /// print: a trailing variable (or dot) pattern past it goes; an absurd or constructor pattern
 /// there stays, and antt then refuses the function with its arity message (function_clauses
-/// raises the arity so that this does not happen, but for a function with a plan (unlift.rs) or
+/// raises the arity so that this does not happen, but for a function with a plan (unlift.rt) or
 /// without a split); a clause that is shorter is padded with variables.
 fn absurd_clause_at_arity(cl: &Clause, arity: usize) -> Clause {
     let mut cl = cl.clone();
@@ -848,7 +848,7 @@ fn pattern(em: &Emitter<'_>, p: &Pattern, cx: &Cx, m: &str) -> Option<String> {
         Pattern::Lit(_) => return None,
         Pattern::Proj(_) => return None,
         Pattern::Con(c, ps) if c.idx == u64::MAX => {
-            // hub / spoke of a rewritten truncation (trunc.rs): name and variable arguments
+            // hub / spoke of a rewritten truncation (trunc.rt): name and variable arguments
             let mut parts = vec![c.text.to_string()];
             for a in ps {
                 parts.push(pattern(em, &a.value, cx, m)?);
@@ -861,7 +861,7 @@ fn pattern(em: &Emitter<'_>, p: &Pattern, cx: &Cx, m: &str) -> Option<String> {
             }
             // Agda's unit is a record matched by η, and so is Prim's `Unit` it is translated to
             // (the record with no fields; `tt` is a definition naming its
-            // element, term.rs writes the TERM tt): the pattern binds nothing and splits nothing
+            // element, term.rt writes the TERM tt): the pattern binds nothing and splits nothing
             if is_tt(p) {
                 return Some("_".into());
             }
@@ -909,7 +909,7 @@ fn pattern(em: &Emitter<'_>, p: &Pattern, cx: &Cx, m: &str) -> Option<String> {
                     // a hidden field: antt determines a dotted one; with Agda's forcing analysis
                     // off, a match on a hidden field that an index determines stays at the field
                     // as a constructor pattern (the same arm stands in 'lhs' and, for the cases
-                    // of an inline pattern-matching λ, in term.rs)
+                    // of an inline pattern-matching λ, in term.rt)
                     Some(Slot::Implicit) => match &a.value {
                         Pattern::Var(_) | Pattern::Con(..) => parts.push(antt::braced(&format!(
                             "{} = {}",
@@ -1075,7 +1075,7 @@ pub(super) fn not_printed_as_clauses(em: &Emitter<'_>, clauses: &[Clause]) -> bo
 /// f's type there is '_≡_'/PathP over a k-fold Π whose domains do not mention the dimension;
 /// the universe level of the pointwise codomain can be read off syntactically (level_of);
 /// the helper's k new binders come out explicit, its name is free and its printed signature
-/// has no placeholder; and f has no plan (unlift.rs).
+/// has no placeholder; and f has no plan (unlift.rt).
 fn pointwise_split(
     em: &Emitter<'_>,
     q: &QName,
@@ -1256,7 +1256,7 @@ fn pointwise_split(
         .filter(|b| b.slot == Slot::Level)
         .count();
     // the helper's clauses: f's with the dimension pattern last, and f's own calls past the
-    // dimension redirected to the helper (a marked Meta, rendered as the name applied: fold.rs)
+    // dimension redirected to the helper (a marked Meta, rendered as the name applied: fold.rt)
     let mark = format!("{}{nlev}:{helper}", super::fold::MARK);
     let keep: Vec<Keep> = hsig.binders[..p]
         .iter()
@@ -2060,10 +2060,10 @@ fn function_clauses(
             &written_out
         }
     };
-    // (cover.rs) Agda's first-match clauses as the leaves of its case tree, so that every
+    // (cover.rt) Agda's first-match clauses as the leaves of its case tree, so that every
     // split column has a constructor in every clause and a copattern definition one prefix
     // shape per case: only for a top-level clause list (no enclosing copattern prefix) of a
-    // function without a plan (unlift.rs)
+    // function without a plan (unlift.rt)
     let exact;
     let clauses: &[Clause] = if pre.is_none()
         && !em.plans.borrow().contains_key(q)
@@ -2077,7 +2077,7 @@ fn function_clauses(
         clauses
     };
     let from = pre.map_or(0, |(p, _)| p + 1);
-    // a function that matches on a hub/spoke-rewritten truncation is one 'elim' (trunc.rs)
+    // a function that matches on a hub/spoke-rewritten truncation is one 'elim' (trunc.rt)
     if pre.is_none()
         && clauses.iter().any(|c| {
             c.pats
@@ -2170,7 +2170,7 @@ fn function_clauses(
             em.hole("a copattern field whose clauses project again after a split");
             return format!("{local} = ?");
         }
-        // (cover.rs) one record per prefix case: clauses whose left-hand sides before the
+        // (cover.rt) one record per prefix case: clauses whose left-hand sides before the
         // projection have the same shape form a group — a copattern group, or ordinary clauses
         // for a case the source gives whole ('f zero hA = e ; Iso.fun (f (suc n) hA) = …')
         let limit = clauses
@@ -2256,7 +2256,7 @@ fn function_clauses(
     // antt wants every clause to take the same arguments: clauses longer than the shortest
     // bind their extra (variable) patterns on the right
     let common = live.iter().map(|c| c.pats.len()).min().unwrap_or(0);
-    // (unlift.rs) In a function with a plan a trailing pattern past the Π-spine that every clause
+    // (unlift.rt) In a function with a plan a trailing pattern past the Π-spine that every clause
     // has stays a pattern (antt takes it through the result type's unfolding); not in a function
     // that has a dimension there in some clause, which antt cannot take as a pattern: that one
     // prints as it would without a plan
@@ -2418,13 +2418,13 @@ fn function_clauses(
         });
         let has_dims = !dims.is_empty();
         let rhs = Ex::lam(dims.into_iter().map(LamB::Plain).collect(), rhs);
-        // (share.rs) a call that stands several times in the right-hand side is bound once
+        // (share.rt) a call that stands several times in the right-hand side is bound once
         let (lets, rhs) = if has_dims {
             (Vec::new(), rhs)
         } else {
             // (a constructor's application cannot be bound without a type, so a head whose local
             // name, the part after its module's dot, is a constructor's is refused: Agda's, the
-            // built-in module's, a rewritten truncation's (trunc.rs); so is a name the dumps do
+            // built-in module's, a rewritten truncation's (trunc.rt); so is a name the dumps do
             // not know, ‹ ›)
             let ctor_locals: HashSet<&str> = em
                 .ctors
@@ -3236,7 +3236,7 @@ fn copattern_tree(
     }
     // λ node: every clause has a variable (or an irrefutable Σ-tuple of variables) here —
     // hidden or instance ones too: antt has no implicit Π type former and every type this node
-    // is checked against is printed by term.rs with its Πs explicit, so one plain λ per
+    // is checked against is printed by term.rt with its Πs explicit, so one plain λ per
     // pattern ('equivImplicitΠCod k .snd .equiv-proof f .fst .fst {x} = …')
     let c0 = clauses[0];
     if irrefutable(em, &c0.pats[d].value)
@@ -3330,7 +3330,7 @@ fn data_decl(
     };
     let mut out = format!("pub data {local}{lv}{ps} : {ix} where");
     *em.current_data.borrow_mut() = Some(q.clone());
-    // a truncation-shaped constructor (set or groupoid) is generated as hub/spoke (trunc.rs) and
+    // a truncation-shaped constructor (set or groupoid) is generated as hub/spoke (trunc.rt) and
     // becomes a definition after the declaration
     let squash = em.squash_of(q);
     for c in cons {
@@ -3559,7 +3559,7 @@ fn record_decl(
     let sig = em.sig(q).unwrap();
     let npars = sig.binders.len();
     // Inside the declaration antt reads a bare name as the field of that name, and a reference
-    // to an earlier field is printed so (term.rs apply_def, at the local 'self'). So the field
+    // to an earlier field is printed so (term.rt apply_def, at the local 'self'). So the field
     // names are names in scope in the output that are no Agda binders: Cx::reserved. Binders
     // keep off them (an unnamed binder prints 'x': 'c : (λ _ → x) ≡ …' after a field x would
     // print 'λ x. x'), an imported name or constructor spelled like a field is qualified
@@ -3597,7 +3597,7 @@ fn record_decl(
     };
     let mut out = format!("pub record {local}{lv}{ps} : {univ} where");
     // (no special case for a record with no fields: a user's is a type of its own, as in Agda.
-    // Only Agda's own ⊤ is written as Prim's 'Unit', and it never gets here: term.rs UNIT)
+    // Only Agda's own ⊤ is written as Prim's 'Unit', and it never gets here: term.rt UNIT)
     for f in fields {
         let fname = em.field_local(&f.value);
         let Some(fe) = em.entry(&f.value) else {
@@ -3660,7 +3660,7 @@ fn line_as_a_type(t: Ex) -> Ex {
     }
 }
 
-/// A function that matches on a hub/spoke-rewritten truncation type (trunc.rs), or a recursive
+/// A function that matches on a hub/spoke-rewritten truncation type (trunc.rt), or a recursive
 /// function over a library type with an infinitary constructor field (∥ A ∥ n's hub), as ONE
 /// clause whose right-hand side is an 'elim' — antt's clause form cannot recurse through an
 /// infinitary field, the eliminator's named hypothesis can. Requires: every clause splits the

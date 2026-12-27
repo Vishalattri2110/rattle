@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! The proof leaves out raw.rs, and that equal trees are one word. Both are tested here against plain data.
+//! The proof leaves out raw.rt, and that equal trees are one word. Both are tested here against plain data.
 
 use crate::*;
 use std::collections::{BTreeSet, HashMap};

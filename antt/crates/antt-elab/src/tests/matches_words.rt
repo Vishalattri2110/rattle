@@ -427,7 +427,7 @@ fn held_to_the_form(samples: Vec<Sample>) {
 /// Every sentence of `samples`, for a reader, and so that a changed word shows in a diff: held to the golden text `matches_words/{group}.golden.txt`.
 fn pinned(group: &str, samples: Vec<Sample>) {
     let mut text = format!(
-        "The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/{group}.rs; matches_words.rs beside that folder says how to renew this file.\n"
+        "The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/{group}.rt; matches_words.rt beside that folder says how to renew this file.\n"
     );
     for s in samples {
         let (code, shows) = (s.matter.code(), s.shows);

@@ -15,7 +15,7 @@ fn rule_text(g: &G, rule: usize) -> T {
     kid(globals::find(g, COE, 0), rule)
 }
 
-/// A text of codes.rs at its arguments.
+/// A text of codes.rt at its arguments.
 pub fn rule(m: &mut M, g: &G, rule: usize, args: &[T]) -> T {
     let t = rule_text(g, rule);
     let e = Env {

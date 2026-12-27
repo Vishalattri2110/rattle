@@ -48,7 +48,7 @@ undone! {
         /// for a power, the path to the product that is put for it; and the monomials in which that was done
         pub opened_to: Table<N, P>,
         replaced: Once<N>,
-        /// the order of factors is followed (factors.rs)
+        /// the order of factors is followed (factors.rt)
         pub ordered: Flag,
         /// the products that it has brought
         pub brought: Once<N>,

@@ -8,9 +8,9 @@
 //! The core of the elaborator (docs/elaborator/crates.md): from the tree of a group to the parts that the kernel is given, or to a
 //! refusal as data.
 //! Each rule is a method of `El`. A comparison solves a blank only where the solution is forced, and what cannot be told yet waits
-//! (wait.rs).
+//! (wait.rt).
 //! One run over a group decides whether it is admitted. A group that was read as a sketch and met no hole is read anew as finished text.
-//! Further runs find the words of a refusal, one of them by guessing what is left open; none admits a declaration (drive.rs).
+//! Further runs find the words of a refusal, one of them by guessing what is left open; none admits a declaration (drive.rt).
 //! Comments cite docs/elaborator/: "s4 §4.5" is a chapter and its section, "matches 11.8" a section of matches/.
 //!
 //! Words: a *blank* is a metavariable, and a *stand-in* a blank in the place of a term whose check is postponed. A *walk* is one run of
@@ -111,7 +111,7 @@ struct El<'a, 'h> {
     m: &'a mut Machine<'h>,
     tree: &'a Tree,
     looks: &'a dyn Looks,
-    /// the same, for the looks that each group takes again of what is found aside (ends.rs)
+    /// the same, for the looks that each group takes again of what is found aside (ends.rt)
     sees: &'a dyn Looks,
     tactics: &'a dyn Tactics,
     mode: &'a Mode,

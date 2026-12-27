@@ -49,11 +49,11 @@ pub struct Def {
     pub rank: [u64; 2],
     /// of a late body
     pub gift: Option<Box<Gift>>,
-    /// 0, or one more than the number of the native operation that is bound to it (native.rs)
+    /// 0, or one more than the number of the native operation that is bound to it (native.rt)
     pub native: AtomicU8,
     /// of a sealed constant: [`Def::face`]
     pub face: AtomicU32,
-    /// what shape.rs has found of the body; 0 until then
+    /// what shape.rt has found of the body; 0 until then
     pub shape: std::sync::atomic::AtomicU64,
 }
 
@@ -268,7 +268,7 @@ pub struct Globals {
     pub rooms: AtomicUsize,
     /// moves at each binding
     pub bindings: AtomicU32,
-    /// held while a gift is looked at for a circle and given; the levels that gifts have lowered (reads.rs)
+    /// held while a gift is looked at for a circle and given; the levels that gifts have lowered (reads.rt)
     pub gifts: Mutex<Map<u32, u32>>,
     /// bit k: the operation number k has its definition
     pub operations: AtomicU32,

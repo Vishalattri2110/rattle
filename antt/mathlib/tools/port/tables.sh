@@ -12,7 +12,7 @@ roots=0aad476f7afdd4c40228f70df024d6aec56537d0b2483629ac6f1c574545a684
 failed() { echo "tables.sh: $1 failed; see $PWD/$2" >&2; exit 1; }
 # A step is left out if an earlier run made it with the same programs, from the same files and compiled Lean.
 key() {
-  { cat $tr $dump; find -L "$here" "$@" -type f -not -path '*/src/*.rs' -print0 | sort -z | xargs -0 cat
+  { cat $tr $dump; find -L "$here" "$@" -type f -not -path '*/src/*.rt' -print0 | sort -z | xargs -0 cat
     tr : '\n' <<< "$LEAN_PATH" | tail -n +2 | while read -r d; do [ ! -d "$d" ] || find -L "$d" -name '*.olean' -printf '%P %s %T@\n' | sort; done
   } | sha256sum
 }

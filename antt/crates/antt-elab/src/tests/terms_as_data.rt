@@ -1385,7 +1385,7 @@ fn an_import_that_is_advised_is_data() {
         json!([{"module": "lib.Low", "names": ["c"], "line": "from lib.Low use c"}]),
         "{words}"
     );
-    // (a file's line that writes a short path: `crates/antt/tests/cli_imports.rs`, `an_advised_import_names_the_module_whole`)
+    // (a file's line that writes a short path: `crates/antt/tests/cli_imports.rt`, `an_advised_import_names_the_module_whole`)
     // the guess at a near name: in the advice. The name is as it is declared; only antt's line has antt's marks
     let c = run("from lib.Low use other\nabbrev pub t : Type 1\nt = a◌b\n");
     let (words, o) = told(&c, "t");

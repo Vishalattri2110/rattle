@@ -4,7 +4,7 @@
 -- SPDX-License-Identifier: Apache-2.0
 -- Univalence through V types (docs/kernel/universe.md, decision (b)): `ua e := ⟨i⟩ V i A B e`
 -- is a path in the universe from A to B because V computes to A at i = 0 and to B at i = 1.
--- The equivalence is checked against the kernel's built-in `Equiv` (prelude.rs): a function
+-- The equivalence is checked against the kernel's built-in `Equiv` (prelude.rt): a function
 -- with contractible fibers, as positional records, the contraction pointing TO the center —
 -- so `idEquiv` below, written with the prelude's names, must produce exactly that shape. Its
 -- contraction is the connection square S (S 0 l = p @ l, S 1 l = b, S k 1 = b) built from two

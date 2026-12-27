@@ -5,7 +5,7 @@
 
 //! The Kan operations at each type former.
 //!
-//! A rule's right side is a text (text.rs), after cubical.md, universe.md and kan-data.md. In the texts a line is a
+//! A rule's right side is a text (text.rt), after cubical.md, universe.md and kan-data.md. In the texts a line is a
 //! function of the dimension; a composition's tubes are one cofibration φ and one function N, which gives at j the
 //! first tube whose face holds; A and e of a V type are functions of `*`; dimensions, fields and indices come as tuples.
 

@@ -6,7 +6,7 @@
 -- `λ x̄. ?1 A a b p` with `?1` (useM's) still open. The solved side is a glued node; classified as
 -- RIGID it becomes flex-rigid and "?1 occurs in its own solution" — a definite error — where
 -- looking through the glued node shows the same `?1` and the
--- pair is equal by congruence (unify.rs shape/blocker look through solved metavariables' glued
+-- pair is equal by congruence (unify.rt shape/blocker look through solved metavariables' glued
 -- nodes; met in lib/src/Path.antt's motives).
 data ℕ : Type 0 where
   zero : ℕ

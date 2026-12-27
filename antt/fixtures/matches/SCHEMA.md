@@ -1,6 +1,6 @@
 # What a refusal's `meta.json` holds
 
-*Written by hand, off the rules' 18.3, before the compiler existed: what each field of a refusal's data MUST hold, as plain data that a test can compare. `crates/antt/tests/matches_terms.rs` holds `kind` and `code` today; the fields are not compared yet.*
+*Written by hand, off the rules' 18.3, before the compiler existed: what each field of a refusal's data MUST hold, as plain data that a test can compare. `crates/antt/tests/matches_terms.rt` holds `kind` and `code` today; the fields are not compared yet.*
 
 One folder for each refused text: `R.<row>-<short-name>/` for a row of 21.2, `R.18.3-<Variant>-<short-name>/` for a variant of 18.3 that no row reaches; `….remedy/` beside it holds the remedied text.
 

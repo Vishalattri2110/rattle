@@ -6,7 +6,7 @@
 -- pins. The rest of this head tells of the road that the fault takes where only the kernel checks it.
 -- `f` would be withheld for the `_` that nothing determines, and a withheld declaration is never admitted. The kernel is asked about `g` inside
 -- the task (docs/elaborator/s4 §4.12), so `f` is rejected.
--- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rs), which checks this text with the premise left to the kernel.
+-- That road is tested by `the_fixtures_of_a_fault_that_only_the_kernel_sees` (crates/antt-elab/src/tests/lower.rt), which checks this text with the premise left to the kernel.
 data Bool : Type 0 where
   true false : Bool
 

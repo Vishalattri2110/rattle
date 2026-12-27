@@ -21,7 +21,7 @@ import re
 import sys
 
 # the core text lexer's identifier characters: everything but whitespace and these delimiters
-# (crates/antt-text/src/lexer.rs, is_ident_char)
+# (crates/antt-text/src/lexer.rt, is_ident_char)
 TOKEN = re.compile(r"[^\s(){}:;,.=→λ×⊔?|\[\]@↦∧∨⊤⊥⟨⟩]+")
 
 

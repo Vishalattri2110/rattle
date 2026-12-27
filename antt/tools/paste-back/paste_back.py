@@ -724,7 +724,7 @@ def second_form(goal, what):
 #   "boundary"  what the goal's filling has to be on each face: "i = 0 ↦ a | i = 1 ↦ b"
 #   "given"     the cofibration that is assumed at the hole: "i = 0 ∧ j = 1"
 REST_OF_A_GOAL = ("value", "boundary", "given")
-# What a line of a context says, as its note, where its type or its value takes too many steps to write out (crates/antt-elab/src/elab/mod.rs, 'line_not_shown').
+# What a line of a context says, as its note, where its type or its value takes too many steps to write out (crates/antt-elab/src/elab.rt, 'line_not_shown').
 NOT_WRITTEN_OUT = re.compile(r"its (?:type|value) (?:begins `|is not shown)")
 # A "given" line begins with the symbols of the definitions that unfold at the hole, Υ f or, of a mutual block, Υ {f, g}. No face can hold
 # one: its name is read on an unfolding line, and after the word unfold.
@@ -796,7 +796,7 @@ def short(name):
 
 def reported(written):
     """A declaration's name as the text writes it, in the spelling that the report gives it: antt drops the « » around each atom, so «use»
-    is reported as use and ◌«+»◌ as ◌+◌ (crates/antt-bytes/src/atoms.rs, 'canonical')."""
+    is reported as use and ◌«+»◌ as ◌+◌ (crates/antt-bytes/src/atoms.rt, 'canonical')."""
     return re.sub("[«»]", "", written)
 
 
@@ -3423,7 +3423,7 @@ def version_of(r):
     return (2 if "alone" in r else 1) if r["what"] in ("goal", "context") else None
 
 
-# (past this many bytes a message's term is cut: crates/antt-elab/src/report.rs, SHOWN_CAP; a goal's record has sixteen times as many, GOAL_CAP)
+# (past this many bytes a message's term is cut: crates/antt-elab/src/report.rt, SHOWN_CAP; a goal's record has sixteen times as many, GOAL_CAP)
 LONG = 4096
 
 

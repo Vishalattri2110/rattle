@@ -123,7 +123,7 @@ fn said(tag: &str, text: &str) -> String {
 }
 
 /// What `omega` says, whole. The tests below hold parts of these sentences, and [`refusals_as_data`] the data; since the expressions that made the messages before are deleted, nothing else holds a sentence
-/// whole. (Clauses that these texts do not draw are held by hand-made values: `antt-elab/src/matter/tests.rs`.)
+/// whole. (Clauses that these texts do not draw are held by hand-made values: `antt-elab/src/matter/tests.rt`.)
 #[test]
 fn what_each_refusal_says() {
     let mut wrong = Vec::new();

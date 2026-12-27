@@ -4,7 +4,7 @@ The short form is `primer.md`, beside this page, under the same section numbers.
 Read that first.
 What `simp` does at native numerals is in `primer-tactics.md`.
 `rg -n '^#' docs/primer-pitfalls.md` lists what is here.
-AnTT's tests (`crates/antt/tests/primer.rs`) check the errors named.
+AnTT's tests (`crates/antt/tests/primer.rt`) check the errors named.
 
 ## 6. Pitfalls
 

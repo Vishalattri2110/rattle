@@ -10,7 +10,7 @@
 -- implicits are therefore determined by the result type and the declaration must be admitted
 -- (`refl`'s own implicits are solved from that type).
 --
--- What the program is FOR (crates/antt-elab/src/tests/determined.rs
+-- What the program is FOR (crates/antt-elab/src/tests/determined.rt
 -- `a_path_type_s_family_is_searched_before_its_boundary` pins the figure): the search walks the
 -- family before the boundary and stops once every implicit is found, so stating `same-tree`
 -- costs under a thousand elaboration steps; walked boundary-first, the endpoints — a definition

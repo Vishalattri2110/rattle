@@ -3,7 +3,7 @@
 
 -- A with-branch whose 'refl' determines a variable that the TYPE of the clause's recursive field
 -- mentions: the function Agda makes for the 'with' has the field as an argument of its own, and its
--- call of the function on that copy is made in the clause and handed to it (src/lift.rs)
+-- call of the function on that copy is made in the clause and handed to it (src/lift.rt)
 module WithOwnField where
 open import Base
 

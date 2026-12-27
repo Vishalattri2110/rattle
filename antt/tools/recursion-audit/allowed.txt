@@ -14,11 +14,11 @@ whole cycle: ^<(&mut )?alloc::string::String as core::fmt::Write(::write_fmt::Sp
 whole cycle: serde_json::	a Value read from bytes is at most 128 deep (serde_json's own limit, which nothing here turns off); one built here is as deep as the code that builds it
 
 # ---- antt-judge
-^<antt_judge::text::Reader>::term$	it reads the texts of the Kan rules, which stand in kan.rs
+^<antt_judge::text::Reader>::term$	it reads the texts of the Kan rules, which stand in kan.rt
 
 # ---- antt-proved
 ^<antt_proved::Door>::exchange$	two levels: the inner call has no session, and returns at once
-^antt_proved::books::term::<.*>$	it reads the three built-in texts, which stand in books.rs
+^antt_proved::books::term::<.*>$	it reads the three built-in texts, which stand in books.rt
 ^<antt_proved_kernel::advice::eval::State>::(needs|forces)$	fuel, 512 at each entry
 ^<antt_proved_kernel::advice::eval::State>::cost$	its text weighs under 255 nodes
 ^antt_proved_kernel::advice::cof::opens$	it goes down only where the face weighs under 8 nodes

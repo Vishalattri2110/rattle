@@ -11,7 +11,7 @@
 A native extension gives ONE data type, with no parameters or indices, a fast representation. It has two halves, which ship together.
 
 - **The module**, a text in AnTT's surface language named `Prim.Native.<Name>`. It declares the data type by its constructors and defines each operation by clauses. It may have child modules, for lemmas (section 7, step 2). The kernel checks it like a user's file. It says what everything MEANS.
-- **The Rust**, a value that implements the two traits of `crates/antt-terms/src/native.rs`. It says how a closed value of the type is held as bytes. And it computes some of the module's definitions, the *operations*, on such values.
+- **The Rust**, a value that implements the two traits of `crates/antt-terms/src/native.rt`. It says how a closed value of the type is held as bytes. And it computes some of the module's definitions, the *operations*, on such values.
 
 Where an operation is applied to such values, the kernel calls the Rust and takes its answer. **It never compares that answer with the module's definition.** That is the trust.
 
@@ -56,7 +56,7 @@ So a stuck definition costs all three of the laws that AnTT holds equality to (`
 
 **Checked when the session starts:** the shapes of the data type and of each operation's type, and more: Appendix B. **Checked on each payload and answer that the kernel meets:** duties 3 and 9, the first half of 4, and 5 where a literal is opened. **Trusted:** duties 1, 2, 6, 10 and 11, the second half of 4, and in 9 the order of an enumeration's constructors. The kernel sees no breach of a trusted duty, and no report shows one.
 
-**The warning** (`crates/antt-elab/src/session/native_walk.rs`). When a session has bound an extension, ours or anyone's, it walks the kernel's table from each operation's entry, through all that each item MENTIONS: definitions with their types, data and record declarations. It warns, with the chain of names by which it came there, of
+**The warning** (`crates/antt-elab/src/session/native_walk.rt`). When a session has bound an extension, ours or anyone's, it walks the kernel's table from each operation's entry, through all that each item MENTIONS: definitions with their types, data and record declarations. It warns, with the chain of names by which it came there, of
 - a definition with no body (its kind, in a report: `Assumed`);
 - an abstract definition that the operation does not unfold (`Abstract`);
 - a bare *symbol* that does not hold where the operation is unfolded (`Symbol`; a symbol is what an `unfolding` line assumes; only a host that builds kernel terms can write one bare);
@@ -147,7 +147,7 @@ unfolding xor
 on b = λ _. flip b
 ```
 
-The Rust, `bit.rs`:
+The Rust, `bit.rt`:
 
 ```rust
 use antt_terms::native::{Field, NativeExtension, NativeModule, Peeled, Produced, ScalarLiterals};
@@ -283,7 +283,7 @@ What holds of an extension's module in particular:
 - `reduce`: `Produced::Lit(payload)` where `R` carries literals, `Produced::Con(k)` for constructor number `k` of an enumeration, counted from 0.
 - `cost`: the default is 1. A call too dear for the step limit never runs: `nat` charges `u64::MAX` for a power that may pass 2³⁰ bits.
 
-**Step 5: register it.** In `crates/antt-native`: the Rust as `src/<name>.rs`, the module's text as `modules/<Name>.antt`, and an entry in the list `ALL` of `src/lib.rs`, after what it requires, with `comes_with_antt` returning true. The `antt` command builds its registry from that list. (A host of its own builds one over its own list: `NativeRegistry::new`. Runs under registries whose added extensions state different names, requirements, operations or modules, or stand in another order, share no checked file or record pack. Two that differ only in Rust code do share them, so give each its own cache folder. Give all steps of a build one registry, because what a step hands on doesn't say under which it was made.) One with literals also wants its code in both kernels and in the elaborator's values (`native.rs` of `kernels/judge` and of `crates/antt-values`; in the proved kernel with its proof), and its sort in `session/kernel.rs`. A cached file is good for one build of AnTT alone, so no cache keeps the answers of an older `reduce` (read: `crates/antt-elab/src/artifact.rs`, "VALIDITY").
+**Step 5: register it.** In `crates/antt-native`: the Rust as `src/<name>.rt`, the module's text as `modules/<Name>.antt`, and an entry in the list `ALL` of `src/lib.rt`, after what it requires, with `comes_with_antt` returning true. The `antt` command builds its registry from that list. (A host of its own builds one over its own list: `NativeRegistry::new`. Runs under registries whose added extensions state different names, requirements, operations or modules, or stand in another order, share no checked file or record pack. Two that differ only in Rust code do share them, so give each its own cache folder. Give all steps of a build one registry, because what a step hands on doesn't say under which it was made.) One with literals also wants its code in both kernels and in the elaborator's values (`native.rt` of `kernels/judge` and of `crates/antt-values`; in the proved kernel with its proof), and its sort in `session/kernel.rt`. A cached file is good for one build of AnTT alone, so no cache keeps the answers of an older `reduce` (read: `crates/antt-elab/src/artifact.rt`, "VALIDITY").
 
 Three extensions ship there: `nat` (num-bigint's naturals), `char` and `string` (Rust's). Read them beside this page. (`list` is a name so far, and binds nothing.)
 
@@ -293,15 +293,15 @@ Three extensions ship there: `nat` (num-bigint's naturals), `char` and `string` 
 |---|---|---|
 | the warning, at every session's start | duties 7 and 8, for all inputs at once | values |
 | our test of the duties (not published) | duty 6 itself, for each of our 20 operations at sampled and edge literals, asked of the kernel and of the reference checker, which trusts no extension; that the warning is silent on the three and speaks on modules that break duty 7 or 8 | inputs between the samples; a number past some hundreds of thousands on which the clauses recurse |
-| `crates/antt/tests/native_ops_law.rs`, `native_text_law.rs` | the values, against a copy of each module in which everything is an `abbrev` | a stuck definition |
-| `crates/antt-native/tests/nat_second_oracle`, `crates/antt/tests/native_ops_large.rs`; seven known answers that `nat` is asked at each binding | `nat`'s values at large numbers, against other arithmetic | a stuck definition |
+| `crates/antt/tests/native_ops_law.rt`, `native_text_law.rt` | the values, against a copy of each module in which everything is an `abbrev` | a stuck definition |
+| `crates/antt-native/tests/nat_second_oracle`, `crates/antt/tests/native_ops_large.rt`; seven known answers that `nat` is asked at each binding | `nat`'s values at large numbers, against other arithmetic | a stuck definition |
 | the unit tests in `crates/antt-native/src` | duties 2 to 4; `char`'s go over every character | |
 
 All of these ran before every change.
 
 **Yours, in AnTT's tree.** A change under `crates/antt-native` owes `./devloop.sh --landing --kernel`.
 1. Write unit tests for duties 2 to 4 beside your Rust: over every payload, if there are few.
-2. Add the extension to `ALL`. Two tests then fail until you have done what they ask: `antt-native`'s own test pins the list of names, and so does `crates/antt/tests/cli_native_flag.rs`, in the words that `--allow-native-ext` prints when its list is missing.
+2. Add the extension to `ALL`. Two tests then fail until you have done what they ask: `antt-native`'s own test pins the list of names, and so does `crates/antt/tests/cli_native_flag.rt`, in the words that `--allow-native-ext` prints when its list is missing.
 3. `antt check --allow-native-ext <name>` on any module of a library that parses prints the warnings on duties.
 
 
@@ -347,7 +347,7 @@ Each is a fault of the extension, not of the files checked (read).
 - *At the binding of the literals* (`Globals::bind_native_literals`): the type has several sorts, parameters, level parameters, indices or a path constructor; its constructors' fields are not `shape`; a proof field's type reaches a definition that has no body to compute by and is no bound operation; the witness is not canonical or does not open.
 - *At the binding of an operation* (`Globals::bind_native_op`): the definition is assumed; it has level parameters; its type is not as in step 4.
 
-## Appendix C: the interface, as `crates/antt-terms/src/native.rs` has it
+## Appendix C: the interface, as `crates/antt-terms/src/native.rt` has it
 
 Without its comments. A test holds this listing to the source.
 
@@ -418,7 +418,7 @@ pub struct Peeled {
 }
 ```
 
-**What the kernel promises of the arguments that it passes** (read: `crates/antt-terms/src/eval.rs`, `peel_lit`, `fold_con`, `intern_lit`, `native_answer`; `check.rs`, the scope pass).
+**What the kernel promises of the arguments that it passes** (read: `crates/antt-terms/src/eval.rt`, `peel_lit`, `fold_con`, `intern_lit`, `native_answer`; `check.rt`, the scope pass).
 - `peel`, `print`, `reduce` and `cost` see canonical payloads only. A written literal has passed `is_canonical`, and so has every payload that your own methods gave back, but for the test of duty 3: what `construct` gives goes to `peel`, and what `peel` gives goes to `construct`, before `is_canonical` is asked of it. Only `is_canonical` and `parse` see arbitrary input.
 - `reduce` and `cost` get an `op` that is a place in `ops`, and one payload for each argument of the bound definition's type, each of that argument's type.
 - `construct` gets a `con` within `shape`, and one canonical payload for each field that is no proof field. It is asked only where each proof field's type has computed to the record type with no fields. Where it has not, the constructor stays a constructor: `λ p. char 55296 p` is honest text and no literal.
@@ -429,8 +429,8 @@ pub struct Peeled {
 
 | file | change |
 |---|---|
-| `crates/antt-native/src/bit.rs` | the Rust above, with `include_str!("../modules/Bit.antt")`, and so for the child |
+| `crates/antt-native/src/bit.rt` | the Rust above, with `include_str!("../modules/Bit.antt")`, and so for the child |
 | `crates/antt-native/modules/Bit.antt`, `Bit/xor.antt` | the module and its child, above |
-| `crates/antt-native/src/lib.rs` | `pub mod bit;`, and `&bit::Bit` as a further entry of `pub const ALL: &[ExtensionRef] = &[&nat::Nat, &list::List, &char::Char, &string::Text];`; the test below it pins `r.names()` |
+| `crates/antt-native/src/lib.rt` | `pub mod bit;`, and `&bit::Bit` as a further entry of `pub const ALL: &[ExtensionRef] = &[&nat::Nat, &list::List, &char::Char, &string::Text];`; the test below it pins `r.names()` |
 | our test of the duties, `samples` | an arm `Some(("Prim.Native.Bit", _)) => …` that gives all four pairs, each as `Sample::new(vec!["0".to_string(), "1".to_string()], 0)`: the literals as `parse` reads them, and roughly how many layers of recursion the sample asks of the second checker |
 | `docs/listing.md` | your payload's encoding, at `lit` |

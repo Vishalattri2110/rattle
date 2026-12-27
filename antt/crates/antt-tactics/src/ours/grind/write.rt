@@ -5,7 +5,7 @@
 //!
 //! The term is first built *loosely*: as a term of the call's context, in which a variable that the proof binds is a *slot*, an
 //! index past that context that stays the same under every binder of the proof. So equal parts are one node wherever they stand.
-//! place.rs binds those that are repeated, and turns slots into variables.
+//! place.rt binds those that are repeated, and turns slots into variables.
 
 mod cases;
 mod paths;

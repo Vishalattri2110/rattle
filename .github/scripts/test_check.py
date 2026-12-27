@@ -78,7 +78,7 @@ class Ci:
 
 class SameAsCi(unittest.TestCase):
     CHANGES = ([".github/workflows/antt.yml"], [".github/scripts/stack_browser.py"], [".github/scripts/stack_scope.py"],
-               ["antt/lib/x.antt"], ["antt/crates/antt-text/src/lib.rs"], ["stack/ui-web/src/lib.rs"],
+               ["antt/lib/x.antt"], ["antt/crates/antt-text/src/lib.rt"], ["stack/ui-web/src/lib.rs"],
                ["stack/postgres/src/lib.rs"], ["stack/cargo-rattle/cargo-rattle"], ["stack/README.md"], ["stack/test.sh"],
                ["docs/a.md"])
 
@@ -146,7 +146,7 @@ class Scope(unittest.TestCase):
 
     def test_antt_and_stack_changes_add_their_own(self):
         self.assertIn("release build", self.names("antt/lib/x.antt"))
-        self.assertIn("cargo test -p antt-text", self.names("antt/crates/antt-text/src/lib.rs"))
+        self.assertIn("cargo test -p antt-text", self.names("antt/crates/antt-text/src/lib.rt"))
         self.assertNotIn("release build", self.names("stack/ui/src/lib.rs"))
         self.assertIn("stack crate tests", self.names("stack/ui/src/lib.rs"))
 
@@ -154,7 +154,7 @@ class Scope(unittest.TestCase):
         self.assertNotIn("release build", self.names("antt/lib/x.antt", quick=True))
 
     def test_the_long_test_programs_are_named_and_not_run(self):
-        step = [s for s in C.antt_steps(["antt/crates/antt-elab/src/lib.rs"]) if "antt-elab" in s.name][0]
+        step = [s for s in C.antt_steps(["antt/crates/antt-elab/src/lib.rt"]) if "antt-elab" in s.name][0]
         self.assertIn("devloop.sh antt-elab", step.missing)
 
 

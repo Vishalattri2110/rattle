@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! The deciding part: whether the recursive calls of a group of functions descend, from their
-//! clauses as written and the data declarations alone. The header of main.rs states the property,
+//! clauses as written and the data declarations alone. The header of main.rt states the property,
 //! the reading and why it is sound; the words used here are defined there.
 //!
 //! The order of the file: what a constructor's fields are ([`Fields`]); a clause's patterns as
@@ -1197,7 +1197,7 @@ impl<'a> Walk<'a> {
     }
 
     /// The arguments of the function `to` that a call with the arguments `given` leaves out (implicit ones) or writes as `_`, as far as the written types show them
-    /// (the header of main.rs, "An implicit argument that a call leaves out", says why that is sound). The declared type of an argument that
+    /// (the header of main.rt, "An implicit argument that a call leaves out", says why that is sound). The declared type of an argument that
     /// is written is a data type applied, with the blank argument's bare name as one of its explicit arguments; and the term written
     /// there visibly has that data type, applied ([`Walk::visible_type`]): the blank argument is what stands there.
     fn left_out(&mut self, to: FunctionId, given: &BTreeMap<Slot, TmRef>) -> BTreeMap<Slot, Sym> {

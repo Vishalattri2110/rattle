@@ -46,7 +46,7 @@ pub struct State {
     pub in_proof: bool,
     /// In the body of a definition, where recursors are written as elim.
     pub in_body: bool,
-    /// antt would run a costly operation on numerals in unary (DEAR in kernel.rs).
+    /// antt would run a costly operation on numerals in unary (DEAR in kernel.rt).
     pub dear: bool,
     /// What the statements of hoisted proofs need.
     pub sig_extra: Vec<T>,

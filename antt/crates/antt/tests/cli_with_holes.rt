@@ -10,7 +10,7 @@
 //! What is held: over a project with holes, axioms and a native extension above, in and below one another, the command says of them what a run with `--no-cache` says: with every module
 //! standing, with some standing, and after each kind of edit. Of `antt report`: the verdict, the exit status, `"axioms"`, `"trust"."assumed"`, the extensions, the sums, and of each module, in order,
 //! its verdict, its counts and every row. Of `antt check`: the exit status, and every printed line that speaks of a hole, an axiom, an assumption or an extension.
-//! (`antt report DIR` shows no `depends_on_holes`, only what rests on a refused body: what rests on which hole is held at the API, in antt-elab's `tests/standing/with_holes.rs`.)
+//! (`antt report DIR` shows no `depends_on_holes`, only what rests on a refused body: what rests on which hole is held at the API, in antt-elab's `tests/standing/with_holes.rt`.)
 
 mod common;
 

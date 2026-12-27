@@ -14,7 +14,7 @@ Refusals are data, which the host words; most codes are those under `codes/`, an
 | `antt-refiner` | from the tree of a group to what the kernel is given (§4 to §6) | `antt-tree`, `antt-values`, `antt-matches` |
 | `antt-tactics` | the prelude's tactics (§4.13) | `antt-refiner`, `antt-tree`, `antt-values`, `num-bigint` |
 
-Two crates stand beside them. They too open no file and keep no global state, but a yes rests on antt-bytes' `wire.rs`, and the cache on both: `antt-bytes` has the bytes of terms and links `antt-appendvec` alone; `antt-formats` has the layouts of checked files and interfaces, and links `antt-bytes` and `serde_json`.
+Two crates stand beside them. They too open no file and keep no global state, but a yes rests on antt-bytes' `wire.rt`, and the cache on both: `antt-bytes` has the bytes of terms and links `antt-appendvec` alone; `antt-formats` has the layouts of checked files and interfaces, and links `antt-bytes` and `serde_json`.
 
 **`antt-tree`.**
 A declaration group is one flat tree, with names resolved and operators parsed.
@@ -26,7 +26,7 @@ A tactic's call is a task: terms go in, and a term comes back; what it asks of t
 **`antt-values`.**
 It has the values, conversion and typing rules of `antt-judge` in a copy of its own, so that the kernel links no code that knows of blanks, and it evaluates terms without compiling them.
 It adds blanks, a read-back to terms, a writer of the wire's bytes, and the loading of items by need.
-It has `unsafe` code in one file, `src/raw.rs`; the other three crates forbid it.
+It has `unsafe` code in one file, `src/raw.rt`; the other three crates forbid it.
 
 **`antt-refiner`.**
 It holds the bidirectional rules, the unifier, declarations, derived definitions, and the values' side of the compiler of matches (`matches/`).
@@ -37,5 +37,5 @@ It elaborates the text of a tactic's call and hands the tactic terms; the tactic
 
 **`antt-tactics`.**
 Each tactic is a function from a task to an answer, on a machine of its own: `rw`, `rw⁻¹`, `simp`, `grw`, `cc`, `omega`, `search`, `grind`, `grind_qf`, `hlevel`, `assumption` and `reify`.
-They get what a plug-in's tactic gets: `src/ours.rs` lists their files, and `tests/calls.rs` compiles those as another crate. The helpers in that list (`fields`, `iff`, `int`, `linear`, `rules`) are theirs alone. `antt-elab` has their rows (`elab/forms`) and words the codes of their refusals, for whichever tactic gives them.
+They get what a plug-in's tactic gets: `src/ours.rt` lists their files, and `tests/calls.rt` compiles those as another crate. The helpers in that list (`fields`, `iff`, `int`, `linear`, `rules`) are theirs alone. `antt-elab` has their rows (`elab/forms`) and words the codes of their refusals, for whichever tactic gives them.
 `cap` and `first_of` are rules of `antt-refiner`.

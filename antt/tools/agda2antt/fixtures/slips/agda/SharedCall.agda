@@ -1,7 +1,7 @@
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
 
--- The same call several times in one right-hand side (src/emit/share.rs): Agda's own term has the
+-- The same call several times in one right-hand side (src/emit/share.rt): Agda's own term has the
 -- copies (it puts a call in place of every use of a destructuring 'let'), and the converter
 -- prints the call once, bound by antt's 'let'
 module SharedCall where

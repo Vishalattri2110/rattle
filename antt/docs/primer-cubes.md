@@ -2,7 +2,7 @@
 
 Read `docs/primer.md` first.
 This page has the cubical notation, which that one leaves out.
-The examples and most forms below stand, checked, in `docs/primer/src/Cubes.antt`, and `crates/antt/tests/primer.rs` holds this page to what AnTT does.
+The examples and most forms below stand, checked, in `docs/primer/src/Cubes.antt`, and `crates/antt/tests/primer.rt` holds this page to what AnTT does.
 In a library, the neighbors' bodies are the best account of the notation in use.
 The reference is `docs/surface-syntax.md`; its §1.6 gives AnTT's forms for cubical Agda's `I`, `i0`, `Partial`, `inS`, `transp`, `hcomp` and `Glue`.
 

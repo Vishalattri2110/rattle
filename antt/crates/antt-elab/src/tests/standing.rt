@@ -3412,7 +3412,7 @@ fn a_walk_of_edits_and_sets_of_roots_says_what_a_fresh_run_says() {
 
 /// The same walk from sixteen other starts, each of a hundred steps.
 #[test]
-#[ignore = "it takes minutes of processor time: run it after a change to crates/antt-elab/src/session/standing.rs or crates/antt-elab/src/judged.rs"]
+#[ignore = "it takes minutes of processor time: run it after a change to crates/antt-elab/src/session/standing.rt or crates/antt-elab/src/judged.rt"]
 fn longer_walks_from_other_starts_say_what_a_fresh_run_says() {
     let starts: Vec<u64> = (1..=16).collect();
     // (eight at a time)

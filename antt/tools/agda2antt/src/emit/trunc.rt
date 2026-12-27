@@ -18,7 +18,7 @@
 //! resp. hub_spoke→IsGroupoid (D p̄) hub₃ spoke₃), and a function whose Agda clauses matched
 //! 'squash x y p q i j' ('… r s i j k') is emitted as one 'elim' whose hub and spoke cases come from
 //! the support module's discharge lemmas for that level, applied to the "target is a family of
-//! sets (groupoids)" evidence read off the Agda clause's body (decl.rs, trunc_elim).
+//! sets (groupoids)" evidence read off the Agda clause's body (decl.rt, trunc_elim).
 
 use super::Emitter;
 use super::cx::Cx;
@@ -127,7 +127,7 @@ impl Emitter<'_> {
     /// written).
     pub fn squash_shape(&self, c: &QName, pars: usize) -> Option<Trunc> {
         let e = self.entry(c)?;
-        // (an erased constructor is left as written, where its mark is a hole: decl.rs data_decl)
+        // (an erased constructor is left as written, where its mark is a hole: decl.rt data_decl)
         if matches!(e.defn, Defn::DataCons { erased: true, .. }) {
             return None;
         }
@@ -335,7 +335,7 @@ impl Emitter<'_> {
         m: &str,
     ) -> String {
         // Agda hides a constructor's parameters, and the original name used as a TERM
-        // ('gtrunc x y', a Con, which carries no parameters) is printed without them (term.rs), so
+        // ('gtrunc x y', a Con, which carries no parameters) is printed without them (term.rt), so
         // the definition takes every parameter implicitly, whatever sig::compute decided for the
         // constructor's own type: stated through a definition ('isGroupoid (D p̄)') its syntactic
         // determinedness reading demotes them all, yet they ARE determined — by the (x y : D p̄)

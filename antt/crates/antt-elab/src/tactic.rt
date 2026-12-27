@@ -6,12 +6,12 @@
 //! The place where a tactic slots in (spec §4.13).
 //!
 //! A TACTIC is an item of a module that stands for Rust code. To the scope checker it is a row with SHAPES, by which its
-//! name takes the items after it at the head of an application ([`Shape`]; `scope/tactic_calls.rs`, `tactic_call`). To the elaborator it is a [`Tactic`]: the core
+//! name takes the items after it at the head of an application ([`Shape`]; `scope/tactic_calls.rt`, `tactic_call`). To the elaborator it is a [`Tactic`]: the core
 //! reads all the text of a call, as [`Tactic::runs`] says, and makes of it a closed task. The tactic is a function from that task to a term ([`Tactic::answer`]), which the
 //! kernel checks like any other. This is cooltt's cut (`src/core/Tactic.mli`): a rule takes the goal and gives a term, or gives a term and its type, and reads no syntax.
 //!
 //! A running tactic is handed the call's arguments ([`on_values::Given`]) and one handle ([`on_values::Tc`]), and nothing else of the session. antt's own tactics
-//! (`antt_tactics::ours`) go by the same two, and by this trait. `tests/a_tactic_from_outside.rs` does each of these from another crate:
+//! (`antt_tactics::ours`) go by the same two, and by this trait. `tests/a_tactic_from_outside.rt` does each of these from another crate:
 //! - *the goal and the context:* `tc.goal`, `tc.cx`; a variable's type is `tc.m.type_at(cx, level)`, and the variable as a term `tc.var(cx, level)`;
 //! - *a term's value, a value's term, a term's type:* `tc.m.eval_in(cx.env, term)`, `tc.m.quote(cx, value)`, `tc.infer(cx, term)`;
 //! - *are two types equal, with nothing solved:* `tc.m.conv_ty`; two terms at a type: `tc.m.conv`. Ask it only of what is determined (`tc.m.first_open`, `first_in_term`).

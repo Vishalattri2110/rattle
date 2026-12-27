@@ -18,7 +18,7 @@ pub const SOURCE_ONLY_MARK: &str = "--@ antt-source-only";
 
 /// Which key of `Header::json`'s object gives what each kind of header line states: the line's word behind `--@ `, and the key. Every kind of line that
 /// `Header::parse` reads is here, so a reader who holds two objects to one another misses no line. `docs/tooling.md` has the table, and
-/// `crates/antt/tests/cli_print_json.rs` holds the files that antt writes, the table and the page to one another.
+/// `crates/antt/tests/cli_print_json.rt` holds the files that antt writes, the table and the page to one another.
 /// Its order is the order of the lines in a file ([`crate::head::Stated::lines`]).
 pub const LINE_KEYS: [(&str, &str); 47] = [
     ("antt-checked", "format"),

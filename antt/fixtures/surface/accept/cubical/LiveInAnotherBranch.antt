@@ -4,7 +4,7 @@
 -- A face that cannot hold in one branch of a disjunctive hypothesis and can in another is not dead
 -- (docs/kernel/cubical.md "Dead positions"), wherever the text stands: in the body, or in a `where`
 -- function, which is elaborated once per branch. So it is elaborated, and no note calls it unused
--- (`text_that_some_visit_elaborates_gets_no_note`, crates/antt-elab/src/tests/elab.rs, holds that).
+-- (`text_that_some_visit_elaborates_gets_no_note`, crates/antt-elab/src/tests/elab.rt, holds that).
 abbrev direct : (A : Type 0) (i : 𝕀) → [ (i = 0) ∨ (i = 1) ] → (a : A) → A
 direct A i a = [ i = 0 ↦ a | i = 1 ↦ a ]
 

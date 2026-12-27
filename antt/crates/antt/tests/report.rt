@@ -24,7 +24,7 @@ fn workspace_root() -> std::path::PathBuf {
 
 /// The report with what the golden does not pin zeroed: the wall-clock counters (they vary
 /// between runs), the step counts (a function of the program, but of the whole checker too: no
-/// golden pins them, so that a kernel change does not rewrite every golden; `schedule_oracle.rs`
+/// golden pins them, so that a kernel change does not rewrite every golden; `schedule_oracle.rt`
 /// holds them to be the same from run to run) the counts of metavariables and the peak store bytes (likewise; no test pins
 /// a peak's value, `a_report_carries_each_declarations_peak_store_bytes` pins what they must satisfy),
 /// and the build's stamp removed.
@@ -953,7 +953,7 @@ fn a_report_carries_the_kernels_view_of_each_declaration() {
 
 /// `steps.phases` (s7 §7.1): a declaration's elaboration steps by what they were spent on. They add up
 /// to `steps.elaboration`, also for a declaration that stops at the step limit, and each kind of
-/// work shows where it is done. (`surface_steps_oracle.rs` holds every surface fixture to the sum.)
+/// work shows where it is done. (`surface_steps_oracle.rt` holds every surface fixture to the sum.)
 #[test]
 fn a_report_splits_elaboration_steps_by_phase() {
     let dir = std::env::temp_dir().join(format!("antt-report-phases-{}", std::process::id()));

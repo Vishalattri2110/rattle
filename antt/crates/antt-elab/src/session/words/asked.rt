@@ -16,7 +16,7 @@
 //! call. So the report says "may wait on". And it can miss one that it did wait on. An abstract definition that does unfold at the
 //! refusal may stand folded too. A term is not taken to wait for such a one ([`unfolds`]), and what its call computes to is not seen
 //! here. (For the two sides' own heads the session has it from their values: `crate::elab::NfSide::stuck_on`.)
-//! What is named is tried (`session/words/unfolding_help.rs`), so a name too many costs a run.
+//! What is named is tried (`session/words/unfolding_help.rt`), so a name too many costs a run.
 //!
 //! A refusal may also come of a search that found nothing: `rw`, `simp` or `grw` saw no instance in a goal. There is one term then. What is
 //! asked for is what its value is stuck on at its head, if the module may unfold that, and else what parts of its normal form wait for

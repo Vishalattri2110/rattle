@@ -20,7 +20,7 @@ const READABLE: usize = 400;
 const STEPS: u64 = 200_000;
 
 impl Elab<'_> {
-    /// Walks `actual` and `expected` down to the pair at which they part (`values/refused.rs`); while something is open, to a short pair on the way.
+    /// Walks `actual` and `expected` down to the pair at which they part (`values/refused.rt`); while something is open, to a short pair on the way.
     /// `types`: the expected and the found type as the refusal prints them. `None` if it says nothing of where they differ, or what it
     /// says cannot be printed in the refusal's terms.
     pub(crate) fn point_at_the_refusal(

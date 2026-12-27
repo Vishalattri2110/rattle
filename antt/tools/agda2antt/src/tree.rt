@@ -11,7 +11,7 @@
 //! Agda has no such lines, and which modules the tree holds changes with every run (and with
 //! every round of 'prune'). So the lines are a function of the files that are there: [`lay`]
 //! writes them anew, for the generated modules and the hand-written ones alike. Each is 'pub', but for a
-//! child from which its parent passes names on (emit/modules.rs).
+//! child from which its parent passes names on (emit/modules.rt).
 
 use crate::antt_library::Import;
 use crate::residue::passed_on;

@@ -12,7 +12,7 @@ use std::rc::Rc;
 #[derive(Clone, Debug)]
 pub enum LocalKind {
     /// an ordinary term variable, with its Agda type when known (clause telescopes and Π
-    /// binders know it; a λ binder only when the λ is checked against a Π, term.rs eta_arg)
+    /// binders know it; a λ binder only when the λ is checked against a Π, term.rt eta_arg)
     Term(Option<Rc<Term>>),
     /// a dimension variable (Agda type I)
     Dim,
@@ -42,7 +42,7 @@ pub struct Cx {
     /// names in scope in the output that are no Agda binders, so not in 'locals': binders the
     /// emitter writes itself around translated text (an 'elim' over fresh names, a 'let' for a
     /// pattern λ's subject, the binder 'r' of a record pattern, a named hypothesis 'yᴰ'), and a
-    /// record's field names inside its declaration (decl.rs record_decl). Fresh names avoid them, an
+    /// record's field names inside its declaration (decl.rt record_decl). Fresh names avoid them, an
     /// imported name spelled alike is qualified, and an own name spelled alike is a hole (refer_in).
     /// unlift::Hyp::name, which is printed nowhere, is treated alike
     pub reserved: HashSet<String>,

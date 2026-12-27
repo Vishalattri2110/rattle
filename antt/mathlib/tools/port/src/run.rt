@@ -210,7 +210,7 @@ pub fn main(args: &[String]) {
     let show_only = opt("--show");
     // TR_EXACT: no readable text beside the exact one
     let exact = std::env::var_os("TR_EXACT").is_some();
-    // The client's exact text waits until all is translated (trim.rs).
+    // The client's exact text waits until all is translated (trim.rt).
     let waits = crate::cases::on() && !table::held();
     // deep: proofs are translated. With TR_NOPROOF they aren't printed, but still say what they name.
     let proofs = std::env::var_os("TR_NOPROOF").is_none();
@@ -265,7 +265,7 @@ pub fn main(args: &[String]) {
             for s in &d.slots { if s.kind == "aux" { crate::pretty::register(&t.l.o, s) } }
             if !proofs { for s in &mut d.slots { if let (Body::Term(b), "thm" | "aux", 0) = (&s.body, s.kind, s.mutual) { holes.insert(s.name.clone()); named.insert(s.name.clone(), globals(&t.l.o, *b, s)); (s.body, s.kind) = (Body::Hole, "thm"); s.unfolding.clear() } } }
             d.slots.retain(|s| s.kind != "data" || base::twin_home(&s.name).is_none());
-            // the exact text of the lemmas that split.rs has cut out of the proof
+            // the exact text of the lemmas that split.rt has cut out of the proof
             let (mut k2, mut cut) = (0, 0);
             while k2 < d.slots.len() {
                 let g = d.slots[k2].mutual;

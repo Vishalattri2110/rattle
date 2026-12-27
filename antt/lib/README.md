@@ -8,7 +8,7 @@ checked — `cargo run -p antt -- check lib/src/Circle.antt` — its imports are
 project file; a client mounts this folder as `std` and writes `from std.Path use ◌≡◌, refl, sym`.
 
 Every module here must be admitted in full: the `library_gate` test in
-`crates/antt/tests/fixture_gate.rs` (part of `./devloop.sh`) checks each `lib/src/**.antt` and
+`crates/antt/tests/fixture_gate.rt` (part of `./devloop.sh`) checks each `lib/src/**.antt` and
 fails on any rejected or unfinished declaration, so the library never rots behind the language.
 A library module carries no `-- expect:` header; what it states is argued in its own comments
 and in the kernel-format fixtures it cites, and a computation it relies on is stated as a
@@ -223,7 +223,7 @@ Read `Field.Solve` before the first call: it passes on their names, says what th
 
 `reals_classical` mounts `reals`, and accepts `lem` and `ac`: suprema, trichotomy, a total inverse, the whole part, the interval theorems, Bolzano–Weierstrass, uncountability, uniqueness. One statement uses `ac`.
 
-The test in `project_gate.rs` checks both libraries.
+The test in `project_gate.rt` checks both libraries.
 ℚ, the solvers and parts of the analysis were adapted from Rattle's crates.
 Not yet: a floor of negative reals, limits of functions, l'Hôpital's rule, Lagrange's remainder, the quotient rule on an interval, the derivative of an inverse function, the continuity and derivatives of asin and atan, the binomial theorem, general power series, the root and alternating tests, products of series, rearranged series, an integral whose ends are in the other order, improper integrals, complex numbers, topology beyond intervals.
 

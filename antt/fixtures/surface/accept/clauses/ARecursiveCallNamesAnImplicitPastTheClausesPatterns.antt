@@ -5,7 +5,7 @@
 -- recursive call's arguments are lined up with the positions that the clause introduces, and the rest are applied to the induction hypothesis's result as at any
 -- application (matches §11.8). Guards against refusing a named argument past those positions, where the introduced positions end
 -- at an implicit argument of another name, in false words: "`f` has no implicit argument `k`". (The like call of a sibling in a `mutual`
--- block: crates/antt-elab/src/tests/lower.rs, a_sibling_call_names_an_implicit_past_the_clauses_patterns.)
+-- block: crates/antt-elab/src/tests/lower.rt, a_sibling_call_names_an_implicit_past_the_clauses_patterns.)
 data ℕ : Type 0 where
   zero : ℕ
   suc : ℕ → ℕ

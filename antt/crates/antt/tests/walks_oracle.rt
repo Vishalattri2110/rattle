@@ -6,12 +6,12 @@
 //! The walks oracle.
 //!
 //! With two places or more (`antt_elab::session::CheckOptions::places`; `-j N`) a library's modules are walked side by side on threads
-//! (docs/parallelism.md, "Modules side by side"). THE CONTRACT is the schedule oracle's (tests/schedule_oracle.rs): what is said of a library is what
+//! (docs/parallelism.md, "Modules side by side"). THE CONTRACT is the schedule oracle's (tests/schedule_oracle.rt): what is said of a library is what
 //! `check_library` says of it on one thread, whatever the schedule.
 //!
 //! This test goes through the library interface with places that draw from a seed ([`Drawn`]). Under an odd seed the modules' jobs are done on one thread in a drawn order, the same in
 //! every run, and a walk's functions share no nodes. Under an even one they run on threads, which sleep a little as they begin, and find room or none by a draw. Under both, bodies are promised at once, and helpers come and
-//! go by a draw. Each tree is checked as [`legs`] says, and everything tests/common/seen.rs sees, and the cache directory's files, are compared with one thread's. All but
+//! go by a draw. Each tree is checked as [`legs`] says, and everything tests/common/seen.rt sees, and the cache directory's files, are compared with one thread's. All but
 //! [`Seen::ids`], which go by who did what when.
 //!
 //! A program of its own, not a libtest harness: its cases run one after another, each on many threads.

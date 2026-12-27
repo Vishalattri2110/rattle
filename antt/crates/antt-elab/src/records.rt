@@ -713,7 +713,7 @@ impl Pack {
             records.len()
         );
         // the digest is the checksum streamed over the header so far, the body-length line and the
-        // body, and is written as the last header line before the `--@ body` line; artifact.rs's
+        // body, and is written as the last header line before the `--@ body` line; artifact.rt's
         // `digest_of` skips that one line when checking
         let tail = format!("--@ body {}\n", body.len());
         let mut h = crate::checksum::Xxh64::new();

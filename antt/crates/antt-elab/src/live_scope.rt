@@ -1567,7 +1567,7 @@ mod random {
     //! Randomized checks: `LiveScope` (incremental, closure-based)
     //! against the whole-scope rule `Printer::scope` applied to the same facts — the rule it must
     //! equal by construction. (`Names`' own undo discipline is held to a scanning oracle in
-    //! antt-text, `print.rs`.)
+    //! antt-text, `print.rt`.)
     use super::*;
     use antt_terms::syntax::Name;
     use std::collections::BTreeMap;

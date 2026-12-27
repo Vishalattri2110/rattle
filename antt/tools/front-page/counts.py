@@ -133,21 +133,21 @@ def crates() -> dict[str, pathlib.Path]:
 def code_lines(crate: str) -> dict[str, int]:
     src = crates()[crate] / "src"
     lines, gated = {}, []
-    for path in src.rglob("*.rs"):
+    for path in src.rglob("*.rt"):
         name = path.relative_to(src).as_posix()
         text, modules = without_tests(mask(path.read_text()))
         lines[name] = sum(1 for line in text.split("\n") if line.strip())
-        at_root = name in ("lib.rs", "main.rs")
+        at_root = name in ("lib.rt", "main.rt")
         folder = (
             ""
             if at_root
-            else name.removesuffix("mod.rs").removesuffix(".rs").rstrip("/") + "/"
+            else name.removesuffix("mod.rt").removesuffix(".rt").rstrip("/") + "/"
         )
         gated += [folder + module for module in modules]
     return {
         name: n
         for name, n in lines.items()
-        if not any(name == g + ".rs" or name.startswith(g + "/") for g in gated)
+        if not any(name == g + ".rt" or name.startswith(g + "/") for g in gated)
     }
 
 
@@ -165,39 +165,39 @@ def figures() -> dict[str, int]:
         "judge": total("antt-judge"),
         "proved": sum(total(it) for it in crates() if it.startswith("antt-proved")),
         "unproved": total("antt-proved", "(?!grammar)")
-        + total("antt-proved-kernel", r"knot\.rs")
-        + total("antt-proved-store", r"(raw|life|pool)\.rs")
+        + total("antt-proved-kernel", r"knot\.rt")
+        + total("antt-proved-store", r"(raw|life|pool)\.rt")
         + total("antt-proved-wide"),
         "advice": total("antt-proved-kernel", "advice/")
         + total("antt-proved", "grammar")
-        + total("antt-proved-store", r"hint\.rs"),
-        "wire": total("antt-text", r"door(\.rs|/(client|read|write)\.rs)")
-        + total("antt-bytes", r"wire\.rs")
-        + total("antt-elab", r"session/kernel\.rs")
-        + total("antt-terms", r"(behind|globals|published|syntax|native|trust)\.rs")
+        + total("antt-proved-store", r"hint\.rt"),
+        "wire": total("antt-text", r"door(\.rt|/(client|read|write)\.rt)")
+        + total("antt-bytes", r"wire\.rt")
+        + total("antt-elab", r"session/kernel\.rt")
+        + total("antt-terms", r"(behind|globals|published|syntax|native|trust)\.rt")
         + total("antt-appendvec"),
         "arena": total("antt-appendvec"),
         "native": total("antt-native"),
-        "reader": total("antt-text", r"(binary|digest|hashed|wire)\.rs")
-        + total("antt-bytes", r"(checksum|hash|items)\.rs"),
+        "reader": total("antt-text", r"(binary|digest|hashed|wire)\.rt")
+        + total("antt-bytes", r"(checksum|hash|items)\.rt"),
         "cache": total(
             "antt-elab",
             r"(artifact|records|judged|incr/|by_need|carried|stated|atomic_write|directory|appended|evacuate)",
         )
         + total("antt-formats")
-        + total("antt-bytes", r"(bytes|reads)\.rs"),
+        + total("antt-bytes", r"(bytes|reads)\.rt"),
         "core": total("antt-core")
-        + total("antt-bytes", r"(straight|wire|items)\.rs")
-        + total("antt-terms", r"prelude\.rs"),
+        + total("antt-bytes", r"(straight|wire|items)\.rt")
+        + total("antt-terms", r"prelude\.rt"),
         "printer": total(
             "antt-text",
-            r"(print|names|quoted|digest|lexer|invisible_table|session|hashed|door(/write)?)\.rs",
+            r"(print|names|quoted|digest|lexer|invisible_table|session|hashed|door(/write)?)\.rt",
         )
         + total(
             "antt-terms",
-            r"(globals|published|syntax(/scratch)?|native|data|record|level)\.rs",
+            r"(globals|published|syntax(/scratch)?|native|data|record|level)\.rt",
         )
-        + total("antt-bytes", r"(hash|made|atoms)\.rs")
+        + total("antt-bytes", r"(hash|made|atoms)\.rt")
         + total("antt-appendvec"),
         "session": total("antt-elab", "session"),
         "elaborator": sum(total(f"antt-{crate}") for crate in ELABORATOR),
@@ -210,7 +210,7 @@ def figures() -> dict[str, int]:
         "reject": sum(head.startswith("-- expect: reject") for head in heads),
         "tests": sum(
             path.read_text().count("#[test]")
-            for path in {p for at in crates().values() for p in at.rglob("*.rs")}
+            for path in {p for at in crates().values() for p in at.rglob("*.rt")}
         ),
     }
 

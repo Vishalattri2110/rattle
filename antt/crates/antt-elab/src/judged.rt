@@ -9,12 +9,12 @@
 //! the build (docs/packaging.md §4.3a, "What stands above a change"). So a root that was judged once, and of which none of these is other than its judge saw it,
 //! STANDS AS JUDGED: it need not be visited.
 //!
-//! The record is one file of the cache directory ([`FILE`]); the runs under `--allow-holes` have one of their own beside it ([`Of`]). It has a LINE for each module that some run took from a valid checked file, or made from source and wrote a file for, and for each root that was stopped before its first declaration. (One more line is no module's: `HELD_TOGETHER` in `session/standing.rs`.) EACH LINE STANDS BY ITSELF, under its
+//! The record is one file of the cache directory ([`FILE`]); the runs under `--allow-holes` have one of their own beside it ([`Of`]). It has a LINE for each module that some run took from a valid checked file, or made from source and wrote a file for, and for each root that was stopped before its first declaration. (One more line is no module's: `HELD_TOGETHER` in `session/standing.rt`.) EACH LINE STANDS BY ITSELF, under its
 //! DEEP MARK ([`deep`]): a hash of the run's key, of the module's own mark and its file's content, of its ancestors' shapes, and of the deep marks of the modules that it imports, as the run that judged it
 //! held them. A later run asks every mark anew, works the deep marks out from the bottom up over the lines' own edges, and lets a root stand only if its deep mark
 //! comes out as its line has it (and neither [`Line::visited`] nor [`Line::under`] stands against it). So a line that is stale, lost, or written by a run over other roots costs a visit, and never a yes.
 //! A text that is checked again may come out otherwise all the same, by a fault. So once a run believes a line, each module beneath it must come out with the content that its own line states, or the run starts over ([`Ids`]).
-//! A root whose deep mark fails may still hold by its NEAR MARK ([`near`]; `session/standing/above.rs`).
+//! A root whose deep mark fails may still hold by its NEAR MARK ([`near`]; `session/standing/above.rt`).
 //!
 //! TRUST: the record is believed as a checked file is, a file that antt wrote into the cache directory.
 

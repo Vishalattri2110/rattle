@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Running code (lower.rs). A closure that a task has often entered gets code, a block at a time. Its first registers are the
+//! Running code (lower.rt). A closure that a task has often entered gets code, a block at a time. Its first registers are the
 //! closure's kids and the arguments.
 use crate::advice::code as how;
 use crate::iota::*;

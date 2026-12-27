@@ -25,8 +25,8 @@ const OVER_AN_AXIOM: &str = r#"{"name": "l", "axioms": ["l.D.a", "l.X.a"]}"#;
 const APP_OVER_BASE: &str = r#"{"name": "app", "src": "app", "mounts": {"base": "base"}}"#;
 const USES_BASE: &str = "use base.A\n\nabbrev pub x : Type 1\nx = Type 0\n";
 
-/// The verdicts that no project here draws. `out-of-stack` and `memory-limit` go through the one arm of `lib.rs`'s `tally` that `step-limit` and
-/// `out-of-memory` go through, which are drawn (`cli_out_of_room.rs` and `cli_memory_limit.rs` draw the two for `antt check`).
+/// The verdicts that no project here draws. `out-of-stack` and `memory-limit` go through the one arm of `lib.rt`'s `tally` that `step-limit` and
+/// `out-of-memory` go through, which are drawn (`cli_out_of_room.rt` and `cli_memory_limit.rt` draw the two for `antt check`).
 const ROADS_NOT_TAKEN: [&str; 2] = ["out-of-stack", "memory-limit"];
 
 /// A project in a folder of its own, removed on drop.

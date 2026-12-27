@@ -857,7 +857,7 @@ fn each_slip_gets_the_error_the_primer_names() {
 }
 
 /// §4.10 names laws and sets of `lib/native`. That library is not in these tests' scratch projects, so this reads the module's text;
-/// `native_library_gate` (`fixture_gate.rs`) has antt check the module.
+/// `native_library_gate` (`fixture_gate.rt`) has antt check the module.
 #[test]
 fn the_names_of_lib_native_that_the_primer_mentions_are_public_there() {
     let primer = primer();
@@ -900,7 +900,7 @@ fn the_names_of_lib_native_that_the_primer_mentions_are_public_there() {
         );
     }
     // §6.3's recipes. The two sets are public. Each line that the primer quotes is the body of an example in the module, and the primer
-    // names what that example proves. (The module is checked with its library: `project_gate.rs`.)
+    // names what that example proves. (The module is checked with its library: `project_gate.rt`.)
     for set in ["bound", "order"] {
         assert!(
             primer.contains(&format!("`{set}`")),

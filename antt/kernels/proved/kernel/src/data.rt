@@ -11,7 +11,7 @@ pub fn is_open(g: &G, id: u64) -> bool {
     !is_none(g.draft) && aux(g.draft) == id
 }
 
-/// The data declaration, for the functions of decl.rs.
+/// The data declaration, for the functions of decl.rt.
 #[inline(always)]
 pub fn declaration(m: &mut M, g: &G, id: u64) -> T {
     if is_open(g, id) {

@@ -6,11 +6,11 @@
 //! THE EXCEPTIONS to "what antt says of a library does not depend on `-j`" (docs/parallelism.md, "The
 //! exceptions"), pinned AS THEY ARE: what `-j 1` says and what `-j 4` says. A change that cures one fails
 //! its test here, and takes the exception out of the docs with the test. An exception that nobody knows
-//! of has no test here: tests/schedule_oracle.rs and tests/walks_oracle.rs are to catch it (neither
+//! of has no test here: tests/schedule_oracle.rt and tests/walks_oracle.rt are to catch it (neither
 //! sets `--arena-nodes`: whatever a term arena that fills does is under the first exception).
 //!
 //! One more case of the first, a run that a full arena ends at every `-j`, is pinned in
-//! tests/cli_dir_cache.rs, `an_arena_that_fills_while_a_cached_module_loads_retires_no_artifact`.
+//! tests/cli_dir_cache.rt, `an_arena_that_fills_while_a_cached_module_loads_retires_no_artifact`.
 
 mod common;
 
@@ -240,7 +240,7 @@ fn nfs_note_counts_the_same_items_on_threads() {
     let _ = std::fs::remove_dir_all(root);
 }
 
-/// `the_command_says_the_same` in tests/schedule_oracle.rs would pass if the command walked no module on another thread. The witness: the cache's debug line on the time of the
+/// `the_command_says_the_same` in tests/schedule_oracle.rt would pass if the command walked no module on another thread. The witness: the cache's debug line on the time of the
 /// thread that chooses, printed only where it has.
 #[test]
 fn at_j4_four_modules_are_walked_side_by_side() {

@@ -1,4 +1,4 @@
-The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/faults.rs; matches_words.rs beside that folder says how to renew this file.
+The words of a match's refusals, on samples built by hand: crates/antt-elab/src/tests/matches_words/faults.rt; matches_words.rt beside that folder says how to renew this file.
 
 match-internal-rejected-by-the-kernel
   internal error in the compiler of matches: the kernel refuses the term that was made for this match: the kernel's own sentence; antt is at fault, not the file: please report this with the file

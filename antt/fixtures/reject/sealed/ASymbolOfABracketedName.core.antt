@@ -1,7 +1,7 @@
 -- expect: reject [Parse]
 -- Copyright 2026 Anthropic PBC
 -- SPDX-License-Identifier: Apache-2.0
--- crates/antt-text/src/lib.rs: after Υ stands a name, not a term.
+-- crates/antt-text/src/lib.rt: after Υ stands a name, not a term.
 
 symbol υa
 

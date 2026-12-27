@@ -6,7 +6,7 @@ them lose: it is cheap under the rule above, and dear or refused under that one.
 them.
 
 - The fixture gate holds that every module is admitted at the default limit.
-- `crates/antt/tests/what_conversion_unfolds_first_cost.rs` holds their steps.
+- `crates/antt/tests/what_conversion_unfolds_first_cost.rt` holds their steps.
 
 ## What each text guards
 
@@ -19,7 +19,7 @@ Each module's header says it in full. (A wrapper here holds a `let` so that the 
 | AnObjectMapMeetsItsFunctorFolded, AWideObjectMapMeetsItsFunctorFolded, AnAliasThatUsesItsVariableSixTimesIsMetFolded, TwentyComparisonsOfAnObjectMapWithItsFunctor, AnAliasThatUsesItsVariableSixtyTimesIsMetFolded | an alias that uses its variable several times is met folded and its argument compared once |
 | ABodyOfSixtyFourNodesIsNoCliff with ABodyOfSixtyFiveNodesIsNoCliff | the size of a body that is never opened decides nothing |
 | UsesFun3, UsesFun4, UsesFunLifted | neither a module's name nor a `use` line that nothing uses decides anything |
-| PickUses, with PickF and PickQ | a `use` line that nothing uses raises no module: with PickF's line counted, `uses` would have another body, and taking the line off would move it (`crates/antt/tests/unused_oracle.rs`) |
+| PickUses, with PickF and PickQ | a `use` line that nothing uses raises no module: with PickF's line counted, `uses` would have another body, and taking the line off would move it (`crates/antt/tests/unused_oracle.rt`) |
 | AHeadBehindAWrapperIsNotMetTooSoon | two sides are not taken to meet at a head that stands behind a wrapper, where the arguments would be compared first |
 | TheSideThatNeedNotUnfoldStaysFolded | the side that need not unfold is not run |
 

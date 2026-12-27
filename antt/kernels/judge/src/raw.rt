@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! The file with the `unsafe` code, four calls of which term.rs answers for: memory that is reserved whole and committed as it is touched.
+//! The file with the `unsafe` code, four calls of which term.rt answers for: memory that is reserved whole and committed as it is touched.
 //! Where the system charges memory when it is committed (Windows), the machine's heap, tables and code are committed as the machine
 //! comes to them ([`Cells::new`], [`ensure`]).
 

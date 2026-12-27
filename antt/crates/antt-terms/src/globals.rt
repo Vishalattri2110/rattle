@@ -288,7 +288,7 @@ pub struct Globals {
 }
 
 /// The session's tables: every admitted definition, data declaration and record, by id and by
-/// name, with the built-in prelude's handles: everything a task reads of the session besides the term arena. `Send + Sync` (asserted in `lib.rs`).
+/// name, with the built-in prelude's handles: everything a task reads of the session besides the term arena. `Send + Sync` (asserted in `lib.rt`).
 #[derive(Debug)]
 pub(crate) struct Tables {
     /// `DefId(i)` is row `i`. In this table and the next two a row whose id went to an
@@ -307,7 +307,7 @@ pub(crate) struct Tables {
     /// The ids that the next PREPARED definition (0), data declaration (1) and record (2) get: drawn before anything is checked, so that a front end can build item i+1's
     /// references while item i waits for its check (`docs/parallelism.md`, stage two, Phase A).
     ids: Box<[AtomicU32; 3]>,
-    /// The built-in prelude's handles (`prelude.rs`); `None` only inside [`Globals::try_with_limits`] while
+    /// The built-in prelude's handles (`prelude.rt`); `None` only inside [`Globals::try_with_limits`] while
     /// the prelude is being installed.
     pub(crate) prelude: Option<crate::prelude::Prelude>,
     /// The native extensions this session has enabled ([`Globals::with_natives`])
@@ -687,7 +687,7 @@ struct Header {
     session: SessionToken,
     /// Which of its session's prepared items this is ([`Globals::prepared`]'s count at its making).
     serial: u64,
-    /// The items before this one in file order: what its check may refer to (`published.rs`).
+    /// The items before this one in file order: what its check may refer to (`published.rt`).
     bound: Bound,
     mentions: Vec<ItemRef>,
 }
@@ -1524,7 +1524,7 @@ fn listed_out_of_place(p: &PreparedItem, before: Bound) -> ! {
 }
 
 impl Globals {
-    /// A table holding only the built-in prelude (`prelude.rs`: `Fiber`, `IsContr`, `Equiv`),
+    /// A table holding only the built-in prelude (`prelude.rt`: `Fiber`, `IsContr`, `Equiv`),
     /// taken unchecked and occupying the first [`DefId`]s and names. (Installed up front rather than on first
     /// use, so that what a front door admits never depends on what was admitted before it.) It has no kernel
     /// behind it until [`Globals::before`]. Each `Globals` has an identity of its own.
@@ -2050,7 +2050,7 @@ impl Globals {
         duplicate_error(name, held_by)
     }
 
-    /// A fresh task context for one check against this table (`trace.rs`), with its own trace.
+    /// A fresh task context for one check against this table (`trace.rt`), with its own trace.
     pub(crate) fn new_task(&self) -> TaskState {
         TaskState::new(self.session())
     }
@@ -2373,7 +2373,7 @@ impl Globals {
         said.map(|it| it.is_ok())
     }
 
-    /// Everything this session has published, all of it in bound (`published.rs`).
+    /// Everything this session has published, all of it in bound (`published.rt`).
     pub fn items(&self) -> Items<'_> {
         let t = &self.own.tables;
         let (defs, datas, records) = (t.defs.len(), t.datas.len(), t.records.len());
@@ -2390,7 +2390,7 @@ impl Globals {
         self.view().showing(self.limits().stack)
     }
 
-    /// What a door or a task of this session sees: its arena and its tables (`published.rs`).
+    /// What a door or a task of this session sees: its arena and its tables (`published.rt`).
     pub(crate) fn view(&self) -> View<'_> {
         View {
             terms: &self.terms,

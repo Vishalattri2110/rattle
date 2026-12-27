@@ -53,7 +53,7 @@ pub fn room_in_map<K: Eq + std::hash::Hash, V>(m: &mut Map<K, V>) {
     }
 }
 
-/// The unwind of [`room_in_map`]: as `antt_terms`'s own tables raise it (`store/table.rs`
+/// The unwind of [`room_in_map`]: as `antt_terms`'s own tables raise it (`store/table.rt`
 /// `refuse_growth`), `held` being the bytes the structure had room for.
 #[cold]
 pub(crate) fn refuse_growth(held: usize) -> ! {

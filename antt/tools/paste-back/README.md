@@ -201,7 +201,7 @@ The print's leading implicit arguments are handed on by name. Left to AnTT, one 
 A refusal inside the print is the print's, and so is a `TypeMismatch` at the name: the print was read, as another type. Any other is the harness's own, unless the control is taken: the same two lines with the signature as the source writes it (the row's `control`). A block's definition has no control, since its signature leaves the block's parameters out.
 The prints of `lib` were falsified before they were pasted. Still read back: a changed level 0 of 344, a leading implicit binder dropped 0 of 286, added 0 of 562 or made explicit 0 of 286, the whole type made a function's 0 of 562.
 Over `lib` and the ports, in eleven minutes at 12 jobs: all 22,404 types read back.
-`crates/antt/tests/printed_types_read_back.rs` holds the same in the gate, over `lib`, the accept fixtures and part of the ports.
+`crates/antt/tests/printed_types_read_back.rt` holds the same in the gate, over `lib`, the accept fixtures and part of the ports.
 
 *`antt nf` has no row.* A first try pasted the normal form under the definition's signature and asked `antt nf` for it again. It was withdrawn: that compares the print with itself, so 34 of 182 falsified normal forms still read back. And a normal form sees through seals, which the signature does not, so 33 right ones of `lib` were refused; AnTT's report tells the `unfolding` line that helps (`unfolding_help`) for 24 of them.
 
@@ -458,7 +458,7 @@ What AnTT itself answers is not covered: for that there are the runs.
 A small project with goals that mention a name that is hard to write where the goal is shown: a local spelled like an item, a library or a qualifier, a module that no `use` line names, a private item, a module that is passed on, the file's own `Path`.
 One module, `NeverUsed`, has a goal whose second forms hold the printer's own `_`.
 Each module's first line below the license says what it is for.
-The gate holds every declaration of it to be admitted, as of every project below AnTT's root (`crates/antt/tests/project_gate.rs`).
+The gate holds every declaration of it to be admitted, as of every project below AnTT's root (`crates/antt/tests/project_gate.rt`).
 To run the tool over it:
 
 ```

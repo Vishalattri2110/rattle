@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Reads: the facts about items on which a task rests, for the cache. Outside `globals` an item is seen through the getters
-//! below, through the rows of shape.rs and through need.rs, and each of them notes what it shows. Left unnoted are:
+//! below, through the rows of shape.rt and through need.rt, and each of them notes what it shows. Left unnoted are:
 //! - `def_id`, `outer_id`, `con_place`, `greatest`, `is_loaded`: ids, and where they lie; no fact about an item.
 //! - that a definition has a body or is to get one (`is_an_axiom`, which notes the interface): a call stays folded whether a
 //!   body is there or not. To be told that there is none is a read of the body.
@@ -12,7 +12,7 @@
 //! - `includes`, `symbol_holds`: a set that holds was made by `held_of`, which read the bounds below it.
 //! - loading, and what is derived from a declaration: functions of the item's own text.
 //!
-//! What shape.rs and kept.rs keep from task to task is noted again by each task that uses it.
+//! What shape.rt and kept.rt keep from task to task is noted again by each task that uses it.
 //!
 //! ```
 //! fn noted(m: &mut antt_values::Machine<'_>, d: antt_values::DefId) -> u32 {

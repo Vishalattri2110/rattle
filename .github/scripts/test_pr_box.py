@@ -149,7 +149,7 @@ class Box(unittest.TestCase):
 
 class Protected(unittest.TestCase):
     """A pull request that changes protected files starts nothing until a maintainer says so."""
-    FILES = (".github/workflows/antt.yml", "tools/check.py", "antt/kernels/proved/store/src/raw.rs")
+    FILES = (".github/workflows/antt.yml", "tools/check.py", "antt/kernels/proved/store/src/raw.rt")
 
     def test_it_waits_for_the_owner_or_a_core_maintainer(self):
         for path in self.FILES:

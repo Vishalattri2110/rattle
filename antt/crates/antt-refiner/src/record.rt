@@ -20,11 +20,11 @@ use antt_values::{BlankId, ConId, Kind, Labels, Name, Node, RecId, Tm, Val, View
 
 #[derive(Default)]
 pub struct State {
-    /// the data declarations that have literals (literal.rs)
+    /// the data declarations that have literals (literal.rt)
     pub bound: [Option<Option<u32>>; 3],
-    /// the numerals that are written out in constructors, by the successor (literal.rs)
+    /// the numerals that are written out in constructors, by the successor (literal.rt)
     pub unary: antt_values::hash::Map<ConId, Vec<Tm>>,
-    /// the types of binder groups, each in its context (former.rs)
+    /// the types of binder groups, each in its context (former.rt)
     pub groups: Vec<(Out, crate::Sort, Cx)>,
     /// of a declared record's field: whether it is hidden here, and its skeleton
     fields: antt_values::hash::Map<(RecId, usize), (bool, u32)>,

@@ -12,9 +12,9 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   - `kernels/judge/` — the main kernel, which decides in `antt check` (`docs/kernel/judge.md`); `unsafe` code in one file and four calls of it;
   - `kernels/proved/` — the kernel with a proof, in four crates, which rechecks in `antt-core` and in a build by `tools/cfg/recheck.toml` (`docs/kernel/proved.md`); the proof is not published;
   - `crates/antt-appendvec/` — the append-only reserved tables under the session's term arena, and SHA-256's compression function by the CPU's instructions: a dozen small `unsafe` blocks, each with its SAFETY argument, checked under Miri (`crates/antt-appendvec/miri.sh`; the gate holds the crate to what Miri last passed; `docs/parallelism.md` "The session arena");
-  - `crates/antt-bytes/`, `crates/antt-formats/` — the bytes in which builds of AnTT meet: terms, names, places, sums, the kernels' one interface and the rewriting of a file's items for it (`straight.rs`) in the first, checked files, parts and interfaces in the second;
+  - `crates/antt-bytes/`, `crates/antt-formats/` — the bytes in which builds of AnTT meet: terms, names, places, sums, the kernels' one interface and the rewriting of a file's items for it (`straight.rt`) in the first, checked files, parts and interfaces in the second;
   - `crates/antt-terms/` — a session's terms, levels, declarations and tables, which admit, name and order items; it has no checker, no `unsafe`, and the gate checks what it links;
-  - `crates/antt-text/` — the textual core format (its grammar is in that crate's `lib.rs` doc):
+  - `crates/antt-text/` — the textual core format (its grammar is in that crate's `lib.rt` doc):
     parser, scope checker into kernel terms, printing, and its editor front end; and the content
     hashes of items, and `door`, which hands items to a kernel;
   - `crates/antt-elab/` — the surface language (`docs/surface-syntax.md`, specified in
@@ -59,7 +59,7 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   repairs; what AnTT does not yet admit, and why, is never
   committed — `tools/agda2antt/README.md`).
 - `port/` — library trees ported from elsewhere, each gated as must-accept by
-  `crates/antt/tests/port_gate.rs`: `port/cubical/` above, `port/collections/`, a slice of Lean's
+  `crates/antt/tests/port_gate.rt`: `port/cubical/` above, `port/collections/`, a slice of Lean's
   mathlib re-written in the surface language, on no axiom (`port/collections/README.md`), and `port/seplogic/`,
   an Iris-style separation-logic framework, re-stated from Lean over
   that slice, which it mounts (`port/seplogic/README.md`).
@@ -67,7 +67,7 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   (its header says what it does as cargo does and what otherwise).
 - `tools/private-exposure/` — the gate's warn-only audit of private names (those without `pub`) that `pub` signatures mention
   (its docstring says why that matters and how it counts).
-- `tools/invisible-characters/` — writes `crates/antt-text/src/invisible_table.rs`, the table of
+- `tools/invisible-characters/` — writes `crates/antt-text/src/invisible_table.rt`, the table of
   characters no AnTT text may hold because a reader cannot count on seeing them where they stand, from Unicode data
   (its README says which, and how to move to a later version); the gate runs it with `--check`.
 - `tools/words/` — `words.json`, the lexer's reserved words, declaration marks and delimiters, which a unit test keeps equal to the lexer; and `words.py`,

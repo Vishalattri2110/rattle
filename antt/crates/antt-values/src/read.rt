@@ -278,7 +278,7 @@ pub struct Reading {
     leaned: usize,
     /// those below are of a reading that waits for this one, or have been put into the value in hand
     floor: usize,
-    /// solved blanks are written as blanks (share.rs); the blanks by their solutions, but for the one in hand
+    /// solved blanks are written as blanks (share.rt); the blanks by their solutions, but for the one in hand
     pub(crate) folds: bool,
     /// so are those of `term_for`
     pub(crate) names_stay: bool,

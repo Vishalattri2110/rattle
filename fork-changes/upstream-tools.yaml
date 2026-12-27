@@ -22,7 +22,7 @@ files:
   - {"path": "antt/bench/cross/run_negpath.sh", "change": "edited", "why": "antt: print the usage text again, not the license header (anthropics/rattle#1427)"}
   - {"path": "antt/tools/second-reading/fresh.sh", "change": "edited", "why": "antt: print the usage text again, not the license header (anthropics/rattle#1427)"}
   - {"path": "antt/mathlib/tools/find.py", "change": "edited", "why": "mathlib: let find.py -w and -S run on macOS (anthropics/rattle#1429)"}
-  - {"path": "antt/crates/antt/tests/cli_interface.rs", "change": "edited", "why": "antt: remove the folders that the cli_interface tests leave (anthropics/rattle#1575)"}
+  - {"path": "antt/crates/antt/tests/cli_interface.rs", "change": "renamed to antt/crates/antt/tests/cli_interface.rt", "why": "antt: remove the folders that the cli_interface tests leave (anthropics/rattle#1575)"}
   - {"path": "antt/tools/call-twins/libtwins.py", "change": "edited", "why": "antt: keep multi.py and libtwins.py from leaving __pycache__ (anthropics/rattle#1588)"}
   - {"path": "antt/tools/sketch-sweep/multi.py", "change": "edited", "why": "antt: keep multi.py and libtwins.py from leaving __pycache__ (anthropics/rattle#1588)"}
   - {"path": "antt/tools/long-mismatches/long_mismatches.py", "change": "edited", "why": "Fix/antt tools pycache clean (anthropics/rattle#337)"}

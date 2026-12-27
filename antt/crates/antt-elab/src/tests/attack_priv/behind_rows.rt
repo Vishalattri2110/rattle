@@ -85,10 +85,10 @@ fn controls() -> Vec<Mod> {
         with("A.Fine5", "use S.opt.Opt as O", "O.Map.St.t"),
         with("A.Fine6", "use S.opt.Opt as O\nfrom O.Map.St use t", "t"),
         with("A.Fine7", "from S.opt.Opt.Node.Leaf use t", "t"),
-        ghost("A.FineG1", &["S.opt.Opt.Map.{map}"], "Type 1", "map"),
-        ghost("A.FineG2", &["S.opt.Opt.Map"], "Type 1", "Map.map"),
-        ghost("A.FineG3", &["S.opt.Opt.Map.St.{t}"], "Type 1", "t"),
-        ghost("A.FineG4", &["S.opt.Opt.Node.Leaf.{t}"], "Type 1", "t"),
+        phantom("A.FineG1", &["S.opt.Opt.Map.{map}"], "Type 1", "map"),
+        phantom("A.FineG2", &["S.opt.Opt.Map"], "Type 1", "Map.map"),
+        phantom("A.FineG3", &["S.opt.Opt.Map.St.{t}"], "Type 1", "t"),
+        phantom("A.FineG4", &["S.opt.Opt.Node.Leaf.{t}"], "Type 1", "t"),
         built("A.FineL1", &[], &[("pub", "S.opt.Opt.Map.map", "")], &[]),
         built(
             "A.FineL2",
@@ -98,17 +98,17 @@ fn controls() -> Vec<Mod> {
         ),
         with("A.FineL3", "from A.FineL2.Map.St use t", "t"),
         // (a leaf that is not stated goes the way of a line, whatever else the module imports)
-        ghost("A.FineG6", &["!S.opt.Opt.Map.{map}"], "Type 1", "map")
+        phantom("A.FineG6", &["!S.opt.Opt.Map.{map}"], "Type 1", "map")
             .with_lines(&[("as-item", "S.opt.Opt.Map.map", "")], &[]),
-        ghost("A.FineG7", &["!S.opt.Opt.Map.{map}"], "Type 1", "map")
+        phantom("A.FineG7", &["!S.opt.Opt.Map.{map}"], "Type 1", "map")
             .with_lines(&[("as-item", "S.opt.Opt.Map.map", "")], &["S"]),
         // (a leaf that ends at the row: its module is asked for by its own name, and by the path)
-        ghost("A.FineG8", &["S.opt.Opt"], "Type 1", "= C.opt.Opt.o"),
-        ghost("A.FineG9", &["S.opt.Opt as O"], "Type 1", "= S.opt.Opt.o"),
-        ghost("A.FineH1", &["S.anew.Zed"], "Type 1", "= C.opt.Opt.o"),
-        ghost("A.FineH2", &["S.anew.Zed"], "Type 1", "Zed.o"),
+        phantom("A.FineG8", &["S.opt.Opt"], "Type 1", "= C.opt.Opt.o"),
+        phantom("A.FineG9", &["S.opt.Opt as O"], "Type 1", "= S.opt.Opt.o"),
+        phantom("A.FineH1", &["S.anew.Zed"], "Type 1", "= C.opt.Opt.o"),
+        phantom("A.FineH2", &["S.anew.Zed"], "Type 1", "Zed.o"),
         // (the plug-in cites an item of the module behind the row, which it asks for by the module's own name)
-        ghost(
+        phantom(
             "A.FineG5",
             &["S.opt.Opt.Map.St"],
             "Type 1",
@@ -133,32 +133,32 @@ fn a_path_goes_down_behind_a_facades_row_and_begins_nowhere_else() {
         beside("A.T7", "from S.opt.Opt.Map.Code use t", "t"),
         beside("A.T8", "from S.opt.Two.Map use map as m", "m"),
         beside("A.T9", "from S.opt.Opt.Node use t", "t"),
-        ghost(
+        phantom(
             "A.G1",
             &["S.opt.Opt.Map", "C.opt.Opt.Map.{map}"],
             "Type 1",
             "map",
         ),
         // (a term does not go down by itself)
-        ghost(
+        phantom(
             "A.G2",
             &["S.opt.Opt", "S.opt.Opt.Map.St"],
             "Type 1",
             "Opt.Map.map",
         ),
-        ghost(
+        phantom(
             "A.G3",
             &["S.opt.Opt.Map.{map}"],
             "Type 1",
             "C.opt.Opt.Map.map",
         ),
-        ghost(
+        phantom(
             "A.G4",
             &["S.opt.Opt.Map.{map}", "!C.opt.Opt.Map.{map as m}"],
             "Type 1",
             "m",
         ),
-        ghost("A.G5", &["S.opt.Opt.Hid.{t}"], "Type 1", "t"),
+        phantom("A.G5", &["S.opt.Opt.Hid.{t}"], "Type 1", "t"),
         built(
             "A.L1",
             &[],
@@ -299,13 +299,13 @@ fn a_file_that_names_a_module_both_ways_does_not_outlive_the_declared_dependency
     let a = Tree::new("A", Vec::new()).with(vec![
         both("A.Line", "from C.opt.Opt.Map use map as m", "m"),
         both("A.Term", "", "C.opt.Opt.Map.map"),
-        ghost(
+        phantom(
             "A.Leaf",
             &["S.opt.Opt.Map.{map}", "C.opt.Opt.Map.{map as m}"],
             "Type 1",
             "m",
         ),
-        ghost("A.Lent", &["!C.opt.Opt.Map.{map}"], "Type 1", "map")
+        phantom("A.Lent", &["!C.opt.Opt.Map.{map}"], "Type 1", "map")
             .with_lines(&[], &["C.opt.Opt.Map"]),
     ]);
     let roots = a.tried.clone();

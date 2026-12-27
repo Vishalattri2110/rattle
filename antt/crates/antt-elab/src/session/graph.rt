@@ -3038,7 +3038,7 @@ impl DepGraph {
 
     /// [`DepGraph::add_entry`] for an entry whose import lines are given as data (each module's
     /// name as written and where): what a front end with no concrete tree of antt's hands over
-    /// (session/entry.rs).
+    /// (session/entry.rt).
     pub(super) fn add_imports(
         &mut self,
         imports: &[(String, Span)],
@@ -3874,7 +3874,7 @@ impl DepGraph {
     /// its name where an `unfolding` line of `from` can write that ([`Self::whole_path_for_a_line`]). If every name is found so, the help gets its line.
     /// Then the `use` lines that the help still spells out are held to what a `use` line of
     /// `from` is held to. The help makes them from definitions' whole names, where nothing knows the tree of modules or a module's
-    /// table (`session/words/unfolding_help.rs`). A line that cannot be written stops the check of the whole file. So where a module
+    /// table (`session/words/unfolding_help.rt`). A line that cannot be written stops the check of the whole file. So where a module
     /// that `from` reaches passes the definitions on, and a name is to be had for it, the line names that one instead
     /// ([`Self::passes_on`]). Else the lines are taken
     /// out of the help, which then says why ([`crate::report::UnfoldingHelp::no_use_line`]). The declaration's note is worded anew. To

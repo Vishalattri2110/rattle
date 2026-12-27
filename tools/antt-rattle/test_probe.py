@@ -14,7 +14,7 @@ def workspace(members, **crates):
     (root / "Cargo.toml").write_text(f"[workspace]\nmembers = {members}\n")
     for name, needs in crates.items():
         (root / name / "src").mkdir(parents=True)
-        (root / name / "src/lib.rs").write_text("")
+        (root / name / "src/lib.rt").write_text("")
         (root / name / "Cargo.toml").write_text(f'[package]\nname = "x-{name}"\n[dependencies]\n{needs}\n')
     return root
 
@@ -69,7 +69,7 @@ class Known(unittest.TestCase):
                 probe.read_known(text)
 
     def test_the_first_error_is_found_below_warnings(self):
-        text = "warning: w\n --> f.rs:1:1\nerror[E1]: bad\n --> f.rs:2:1\nerror: worse\n"
+        text = "warning: w\n --> f.rt:1:1\nerror[E1]: bad\n --> f.rt:2:1\nerror: worse\n"
         self.assertEqual(probe.first_error(text), "error[E1]: bad")
         self.assertIsNone(probe.first_error("warning: an error: no\n"))
 

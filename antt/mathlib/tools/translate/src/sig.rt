@@ -110,7 +110,7 @@ pub fn is_aux_proof(c: Name) -> bool {
     let s = show(c).rsplit('.').next().unwrap();
     (s.starts_with("_proof_") || s.starts_with("proof_")) && decl(c).range.is_none()
 }
-/// It takes the codes that its proof mentions. Other theorems take all, until prune.rs drops those that they don't use.
+/// It takes the codes that its proof mentions. Other theorems take all, until prune.rt drops those that they don't use.
 fn takes_by_proof(c: Name) -> bool { is_aux_proof(c) || decl(c).instance }
 
 impl Tr {

@@ -4285,7 +4285,7 @@ m2 x y = add {! elim y [ base ↦ suc (suc {! !}) | loop i ↦ true ] !} (elim x
 /// stated Π, to which the written arguments are applied as to a function; refused, in its own
 /// words and before any metavariable is made (no stray obligation beside the error): too many
 /// arguments, level arguments written on a constructor. (A path constructor of two dimensions or
-/// more that is short of its fields or dimensions: `tests/simp_iff.rs`.)
+/// more that is short of its fields or dimensions: `tests/simp_iff.rt`.)
 #[test]
 fn a_constructor_that_cannot_state_its_type_says_why() {
     let pre = "data ℕ : Type 0 where\n  zero : ℕ\n  suc : ℕ → ℕ\ndata Vec (A : Type 0) : ℕ → Type 0 where\n  vnil : Vec A zero\n  vcons : {n : ℕ} → A → Vec A n → Vec A (suc n)\ndata Susp (A : Type 0) : Type 0 where\n  north south : Susp A\n  merid : A → (i : 𝕀) → Susp A [ i = 0 ↦ north | i = 1 ↦ south ]\ndata Opt (A : Type 0) : Type 0 where\n  none : Opt A\n  some : A → Opt A\ndata W (A : Type 0) : ℕ → Type 0 where\n  mk : (x : A) → {n : ℕ} → Vec A n → W A n\n";
@@ -5258,7 +5258,7 @@ hole n = refl
 /// `expected` and `actual`, s7 §7.2). This checks four that say "has type `T`" (a term where a
 /// type is wanted, a variable where a dimension is wanted, `.2` on what is no tuple, a number
 /// applied to an argument) and the one that prints both sides (a path constructor short of its
-/// dimension); "lands at index …" is checked in tests/determined.rs.
+/// dimension); "lands at index …" is checked in tests/determined.rt.
 #[test]
 fn wordings_that_print_a_type_carry_it_as_data() {
     let src = format!(

@@ -41,7 +41,7 @@ const A_LOOK: u64 = 5_000;
 
 undone! {
     pub struct Returns {
-        /// terms whose classes have grown, for numbers.rs
+        /// terms whose classes have grown, for numbers.rt
         pub joined: Stack<N>,
         pub gone_through: Number,
         seen: Number,

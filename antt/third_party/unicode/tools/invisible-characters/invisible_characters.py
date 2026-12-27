@@ -9,7 +9,7 @@
 #   For documentation, see https://www.unicode.org/reports/tr44/
 # Modified by Anthropic, 2026-12-13
 
-"""Writes crates/antt-text/src/invisible_table.rs: the characters no antt text may hold because a
+"""Writes crates/antt-text/src/invisible_table.rt: the characters no antt text may hold because a
 reader cannot count on seeing them where they stand.
 
     python3 tools/invisible-characters/invisible_characters.py            # write the table
@@ -60,7 +60,7 @@ BLANK = {
 
 TABLE = (
     pathlib.Path(__file__).absolute().parents[2]  # (of the link in tools/)
-    / "crates/antt-text/src/invisible_table.rs"
+    / "crates/antt-text/src/invisible_table.rt"
 )
 
 # The classes in the order they are tried: (variant, what the generated file says of it).

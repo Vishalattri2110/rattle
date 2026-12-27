@@ -68,10 +68,10 @@ fn the_page_names_every_word_tactic_and_command() {
         .map(str::to_owned)
         .collect();
     let tactics = first_strings(
-        "crates/antt-elab/src/elab/forms/mod.rs",
+        "crates/antt-elab/src/elab/forms.rt",
         "pub(crate) fn prim()",
     );
-    let commands = first_strings("crates/antt-cli/src/lib.rs", "const COMMANDS:");
+    let commands = first_strings("crates/antt-cli/src/lib.rt", "const COMMANDS:");
     assert!(tactics.contains(&"grind".to_owned()) && commands.contains(&"check".to_owned()));
     names.extend(tactics.into_iter().chain(commands));
     let page = features();

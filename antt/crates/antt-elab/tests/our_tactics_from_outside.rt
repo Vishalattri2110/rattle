@@ -5,7 +5,7 @@
 
 //! antt's own tactics use nothing of `antt-elab` that a plug-in's tactic could not use. This test target is a
 //! crate of its own, and it compiles the very files of `src/elab/forms/`: so rustc holds that they name only public items.
-//! It then runs what it compiled, handed in by a plug-in as any plug-in's tactics are. (`antt-tactics/tests/calls.rs` holds the same of their code.)
+//! It then runs what it compiled, handed in by a plug-in as any plug-in's tactics are. (`antt-tactics/tests/calls.rt` holds the same of their code.)
 
 use std::sync::Arc;
 

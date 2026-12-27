@@ -2709,7 +2709,7 @@ pub(crate) fn check_entry_file(
         shares: Default::default(),
         ahead: Default::default(),
         // the file's groups are held to the session entry's checks before they are admitted
-        // (session/entry.rs), as another front end's are: the scope checker below is its first
+        // (session/entry.rt), as another front end's are: the scope checker below is its first
         // client
         checks: Some(entry::Maker::Antt),
         may_cite: None,

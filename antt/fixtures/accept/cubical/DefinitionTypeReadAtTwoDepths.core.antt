@@ -6,7 +6,7 @@
 -- like a definition's body (docs/soundness-ledger.md I9). Evaluated with the
 -- evaluator at hand, the line of `d`'s `coe` was made at the depth and branch of the FIRST mention.
 -- In `u` that is under two dimensions, and the second mention, under none, made the checker panic
--- (interval.rs, "range end index 2 out of range for slice of length 0"). `w` has the first mention
+-- (interval.rt, "range end index 2 out of range for slice of length 0"). `w` has the first mention
 -- under a face as well. The two dimensions are bound by an element of the extension type with no
 -- faces.
 data Bool : Type 0 where

@@ -1,7 +1,7 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
-//! Code for a state (rewrite.rs). The state is reduced as far as it goes with its registers unknown. A part that advice picks
+//! Code for a state (rewrite.rt). The state is reduced as far as it goes with its registers unknown. A part that advice picks
 //! becomes an instruction, and the register for its result takes its place. So on, up to the end or to cases.
 //!
 //! An instruction is a LIST whose aux is its kind plus 16 times the number of registers before it:

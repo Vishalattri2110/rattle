@@ -4,7 +4,7 @@
 #![conditional]
 
 //! SHA-256's compression function (FIPS 180-4, section 6.2.2), computed with the CPU's own SHA instructions where it has
-//! them. antt-text's `hash.rs` offers its whole blocks here first. `hash.rs` keeps its portable code for a CPU that has
+//! them. antt-text's `hash.rt` offers its whole blocks here first. `hash.rt` keeps its portable code for a CPU that has
 //! no such instructions, and its tests compare the two. Both compute the same function, so the digests are the same
 //! and only the time differs.
 //!

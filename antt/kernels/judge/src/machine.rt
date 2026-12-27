@@ -187,11 +187,11 @@ impl<const N: usize> Exact<N> {
 /// The room above a frame of lowered code, which is not charged.
 const FRAME: u64 = 2 * MOST_SLOTS as u64;
 
-/// The most words of a stack, whose places run.rs keeps in 30 bits. Code has a quarter of that.
+/// The most words of a stack, whose places run.rt keeps in 30 bits. Code has a quarter of that.
 const STACK: usize = 1 << 30;
 
 /// Where memory is committed as it is used (`LAZY`), so many words of the stack are committed past the place that each of its two
-/// parts has come to. A frame lies within twice `MOST_SLOTS` words of its record, and run.rs makes room for it (`frame_room`) before
+/// parts has come to. A frame lies within twice `MOST_SLOTS` words of its record, and run.rt makes room for it (`frame_room`) before
 /// it writes; the rest of what is written before the part's place is raised is a word at a time.
 const STACK_AHEAD: usize = 8 * MOST_SLOTS as usize;
 
@@ -296,7 +296,7 @@ pub struct Machine<'h> {
     pub(crate) epoch: u32,
     /// `Globals::epoch` before the part in hand was read, plus one
     pub(crate) session: u32,
-    /// the free variables of `FUZZY` texts (close.rs)
+    /// the free variables of `FUZZY` texts (close.rt)
     pub(crate) wide: Map<Tm, Run<'h>>,
     /// the words that these take
     pub(crate) marks: u64,
@@ -315,7 +315,7 @@ pub struct Machine<'h> {
     pub(crate) closed_values: Exact<2>,
     /// the literals that some constructors were found to equal, and the other way round
     pub(crate) literals: Exact<1>,
-    /// of cases, what their values tell of the argument that is forced (shape.rs)
+    /// of cases, what their values tell of the argument that is forced (shape.rt)
     pub(crate) loops: Exact<2>,
     /// how two texts that begin alike are ordered: 1, 2 or 3; of two such numerals, 2 if they are equal
     pub(crate) ordered: Exact<2>,

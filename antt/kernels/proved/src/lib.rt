@@ -11,7 +11,7 @@
 //! session's; and that nothing else changes either. A task reads the table and answers with a number, so none of its trees outlasts it.
 //! Also on trust: `books::key_of`, the first byte of `books::answer`, the texts of `books::built_in`,
 //! and that every part of a session is read with the same `Names`, each frame to its end unless the door never says yes again.
-//! That the theorems' premises hold is the word of census.rs.
+//! That the theorems' premises hold is the word of census.rt.
 //! `admit::packs` and then `admit::shelve` may stand for `admit::commit`, and `admit::unshelve` may run between parts,
 //! with what `admit::unpacked` made of a copy from the shelf.
 //! No tree of a draft heap gets into the session or to a lasting machine, and a memo that has held one is emptied before it is used again.
@@ -429,7 +429,7 @@ impl Hand {
             books::heights(&shared.lock(), p, &named)?;
         }
         let answer = answer.map_err(|why| match (why, &p.body) {
-            // (bind.rs looks for what a definition of the operation has to hold)
+            // (bind.rt looks for what a definition of the operation has to hold)
             (Said::Broke, Body::BindSort(_) | Body::BindOp(..)) => Said::No(INVALID_SIGNATURE),
             (why, _) => why,
         })?;

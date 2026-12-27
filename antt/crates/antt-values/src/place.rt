@@ -45,7 +45,7 @@ pub(crate) struct Texts {
     stale: Tm,
     /// `Blanks::taken` when these were last looked at
     seen: u32,
-    /// the finished term has been noted for the hold (hold.rs)
+    /// the finished term has been noted for the hold (hold.rt)
     held: bool,
 }
 

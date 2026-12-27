@@ -187,8 +187,8 @@ fn usage_text(registry: NativeRegistry) -> String {
     }
     for (_, e) in names.into_iter().filter_map(|name| registry.get(name)) {
         s.push_str(&format!("\n  {:<6} {}", e.name(), e.summary()));
-        if !e.requires().is_empty() {
-            s.push_str(&format!(" (requires {})", e.requires().join(", ")));
+        if !e.needs().is_empty() {
+            s.push_str(&format!(" (requires {})", e.needs().join(", ")));
         }
     }
     s
@@ -5778,7 +5778,7 @@ fn jobs_or_default(jobs: Option<usize>) -> usize {
     })
 }
 
-/// The checked-module artifact cache (antt-elab `artifact.rs`; docs/packaging.md §4 "first
+/// The checked-module artifact cache (antt-elab `artifact.rt`; docs/packaging.md §4 "first
 /// form"): `$ANTT_CACHE_DIR`, else `$XDG_CACHE_HOME/antt`, else `$HOME/.cache/antt` (on Windows
 /// `%LOCALAPPDATA%\antt\cache` in the place of the last) — outside any working copy. `None`
 /// under `--no-cache` or when no directory can be named.
@@ -5916,16 +5916,16 @@ fn take_natives(args: &mut Vec<String>, registry: NativeRegistry) -> Result<Nati
     }
     registry.select(&spec).map_err(|e| {
         match &e {
-            antt_terms::native::NativeSelectError::MissingRequirement { name, requires } => {
+            antt_terms::native::NativeSelectError::MissingRequirement { name, needs } => {
                 let named: Vec<&str> = spec.split(',').map(str::trim).collect();
                 let wanted = |it: &&str| {
-                    let requires =
-                        |n: &&str| registry.get(n).is_some_and(|e| e.1.requires().contains(it));
-                    named.contains(it) || named.iter().any(requires)
+                    let needs =
+                        |n: &&str| registry.get(n).is_some_and(|e| e.1.needs().contains(it));
+                    named.contains(it) || named.iter().any(needs)
                 };
                 let all: Vec<&str> = registry.names().into_iter().filter(wanted).collect();
                 say(format_args!(
-                    "antt: {FLAG}: {name:?} requires {requires:?}; name it too ({})",
+                    "antt: {FLAG}: {name:?} requires {needs:?}; name it too ({})",
                     all.join(",")
                 ));
             }
@@ -6522,7 +6522,7 @@ fn command(kernel: Option<kernel::Given>) -> ExitCode {
     };
     // the pool starts a thread only when the checking phase has more ready items than threads
     // to take them and has done the checking to pay for it, up to this many; so far it is only
-    // a size (pool.rs)
+    // a size (pool.rt)
     let pool = match jobs {
         Some(n) => antt_text::Pool::new(n - 1),
         None => antt_text::Pool::default_parallel(),
@@ -7159,7 +7159,7 @@ fn written_out_to_a_reader(what: &str, text: &str) -> Result<bool, ExitCode> {
 /// `antt print`: what was asked for, out of what the kernel `g` holds after the check of `file`, on standard output as core text. It is made by
 /// antt-text's printer of core text from the kernel's tables alone: none of the elaborator's tables is read, so what a front end misread shows as it
 /// was misread, and its evaluator only gives the types of the `let`s in a long item. (The caller has asked the elaborator which items a NAME or a FILE stands for. The elaborator prints some of
-/// its messages by the same printer; the check on the printer is that its text reads back: `crates/antt-export/tests/reads_back.rs`.) `standalone`: with
+/// its messages by the same printer; the check on the printer is that its text reads back: `crates/antt-export/tests/reads_back.rt`.) `standalone`: with
 /// everything that those items mention, directly or indirectly, before them.
 fn print_held(
     file: &str,

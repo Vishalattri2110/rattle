@@ -59,7 +59,7 @@ pub enum AN {
     TLam(V, A, A),
     /// A Global or a numeral at which something was left out: an index into Out::sites.
     Site(u32, A),
-    /// A rule's answer (dec.rs): an index into Out::sites.
+    /// A rule's answer (dec.rt): an index into Out::sites.
     Mark(u32, A),
     /// let instance x' = x in body
     Inst(V, A),
@@ -106,11 +106,11 @@ pub struct Out {
     pub refused: Vec<A>,
     /// inst::call_of's answers.
     pub full: Map<A, A>,
-    /// note.rs: what may stand for a term where its type is known.
+    /// note.rt: what may stand for a term where its type is known.
     pub alts: Map<A, A>,
-    /// note.rs: how an instance reads where it is written.
+    /// note.rt: how an instance reads where it is written.
     pub written: Map<A, A>,
-    /// note.rs: how a call reads if its instance has to be written.
+    /// note.rt: how a call reads if its instance has to be written.
     pub shown: Map<A, A>,
 }
 impl Out {

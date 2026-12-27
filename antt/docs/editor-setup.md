@@ -82,7 +82,7 @@ crate-type = ["cdylib"]
 zed_extension_api = "0.7.0"
 ```
 
-`src/lib.rs`:
+`src/lib.rt`:
 
 ```rust
 use zed_extension_api as zed;

@@ -280,11 +280,11 @@ pub struct Machine<'h> {
     pub(crate) methods: Exact<4>,
     /// the values of closed texts and of constants
     pub(crate) closed_values: Exact<2>,
-    /// by kind and aux: whether such an object was kept, and how such calls were remembered (force.rs)
+    /// by kind and aux: whether such an object was kept, and how such calls were remembered (force.rt)
     pub(crate) heads: Exact<1>,
     /// the literals that some constructors were found to equal; of a text, its rest
     pub(crate) literals: Exact<1>,
-    /// of cases, what their values tell of the argument that is forced (shape.rs)
+    /// of cases, what their values tell of the argument that is forced (shape.rt)
     pub(crate) loops: Exact<1>,
     /// of cases that may be seen to force an argument when more is opened: one more than the bodies that were
     pub(crate) unread: Exact<1>,

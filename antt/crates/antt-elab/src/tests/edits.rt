@@ -3,10 +3,10 @@
 
 //! The incremental oracle's edits, made under a HOST.
 //!
-//! `crates/antt/tests/incremental_oracle.rs` holds a cached check to a fresh one after each of some sixty kinds of edit, over FILES. A host, such as
+//! `crates/antt/tests/incremental_oracle.rt` holds a cached check to a fresh one after each of some sixty kinds of edit, over FILES. A host, such as
 //! Rattle, builds its modules through the surface builder, places what it builds as it likes, and leans on the same cache: on the
 //! records of its groups. That oracle has no host, and cannot have one: what turns a text into calls of the builder is this crate's own test
-//! code (`tests/build.rs`, `tests/entry.rs`). So the edits come here, as data: the oracle writes every edit of its `incr` fixture to the
+//! code (`tests/build.rt`, `tests/entry.rt`). So the edits come here, as data: the oracle writes every edit of its `incr` fixture to the
 //! fixture's `EDITS.jsonl`, and holds that file to what it would write today (`the_edits_of_the_fixture_are_written_down`).
 //!
 //! For each edit, and each module that the edit can reach (the edited one, and those that reach it by their `use` lines): the module is built

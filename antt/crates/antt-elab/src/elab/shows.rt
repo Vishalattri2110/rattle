@@ -271,7 +271,7 @@ impl<'a> Elab<'a> {
 
     /// Why sort `s` has no derived definition (§6.7), as a clause that
     /// reads after the sort's name ("`Y` …"), with which case it is. Two families, told apart
-    /// by the declaration's shape — the test derived.rs applies when it decides what to generate:
+    /// by the declaration's shape — the test derived.rt applies when it decides what to generate:
     /// the signature does not QUALIFY (a higher inductive type or one declared with
     /// one: nothing; or its host asked for none, and its entry is empty), or it qualifies — and then its
     /// generated definitions were REFUSED when it was declared (that declaration's own error says
@@ -1802,7 +1802,7 @@ pub struct Elab<'a> {
     pub(crate) patterns_unwritten: Option<ElabError>,
     /// the variables that stand for their arguments: each binder, the definition, and the argument's place among all its arguments
     arguments_of_patterns: Vec<(BinderId, DefId, usize)>,
-    /// the `where`-bound functions lifted so far (spec §4.12; `lift.rs`), by the token of their
+    /// the `where`-bound functions lifted so far (spec §4.12; `lift.rt`), by the token of their
     /// signature's name — what a `Head::Where` denotes in the text that is being read
     pub where_fns: lift::WhereFns,
     /// the `open` lines of the `where` blocks that have been read, for the goals of the holes in their clauses
@@ -5550,7 +5550,7 @@ impl<'a> Elab<'a> {
     /// Records jobs that, after the task, put what the two sides of the refusal at `at` compute to
     /// before its own sentence ([`NfSide`]). `sides`: each side's label and quoted text. `printed`: the
     /// two terms behind them. It evaluates nothing but the two values' heads (below).
-    /// A side that has a hole or `?N`, which no later task can evaluate, is not normalized: its term is kept as it is, for `session/words/asked.rs` to
+    /// A side that has a hole or `?N`, which no later task can evaluate, is not normalized: its term is kept as it is, for `session/words/asked.rt` to
     /// walk, with its context ([`NfSide::over`]). The other side is computed all the same if the two have different heads: `T (leb 3 2)` against `Unit {?ℓ}` is told as `Empty`.
     /// Records nothing if `printed` is not two terms,
     /// or if one of them names a `let`, as a side that was too large to write out does.
@@ -5573,7 +5573,7 @@ impl<'a> Elab<'a> {
 
     /// Records a job for the refusal at `at`, which says that a search of the type `v` has found nothing and quotes `v` as `quoted`. `t`: `v`
     /// read back in `cx`. It is an [`NfSide`] that stands alone: after the task the session looks for the abstract definitions that parts
-    /// of `v` are stuck on (`session/words/asked.rs`, `stuck_in`), and shows `v` computed, if that is much shorter than a long quote. Nothing is evaluated here but
+    /// of `v` are stuck on (`session/words/asked.rt`, `stuck_in`), and shows `v` computed, if that is much shorter than a long quote. Nothing is evaluated here but
     /// what [`Self::stuck_on`] forces. That counts steps: a few, where a search has been through `v`.
     pub(crate) fn look_later_for_what_it_is_stuck_on(
         &mut self,
@@ -10188,7 +10188,7 @@ impl Cx {
 
     /// The surface slot of the written variable bound by `id` (`None`: no such binder is in scope
     /// here. A checked file's or an entry's groups are refused for that before they are elaborated,
-    /// `session/entry.rs` `check_group`; for a module elaborated as an import `kernel_ix`'s `expect`
+    /// `session/entry.rt` `check_group`; for a module elaborated as an import `kernel_ix`'s `expect`
     /// is what stands there, inside the declaration's task: that one declaration's internal error).
     fn slot(&self, id: BinderId) -> Option<Option<(Lvl, Name, Option<TmId>)>> {
         self.surface.by_id(id)

@@ -158,7 +158,7 @@ impl<'a, 't> Scoper<'a, 't> {
             self.asked.after_a_refusal.set(false);
         }
         // what the plug-in got wrong is said as its fault, at the use, and not as antt's: here what
-        // can be seen here, and the rest when the group is checked (`session/entry.rs`
+        // can be seen here, and the rest when the group is checked (`session/entry.rt`
         // `check_group`), which is told whose the nodes are
         let blame = |what: String| ScopeError {
             span: whole,

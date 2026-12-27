@@ -66,7 +66,7 @@ pub struct Pattern {
 pub struct Counted {
     /// how many places the term occurs at; a shared value counts at each of its places
     pub count: u64,
-    /// the first 16 of these, in the form that `walk/told.rs` makes; empty for a pattern
+    /// the first 16 of these, in the form that `walk/told.rt` makes; empty for a pattern
     pub occurrences: Vec<Part>,
     /// the definitions that were opened, first met first, none twice; `where` functions and generated names are left out
     pub exposed: Vec<DefId>,

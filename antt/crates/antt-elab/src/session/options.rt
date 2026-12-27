@@ -301,8 +301,8 @@ pub fn natives_of(
         // (not met: each name was found just above)
         E::EmptyName { spec: name } | E::Unknown { name, .. } => unknown(&name),
         E::NamedTwice { name } => bad(format!("names {name:?} twice")),
-        E::MissingRequirement { name, requires } => bad(format!(
-            "names {name:?}, which requires {requires:?}; name it too"
+        E::MissingRequirement { name, needs } => bad(format!(
+            "names {name:?}, which requires {needs:?}; name it too"
         )),
     };
     let named = (registry.select(&project.native_extensions.join(","))).map_err(in_words)?;

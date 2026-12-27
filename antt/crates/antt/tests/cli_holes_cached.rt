@@ -11,7 +11,7 @@
 //!
 //! A check of a DIRECTORY under the flag goes by the records of what was judged: from the second run on a module that reaches nothing that has changed stands, unopened, and its
 //! file is not looked at. So the tests here that check the directory more than once run on both roads ([`Rig::on`]): with the records; and behind them, where every module is visited and its
-//! file is judged and loaded, which is what those tests were written for. (`cli_with_holes.rs` holds what the command says where modules stand.)
+//! file is judged and loaded, which is what those tests were written for. (`cli_with_holes.rt` holds what the command says where modules stand.)
 
 mod common;
 

@@ -55,7 +55,7 @@ const GROWTH: usize = 4;
 const WORK: u64 = 8;
 
 /// A toolkit definition's computation rule, by argument positions counted past the level
-/// arguments (the table in s7 §7.2; derived.rs's module doc and prelude/Prim.antt are the
+/// arguments (the table in s7 §7.2; derived.rt's module doc and prelude/Prim.antt are the
 /// definitions).
 #[derive(Clone)]
 enum Rule {

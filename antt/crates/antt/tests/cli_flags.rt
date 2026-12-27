@@ -109,7 +109,7 @@ fn the_version_is_one_line_and_the_help_has_an_address() {
 
 /// `--help` or `-h`, before the command or anywhere after it, and `antt help CMD` print that command's own help on standard output, exit 0: its
 /// synopsis, what it does, and a line for each of its flags. FILE need not exist. (That its lines are short and keep step with the usage text:
-/// `help_tests` in `src/lib.rs`.)
+/// `help_tests` in `src/lib.rt`.)
 #[test]
 fn a_command_has_a_help_of_its_own() {
     for cmd in [

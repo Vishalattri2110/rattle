@@ -634,7 +634,7 @@ fn a_side_with_an_unsolved_blank_does_not_hide_what_the_other_half_is_stuck_on()
 /// heads as quoted. So a test that is false is told as the empty type that it computes to, beside a `tt`; and a name that
 /// stands for a function type is told as that type, beside a `refl` whose arguments are open. The control: under one head, `◌≡◌`, nothing is computed, since it would only unfold that head on one side.
 /// (The comparison that had to WAIT is tried over the native numbers: `a_false_test_of_two_numerals_is_told_as_the_empty_type`,
-/// `crates/antt/tests/cli_native_flag.rs`. Over these unary ones the solver's own record of it reads `Empty` already.)
+/// `crates/antt/tests/cli_native_flag.rt`. Over these unary ones the solver's own record of it reads `Empty` already.)
 #[test]
 fn a_side_that_holds_nothing_undetermined_is_computed_though_the_other_does() {
     const TESTS: &str = "data Empty : Type 0 where\n\n\
