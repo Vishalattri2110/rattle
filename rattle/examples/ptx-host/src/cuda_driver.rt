@@ -1,6 +1,8 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
 
+#![conditional]
+
 //! Minimal cross-platform dynamic loader and safe RAII wrappers for the CUDA Driver API.
 //!
 //! Loads `nvcuda.dll` on Windows or `libcuda.so.1` on Linux at runtime with zero
@@ -165,7 +167,7 @@ pub(crate) mod platform {
     const LOAD_WITH_ALTERED_SEARCH_PATH: u32 = 0x0000_0008;
 
     #[link(name = "kernel32")]
-    extern "system" {
+    unsafe extern "system" {
         /// # Soundness
         ///
         /// A1 platform axiom: `lp_lib_file_name` must point to a valid
@@ -251,8 +253,7 @@ pub(crate) mod platform {
     pub const DRIVER_LIB: &[u8] = b"libcuda.so.1\0";
     const RTLD_LAZY: c_int = 1;
 
-    #[link(name = "dl")]
-    extern "C" {
+    unsafe extern "C" {
         /// # Soundness
         ///
         /// A1 platform axiom: `filename` must point to a valid NUL-terminated

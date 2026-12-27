@@ -651,24 +651,13 @@ fn vec4_reduce_matmul_and_alignment_validation() {
             len: 17 * 19 - 1,
         })
     );
-    // On 64-bit targets `u32::MAX * u32::MAX` fits in `usize`, so multiplying by `size_of::<f32>()`
-    // overflows bytes; on 32-bit targets `checked_mul` rejects element count first.
+    // `u32::MAX * u32::MAX` elements fit in a `usize`; their size in bytes does not.
     let overflow_err = validate_matmul(u32::MAX, 1, u32::MAX, 0, 0, 0);
-    #[cfg(target_pointer_width = "64")]
     assert_eq!(
         overflow_err,
         Err(LaunchError::ByteSizeOverflow {
             len: (u32::MAX as usize) * (u32::MAX as usize),
             elem_size: 4,
-        })
-    );
-    #[cfg(target_pointer_width = "32")]
-    assert_eq!(
-        overflow_err,
-        Err(LaunchError::MatrixSizeOverflow {
-            m: u32::MAX,
-            n: 1,
-            k: u32::MAX,
         })
     );
     assert_eq!(

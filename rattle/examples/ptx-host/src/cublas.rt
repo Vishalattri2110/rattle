@@ -1,6 +1,8 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
 
+#![conditional]
+
 //! Zero-dependency dynamic loader and safe RAII wrapper for NVIDIA cuBLAS
 //! (`cublasSgemm_v2` FP32 and `cublasGemmEx` TF32 / FP16 Tensor Core paths).
 //!
