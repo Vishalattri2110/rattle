@@ -63,14 +63,10 @@ commands as `cargo rattle add URL` and `cargo rattle pack`. `add` takes
 Two files here shorten that. `cargo-rattle.cmd`, kept beside the script, runs it from a
 Command Prompt as `cargo-rattle new hello` (it finds `python\python.exe` beside it, then `py`,
 then `python`, in the folders of `PATH` only and never one under the current folder, which a cloned
-project could fill; `launcher.rs` below does the same and skips empty and relative `PATH` entries). It cannot make `cargo rattle new hello` work, because Cargo does not find a
-`.cmd`. For that, build `cargo-rattle.exe` from [`windows/launcher.rs`](windows/launcher.rs), a
-one-file program of about 250 KB that starts the script:
-`rustc --edition 2021 -O -C panic=abort windows\launcher.rs -o cargo-rattle.exe`. Put it and the script in the
-same folder, on `PATH`. A Windows without Python needs one: either install it
+project could fill). It cannot make `cargo rattle new hello` work, because Cargo does not find a
+`.cmd`: on Windows, write `cargo-rattle new hello`. A Windows without Python needs one: either install it
 (<https://www.python.org/downloads/>), or unpack the embeddable package of Python 3.11 or later
-into a folder `python` beside `cargo-rattle.exe`, which both files look for first (10 MB).
-Cargo itself is not needed for `cargo-rattle new hello`, only for `cargo rattle new hello`.
+into a folder `python` beside `cargo-rattle.cmd`, which it looks for first (10 MB).
 
 ## Start a program
 
@@ -233,6 +229,20 @@ compiler, removes the half of a program and exits with 130. During a run it reac
 decides, and the command ends with the program. No command uses a shell; a path with spaces or letters
 outside ASCII is one argument. The compiler splits `NAME=ROOT,DEPENDENCY` at commas, so a crate's root file with a comma in its path
 (counted from the project's folder) is refused.
+
+**SIGTRAP.** When `SIGTRAP` stops the program, `cargo rattle run` always prints a note after
+it exits. `run` leaves the program's standard error untouched, so it cannot tell whether the
+program printed a panic message. If it did not, the program probably ran out of stack or heap
+or hit another runtime limit. `breakpoint()` raises the same signal. On Linux a panic ends with
+`SIGILL`; on a Mac it can end with `SIGTRAP`. A shell usually reports a direct run stopped by
+`SIGTRAP` as status 133 (128 + signal 5). An ordinary exit with status 133 gets no note.
+
+When an integration test, doc test or benchmark fails with `SIGTRAP`, `cargo rattle` puts the note
+after the captured output unless it found a panic header on standard error. Panic-like text on
+standard output does not count. On systems with `SIGTRAP`, tests show the two streams as they
+become readable, separating unfinished lines when the stream changes. If both pipes already hold
+data, the exact order of individual writes across them is not available. Windows keeps one merged
+stream.
 
 Not yet: other C libraries and C sources for a program that calls foreign code, `fix`, `--features`, a build of a program
 and a library in one crate, a cache across crates (each build compiles the crates below the program
@@ -972,8 +982,8 @@ an example that needs a crate from another package (it is refused). The scan rea
 inside a raw string, or braces in a raw string, can confuse the name of a test, never what runs.
 The examples are not run by Bazel, so they do not show in `bazel test //...`.
 
-The `stack/` crates are not in a Bazel module of their own: `stack/test.sh` (rustc) and
-`stack/rattle.sh` (the Rattle compiler, unproved) run those.
+The `stack/` crates are not in a Bazel module of their own: `stack/test.sh` (the Rattle
+compiler, unproved) runs those.
 
 ## Benchmarks
 

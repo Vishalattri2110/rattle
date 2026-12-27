@@ -53,6 +53,15 @@ const LISTS: [&str; 4] = ["dir", "menu", "ol", "ul"];
 
 /// The blocks that `html` holds.
 pub(super) fn read(html: &str) -> Result<Vec<Block>, Refused> {
+    read_blocks(html, false)
+}
+
+/// Clipboard HTML can carry an explicit empty block without any text.
+pub(super) fn read_clipboard(html: &str) -> Result<Vec<Block>, Refused> {
+    read_blocks(html, true)
+}
+
+fn read_blocks(html: &str, keep_empty: bool) -> Result<Vec<Block>, Refused> {
     if html.len() > MAX_HTML {
         return Err(Refused::HtmlTooLong);
     }
@@ -61,6 +70,8 @@ pub(super) fn read(html: &str) -> Result<Vec<Block>, Refused> {
         at: 0,
         blocks: Vec::new(),
         block: Block::empty(Kind::Paragraph),
+        keep_empty,
+        explicit: None,
         space: false,
         heading: None,
         lists: Vec::new(),
@@ -83,7 +94,7 @@ pub(super) fn read(html: &str) -> Result<Vec<Block>, Refused> {
             return Err(Refused::DocumentFull);
         }
     }
-    reader.end_block();
+    reader.end_block(true);
     Ok(reader.blocks)
 }
 
@@ -109,6 +120,8 @@ struct Reader<'a> {
     blocks: Vec<Block>,
     /// The block being read.
     block: Block,
+    keep_empty: bool,
+    explicit: Option<&'static str>,
     /// It ends in a space that is dropped if nothing follows.
     space: bool,
     heading: Option<Level>,
@@ -244,7 +257,8 @@ impl<'a> Reader<'a> {
             "td" | "th" => self.text(" "),
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
                 self.heading = Some(Level::new(name.as_bytes()[1] - b'0'));
-                self.end_block();
+                self.end_block(self.explicit == Some("heading"));
+                self.explicit = Some("heading");
             }
             _ if LISTS.contains(&name) => {
                 if self.lists.len() < MAX_OPEN {
@@ -252,10 +266,12 @@ impl<'a> Reader<'a> {
                 } else {
                     self.deeper_lists += 1;
                 }
-                self.end_block();
+                self.end_block(false);
             }
             _ if BLOCKS.contains(&name) => {
-                self.end_block();
+                let explicit = match name { "p" => Some("p"), "li" => Some("li"), _ => None };
+                self.end_block(self.explicit == explicit);
+                self.explicit = explicit;
                 if name == "pre" {
                     (self.pre, self.pre_starts) = (self.pre + 1, true);
                 } else if name == "li" && self.lists.is_empty() {
@@ -278,7 +294,7 @@ impl<'a> Reader<'a> {
             "a" => self.link = None,
             "h1" | "h2" | "h3" | "h4" | "h5" | "h6" => {
                 self.heading = None;
-                self.end_block();
+                self.end_block(self.explicit == Some("heading"));
             }
             _ if INLINE.contains(&name) => {
                 if self.deeper_inline > 0 {
@@ -293,11 +309,11 @@ impl<'a> Reader<'a> {
                 } else {
                     self.lists.pop();
                 }
-                self.end_block();
+                self.end_block(self.explicit == Some("li"));
             }
             _ if BLOCKS.contains(&name) => {
                 self.pre = self.pre.saturating_sub(usize::from(name == "pre"));
-                self.end_block();
+                self.end_block(self.explicit == Some(name));
             }
             _ => {}
         }
@@ -405,14 +421,15 @@ impl<'a> Reader<'a> {
     }
 
     /// Ends the block, if there is one, and starts the next.
-    fn end_block(&mut self) {
+    fn end_block(&mut self, keep_explicit: bool) {
         self.drop_space();
         let kind = match (self.lists.last(), self.heading) {
             (Some(list), _) => Kind::Item(*list),
             (None, Some(level)) => Kind::Heading(level),
             (None, None) => Kind::Paragraph,
         };
-        let is_block = !self.block.is_empty();
+        let is_block = !self.block.is_empty() || (self.keep_empty && keep_explicit && self.explicit.is_some());
+        self.explicit = None;
         // The last break of a block only gives it its height.
         if self.block.last() == Some('\n') {
             self.pop();

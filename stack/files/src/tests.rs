@@ -355,6 +355,11 @@ fn several_ranges_bad_ranges_and_other_units_get_the_whole_file() {
 #[test]
 fn numbers_that_overflow_do_not_wrap_or_panic() {
     let at = |value: &str| select(value, 10_000);
+    // Reversed ranges are invalid even when both positions saturate.
+    assert_eq!(at("bytes=18446744073709551616-18446744073709551615"), Selection::Whole);
+    assert_eq!(at("bytes=100000000000000000000-099999999999999999999"), Selection::Whole);
+    assert_eq!(at("bytes=018446744073709551616-18446744073709551616"), Selection::Unsatisfiable);
+    assert_eq!(at("bytes=99999999999999999999-100000000000000000000"), Selection::Unsatisfiable);
     for value in ["bytes=18446744073709551616-", "bytes=18446744073709551615-", "bytes=99999999999999999999999999-"] {
         assert_eq!(at(value), Selection::Unsatisfiable, "{value}");
     }
@@ -405,7 +410,7 @@ fn request(method: &str, path: &str, headers: &[(&str, &str)]) -> Request {
     }
 }
 
-const META: Meta = Meta { name: "page.html", len: 10_000, secs: NOV94, nanos: 0 };
+const META: Meta = Meta { name: "page.html", len: 10_000, secs: NOV94, nanos: 0, coding: None, varies: false, may_have_forms: false };
 
 fn planned(method: &str, headers: &[(&str, &str)]) -> Plan {
     plan(&request(method, "/page.html", headers), &META, NOW)
@@ -1012,6 +1017,7 @@ fn field_of<'a>(response: &'a Response, name: &str) -> Option<&'a str> {
 
 mod listing;
 mod location;
+mod precompressed;
 mod redirect;
 
 #[test]

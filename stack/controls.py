@@ -13,13 +13,18 @@ or no failure at all fails the control. The checkout is never touched.
     stack/controls.py --shard 2/3  # the second of three parts, which together are all
 
 A control rebuilds only the crates its change can reach. The clean crates
-are built once, and each control takes them from there (test.sh explains how).
+are built once, and each control takes them from there (rattle.sh explains how).
+
+The Rattle compiler builds and runs each control: the package that STACK_RATTLE names (rattle.sh says what is in
+one), or the one that CI uses (compiler.sh). Some tests are in no build with Rattle yet, or fail there; a control
+that needs one of them waits, and the run says how many do (see Waiting).
 
 Several controls run side by side, each in a copy of its own: one for each
 processor, at most 8, or as many as STACK_JOBS says. The report keeps the
 order of the list.
 """
 import concurrent.futures
+import glob
 import os
 import queue
 import re
@@ -53,6 +58,12 @@ LIVE_SERVER = (
 
 # (crate folder, file, exact text, replacement, the test that must fail or a tuple of them)
 CONTROLS = [
+    ("gpu-core", "gpu-core/src/parts.rs",
+     "if reply != part {", "if reply[4..] != part[4..] {",
+     "a_wrong_or_truncated_reply_is_refused"),
+    ("gpu-core", "gpu-core/src/parts.rs",
+     "if count > limit {", "if count > limit + 1 {",
+     "the_worker_refuses_oversized_or_incomplete_inputs_before_launch"),
     ("gpu-core", "gpu-core/src/launch.rs",
      "|| threads > MAX_BLOCK_THREADS {", "{",
      "a_launch_over_items_rounds_up_to_whole_blocks"),
@@ -115,7 +126,7 @@ CONTROLS = [
     ("ui", "ui/src/render.rs",
      "            '\"' => out.push_str(\"&quot;\"),\n", "",
      ("island::a_state_cannot_leave_its_attribute", "text_cannot_open_a_tag", "head_values_cannot_leave_their_place",
-      "rendered_html_parses_back_to_the_same_tree", "html::translated_html_compiles_and_renders_back_to_the_same_page")),
+      "rendered_html_parses_back_to_the_same_tree")),
     ("ui", "ui/src/head.rs",
      "title = Some(entry);", "title = title.or(Some(entry));",
      "a_components_head_entries_go_and_come_with_it_and_the_last_title_wins"),
@@ -218,7 +229,8 @@ CONTROLS = [
      "if status != 200 {", "if status == 404 {",
      "a_three_page_site_builds_to_files_and_one_page_regenerates_alone"),
     ("ui-server", "ui-server/src/site.rs",
-     "segment == \".\" || segment == \"..\" ||", "segment == \".\" ||",
+     "            || segment == \"..\"\n            || segment.contains(['/', '\\\\', '\\0'])\n            || (cfg!(windows) && segment.contains(':'))\n            || !single_normal;",
+     "            || segment.contains(['/', '\\\\', '\\0'])\n            || (false && !single_normal);",
      "a_three_page_site_builds_to_files_and_one_page_regenerates_alone"),
     ("ui-server", "ui-server/src/site.rs",
      "Some(entry) => entry.1 = now,", "Some(_) => {}",
@@ -582,6 +594,10 @@ CONTROLS = [
      "value == \"truecolor\" || value == \"24bit\"",
      "value == \"truecolor\"",
      "screen::the_environment_says_which_colors_there_are"),
+    ("ui-terminal", "ui-terminal/src/layout.rs",
+     "let share = if !(high > low) || now <= low {\n        0.0\n    } else if now >= high {\n        1.0\n    } else {\n        let span = high - low;\n        let raw = if span.is_finite() {\n            (now - low) / span\n        } else {\n            (now / 2.0 - low / 2.0) / (high / 2.0 - low / 2.0)\n        };\n        if raw.is_finite() { raw.clamp(0.0, 1.0) } else { 0.0 }\n    };",
+     "let share = if high > low { ((now - low) / (high - low)).clamp(0.0, 1.0) } else { 0.0 };",
+     "layout::extreme_progress_range_does_not_render_nan"),
     ("ui-web", "ui-web/src/lib.rs",
      "    devtools::attach(console::Console);\n", "",
      "what_a_component_logs_reaches_the_console_frame_once"),
@@ -979,7 +995,10 @@ CONTROLS = [
      ("tunnel::a_client_that_does_not_end_its_side_when_the_handler_has_returned_is_reset_with_cancel", "tunnel::a_client_that_never_opens_its_window_has_its_websocket_reset_with_cancel", "tunnel::a_connection_has_eight_websockets_at_most_and_each_keeps_its_places_until_its_handler_has_returned", "tunnel::a_second_head_on_a_websockets_stream_resets_it_and_the_handler_is_told", "tunnel::a_stop_says_goaway_and_gives_open_websockets_the_timeout", "tunnel::a_websocket_takes_a_place_among_the_switched_connections_or_is_refused", "tunnel::bytes_that_no_handler_will_read_are_released_all_the_same", "tunnel::the_example_of_rfc_8441_is_answered_200_and_its_bytes_go_both_ways", "tunnel::the_server_counts_a_websocket_of_http2_among_the_switched_and_its_connection_among_those_for_requests", "tunnel::the_time_that_a_slow_request_takes_is_not_counted_against_the_client_of_a_websocket_beside_it", "tunnel::a_handler_that_panics_has_its_stream_reset_and_its_bytes_released", 'tunnel::a_stop_reaches_the_websockets_while_an_answer_waits_for_the_clients_window')),
     ("server", 'server/src/h2.rs',
      '            if finished.is_some() && self.conn.state(id) == State::Closed {', '            if self.conn.state(id) == State::Closed {',
-     ('tunnel::a_connection_has_eight_websockets_at_most_and_each_keeps_its_places_until_its_handler_has_returned', 'tunnel::a_stop_says_goaway_and_gives_open_websockets_the_timeout', 'tunnel::bytes_that_no_handler_will_read_are_released_all_the_same')),
+     ('tunnel::a_connection_has_eight_websockets_at_most_and_each_keeps_its_places_until_its_handler_has_returned', 'tunnel::a_stop_says_goaway_and_gives_open_websockets_the_timeout', 'tunnel::bytes_that_no_handler_will_read_are_released_all_the_same',
+      # (Whether the thread of the handler or the connection is first decides if these see the bug.)
+      '?tunnel::a_second_head_on_a_websockets_stream_resets_it_and_the_handler_is_told',
+      '?tunnel::a_stop_reaches_the_websockets_while_an_answer_waits_for_the_clients_window')),
     ("server", 'server/src/h2.rs',
      '            Some(since) if since.elapsed() >= self.life.timeout => {', '            Some(since) if since.elapsed() >= Duration::ZERO => {',
      ('tunnel::a_stop_says_goaway_and_gives_open_websockets_the_timeout', 'tunnel::a_stop_reaches_the_websockets_while_an_answer_waits_for_the_clients_window')),
@@ -1295,7 +1314,8 @@ CONTROLS = [
      "etags_compare_strongly_for_if_match_and_if_range_and_weakly_for_if_none_match"),
     ("files", "files/src/condition.rs",
      "strong: now - secs >= SETTLE,", "strong: true,",
-     "a_file_changed_a_moment_ago_has_a_weak_etag_and_a_settled_one_a_strong_one"),
+     ("a_file_changed_a_moment_ago_has_a_weak_etag_and_a_settled_one_a_strong_one",
+      "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent")),
     ("files", "files/src/condition.rs",
      "last_modified: secs.min(now.max(0)),", "last_modified: secs,",
      "last_modified_is_never_later_than_now_or_before_the_epoch"),
@@ -1619,9 +1639,6 @@ CONTROLS = [
      '        {\n            self.error = Some(error);', '        {\n            let _ = error;',
      'markup::errors_in_the_markup_come_back_like_hand_built_ones'),
     ('ui', 'ui/src/markup.rs',
-     'Builder::new($crate::markup::tag::$tag)', 'Builder::new(stringify!($tag))',
-     'markup::a_misspelled_name_is_a_compile_error_at_the_markup'),
-    ('ui', 'ui/src/markup.rs',
      '        if let Some(key) = &self.key {\n            node = node.key(key);\n        }\n', '        let _ = &self.key;\n',
      'markup::the_macro_builds_the_same_tree_as_the_builder_calls'),
     ('ui', 'ui/src/markup.rs',
@@ -1636,12 +1653,6 @@ CONTROLS = [
     ('ui', 'ui/src/props.rs',
      '[$($i)* $field: ::core::option::Option::None,]', '[$($i)* $field: ::core::option::Option::Some(::core::default::Default::default()),]',
      'props::props_take_what_the_caller_leaves_out_from_their_declaration'),
-    ('ui', 'ui/src/html.rs',
-     '"amp" => Some(\'&\'),', '"amp" => Some(\'+\'),',
-     'html::translated_html_compiles_and_renders_back_to_the_same_page'),
-    ('ui', 'ui/src/html.rs',
-     'format!("r#{name}")', 'name.to_string()',
-     'html::translated_html_compiles_and_renders_back_to_the_same_page'),
     ('ui', 'ui/src/html.rs',
      'if seen.contains(&lower) {', 'if seen.contains(attr_name) {',
      'html::unsupported_parts_are_flagged_and_the_rest_is_kept'),
@@ -1901,7 +1912,7 @@ CONTROLS = [
      'day.day().min(days_in_month(year, month))', 'day.day()',
      'calendar::page_keys_move_by_month_to_the_last_day_of_a_short_one'),
     ('ui-primitives', 'ui-primitives/src/calendar.rs',
-     'count.div_euclid(12), count.rem_euclid(12) as u32 + 1', 'day.year(), count.rem_euclid(12) as u32 + 1',
+     'let year = count.div_euclid(12) as i64;', 'let year = day.year();',
      ('calendar::page_keys_move_by_month_to_the_last_day_of_a_short_one',
       '?calendar::nothing_leaves_the_limits')),
     ('ui-primitives', 'ui-primitives/src/calendar.rs',
@@ -2202,7 +2213,8 @@ CONTROLS = [
      '"select", "svg", "template"',
      '"select", "select", "template"',
      ('rich_text::html::nesting_of_any_depth_keeps_the_text',
-      'rich_text::html::scripts_styles_and_what_holds_no_text_go_with_their_content')),
+      'rich_text::html::scripts_styles_and_what_holds_no_text_go_with_their_content',
+      'rich_text::browser::browser_paste_falls_back_only_when_the_html_has_no_supported_blocks')),
     ('ui-primitives', 'ui-primitives/src/rich_text/html.rs',
      'if RAW.contains(&name) && !closed {',
      'if RAW.contains(&name) && !tag.closed {',
@@ -2404,7 +2416,8 @@ CONTROLS = [
     ('ui-primitives', 'ui-primitives/src/rich_text/history.rs',
      '        self.redo.clear();\n',
      '',
-     ('rich_text::random::a_page_read_back_is_the_same_document',
+     ('rich_text::browser::browser_redo_finishes_a_composition_before_looking_for_a_step',
+      'rich_text::random::a_page_read_back_is_the_same_document',
       'rich_text::random::random_edits_keep_the_document_sound_and_undo_gives_the_start_again',
       'rich_text::undo::typing_over_a_selection_gives_it_back_in_one_step')),
     ('ui-primitives', 'ui-primitives/src/rich_text/history.rs',
@@ -2424,6 +2437,7 @@ CONTROLS = [
      'if self.draft.is_none() && selection != self.selection {',
      'if self.draft.is_none() {',
      ('rich_text::a_mark_chosen_with_nothing_selected_is_for_what_is_typed_next',
+      'rich_text::browser::browser_redo_without_a_draft_or_step_leaves_the_typing_group_open',
       'rich_text::undo::a_move_a_pause_a_mark_or_another_edit_ends_the_step',
       'rich_text::undo::a_typed_word_with_its_spaces_is_one_step',
       'rich_text::undo::typing_over_a_selection_gives_it_back_in_one_step',
@@ -2446,8 +2460,19 @@ CONTROLS = [
     ('ui-primitives', 'ui-primitives/src/rich_text.rs',
      'self.document.copy(draft.start, draft.end) != *replaced',
      'self.document.copy(draft.start, draft.end).len() + replaced.len() > 0',
-     ('rich_text::undo::a_composition_over_a_selection_gives_it_back_when_cancelled',
+     ('rich_text::browser::browser_redo_finishes_a_composition_before_looking_for_a_step',
+      'rich_text::undo::a_composition_over_a_selection_gives_it_back_when_cancelled',
       'rich_text::undo::another_edit_makes_the_draft_final_and_the_rest_of_the_composition_is_ignored')),
+    ('ui-primitives', 'ui-primitives/src/rich_text/browser.rs',
+     '            let repaint_draft = editor.draft.is_some();',
+     '            let repaint_draft = false;',
+     ('rich_text::browser::browser_undo_uses_the_new_step_of_an_active_composition',
+      'rich_text::browser::browser_redo_finishes_a_composition_before_looking_for_a_step',
+      'rich_text::browser::browser_history_repaints_a_draft_over_several_blocks_with_or_without_a_step')),
+    ('ui-primitives', 'ui-primitives/src/rich_text/browser.rs',
+     '            if blocks.is_empty() { Action::PasteText(&argument[length..]) } else { Action::PasteHtml(blocks) }',
+     '            Action::PasteHtml(blocks)',
+     'rich_text::browser::browser_paste_falls_back_only_when_the_html_has_no_supported_blocks'),
     ('ui-primitives', 'ui-primitives/src/rich_text.rs',
      '!self.draft_changes() && self.history.can_redo()',
      'self.history.can_redo()',
@@ -2780,21 +2805,25 @@ CONTROLS = [
      'with_zero.then_some(0.0)', '(with_zero && STEPS < 0.0).then_some(0.0)',
      ('scale::steps_are_round_numbers_around_the_data',
       'scale::no_number_and_one_number_have_a_scale_too',
-      'bar::bars_start_at_zero_and_go_down_below_it')),
+      'bar::bars_start_at_zero_and_go_down_below_it',
+      'area::an_area_fills_from_the_line_to_zero_and_leaves_a_gap_where_a_value_is_missing',
+      'area::an_empty_chart_says_so_and_one_point_is_drawn')),
     ('ui-charts', 'ui-charts/src/scale.rs',
      'steps * self.times / ten', 'steps * self.times * (1.0 / ten)',
      ('scale::steps_are_round_numbers_around_the_data',
       'scale::no_number_and_one_number_have_a_scale_too',
       'histogram::a_fractional_edge_starts_the_next_range')),
     ('ui-charts', 'ui-charts/src/scale.rs',
-     'if tiny || high', 'if high',
+     'else if tiny || span <= largest * 1e-9 {', 'else if span <= largest * 1e-9 {',
      'scale::very_large_very_small_and_nearly_equal_numbers_stay_on_the_scale'),
     ('ui-charts', 'ui-charts/src/scale.rs',
-     'high - low <= largest * 1e-9', 'high - low <= 0.0',
+     'span <= largest * 1e-9', 'span <= 0.0',
      'scale::very_large_very_small_and_nearly_equal_numbers_stay_on_the_scale'),
     ('ui-charts', 'ui-charts/src/lib.rs',
      'value.abs() <= LARGEST', '!value.is_nan() || LARGEST < 0.0',
-     'line::an_empty_chart_says_so_and_one_point_is_drawn'),
+     ('line::an_empty_chart_says_so_and_one_point_is_drawn',
+      'area::an_empty_chart_says_so_and_one_point_is_drawn',
+      'sparkline::an_empty_sparkline_says_so_and_one_number_is_drawn')),
     ('ui-charts', 'ui-charts/src/lib.rs',
      'values.resize(self.labels.len(), None);', 'values.truncate(self.labels.len());',
      'table::a_series_too_short_or_too_long_fits_the_labels'),
@@ -2812,7 +2841,8 @@ CONTROLS = [
      ('table::the_table_has_the_same_numbers_for_a_screen_reader',
       'table::the_table_of_a_pie_has_the_shares_too',
       'table::a_series_too_short_or_too_long_fits_the_labels',
-      'histogram::empty_data_has_no_bars_and_says_it_is_missing')),
+      'histogram::empty_data_has_no_bars_and_says_it_is_missing',
+      'sparkline::an_empty_first_series_hides_later_series_from_the_table')),
     ('ui-charts', 'ui-charts/src/draw.rs',
      '(series + series / 4) % 4', 'series % 4',
      'line::lines_differ_without_their_colours'),
@@ -2822,6 +2852,7 @@ CONTROLS = [
     ('ui-charts', 'ui-charts/src/draw.rs',
      'chart.numbers().next().is_none()', 'chart.series.is_empty()',
      ('line::an_empty_chart_says_so_and_one_point_is_drawn',
+      'area::an_empty_chart_says_so_and_one_point_is_drawn',
       'histogram::empty_data_has_no_bars_and_says_it_is_missing')),
     ('ui-charts', 'ui-charts/src/draw.rs',
      '(6 + (series - 1) / 4 * 5).to_string()', '6.to_string()',
@@ -2852,6 +2883,10 @@ CONTROLS = [
     ('ui-charts', 'ui-charts/src/pie.rs',
      'from = to;', 'from += 0.0 * to;',
      'pie::slices_go_round_from_the_top'),
+    ("ui-charts", "ui-charts/src/draw.rs",
+     "let mut safe = String::with_capacity(id.len());\n    for &b in id.as_bytes() {\n        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.') {\n            safe.push(b as char);\n        } else if b == b'_' {\n            safe.push_str(\"__\");\n        } else {\n            use std::fmt::Write;\n            let _ = write!(&mut safe, \"_{b:02x}\");\n        }\n    }\n    format!(\"{safe}-hatch-{series}\")",
+     "format!(\"{id}-hatch-{series}\")",
+     "bar::chart_id_is_sanitized_in_svg_hatch_references"),
     ('ui-state', 'ui-state/src/files.rs',
      '                Ok(0) => None,\n', '                Ok(0) | Ok(1) => None,\n',
      'files::bytes_that_do_not_match_the_announced_size_are_refused'),
@@ -2901,7 +2936,7 @@ CONTROLS = [
       'after_suspense::a_hook_can_unmount_one_that_was_about_to_run_and_mount_one_for_later',
       'timers::a_rerender_and_a_reorder_keep_the_beat_and_tick_with_the_latest_props')),
     ('ui-state', 'ui-state/src/components.rs',
-     'node.children().iter().map(|child| self.assemble(child)).collect();', 'node.children().iter().map(|child| match child { Element::Node(inner) if inner.tag() == PLACEHOLDER => self.assemble(child), _ => child.clone() }).collect();',
+     'node.children().iter().map(|child| self.assemble_inner(child, visiting)).collect();', 'node.children().iter().map(|child| match child { Element::Node(inner) if inner.tag() == PLACEHOLDER => self.assemble_inner(child, visiting), _ => child.clone() }).collect();',
      'components::children_are_a_prop_and_a_wrapped_child_reruns_without_its_wrapper'),
     ('ui-state', 'ui-state/src/components.rs',
      '        let kind = TypeId::of::<F>();', '        let kind = TypeId::of::<P>();',
@@ -3052,16 +3087,6 @@ CONTROLS = [
     ("ui", "ui/src/utility.rs",
      'if prefix == "text" { "color" }', 'if prefix == "text" { "background-color" }',
      'utility::a_page_with_three_utilities_gets_exactly_their_rules'),
-    ("ui", "ui/src/server_only.rs",
-     "            #[cfg(any(rpc_server, test))]\n            $item", "            $item",
-     "server_only::a_client_build_holds_no_marked_code"),
-    ("ui", "ui/src/server_only.rs",
-     "        #[cfg(any(rpc_server, test))]\n        {", "        #[cfg(test)]\n        {",
-     ("server_only::a_client_build_holds_no_marked_code",
-      "server_only::shared_code_gets_the_value_on_the_server_and_none_on_a_client")),
-    ("ui", "ui/src/server_only.rs",
-     "{ ::core::option::Option::None }", "{ ::core::option::Option::Some(::core::default::Default::default()) }",
-     "server_only::shared_code_gets_the_value_on_the_server_and_none_on_a_client"),
     ("ui", "ui/src/i18n/plural.rs",
      "            trimmed: last(trimmed, 2),",
      "            trimmed: last(after, 2),",
@@ -3115,38 +3140,6 @@ CONTROLS = [
      "language(name) == Some(locale.as_str())",
      "language(name).is_some_and(|name| name.starts_with(locale.as_str()))",
      "plural::a_user_gets_the_first_of_their_languages_that_the_catalog_has"),
-    ("ui", "ui/editor/extension.js",
-     "const same = document.version === version;",
-     "const same = version > 0;",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/extension.js",
-     "while (start < most && before[start] === after[start]) start++;",
-     "while (start < 0) start++;",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/extension.js",
-     "const after = windows ? text.replaceAll(\"\\n\", \"\\r\\n\") : text;",
-     "const after = text;",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/extension.js",
-     "markup.replaceAll(\"\\n\", \"\\n\" + indent)",
-     "markup + indent.slice(0, 0)",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/extension.js",
-     "if (status === 0) resolve(",
-     "if (status !== null) resolve(",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/extension.js",
-     "selection.isEmpty ? await",
-     "!selection.isEmpty ? await",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/extension.js",
-     "if (said) vscode.window.showWarningMessage(`ui: ${said}`);",
-     "void said;",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
-    ("ui", "ui/editor/package.json",
-     "\"scope\": \"machine\"",
-     "\"scope\": \"window\"",
-     "editor::the_extension_formats_and_translates_with_the_real_program"),
     ("deploy", 'deploy/src/kubernetes.rs',
      'runAsNonRoot: true', 'runAsNonRoot: false',
      'kubernetes_runs_without_root_on_a_read_only_root'),
@@ -3485,7 +3478,7 @@ CONTROLS = [
      "the_queue_has_limits"),
     ("telemetry", "telemetry/src/queue.rs",
      "        if state.lines.len() == BATCH {\n            self.changed.notify_all();\n        }\n", "",
-     "a_full_batch_does_not_wait_for_the_interval"),
+     ("the_last_line_of_a_full_batch_wakes_the_sender", "?a_full_batch_does_not_wait_for_the_interval")),
     ("telemetry", "telemetry/src/send.rs",
      "const TRIES: u32 = 5;", "const TRIES: u32 = 6;",
      "a_passing_problem_is_tried_again_but_not_for_ever"),
@@ -3641,7 +3634,16 @@ CONTROLS = [
      "if !files.contains(&shell) {", "if files.is_empty() {",
      "write_refuses_and_writes_nothing_when_a_listing_is_wrong"),
     ("ui-pwa", "ui-pwa/src/lib.rs",
-     ".filter((key) => key.startsWith({prefix}) && key !== CACHE)", ".filter((key) => key.startsWith({prefix}) || key !== CACHE)",
+     ".filter((key) => key !== CACHE && key.startsWith(PREFIX))",
+     ".filter((key) => key !== CACHE || key.startsWith(PREFIX))",
+     "the_worker_deletes_only_its_own_older_caches_and_keeps_other_origins_out"),
+    ("ui-pwa", "ui-pwa/src/lib.rs",
+     "const PREFIX = BASE + SCOPE.length + \\\":\\\" + SCOPE + \\\"-\\\";",
+     "const PREFIX = BASE;",
+     "the_worker_deletes_only_its_own_older_caches_and_keeps_other_origins_out"),
+    ("ui-pwa", "ui-pwa/src/lib.rs",
+     'pub const CACHE_PREFIX: &str = "ui-pwa2-";',
+     'pub const CACHE_PREFIX: &str = "ui-pwa-";',
      "the_worker_deletes_only_its_own_older_caches_and_keeps_other_origins_out"),
     # Every rule's value is looked for from the start of the sheet again.
     ("assets", 'assets/src/css.rs',
@@ -4059,7 +4061,12 @@ CONTROLS = [
      "a_queue_retries_failures_with_doubling_waits_and_shuts_down_gracefully"),
     ("jobs", "jobs/src/schedule.rs",
      "entry.next = entry.cron.next_after(now, &self.zone);", "entry.next = entry.cron.next_after(entry.next.unwrap_or(now), &self.zone);",
-     "a_scheduler_hands_each_due_task_to_the_queue_once"),
+     ("a_scheduler_hands_each_due_task_to_the_queue_once",
+      "a_scheduler_follows_a_clock_that_is_set_back")),
+    # A clock that is set back is not noticed: every task waits for its time by the old clock.
+    ("jobs", "jobs/src/schedule.rs",
+     "is_some_and(|last| now < last);", "is_some_and(|last| now < last && false);",
+     "a_scheduler_follows_a_clock_that_is_set_back"),
     ("datetime", "datetime/src/lib.rs",
      "fraction.trim_end_matches('0')", "fraction.as_str()",
      "rfc3339_text_is_written_and_read_strictly"),
@@ -4118,16 +4125,74 @@ CONTROLS = [
     ("files", "files/src/serve.rs",
      "real.strip_prefix(&self.root) else { return Err(404) };", "real.strip_prefix(&self.root) else { return Ok(real) };",
      ("a_link_that_leads_out_of_the_folder_is_not_followed_and_one_that_stays_in_is",
-      "redirect::a_folder_whose_index_is_a_link_out_is_not_redirected")),
+      "redirect::a_folder_whose_index_is_a_link_out_is_not_redirected",
+      "precompressed::what_beside_the_original_may_not_be_served_is_no_form_and_the_original_has_to_be_there")),
     ("files", "files/src/serve.rs",
      "if hides && !self.dotfiles {", "if hides && !self.dotfiles && false {",
-     "a_link_inside_the_folder_cannot_reach_a_hidden_file"),
+     ("a_link_inside_the_folder_cannot_reach_a_hidden_file",
+      "precompressed::what_beside_the_original_may_not_be_served_is_no_form_and_the_original_has_to_be_there")),
     ("files", "files/src/serve.rs",
      "matches!(plan.status, 200 | 206 | 304)", "matches!(plan.status, 200 | 206)",
      "an_immutable_folder_says_so_on_each_answer_with_the_file_and_only_there"),
     ("files", "files/src/serve.rs",
      "if self.immutable && matches!", "if (self.immutable || true) && matches!",
      "an_immutable_folder_says_so_on_each_answer_with_the_file_and_only_there"),
+    # files (#1775): compressed files beside the originals
+    ("files", "files/src/serve.rs",
+     "if !self.precompressed {", "if false {",
+     "precompressed::a_compressed_file_is_not_used_unless_it_is_turned_on"),
+    ("files", "files/src/serve.rs",
+     "form.secs >= original.secs", "(form.secs >= original.secs || true)",
+     ("precompressed::a_compressed_file_older_than_its_original_is_not_used",
+      "precompressed::a_range_counts_in_the_form_that_is_sent",
+      "precompressed::a_time_before_1970_is_compared_as_it_is_and_sent_as_1970",
+      "precompressed::a_time_that_was_cut_to_whole_seconds_is_not_older")),
+    ("files", "files/src/serve.rs",
+     "form.secs >= original.secs", "(form.secs, form.nanos) >= (original.secs, original.nanos)",
+     "precompressed::a_time_that_was_cut_to_whole_seconds_is_not_older"),
+    ("files", "files/src/serve.rs",
+     "forms.push((coding, form));", "forms.push((coding, Opened { secs: original.secs, ..form }));",
+     "precompressed::a_compressed_file_older_than_its_original_is_not_used"),
+    ("files", "files/src/serve.rs",
+     "self.find(&beside).and_then(", "Ok(self.root.join(beside.join(\"/\"))).and_then(",
+     "precompressed::what_beside_the_original_may_not_be_served_is_no_form_and_the_original_has_to_be_there"),
+    ("files", "files/src/plan.rs",
+     "    if accept.is_empty() {\n        return None;\n    }\n", "",
+     ("precompressed::accept_encoding_chooses_the_form_and_every_answer_says_vary",
+      "precompressed::a_range_counts_in_the_form_that_is_sent",
+      "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent")),
+    ("files", "files/src/plan.rs",
+     'offers.push("identity");', 'offers.insert(0, "identity");',
+     "precompressed::accept_encoding_chooses_the_form_and_every_answer_says_vary"),
+    ("files", "files/src/plan.rs",
+     'v.opaque = format!("{}-{coding}", v.opaque);', "let _ = coding;",
+     ("precompressed::a_compressed_file_older_than_its_original_is_not_used",
+      "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent")),
+    ("files", "files/src/plan.rs",
+     'v.opaque = format!("{}-{coding}", v.opaque);', 'v.opaque = format!("{}-{coding}", v.opaque); v.strong = true;',
+     "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent"),
+    ("files", "files/src/plan.rs",
+     'field(request, "if-modified-since")', 'field(request, "if-modified-since").filter(|_| !meta.varies)',
+     "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent"),
+    ("files", "files/src/plan.rs",
+     "v.date_strong && !meta.may_have_forms;", "v.date_strong && !meta.varies;",
+     "precompressed::a_range_counts_in_the_form_that_is_sent"),
+    ("files", "files/src/plan.rs",
+     "v.date_strong && !meta.may_have_forms;", "v.date_strong && (!meta.may_have_forms || true);",
+     "precompressed::a_range_counts_in_the_form_that_is_sent"),
+    ("files", "files/src/serve.rs",
+     "(e.duration().as_secs() as i64).wrapping_neg() - i64::from(e.duration().subsec_nanos() > 0)", "0 * e.duration().as_secs() as i64",
+     "precompressed::a_time_before_1970_is_compared_as_it_is_and_sent_as_1970"),
+    ("files", "files/src/serve.rs",
+     " - i64::from(e.duration().subsec_nanos() > 0)", "",
+     "precompressed::a_time_before_1970_is_compared_as_it_is_and_sent_as_1970"),
+    ("files", "files/src/plan.rs",
+     "if meta.varies {", "if meta.coding.is_some() {",
+     ("precompressed::accept_encoding_chooses_the_form_and_every_answer_says_vary",
+      "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent")),
+    ("files", "files/src/plan.rs",
+     "Plan { status: 412, headers, body: None }", "Plan { status: 412, headers: Vec::new(), body: None }",
+     "precompressed::each_form_has_its_own_etag_and_the_conditions_are_about_the_form_that_is_sent"),
     ("app", "app/src/args.rs",
      "Ok(port) if port > 0 => port,", "Ok(port) => port,",
      "a_command_line_means_one_command_or_is_refused"),
@@ -4210,6 +4275,15 @@ CONTROLS = [
      "{body}\", body.chars().count())?;",
      ("a_message_is_read_back_and_a_bad_header_is_refused",
       "the_editor_extension_shows_what_the_server_says")),
+    ("lsp", "lsp/src/frame.rs",
+     "if length > MAX_BODY {",
+     "if false {",
+     "a_message_is_read_back_and_a_bad_header_is_refused"),
+    ("lsp", "lsp/src/frame.rs",
+     "if body.len() != length {",
+     "if false {",
+     ("a_message_is_read_back_and_a_bad_header_is_refused",
+      "a_body_read_retries_after_an_interrupted_read")),
     ("lsp", "lsp/src/place.rs",
      "units += c.len_utf16();",
      "units += c.len_utf16().min(1);",
@@ -4514,8 +4588,8 @@ CONTROLS = [
      "findings.iter().all(|f| f.state == State::Ready)",
      "doctor_can_do_without_chrome_and_takes_the_one_it_is_given"),
     ("app", "app/src/doctor.rs",
-     "let compiles = rustc.state == State::Ready;",
-     "let compiles = rustc.state != State::Skipped;",
+     "Answer::Absent => missing(\"Rattle\", ",
+     "Answer::Failed(_) => missing(\"Rattle\", ",
      "doctor_says_how_to_get_what_is_missing"),
     ("app", "app/src/doctor.rs",
      "Some(path) if !path.is_empty() => programs.push(path),",
@@ -4529,10 +4603,6 @@ CONTROLS = [
      ".find(|line| line.starts_with(\"error\"))",
      ".find(|line| line.starts_with(\"fatal\"))",
      "doctor_says_how_to_get_what_is_missing"),
-    ("app", "app/src/run.rs",
-     "    let _ = fs::remove_dir_all(&scratch);\n",
-     "",
-     "doctor_finds_the_compiler_that_built_this_test"),
     ("app", "app/src/args.rs",
      "Some(before) if before == word => return Err(format!(\"{word} given twice\")),", "Some(before) if before == word => continue,",
      ("deb::a_deb_command_names_a_linux_package", "rpm::a_rpm_command_names_a_linux_package", "msi::a_msi_command_names_a_windows_package")),
@@ -4885,37 +4955,37 @@ CONTROLS = [
      ("nothing_that_changes_anything_works_without_a_session", "a_forged_wrong_or_expired_cookie_is_no_session", "each_account_sees_and_edits_only_its_own_notes",
       "an_account_keeps_at_most_max_notes_and_the_app_at_most_max_users", "signing_out_ends_the_session_and_clears_the_cookie")),
     ("notes", "notes/src/store.rs",
-     "\"SELECT id, body FROM notes WHERE id = ? AND owner_id = ?\"", "\"SELECT id, body FROM notes WHERE id = ? AND ? > 0\"",
+     "notes::owner_id.eq(owner)).first(", "notes::owner_id.gt(owner * 0)).first(",
      "each_account_sees_and_edits_only_its_own_notes"),
     ("notes", "notes/src/store.rs",
-     "\"UPDATE notes SET body = ? WHERE id = ? AND owner_id = ?\"", "\"UPDATE notes SET body = ? WHERE id = ? AND ? > 0\"",
+     "notes::owner_id.eq(owner));\n        Ok(orm::update(", "notes::owner_id.gt(owner * 0));\n        Ok(orm::update(",
      "each_account_sees_and_edits_only_its_own_notes"),
     ("notes", "notes/src/store.rs",
-     "\"DELETE FROM notes WHERE id = ? AND owner_id = ?\"", "\"DELETE FROM notes WHERE id = ? AND ? > 0\"",
+     "notes::owner_id.eq(owner));\n        Ok(orm::delete(", "notes::owner_id.gt(owner * 0));\n        Ok(orm::delete(",
      "each_account_sees_and_edits_only_its_own_notes"),
     ("notes", "notes/src/store.rs",
-     "\"SELECT id, body FROM notes WHERE owner_id = ? ORDER BY id\"", "\"SELECT id, body FROM notes WHERE ? > 0 ORDER BY id\"",
+     "notes::owner_id.eq(owner)).order(", "notes::owner_id.gt(owner * 0)).order(",
      ("each_account_sees_and_edits_only_its_own_notes", "an_account_keeps_at_most_max_notes_and_the_app_at_most_max_users", "the_page_follows_the_session")),
     ("notes", "notes/src/store.rs",
-     "\"SELECT count(*) FROM notes WHERE owner_id = ?\"", "\"SELECT count(*) FROM notes WHERE ? > 0\"",
+     "notes::owner_id.eq(owner)).count(", "notes::owner_id.gt(owner * 0)).count(",
      "an_account_keeps_at_most_max_notes_and_the_app_at_most_max_users"),
     ("notes", "notes/src/store.rs",
-     ">= self.max_users as i64", "> self.max_users as i64",
+     ">= self.max_users as u64", "> self.max_users as u64",
      "an_account_keeps_at_most_max_notes_and_the_app_at_most_max_users"),
     ("notes", "notes/src/store.rs",
-     "if !run(db, \"SELECT id FROM users WHERE name = ?\", &[text(name)])?.is_empty() {", "if false {",
+     "if users::table.filter(users::name.eq(name)).first(db)?.is_some() {", "if false {",
      ('a_taken_name_a_weak_password_and_a_bad_name_are_refused', 'accounts_notes_and_sessions_survive_a_restart', 'a_request_that_finds_every_hashing_place_taken_gets_503_at_once', 'sign_in_and_sign_up_share_a_rate_limit_for_each_address', 'the_forms_sign_up_add_delete_and_sign_out')),
     ("notes", "notes/src/store.rs",
-     "\"SELECT user_id FROM sessions WHERE sid = ? AND expires > ?\"", "\"SELECT user_id FROM sessions WHERE sid = ? AND ? > 0\"",
+     "sessions::expires.gt(now)", "sessions::expires.gt(now * 0)",
      "the_database_ends_a_session_that_a_good_cookie_still_names"),
     ("notes", "notes/src/store.rs",
      "self.db.lock().unwrap_or_else(|poisoned| poisoned.into_inner())", "self.db.lock().unwrap()",
      ("the_apps_code_has_nothing_that_can_panic", "no_handler_can_panic_by_construction")),
-    ("notes", "notes/src/store.rs",
-     "if result.is_err() && db.in_transaction() {", "if false {",
+    ("notes", "orm/src/backend.rs",
+     "if !self.kept {", "if false {",
      "a_database_that_fails_is_a_500_and_changes_nothing"),
     ("notes", "notes/src/store.rs",
-     "        for sql in SCHEMA {", "        db.execute(\"DROP TABLE IF EXISTS notes\", &[])?;\n        for sql in SCHEMA {",
+     "        for table in [orm::create_table(", "        let _ = orm::delete_all(notes::table).execute(&mut db);\n        for table in [orm::create_table(",
      "accounts_notes_and_sessions_survive_a_restart"),
     ("notes", "notes/src/lib.rs",
      "MAX_ITERATIONS).unwrap_or(false);", "MAX_ITERATIONS).unwrap_or(true);",
@@ -6666,6 +6736,187 @@ CONTROLS = [
     ("migrate", "migrate/src/backend.rs",
      'const BEGIN_POSTGRES: &str = "BEGIN ISOLATION LEVEL READ COMMITTED";', 'const BEGIN_POSTGRES: &str = "BEGIN";',
      "a_postgres_step_begins_read_committed_then_takes_the_lock"),
+    ("orm", "orm/src/backend.rs",
+     "if !self.kept {", "if false {",
+     ("a_panic_in_a_transaction_rolls_it_back",
+      "a_transaction_keeps_all_or_nothing_and_ends_even_after_a_panic",
+      "server::a_transaction_on_a_server_that_its_body_ended_is_no_success",
+      "suite::a_panic_in_a_transaction_of_the_embedded_database_rolls_it_back",
+      "suite::an_unfinished_transaction_in_the_embedded_database_is_rolled_back",
+      "suite::the_embedded_database_passes_the_suite")),
+    ("orm", "orm/src/backend.rs",
+     "    open.db.commit()?;\n    open.kept = true;", "    open.kept = true;\n    open.db.commit()?;",
+     ("server::a_transaction_on_a_server_that_its_body_ended_is_no_success",
+      "suite::an_unfinished_transaction_in_the_embedded_database_is_rolled_back")),
+    ("orm", "orm/src/backend/db.rs",
+     "if row.len() != columns.len() {", "if row.len() < columns.len() {",
+     "suite::a_row_of_db_that_does_not_fit_is_an_error"),
+    ("orm", "orm/src/backend/db.rs",
+     "(Cell::Int(1), Type::Bool) =>", "(Cell::Int(_), Type::Bool) =>",
+     "suite::a_row_of_db_that_does_not_fit_is_an_error"),
+    ("orm", "orm/src/backend/db.rs",
+     "names: Names::Plain,", "names: Names::Quotes,",
+     ("suite::a_panic_in_a_transaction_of_the_embedded_database_rolls_it_back",
+      "suite::a_program_that_dies_in_a_transaction_keeps_nothing",
+      "suite::a_row_of_db_that_does_not_fit_is_an_error",
+      "suite::an_unfinished_transaction_in_the_embedded_database_is_rolled_back",
+      "suite::the_embedded_database_has_its_dialect",
+      "suite::the_embedded_database_passes_the_suite")),
+    ("orm", "orm/src/backend/postgres.rs",
+     "orders_nulls: true,", "orders_nulls: false,",
+     "server::the_adapter_has_the_dialect_of_postgres"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "int_type: \"BIGINT\",", "int_type: \"INTEGER\",",
+     "server::the_adapter_has_the_dialect_of_postgres"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "Error::Database(Box::new(error))", "Error::Database(error.to_string().into())",
+     ("server::a_transaction_that_the_server_undid_is_no_success",
+      "server::an_error_of_the_database_reaches_the_app_as_it_came")),
+    ("orm", "orm/src/backend/postgres.rs",
+     "if self.tx_status() != TxStatus::Idle {", "if self.tx_status() == TxStatus::InTransaction {",
+     "server::a_transaction_after_one_that_failed_and_is_open_is_refused_and_not_sent"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "if row.len() != columns.len() {", "if row.len() < columns.len() {",
+     "server::a_row_of_another_table_than_the_one_declared_is_an_error"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "if self.tx_status() != TxStatus::Idle {", "if self.tx_status() == TxStatus::Failed {",
+     "server::a_transaction_on_a_server_inside_another_is_refused_and_not_sent"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "if self.tx_status() == TxStatus::Idle {", "if self.tx_status() == TxStatus::Failed {",
+     "server::a_transaction_on_a_server_that_its_body_ended_is_no_success"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "if answer.tag() == \"ROLLBACK\" {", "if answer.tag() == \"ROLLBACK \" {",
+     "server::a_transaction_that_the_server_undid_is_no_success"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "Err(database(postgres::Error::RolledBack))", "Err(Error::Database(\"it was rolled back\".into()))",
+     "server::a_transaction_that_the_server_undid_is_no_success"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "Type::Int => INTEGERS.contains(&oid),", "Type::Int => true,",
+     "server::a_column_of_another_type_than_the_field_is_an_error"),
+    ("orm", "orm/src/backend/postgres.rs",
+     "oid != BOOL && !INTEGERS.contains(&oid) && ", "",
+     "server::a_column_of_another_type_than_the_field_is_an_error"),
+    ("orm", "orm/src/table.rs",
+     "i64: i64, i32, i16, i8, u32, u16, u8;", "i64: i64, i32, i16, i8, u32, u16, u8, bool;",
+     "compile::a_value_of_another_type_does_not_compile"),
+    ("orm", "orm/src/query.rs",
+     "rows.min(1)", "rows.max(1)",
+     "first_never_asks_for_more_rows_than_the_limit_that_was_given"),
+    ("orm", "orm/src/query.rs",
+     ".or(query.offset.map(|_| i64::MAX))", "",
+     "suite::the_embedded_database_passes_the_suite"),
+    ("orm", "orm/src/query.rs",
+     "Filtered::new(both(self.filter, condition.condition()))", "Filtered::new(condition.condition())",
+     "suite::the_embedded_database_passes_the_suite"),
+    ("orm", "orm/src/query.rs",
+     "Some(filter) => both(filter, condition),", "Some(_) => condition,",
+     "suite::the_embedded_database_passes_the_suite"),
+    ("orm", "orm/src/query.rs",
+     "u64::try_from(*n).map_err(|_| Error::Row(format!(\"{n} is no count\")))", "Ok(*n as u64)",
+     "a_row_that_does_not_fit_the_struct_is_an_error_and_not_a_guess"),
+    ("orm", "orm/src/query.rs",
+     "cells, filter: self.filter }", "cells, filter: self.filter.filter(|_| false) }",
+     ("a_dialect_chooses_its_quotes_its_places_and_its_types",
+      "each_database_gets_its_own_sql_with_the_values_beside_it",
+      "suite::the_embedded_database_passes_the_suite")),
+    ("orm", "orm/src/query.rs",
+     "filter: Some(rows.filter) } }", "filter: Some(rows.filter).filter(|_| false) } }",
+     ("a_dialect_chooses_its_quotes_its_places_and_its_types",
+      "suite::a_panic_in_a_transaction_of_the_embedded_database_rolls_it_back",
+      "suite::a_program_that_dies_in_a_transaction_keeps_nothing",
+      "suite::an_unfinished_transaction_in_the_embedded_database_is_rolled_back",
+      "suite::the_embedded_database_passes_the_suite")),
+    ("orm", "orm/src/query.rs",
+     "impl<T: Table> Count for Filtered<T> {}", "impl<T: Table> Count for Filtered<T> {}\nimpl<T: Table> Count for Query<T> {}",
+     "compile::changing_a_whole_table_by_accident_does_not_compile"),
+    ("orm", "orm/src/table.rs",
+     "bytes.len() > 63", "bytes.len() > 64",
+     "both_checks_of_a_name_agree"),
+    ("orm", "orm/src/table.rs",
+     "if same(statement::RESERVED[word].as_bytes(), bytes) {", "if false && same(statement::RESERVED[word].as_bytes(), bytes) {",
+     ("both_checks_of_a_name_agree",
+      "compile::a_column_with_a_name_that_sql_reserves_does_not_compile",
+      "compile::a_table_with_a_name_that_sql_reserves_does_not_compile")),
+    ("orm", "orm/src/table.rs",
+     "assert!(is_name(name), ", "assert!(is_name(name) || true, ",
+     ("compile::a_column_with_a_name_that_sql_reserves_does_not_compile",
+      "compile::a_table_with_a_name_that_sql_reserves_does_not_compile")),
+    ("orm", "orm/src/table.rs",
+     "Column { name: checked(name), of: PhantomData }", "Column { name, of: PhantomData }",
+     "compile::a_column_with_a_name_that_sql_reserves_does_not_compile"),
+    ("orm", "orm/src/query.rs",
+     "impl<T> Condition<T> for Eq<T> {", "impl<T, U> Condition<T> for Eq<U> {",
+     "compile::a_column_of_another_table_does_not_compile"),
+    ("orm", "orm/src/table.rs",
+     "impl<T, V: Scalar> Column<T, Option<V>> {", "impl<T> Column<T, String> {\n    pub fn is_null(self) -> Filter<T> {\n        Filter::new(statement::Filter::IsNull(self.name))\n    }\n}\n\nimpl<T, V: Scalar> Column<T, Option<V>> {",
+     "compile::null_where_there_is_none_does_not_compile"),
+    ("orm", "orm/src/statement.rs",
+     "    if !can_ask(dialect, statement) {", "    if false {",
+     ("a_column_that_is_set_twice_is_refused_and_nothing_is_sent",
+      "a_filter_that_nests_too_deep_is_refused_and_nothing_is_sent",
+      "a_statement_without_columns_or_with_a_bad_name_is_refused",
+      "a_type_that_is_more_than_a_type_is_refused")),
+    ("orm", "orm/src/statement.rs",
+     "are_cells(cells) && are_different(cells) && filter_fits(filter)", "are_cells(cells) && filter_fits(filter)",
+     "a_column_that_is_set_twice_is_refused_and_nothing_is_sent"),
+    ("orm", "orm/src/statement.rs",
+     "!cells.is_empty() && are_cells(cells) && are_different(cells)\n", "!cells.is_empty() && are_cells(cells)\n",
+     "a_column_that_is_set_twice_is_refused_and_nothing_is_sent"),
+    ("orm", "orm/src/statement.rs",
+     "|| !is_type(sql_type(dialect, column.ty))", "|| (false && !is_type(sql_type(dialect, column.ty)))",
+     "a_type_that_is_more_than_a_type_is_refused"),
+    ("orm", "orm/src/statement.rs",
+     "if later.is_empty() { *b == b')' }", "if later.is_empty() { true }",
+     "a_type_that_is_more_than_a_type_is_refused"),
+    ("orm", "orm/src/statement.rs",
+     "&& !is_keyword(&bytes[..name_of_type(bytes)])", "&& (!is_keyword(&bytes[..name_of_type(bytes)]) || true)",
+     "a_type_that_is_more_than_a_type_is_refused"),
+    ("orm", "orm/src/statement.rs",
+     "if filter.is_none() && dialect.needs_where {", "if false {",
+     "a_dialect_chooses_its_quotes_its_places_and_its_types"),
+    ("orm", "orm/src/statement.rs",
+     "return if same_type(*ty, T::ty()) { Some(None) } else { None };", "return if same_type(*ty, T::ty()) || true { Some(None) } else { None };",
+     "a_row_that_does_not_fit_the_struct_is_an_error_and_not_a_guess"),
+    ("orm", "orm/src/query.rs",
+     "db.ask(&self.statement, &[])", "crate::write_and_run(db, &self.statement, &[])",
+     "an_adapter_can_answer_a_statement_in_its_own_way"),
+    ("orm", "orm/src/statement.rs",
+     "(None, Some(_)) => false,", "(None, Some(_)) => true,",
+     "a_statement_without_columns_or_with_a_bad_name_is_refused"),
+    ("orm", "orm/src/statement.rs",
+     "fits(filter, MOST_LEVELS)", "fits(filter, MOST_LEVELS + 1)",
+     "a_filter_that_nests_too_deep_is_refused_and_nothing_is_sent"),
+    ("orm", "orm/src/statement.rs",
+     "name.len() <= 63 && !is_reserved(name)", "name.len() <= 63 && (!is_reserved(name) || true)",
+     ("a_statement_without_columns_or_with_a_bad_name_is_refused",
+      "both_checks_of_a_name_agree")),
+    ("orm", "orm/src/statement.rs",
+     "name.len() <= 63 &&", "name.len() <= 64 &&",
+     "both_checks_of_a_name_agree"),
+    ("orm", "orm/src/statement.rs",
+     "is_name(table) && !columns.is_empty() && are_columns(dialect, columns)", "is_name(table) && are_columns(dialect, columns)",
+     "a_statement_without_columns_or_with_a_bad_name_is_refused"),
+    ("orm", "orm/src/statement.rs",
+     "mark(dialect, values.len(), out);", "mark(dialect, values.len() - 1, out);",
+     ("a_dialect_chooses_its_quotes_its_places_and_its_types",
+      "an_adapter_can_answer_a_statement_in_its_own_way",
+      "each_database_gets_its_own_sql_with_the_values_beside_it",
+      "server::the_server_gets_each_value_beside_the_sql_and_its_rows_come_back")),
+    ("orm", "orm/src/statement.rs",
+     "out.push_str(\" AND \");", "out.push_str(\" OR \");",
+     ("each_database_gets_its_own_sql_with_the_values_beside_it",
+      "parser::the_deepest_filters_are_read_too",
+      "parser::the_parser_of_db_reads_each_statement_as_the_one_that_was_written",
+      "suite::the_embedded_database_passes_the_suite")),
+    ("orm", "orm/src/statement.rs",
+     "out.push_str(\" NULLS LAST\");", "out.push_str(\" NULLS FIRST\");",
+     "each_database_gets_its_own_sql_with_the_values_beside_it"),
+    ("orm", "orm/src/statement.rs",
+     "if at == values.len() { Some(()) } else { None }", "if at <= values.len() { Some(()) } else { None }",
+     "a_row_that_does_not_fit_the_struct_is_an_error_and_not_a_guess"),
+    ("orm", "orm/src/statement.rs",
+     "Value::Int(n) => Some(*n),", "Value::Int(n) => Some(*n),\n            Value::Bool(b) => Some(i64::from(*b)),",
+     "a_row_that_does_not_fit_the_struct_is_an_error_and_not_a_guess"),
     ("postgres", "postgres/src/lib.rs",
      "crypto::random::fill(buf).map_err(io::Error::other)", "{ buf.fill(7); Ok(()) }",
      "the_default_nonce_comes_from_the_system_and_is_fresh"),
@@ -6725,7 +6976,11 @@ CONTROLS = [
      "                    state.open += 1;\n                    drop(state);", "                    state.open += 2;\n                    drop(state);",
      # Counted twice, the pool fills up early; with the line left out, `open`
      # goes below zero, and which tests see that first depends on timing.
-     ("a_connection_past_its_lifetime_is_closed_when_it_is_returned", "a_connection_returned_inside_a_transaction_is_closed_not_reused", "a_connection_that_failed_is_closed_and_never_handed_out_again", "a_failed_sign_in_gives_the_place_back", "a_returned_connection_is_used_again_with_one_sign_in", "an_idle_connection_past_its_lifetime_is_closed_and_replaced", "an_idle_connection_that_is_too_old_is_closed_and_replaced", "close_ends_idle_sessions_refuses_get_and_closes_what_comes_back", "get_as_a_whole_stays_inside_the_checkout_timeout_even_when_sign_in_hangs", "get_waits_at_most_the_checkout_timeout_and_says_so", "many_threads_share_a_small_pool_and_never_exceed_it", "a_pool_does_not_reuse_a_connection_that_listens")),
+     ("a_connection_past_its_lifetime_is_closed_when_it_is_returned", "a_connection_returned_inside_a_transaction_is_closed_not_reused", "a_connection_that_failed_is_closed_and_never_handed_out_again", "a_failed_sign_in_gives_the_place_back", "a_returned_connection_is_used_again_with_one_sign_in", "an_idle_connection_past_its_lifetime_is_closed_and_replaced", "an_idle_connection_that_is_too_old_is_closed_and_replaced", "close_ends_idle_sessions_refuses_get_and_closes_what_comes_back", "get_as_a_whole_stays_inside_the_checkout_timeout_even_when_sign_in_hangs", "get_waits_at_most_the_checkout_timeout_and_says_so", "many_threads_share_a_small_pool_and_never_exceed_it", "a_pool_does_not_reuse_a_connection_that_listens", "a_listen_from_a_do_block_is_seen_when_the_connection_comes_back_to_the_pool")),
+    ("postgres", "postgres/src/pool.rs",
+     "if conn.is_usable() && conn.tx_status() == TxStatus::Idle && !conn.is_listening() && conn.listening_may_have_changed() {",
+     "if false && conn.is_usable() && conn.tx_status() == TxStatus::Idle && !conn.is_listening() && conn.listening_may_have_changed() {",
+     ("a_listen_from_a_do_block_is_seen_when_the_connection_comes_back_to_the_pool", "a_pooled_connection_does_not_hand_on_notifications", "a_refused_raw_listen_leaves_the_connection_reusable_by_the_pool", "a_pool_does_not_reuse_a_connection_that_listens", "kept::a_connection_that_goes_back_to_the_pool_keeps_its_statements")),
     ("postgres", "postgres/src/pool.rs",
      "                shared.lock().open -= 1;", "                shared.lock().open -= 0;",
      ("a_failed_sign_in_gives_the_place_back", "get_as_a_whole_stays_inside_the_checkout_timeout_even_when_sign_in_hangs")),
@@ -11461,23 +11716,33 @@ CONTROLS = [
      "list.lines().filter(|name| !name.is_empty())", "list.lines()",
      "the_browsers_languages_are_there_before_the_app_starts_and_go_with_it"),
     ("ui-web", "ui-web/src/lib.rs",
-     "    window::clear();\n", "    let _ = window::clear;\n",
-     "window::the_windows_environment_is_there_before_the_app_starts_and_goes_with_it"),
-    ("ui-web", "ui-web/src/window.rs",
-     '"dark" => ColorScheme::Dark,', '"dark" => ColorScheme::Light,',
-     ("window::the_windows_environment_is_read_from_the_page_and_nothing_else",
-      "window::reporting_the_windows_environment_wakes_only_its_readers",
-      "window::the_windows_environment_is_there_before_the_app_starts_and_goes_with_it")),
-    ("ui-web", "ui-web/src/window.rs",
-     "length.is_finite() && *length >= 0.0", "*length >= 0.0",
-     "window::the_windows_environment_is_read_from_the_page_and_nothing_else"),
-    ("ui-web", "ui-web/src/window.rs",
-     "window.color_scheme(now.color_scheme);", "window.color_scheme(ColorScheme::Light);",
-     "window::reporting_the_windows_environment_wakes_only_its_readers"),
-    ("ui-web", "ui-web/src/window.rs",
-     "        bytes.clear();\n        bytes.resize(len, 0);", "        bytes.resize(bytes.len().max(len), 0);",
-     ("window::the_windows_environment_is_read_from_the_page_and_nothing_else",
-      "window::reporting_the_windows_environment_wakes_only_its_readers")),
+     "    environment::clear();\n", "    let _ = environment::clear;\n",
+     "environment::the_windows_environment_is_there_before_the_app_starts_and_goes_with_it"),
+    ("ui-web", "ui-web/src/environment.rs",
+     "if dark == 0 { ColorScheme::Light }", "if dark == 1 { ColorScheme::Light }",
+     ("environment::the_windows_environment_is_read_from_the_page_and_nothing_else",
+      "environment::reporting_the_windows_environment_wakes_only_its_readers",
+      "environment::a_query_never_sees_the_new_size_with_the_old_preferences",
+      "environment::the_windows_environment_is_there_before_the_app_starts_and_goes_with_it")),
+    ("ui-web", "ui-web/src/environment.rs",
+     "if !width.is_finite() || !height.is_finite() || ", "if ",
+     "environment::the_windows_environment_is_read_from_the_page_and_nothing_else"),
+    ("ui-web", "ui-web/src/environment.rs",
+     "width < 0.0 || height < 0.0 || ", "",
+     "environment::the_windows_environment_is_read_from_the_page_and_nothing_else"),
+    ("ui-web", "ui-web/src/environment.rs",
+     "dark > 1 || reduced_motion > 1", "dark > 2 || reduced_motion > 2",
+     "environment::the_windows_environment_is_read_from_the_page_and_nothing_else"),
+    # Step by step, a query is asked about a window that never was.
+    ("ui-web", "ui-web/src/environment.rs",
+     "window.report(now);", "window.resize(now.size);\n        window.color_scheme(now.color_scheme);\n        window.reduced_motion(now.reduced_motion);",
+     "environment::a_query_never_sees_the_new_size_with_the_old_preferences"),
+    ("ui-state", "ui-state/src/window.rs",
+     "        self.env = env;\n", "        self.env.size = env.size;\n        self.reevaluate();\n        self.env = env;\n",
+     "window::a_query_sees_the_whole_report_at_once"),
+    ("ui-state", "ui-state/src/window.rs",
+     "if env.size != self.env.size {", "if env != self.env {",
+     "window::a_query_sees_the_whole_report_at_once"),
     ("ui-web", "ui-web/src/ui.js",
      "export function mount(host, app, {hydrate, report, emit, log, work} = {}) {", "function mount(host, app, {hydrate, report, emit, log, work} = {}) {",
      "the_host_script_is_the_text_that_a_server_can_send"),
@@ -11595,6 +11860,10 @@ CONTROLS = [
     ("ui-web", "ui-web/src/workers.rs",
      "TEXT.set(output);", "drop(output);",
      "workers::the_function_gets_the_text_in_the_buffer_and_leaves_its_own"),
+    ("ui-web", "ui-web/src/lib.rs",
+     "    emit::take();\n    script::take();\n    js::clear();\n    console::take();\n    devtools::detach_all();\n    devtools::attach(console::Console);",
+     "    emit::take();\n    js::clear();\n    console::take();\n    devtools::detach_all();\n    devtools::attach(console::Console);",
+     "start_and_stop_clear_pending_scripts_and_js_waiters"),
     ('ui-desktop', 'ui-desktop/src/windows.rs',
      'open.asked = false;\n                return', 'return',
      'several::a_window_closes_unless_its_app_keeps_it'),
@@ -11770,7 +12039,7 @@ CONTROLS = [
      '"dark" => ColorScheme::Dark', '"dark" => ColorScheme::Light',
      ('the_app_knows_its_window_from_its_first_state', 'each_window_tells_its_own_app', 'a_report_that_is_not_a_windows_is_refused_and_changes_nothing', 'a_report_wakes_the_readers_of_what_changed')),
     ('ui-desktop', 'ui-desktop/src/environment.rs',
-     'window.reduced_motion(now.reduced_motion);', '',
+     'window.report(now);', 'window.report(Environment { reduced_motion: window.environment().reduced_motion, ..now });',
      'a_report_wakes_the_readers_of_what_changed'),
     ('ui-desktop', 'ui-desktop/src/lib.rs',
      '(width.max(1.0), height.max(1.0))', '(width, height)',
@@ -14386,7 +14655,8 @@ CONTROLS = [
      "with_tls_the_same_routes_are_served_over_https_and_without_it_over_http"),
     # uuid (#1180): the variant bits of a version 4, and the end of one millisecond's counter
     ("uuid", "uuid/src/lib.rs",
-     "bytes[8] = (bytes[8] & 0x3F) | 0x80;", "bytes[8] = bytes[8] & 0x3F;",
+     "bytes[6] = (bytes[6] & 0x0F) | 0x40;\n        bytes[8] = (bytes[8] & 0x3F) | 0x80;",
+     "bytes[6] = (bytes[6] & 0x0F) | 0x40;\n        bytes[8] = bytes[8] & 0x3F;",
      ("version4_from_known_random_bytes", "version4_from_the_os_random_source")),
     ("uuid", "uuid/src/lib.rs",
      "if next_rand >= (1u128 << 74) {", "if next_rand >= (1u128 << 75) {",
@@ -15205,7 +15475,7 @@ CONTROLS = [
      "a_union_is_its_bytes_and_is_not_passed_by_value"),
     ("bindgen", "bindgen/src/write.rs",
      "format!(\"Option<extern \\\"C\\\" fn({}){}>\",", "format!(\"extern \\\"C\\\" fn({}){}\",",
-     ("a_pointer_to_a_function_may_be_null", "a_declarator_is_read_from_the_inside_out", "a_program_calls_c_through_the_written_module")),
+     ("a_pointer_to_a_function_may_be_null", "a_declarator_is_read_from_the_inside_out")),
     ("bindgen", "bindgen/src/write.rs",
      "Some(_) => true,\n                None => false,", "Some(_) => false,\n                None => false,",
      "structs_without_a_name_are_named_after_what_holds_them"),
@@ -15722,6 +15992,44 @@ CONTROLS = [
     ("auth", "auth/src/oauth.rs",
      "        check_value(secret)?;\n        params.push", "        params.push",
      "the_revocation_request_body"),
+    # Desktop sign-in (#1413).
+    ("auth", "auth/src/oauth.rs",
+     '    check_state(&pairs, expected_state)?;\n    match value(&pairs, "iss")',
+     '    let _ = expected_state;\n    match value(&pairs, "iss")',
+     "public_redirect_checks_state_then_issuer_then_the_answer"),
+    ("auth", "auth/src/oauth.rs",
+     "None if !require_issuer => {}", 'None if !require_issuer || value(&pairs, "iss").is_none() => {}',
+     "public_redirect_checks_state_then_issuer_then_the_answer"),
+    ("auth", "auth/src/oauth.rs",
+     "Some(got) if ct::eq(got.as_bytes(), issuer.as_bytes()) => {}",
+     "Some(got) if ct::eq(got.as_bytes(), issuer.as_bytes()) || !got.is_empty() => {}",
+     "public_redirect_checks_state_then_issuer_then_the_answer"),
+    ("auth", "auth/src/oauth.rs",
+     "(Some(code), None) if !code.is_empty() =>", "(Some(code), _) if !code.is_empty() =>",
+     "public_redirect_checks_state_then_issuer_then_the_answer"),
+    ("openid", "openid/src/desktop/loopback.rs",
+     "if request.path != app.redirect_path {", "if false && request.path != app.redirect_path {",
+     "desktop::bad_callbacks_leave_the_attempt_waiting"),
+    ("openid", "openid/src/desktop/loopback.rs",
+     "found == host) || hosts.next()", 'found == host || found.starts_with("localhost:")) || hosts.next()',
+     "desktop::bad_callbacks_leave_the_attempt_waiting"),
+    ("openid", "openid/src/desktop/loopback.rs",
+     "let message = escape(&app.return_message);", "let message = app.return_message.clone();",
+     "desktop::a_desktop_app_signs_in"),
+    ("openid", "openid/src/desktop/loopback.rs",
+     'response.header("Cache-Control", "no-store")', 'response.header("Cache-Control", "public")',
+     "desktop::a_desktop_app_signs_in"),
+    ("openid", "auth/src/id_token.rs",
+     "        SignatureError::BadSignature => Failure::BadSignature,\n    })?;",
+     "        SignatureError::BadSignature => Failure::BadSignature,\n    }).or_else(|e| if kid.is_none() && e == Failure::BadSignature { Ok(None) } else { Err(e) })?;",
+     "desktop::the_provider_rejects_a_bad_verifier_and_the_app_rejects_bad_id_tokens"),
+    ("openid", "openid/src/desktop.rs",
+     "    drop(browser);\n    cancel.check()?;\n    let code = match returned?",
+     "    drop(browser);\n    let code = match returned?",
+     "desktop::a_cancelled_callback_does_not_start_an_exchange"),
+    ("openid", "openid/src/desktop/browser.rs",
+     "command.arg(argument).arg(address).stdin", "command.arg(argument).args(address.split('&')).stdin",
+     "desktop::the_launcher_gets_one_https_argument"),
     ("auth", "auth/src/discovery.rs",
      "document.get(name).map(|_| address(name)).transpose();", "Ok::<_, Refused>(address(name).ok());",
      "an_endpoint_that_not_every_provider_has_may_be_missing_but_not_wrong"),
@@ -16167,56 +16475,100 @@ def as_named(control, failed):
     return bool(must) and set(must) <= set(failed) <= set(tests_of(control))
 
 
-def openssl_is_usable():
-    """Whether the live tests run here: the rule of `usable` in tls/src/connection_openssl.rs, where a CI that
-    cannot run them fails."""
-    if os.environ.get("CI") is not None:
-        return True
-    try:
-        version = subprocess.run(["openssl", "version"], capture_output=True, text=True).stdout
-    except OSError:
-        return False
-    return version.startswith(("OpenSSL 3.", "OpenSSL 4."))
+class Waiting:
+    """The tests that say nothing with Rattle yet, by crate: those of the crates that rattle.sh lists as not building,
+    those that it lists as failing, and those under cfg(panic = "unwind"), which Rattle leaves out of a build."""
+
+    def __init__(self, stack=STACK):
+        self.stack, self.found = stack, {}
+        with open(os.path.join(stack, "rattle.sh"), encoding="utf-8") as f:
+            script = f.read()
+        self.crates = {name for name in self.listed(script, "KNOWN_LIBRARY") + self.listed(script, "KNOWN_TESTS_DO_NOT_BUILD")}
+        self.failing = self.listed(script, "KNOWN_TEST_FAILS")
+
+    @staticmethod
+    def listed(script, name):
+        """What stands before the "|" in each row of the list NAME of rattle.sh."""
+        rows = re.search(r"^%s=\(\n(.*?)^\)$" % name, script, re.M | re.S)
+        if not rows:
+            raise ValueError("rattle.sh has no list %s" % name)
+        return re.findall(r'^  "([^|"]+)\|', rows[1], re.M)
+
+    def left_out(self, folder):
+        """The functions of FOLDER under cfg(panic = "unwind"), and the tests of its modules under it."""
+        names = set()
+        for path in glob.glob(os.path.join(self.stack, folder, "src", "**", "*.rs"), recursive=True):
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            for kind, name in re.findall(
+                    r'^ *#\[cfg\((?!not)[^\n]*panic = "unwind"[^\n]*\n(?: *(?:#\[|//)[^\n]*\n)* *(?:pub )?(fn|mod) (\w+)', text, re.M):
+                if kind == "fn":
+                    names.add(name)
+                    continue
+                base = os.path.dirname(path)
+                if os.path.basename(path) not in ("lib.rs", "main.rs", "mod.rs"):
+                    base = os.path.splitext(path)[0]
+                with open(os.path.join(base, name + ".rs"), encoding="utf-8") as f:
+                    names.update(re.findall(r"^ *#\[test\]\n(?: *#\[[^\n]*\n)* *fn (\w+)", f.read(), re.M))
+        return names
+
+    def waits(self, folder, test):
+        crate = folder.replace("-", "_")
+        if crate in self.crates:
+            return True
+        if folder not in self.found:
+            self.found[folder] = self.left_out(folder)
+        return test.rsplit("::", 1)[-1] in self.found[folder] or any(
+            name.startswith(crate + "::") and name.endswith("tests::" + test) for name in self.failing)
+
+    def without(self, control):
+        """CONTROL without its tests that wait. The other names keep their "?"."""
+        names = (control[4],) if isinstance(control[4], str) else control[4]
+        return control[:4] + (tuple(name for name in names if not self.waits(control[0], name.removeprefix("?"))),)
 
 
-def without_live(control):
-    """CONTROL without the live tests, for a machine that skips them. The other names keep their "?"."""
-    names = (control[4],) if isinstance(control[4], str) else control[4]
-    return control[:4] + (tuple(name for name in names if name.removeprefix("?") not in LIVE_CLIENT + LIVE_SERVER),)
+# How rattle.sh names a test that failed and that it does not list, and the reasons that are the verdict of the test.
+NOT_LISTED = r"^ERROR: \w+::(\S+) fails and is not listed: (.*?) \(see "
+HOW_A_TEST_FAILS = {"panicked", "returned an error", "did not panic"}
 
 
-def failures(log, tests):
-    """The (module, test) pairs that LOG reports as failed. The live OpenSSL tests are in modules of their own
-    and count only where TESTS names them."""
-    failed = re.findall(r"^(\w+::)?(?:\w+_)?tests::(\w+(?:::\w+)*) --- FAILED$", log, re.M)
-    live = re.findall(r"^(\w+_openssl::)(\w+) --- FAILED$", log, re.M)
-    if any(name in tests for name in LIVE_CLIENT + LIVE_SERVER):
-        return failed + [(module, name) for module, name in live if name in LIVE_CLIENT + LIVE_SERVER]
-    return failed + [(module, name) for module, name in live if name in tests]
+def failures(log):
+    """The (module, test) pairs that LOG, what rattle.sh said, reports as failed. A test that took too long or that the
+    system stopped gave no verdict, and then nothing that the run said of a test counts. (One that rattle.sh lists is
+    not seen here: no control names it, and some of them never end.)"""
+    found = re.findall(NOT_LISTED, log, re.M)
+    if {reason for _, reason in found} - HOW_A_TEST_FAILS:
+        return []
+    named = [re.fullmatch(r"(\w+::)?(?:\w+_)?tests::(\w+(?:::\w+)*)", name) for name, _ in found]
+    return [(name[1] or "", name[2]) for name in named if name]
 
 
-# What one program of a control's tests may hold in memory, and how long the
+# What the programs of a control's tests may hold in memory together, as they run
+# side by side, and how long the
 # tests may take. A bug can take a limit away, and then a test fills the memory:
 # a CI machine has 16 GB for four controls, and when that is gone the machine
 # stops answering and its log is lost, so nobody learns which bug it was.
 MOST_MEMORY = 3 << 30
 MOST_SECONDS = 600
+# How long one test may take. rattle.sh gives it 60 seconds, which some tests of the server wait themselves before they
+# say what is wrong. Such a test is stopped just before its verdict, on any machine and at every try.
+TEST_SECONDS = 240
 
 
 class TooMuchMemory(Exception):
     pass
 
 
-def largest_in(group):
-    """The most memory that one process of a process group holds, in bytes."""
+def memory_of(group):
+    """The memory that the processes of a process group hold together, in bytes."""
     listed = subprocess.run(["ps", "-axo", "pgid=,rss="], capture_output=True, text=True).stdout
     rows = [line.split() for line in listed.splitlines()]
-    return max([int(rss) * 1024 for pgid, rss in rows if int(pgid) == group], default=0)
+    return sum(int(rss) * 1024 for pgid, rss in rows if int(pgid) == group)
 
 
 def output_of(command, env, most_memory=MOST_MEMORY, most_seconds=MOST_SECONDS):
     """What a command prints. It is stopped, with every program it started,
-    when one of them takes too much memory or the whole takes too long."""
+    when they take too much memory or too long."""
     started = time.monotonic()
     process = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, start_new_session=True)
@@ -16226,7 +16578,7 @@ def output_of(command, env, most_memory=MOST_MEMORY, most_seconds=MOST_SECONDS):
                 out, err = process.communicate(timeout=0.25)
                 return out + err
             except subprocess.TimeoutExpired:
-                if largest_in(process.pid) > most_memory:
+                if memory_of(process.pid) > most_memory:
                     raise TooMuchMemory() from None
                 if time.monotonic() - started > most_seconds:
                     raise
@@ -16239,7 +16591,25 @@ def output_of(command, env, most_memory=MOST_MEMORY, most_seconds=MOST_SECONDS):
             process.communicate()
 
 
-def run(control, work, clean):
+# What rattle.sh runs the tests with, from the root of the repository.
+HARNESS = os.path.join("rattle", "bazel", "harness")
+
+
+def package_of(setting):
+    """The absolute path of the package of the Rattle compiler that SETTING names, or None when it is none."""
+    package = os.path.abspath(setting)
+    there = os.access(os.path.join(package, "rattle"), os.X_OK) and os.path.isfile(os.path.join(package, "std", "std.rti"))
+    return package if there else None
+
+
+def build_clean(work, folder, package):
+    """Builds the clean libraries into FOLDER; what went wrong, or None."""
+    build = subprocess.run([os.path.join(work, "rattle.sh"), package], capture_output=True, text=True,
+                           env=dict(os.environ, STACK_OUT=folder, STACK_BUILD_ONLY="1"))
+    return (build.stdout + build.stderr)[-2000:] if build.returncode else None
+
+
+def run(control, work, clean, package):
     crate, path, old, new = control[:4]
     tests = tests_of(control)
     source = os.path.join(work, path)
@@ -16250,16 +16620,19 @@ def run(control, work, clean):
     with open(source, "w") as f:
         f.write(text.replace(old, new))
     out = os.path.join(work, ".out")
-    shutil.rmtree(out, ignore_errors=True)
+    # With a server, the live tests of orm would fail as well, and no control names them.
+    environment = {name: value for name, value in os.environ.items() if name != "ORM_POSTGRES"}
     try:
         for last in (False, True):
+            shutil.rmtree(out, ignore_errors=True)  # (nothing that the try before said may count)
             try:
                 log = output_of(
-                    [os.path.join(work, "test.sh"), crate],
-                    dict(os.environ, STACK_OUT=out, STACK_REUSE=clean, STACK_DIRTY=path.split("/")[0]))
+                    [os.path.join(work, "rattle.sh"), package, crate],
+                    dict(environment, STACK_OUT=out, STACK_REUSE=clean, STACK_DIRTY=path.split("/")[0],
+                         STACK_TEST_TIMEOUT=str(TEST_SECONDS)))
                 break
             except TooMuchMemory:
-                return "errored: a program of the tests took more than %d GB of memory" % (MOST_MEMORY >> 30)
+                return "errored: the tests took more than %d GB of memory" % (MOST_MEMORY >> 30)
             except subprocess.TimeoutExpired:
                 # One more try, for a busy runner; then it counts as a failure, and the other controls still run.
                 if last:
@@ -16267,9 +16640,9 @@ def run(control, work, clean):
     finally:
         with open(source, "w") as f:
             f.write(text)
-    failed = failures(log, tests)
+    failed = failures(log)
     if not failed:
-        built = "test result:" in log
+        built = re.search(r"^rattle\.sh: everything is as listed\b", log, re.M)
         return "undetected: every test passed" if built else "errored: did not build\n" + log[-2000:]
     # Where each module has its own tests, those of the changed module count:
     # what is built on it may fail too. A named test counts wherever it
@@ -16277,15 +16650,8 @@ def run(control, work, clean):
     own = os.path.splitext(os.path.basename(path))[0] + "::"
     failed = [name for module, name in failed if module in ("", own) or name in tests]
     if not as_named(control, failed):
-        return "errored: wanted only %s to fail, got %s%s" % (", ".join(tests), failed, why(log, set(failed) - set(tests)))
+        return "errored: wanted only %s to fail, got %s\n%s" % (", ".join(tests), failed, log[-2000:])
     return None
-
-
-def why(log, names):
-    """What each of the tests NAMES said when it failed, so that one that fails
-    only now and then can be understood from the log of the run it failed in."""
-    said = re.findall(r"^---- (?:\w+::)?(?:\w+_)?tests::(\w+(?:::\w+)*) stdout ----\n(.*?)(?=^---- |^failures:$|\Z)", log, re.M | re.S)
-    return "".join("\n%s said:\n%s" % (name, text.strip()[:2000]) for name, text in said if name in names)
 
 
 IGNORED = {
@@ -16320,6 +16686,16 @@ def main():
             return 2
         part, parts = int(found[1]), int(found[2])
         del args[at:at + 2]
+    setting = os.environ.get("STACK_RATTLE")
+    if not setting:
+        fetched = subprocess.run(["bash", os.path.join(STACK, "compiler.sh")], stdout=subprocess.PIPE, text=True)
+        if fetched.returncode:
+            return 2
+        setting = fetched.stdout.strip()
+    package = package_of(setting)
+    if not package:
+        print("controls.py: STACK_RATTLE is not a package of the Rattle compiler", file=sys.stderr)
+        return 2
     crates = {control[0] for control in CONTROLS}
     for crate in args:
         if crate not in crates:
@@ -16330,11 +16706,11 @@ def main():
     # (tests ignored on this system: see each test's cfg_attr; a control still runs
     # where only a "?name" is ignored, as its other tests watch it)
     controls = [c for c in controls if not IGNORED.get(sys.platform, set()).intersection(must_fail(c))]
-    if not openssl_is_usable():
-        live = [c for c in controls if set(tests_of(c)) & set(LIVE_CLIENT + LIVE_SERVER)]
-        if live:
-            print("controls.py: no OpenSSL 3 or 4 on the path: %d controls run without the live tests" % len(live))
-        controls = [without_live(c) if c in live else c for c in controls]
+    waiting = Waiting()
+    every = len(controls)
+    controls = [c for c in map(waiting.without, controls) if must_fail(c)]
+    if every > len(controls):
+        print("controls.py: %d controls wait for Rattle to run their tests" % (every - len(controls)))
     controls = shard(controls, part, parts)
     # (more than 8 at once could slow down the tests that watch a clock)
     jobs = int(os.environ.get("STACK_JOBS") or min(os.cpu_count() or 1, 8))
@@ -16342,26 +16718,29 @@ def main():
 
     def in_a_copy(control):
         work = copies.get()
+        began = time.monotonic()
         try:
-            return run(control, work, clean)
+            return run(control, work, clean, package), time.monotonic() - began
         finally:
             copies.put(work)
 
     bad = 0
+    took = {}  # crate: the seconds of each of its controls
     with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         for job in range(jobs):
             work = os.path.join(tmp, str(job), "stack")
             shutil.copytree(STACK, work, ignore=shutil.ignore_patterns(".out"))
+            # (rattle.sh takes the harness from beside stack/)
+            shutil.copytree(os.path.join(os.path.dirname(STACK), HARNESS), os.path.join(tmp, str(job), HARNESS))
             copies.put(work)
         # The clean libraries, built once from the first copy.
         clean = os.path.join(tmp, "clean")
-        build = subprocess.run(
-            [os.path.join(work, "test.sh")], capture_output=True, text=True,
-            env=dict(os.environ, STACK_OUT=clean, STACK_BUILD_ONLY="1"))
-        if build.returncode:
-            print("controls.py: the clean code does not build\n" + (build.stdout + build.stderr)[-2000:], file=sys.stderr)
+        broken = build_clean(work, clean, package)
+        if broken:
+            print("controls.py: the clean code does not build\n" + broken, file=sys.stderr)
             return 1
-        for control, problem in zip(controls, pool.map(in_a_copy, controls)):
+        for control, (problem, seconds) in zip(controls, pool.map(in_a_copy, controls)):
+            took.setdefault(control[0], []).append(seconds)
             print("%s %s: %s -> %s" % ("ok  " if problem is None else "FAIL", control[1],
                                        control[3].strip() or "(deleted)", ", ".join(tests_of(control))), flush=True)
             if problem:
@@ -16369,6 +16748,9 @@ def main():
                 print("     " + problem)
     print("controls: %d of %d caught%s" % (len(controls) - bad, len(controls),
                                            " (part %d of %d)" % (part, parts) if parts > 1 else ""))
+    # Where the time went, so that the slow crate is known and not guessed.
+    for crate, each in sorted(took.items(), key=lambda pair: -sum(pair[1]))[:10]:
+        print("time: %-14s %5d s for %d controls, the longest %d s" % (crate, sum(each), len(each), max(each)))
     return 1 if bad else 0
 
 

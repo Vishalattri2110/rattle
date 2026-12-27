@@ -820,7 +820,7 @@ class Wiring(unittest.TestCase):
         self.assertIn("changes", S.job_needs(ci_ok))
         self.assertIn("        shell: python\n", ci_ok)
         self.assertIn("RESULTS: ${{ toJSON(needs.*.result) }}", ci_ok)
-        script = compile(textwrap.dedent(ci_ok.split("        run: |\n", 1)[1]), "ci-ok", "exec")
+        script = compile(textwrap.dedent(ci_ok.rsplit("        run: |\n", 1)[1]), "ci-ok", "exec")
         cases = (
             ('["success", "success", "success", "success"]', True),
             ('["success", "skipped", "skipped", "success"]', True),

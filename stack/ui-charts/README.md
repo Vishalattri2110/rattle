@@ -1,11 +1,11 @@
 # ui-charts
 
-Line, bar, pie and histogram charts, drawn as SVG from plain data. A chart is an element tree of [`ui`](../ui/README.md): a page made on a server has it without any script, and every renderer shows it.
+Line, bar, pie, histogram, area, sparkline and scatter charts, drawn as SVG from plain data. A chart is an element tree of [`ui`](../ui/README.md): a page made on a server has it without any script, and every renderer shows it.
 
 ## Use
 
 ```rust
-use ui_charts::{Chart, Words};
+use ui_charts::{Chart, Scatter, SparklineWords, Words};
 
 let words = Words {
     number: &|number| format!("{number}"),
@@ -21,6 +21,13 @@ let lines = chart.line(&words)?;
 let bars = chart.bar(&words)?;
 let ranges = Words { label: "Range", ..words };
 let histogram = chart.histogram(&ranges)?;
+let areas = chart.area(&words)?;
+let spark = SparklineWords { first: "First", last: "Last", lowest: "Lowest", highest: "Highest" };
+let sparkline = chart.sparkline(&words, &spark)?;
+let points = Scatter::new("hw", "Height and weight", "Height", "Weight")
+    .series("Team A", &[(Some(1.6), Some(60.0)), (Some(1.8), Some(80.0))])
+    .series("Team B", &[(Some(1.7), Some(70.0)), (None, Some(65.0))]);
+let scatter = points.scatter(&words)?;
 ```
 
 ## What it does
@@ -33,6 +40,9 @@ let histogram = chart.histogram(&ranges)?;
 | [`src/bar.rs`](src/bar.rs) | Bars side by side, always from zero, down for negative numbers |
 | [`src/pie.rs`](src/pie.rs) | The first series as shares of a whole; what is missing, zero or negative gets no slice |
 | [`src/histogram.rs`](src/histogram.rs) | Counts of measurements in shared, round ranges; missing measurements do not count |
+| [`src/area.rs`](src/area.rs) | Filled areas under a line, down to zero; a missing value leaves a gap |
+| [`src/sparkline.rs`](src/sparkline.rs) | A small line without axes, beside a number in a table |
+| [`src/scatter.rt`](src/scatter.rt) | Points at pairs of numbers; both axes are number scales, and series differ by mark |
 | [`src/draw.rs`](src/draw.rs) | Marks, dashes, hatching and the axis |
 | `src/tests.rs` and [`src/tests/`](src/tests/) | The tests |
 

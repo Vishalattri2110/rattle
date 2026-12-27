@@ -1,9 +1,13 @@
 """Unit tests for how ci_controls.py reads a finished test run."""
 
+import contextlib
+import io
 import pathlib
 import subprocess
 import tempfile
+import threading
 import unittest
+from unittest import mock
 
 import ci_controls as C
 
@@ -47,6 +51,22 @@ class Verdict(unittest.TestCase):
             git("mv", "before", "after")
             git("commit", "-qm", "two")
             self.assertEqual(C.changed("HEAD~1", folder), {"before", "after"})
+
+    def test_controls_run_beside_each_other_and_are_told_in_order(self):
+        both = threading.Barrier(2)
+
+        def run(control):
+            with contextlib.suppress(threading.BrokenBarrierError):
+                both.wait(20)
+                return {control[4]}, set()
+            return set(), set()
+
+        rows = [("scripts/a.py", "x", "y", "test_a", "test_one"), ("scripts/b.py", "x", "y", "test_b", "test_two")]
+        said = io.StringIO()
+        with mock.patch.object(C, "CONTROLS", rows), mock.patch.object(C, "run", run), contextlib.redirect_stdout(said):
+            C.main([])
+        self.assertEqual(said.getvalue().splitlines(),
+                         ["caught  test_a.test_one", "caught  test_b.test_two", "ci-controls: 2 of 2 caught"])
 
 
 if __name__ == "__main__":

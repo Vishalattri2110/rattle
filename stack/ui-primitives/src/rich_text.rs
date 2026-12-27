@@ -15,6 +15,7 @@
 //! `edit`, `set_kind` or a composition, which leave the document sound and
 //! the selection inside it.
 
+pub mod browser;
 mod document;
 mod history;
 mod html;
@@ -430,9 +431,20 @@ impl RichText {
     /// any other edit makes the text so far final, and what the input
     /// method still says of it is ignored.
     pub fn compose_start(&mut self) {
+        self.compose_over(self.selection);
+    }
+
+    /// An input method can mark a word around a caret for replacement.
+    /// Keep the original directed selection for cancellation and undo.
+    fn compose_over(&mut self, range: Selection) {
         self.finish_draft();
-        let (start, end) = (self.selection.start(), self.selection.end());
-        self.draft = Some(Draft { start, end, marks: self.marks(), before: self.selection, replaced: None });
+        let (start, end) = (range.start(), range.end());
+        let marks = if start == self.selection.start() && end == self.selection.end() {
+            self.marks()
+        } else {
+            self.document.blocks()[start.block].marks_at(start.offset, start != end)
+        };
+        self.draft = Some(Draft { start, end, marks, before: self.selection, replaced: None });
     }
 
     /// The text composed so far, in place of the one before.
@@ -485,9 +497,8 @@ impl RichText {
         }
     }
 
-    /// The text, named `label`. It is not `contenteditable`: the surface
-    /// that listens to the platform's edits is not built yet, and without
-    /// it a browser would change the page behind the document.
+    /// The read-only text, named `label`. To edit in a browser, mount the
+    /// separate surface using the `browser` module.
     pub fn view(&self, label: &str) -> Result<Element, BuildError> {
         let blocks = self.document.blocks();
         let mut parts = Vec::new();
@@ -496,11 +507,10 @@ impl RichText {
             let kind = blocks[at].kind();
             let mut count = 1;
             parts.push(match kind {
-                Kind::Paragraph => block_view("p", "paragraph", &blocks[at]),
-                Kind::Heading(level) => block_view(&format!("h{}", level.get()), "heading", &blocks[at]),
+                Kind::Paragraph | Kind::Heading(_) => block_view(&blocks[at], false),
                 Kind::Item(list) => {
                     count = blocks[at..].iter().take_while(|block| block.kind() == kind).count();
-                    let items = blocks[at..at + count].iter().map(|block| block_view("li", "item", block));
+                    let items = blocks[at..at + count].iter().map(|block| block_view(block, false));
                     let tag = if list == List::Bulleted { "ul" } else { "ol" };
                     Part::new(tag, "list").children(items).build()
                 }
@@ -588,9 +598,16 @@ fn cluster_after(after: impl Iterator<Item = char>) -> usize {
 
 /// A block as `tag`. A browser gives a line that is empty no height, so one
 /// at the end holds a break of its own.
-fn block_view(tag: &str, part: &str, block: &Block) -> Result<Element, BuildError> {
+fn block_view(block: &Block, editable: bool) -> Result<Element, BuildError> {
+    let mut built = match block.kind() {
+        Kind::Paragraph => Part::new("p", "paragraph"),
+        Kind::Heading(level) => Part::new(&format!("h{}", level.get()), "heading"),
+        Kind::Item(list) => {
+            let tag = if list == List::Bulleted { "ul" } else { "ol" };
+            Part::new("li", "item").attr_if(editable, "data-rich-list", tag)
+        }
+    }.attr_if(editable, "dir", "auto");
     let runs = block.runs();
-    let mut built = Part::new(tag, part);
     let mut at = 0;
     while at < runs.len() {
         let link = &runs[at].marks().link;
@@ -602,7 +619,10 @@ fn block_view(tag: &str, part: &str, block: &Block) -> Result<Element, BuildErro
         };
         at += same;
     }
-    if matches!(block.last(), None | Some('\n')) { built.child(line_break()).build() } else { built.build() }
+    if matches!(block.last(), None | Some('\n')) {
+        built = built.child(Part::new("br", "break").attr_if(editable, "data-rich-placeholder", "").build());
+    }
+    built.build()
 }
 
 fn run_view(run: &Run) -> Vec<Result<Element, BuildError>> {

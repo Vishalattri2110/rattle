@@ -33,7 +33,7 @@ class OneList(unittest.TestCase):
         # What a caller runs for another reason: the bot and the landing regenerate this file.
         own.remove(".github/scripts/redtest_checklist.py")
         repo = jobs(workflow_texts()["antt.yml"])["repo"]
-        self.assertIn("run: python3 -B .github/scripts/tree_checks.py --all --base \"$BASE\" --upstream refs/upstream/main\n", repo)
+        self.assertRegex(repo, r'(?m)^ +python3 -B \.github/scripts/tree_checks\.py --all --base "\$BASE" --upstream refs/upstream/main$')
         self.assertIn("PR_BODY: ${{ github.event.pull_request.body }}", repo)
         land = (T.ROOT / "tools/maintainer/land-pr.sh").read_text(encoding="utf-8")
         # Keeping both sides of a conflict in two of the lists is no check.
@@ -149,7 +149,7 @@ class Code(unittest.TestCase):
         """The merge bot takes T.CODE from main; code that is not named there would run as a pull request wrote it."""
         self.assertEqual(self.watched(T.CODE), [])
         # The watch sees what it looks for.
-        self.assertEqual(len(self.watched(T.CODE[:1])), 2)
+        self.assertEqual(len(self.watched(T.CODE[:1])), 3)
 
 
 class Merged(unittest.TestCase):

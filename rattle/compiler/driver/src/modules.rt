@@ -25,7 +25,7 @@ use base::{ItemId, SourceFile, Span};
 use expansion::{Conditions, Configuration, ErasedFile};
 use files::Files;
 pub(crate) use paths::Asked;
-use paths::{Declared, children_of};
+use paths::{Declared, children_of, folder_of, top_of};
 use pool::Pool;
 use resolve::{Extension, Surroundings};
 use std::collections::{HashMap, HashSet};
@@ -323,8 +323,10 @@ pub enum LoadError {
     RepeatedId,
     /// Its module has a `.rs` file too.
     TwoFiles,
-    /// It has a `#[path]` that isn't a plain string, or that leaves the folder of the crate's root.
+    /// It has a `#[path]` that isn't a plain string, or that leaves the folder of the crate's files.
     PathOutside,
+    /// It is the crate's root, and isn't in the folder that the build gives for the crate's files.
+    RootOutside,
     /// It is a `.rt` file, and a `#[path]` leads to it.
     PathToContracts,
     /// It is the file of a module inside its own.
@@ -348,6 +350,11 @@ impl Session {
         self.configuration.has_lossy_casts = are_on;
     }
 
+    /// And here. It is whether a panic unwinds, so that `cfg(panic = "unwind")` holds.
+    pub fn set_unwinding(&mut self, unwinds: bool) {
+        self.configuration.unwinds = unwinds;
+    }
+
     /// And here.
     pub fn set_edition(&mut self, year: Option<u16>) {
         if let Some(year) = year {
@@ -358,6 +365,12 @@ impl Session {
     /// And here.
     pub fn set_variables(&mut self, variables: Vec<(String, String)>) {
         self.configuration.variables = variables;
+    }
+
+    /// And here. A `#[path]`, an `include_str!` and an `include_bytes!` can then lead to any file in this
+    /// folder, which has the root's in it. Without it, they stay in the root's.
+    pub fn set_source_folder(&mut self, folder: Option<String>) {
+        self.source_folder = folder;
     }
 
     /// `cfg` then holds in `.rs` files as it does for this platform, and [`file_for`] prefers its files. Call this before the first [`Self::load`].
@@ -375,11 +388,12 @@ impl Session {
     ) -> Result<(), (String, LoadError)>
         requires never_panics { (call : _) (it : _) (path : _) → F-Files.read-allows call it path panic → ⊥ }
     {
-        let folder = root.rsplit_once('/').map_or(".", |(folder, _)| folder);
+        let top = top_of(self.source_folder.as_deref(), root)
+            .ok_or((String::from(root), LoadError::RootOutside))?;
         let mut next = vec![Place {
             id: ItemId::root(self.name.as_str()),
             path: String::from(root),
-            folder: String::from(folder),
+            folder: String::from(folder_of(root)),
             route: Route::ByName,
             named: None,
             is_asked: false,
@@ -404,7 +418,7 @@ impl Session {
             for outcome in pool.map(&next, |place| {
                 excused(
                     place.is_certain,
-                    read(files, folder, place, &configuration, &old),
+                    read(files, top, place, &configuration, &old),
                 )
             }) {
                 let Some((module, is_new)) = outcome? else {
@@ -418,7 +432,7 @@ impl Session {
 
             let mut children = Vec::new();
             for found in pool.map(&level, |parent| {
-                let all = children_of(folder, parent, asked)?;
+                let all = children_of(top, parent, asked)?;
                 Ok(declared.without_cycles(parent, all))
             }) {
                 children.append(&mut found?);

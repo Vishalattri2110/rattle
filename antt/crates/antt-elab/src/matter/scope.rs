@@ -137,6 +137,13 @@ pub enum Finding in Scope {
         /// the name under which the module is brought in
         module: Box<NamedItem>,
     },
+    /// A qualified operator part leads into a module that shares its name with a record or data type whose member covers that operator.
+    CoveredModuleOperator = "covered-module-operator" {
+        written: NamedItem,
+        owner: Box<NamedItem>,
+        operator: Box<NamedItem>,
+        of_type: Box<NamedItem>,
+    },
     /// A host lends a name behind a type that has a member of that name.
     LentNameIsAMemberToo = "lent-name-is-a-member-too" { written: NamedItem, owner: NamedItem },
     /// A path goes on behind a definition that is spelled like a child of its module, in a term that a host hands over; or like the next name of a mount's path, behind a row.
@@ -2602,24 +2609,22 @@ fn no_such_member(
             }
             to.words(". The derived names are ");
             to.list(
-                &[
-                    "NoConfusion",
-                    "no_confusion",
-                    "diag",
-                    "set_by_fields",
-                    "discrete_by_fields",
-                    "ap_c",
-                ],
+                &["NoConfusion", "no_confusion", "diag", "ap_c"],
                 ", ",
                 |to, name| behind(to, *name),
             );
             to.words(" for each constructor `c`, and ");
             behind(to, "tail_c_d");
-            to.words(" where a later field's type mentions constructor `c`'s field `d` (counted from 0) and two or more fields come after it — all for an unindexed type only — and ");
+            to.words(" where a later field's type mentions constructor `c`'s field `d` (counted from 0) and two or more fields come after it; ");
+            to.list(
+                &["set_by_fields", "discrete_by_fields"],
+                ", ",
+                |to, name| behind(to, *name),
+            );
+            to.words(", for an unindexed type only; and ");
             to.list(&["Below", "below", "rec_below"], ", ", |to, name| {
                 behind(to, *name)
             });
-            to.words(", indexed or not");
             if member.spelled().contains('\'') {
                 to.words("; where a constructor has such a name, the definition takes primes until its name is free, as in ");
                 to.list(&["below'", "ap'_c"], ", ", |to, name| behind(to, *name));
@@ -3710,6 +3715,27 @@ impl Worded for Finding {
                     .words(
                         "`; rename it, or bring the module in under another name (`use … as …`)",
                     );
+            }
+            Finding::CoveredModuleOperator {
+                written,
+                owner,
+                operator,
+                of_type,
+            } => {
+                ticked(to, written);
+                to.words(": `")
+                    .name(owner)
+                    .words(".")
+                    .name(operator)
+                    .words("` is a member of ");
+                ticked(to, of_type);
+                to.words(", which covers the module's ");
+                ticked(to, operator);
+                to.words(" (write `")
+                    .name(owner)
+                    .words(".")
+                    .name(operator)
+                    .words("` prefix for the member, or bring the module in under another name)");
             }
             Finding::LentNameIsAMemberToo { written, owner } => {
                 ticked(to, written);

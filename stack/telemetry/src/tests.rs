@@ -355,11 +355,32 @@ fn a_full_batch_does_not_wait_for_the_interval() {
     let (address, got) = collector(&[(200, "")]);
     let exporter = Exporter::start(settings(&address), &Registry::new()).unwrap();
     let logger = Logger::new(Sink::new(exporter.copy(io::sink())), Level::Info);
+    // It sleeps before the first line comes: then only the full batch can wake it. An exporter that looks for the
+    // first time when all lines are in would find them without being woken.
+    let start = Instant::now();
+    while !exporter.queue.sleeps_until_a_batch() {
+        assert!(start.elapsed() < LONG, "the exporter does not wait for a batch");
+        std::thread::sleep(Duration::from_millis(1));
+    }
     for _ in 0..BATCH {
         logger.log(Level::Info, "a", Vec::new);
     }
     let first = got.recv_timeout(Duration::from_secs(20)).unwrap();
     assert_ne!(at(&first.body, &format!("/resourceLogs/0/scopeLogs/0/logRecords/{}", BATCH - 1)), "null");
+}
+
+#[test]
+fn the_last_line_of_a_full_batch_wakes_the_sender() {
+    let queue = Arc::new(crate::queue::Queue::new());
+    let (looked, looks) = channel();
+    let sender = queue.clone();
+    // It looks at the queue once before it sleeps, and again when it is woken.
+    std::thread::spawn(move || drop(sender.wait(Instant::now() + 60 * LONG, |_| looked.send(()).is_err())));
+    looks.recv().unwrap();
+    for _ in 0..BATCH {
+        queue.push("x");
+    }
+    assert!(looks.recv_timeout(Duration::from_secs(20)).is_ok());
 }
 
 #[test]

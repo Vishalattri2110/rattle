@@ -167,7 +167,7 @@ rows:
     rust: "asm!, core::arch"
     openrattle: "No"
     issue: 230
-    reason: "REFERENCE.md lists both as missing. SIMD and GPU work want core::arch."
+    reason: "REFERENCE.md lists both as missing. std::arch has a few x86-64 functions in portable code, so that code with a path for them builds (#2077). SIMD and GPU work want core::arch."
   - id: lang-include-bytes
     area: language
     feature: "include_bytes! and include_str!"
@@ -281,7 +281,7 @@ rows:
     rust: "DWARF from rustc -g"
     openrattle: "No"
     issue: 234
-    reason: "REFERENCE.md: `rattle build --unproved -g` maps each function to the line of its `fn`, but not the statements inside; no unwind tables, and proved builds have no line tables."
+    reason: "REFERENCE.md: `rattle build --unproved -g` maps each function to the line of its `fn` and gives the types of its parameters and result, but does not map the statements inside or give local variables; no unwind tables, and proved builds have no line tables."
   - id: compiler-clear-diagnostics
     area: compiler
     feature: "Error messages that name the cause and where"
@@ -319,8 +319,8 @@ rows:
     area: compiler
     feature: "A stack overflow prints a message instead of a bare trap"
     rust: "thread main has overflowed its stack"
-    openrattle: "No"
-    issue: 126
+    openrattle: "Others"
+    reason: "No write before the trap can be proved to come back, so the runtime stays silent (RFC 1309). `cargo rattle run`, `test` and `bench` say after the program what a trap without a panic message probably means."
   - id: compiler-large-returns
     area: compiler
     feature: "Large return values as cheap as in Rust"
@@ -766,11 +766,11 @@ rows:
     rust: "Rust UI libraries: server functions"
     openrattle: "Yes"
     origin: fork
-    evidence: [stack/rpc/src/lib.rs, stack/json/src/wire.rs, stack/rpc/src/transport.rs, stack/rpc/src/tests/shop.rs]
+    evidence: [stack/rpc/src/lib.rs, stack/json/src/wire.rs, stack/rpc/src/transport.rs]
     test_file: stack/rpc/src/tests.rs
-    test_name: a_client_build_holds_no_server_body
+    test_name: the_shop_calls_its_server_functions_over_http
     issue: 258
-    reason: "server_fn! writes the client call and, under --cfg rpc_server, the route; the client build holds no server body (stack/rpc/README.md)."
+    reason: "server_fn! writes the client call and, under --cfg rpc_server, the route; the client build holds no server body (stack/rpc/README.md; no test compares the two builds until a test can start the Rattle compiler)."
     achieved_at: 2026-12-20
   - id: ui-web-renderer
     area: frontend
@@ -957,8 +957,8 @@ rows:
     origin: fork
     evidence: [stack/ui/src/props.rs, stack/ui/src/markup.rs, stack/ui/README.md]
     test_file: stack/ui/src/tests/props.rs
-    test_name: a_missing_required_prop_is_a_compile_error_and_a_missing_optional_one_is_not
-    reason: "ui::props! declares required (new's parameters), optional (name?: T) and default (name: T = expr) props, with generic parameters; ..attrs in markup! spreads a caller's Attrs onto the root. The compile test refuses a missing required prop, accepts missing optional ones and uses one generic props type with two item types."
+    test_name: props_take_what_the_caller_leaves_out_from_their_declaration
+    reason: "ui::props! declares required (new's parameters), optional (name?: T) and default (name: T = expr) props, with generic parameters; ..attrs in markup! spreads a caller's Attrs onto the root. Leaving out a required prop is a compile error; no test holds that until a test can start the Rattle compiler."
     achieved_at: 2026-12-20
   - id: ui-svg
     area: frontend
@@ -1386,7 +1386,7 @@ rows:
     origin: fork
     evidence: [stack/ui/src/html.rs]
     test_file: stack/ui/src/tests/html.rs
-    test_name: translated_html_compiles_and_renders_back_to_the_same_page
+    test_name: unsupported_parts_are_flagged_and_the_rest_is_kept
     achieved_at: 2026-12-20
   - id: ui-lint
     area: frontend
@@ -1458,9 +1458,9 @@ rows:
     issue: 151
     origin: fork
     evidence: [stack/http/src/head.rt, stack/http/README.md, rattle/examples/http/README.md]
-    test_file: stack/http/src/read_head.rs
-    test_name: text_is_that_of_head_rt
-    reason: "stack/http/src/head.rt is proved against the grammar with Bazel; the test fails when the text that the server runs differs from the proved one. No CI job runs the proof yet (#640). It covers request heads, not bodies."
+    test_file: .github/scripts/test_proved_text.py
+    test_name: test_this_tree_passes
+    reason: "stack/http/src/head.rt is proved against the grammar with Bazel; proved_text.py fails when the text that the server runs differs from the proved one. No CI job runs the proof yet (#640). It covers request heads, not bodies."
     achieved_at: 2026-12-22
   - id: http-responses
     area: backend
@@ -1723,6 +1723,18 @@ rows:
     test_file: stack/postgres/src/tests.rs
     test_name: a_session_signs_in_with_scram_asks_and_ends_in_order
     achieved_at: 2026-12-20
+  - id: db-orm
+    area: backend
+    feature: "An ORM: tables as structs, and queries that the compiler checks"
+    rust: "diesel, sea-orm"
+    openrattle: "Yes"
+    origin: fork
+    evidence: [stack/orm, rfcs/1542-orm.md]
+    test_file: stack/orm/src/tests/suite.rs
+    test_name: the_embedded_database_passes_the_suite
+    issue: 69
+    reason: "Create, read, update, delete, count and transactions on db and postgres, with the step from a statement to its SQL proved. One table in a query: no joins, sums or groups yet, and only i64, String and bool columns."
+    achieved_at: 2026-12-23
   - id: backend-logging
     area: backend
     feature: "Structured logs and traces"
@@ -1770,12 +1782,9 @@ rows:
     area: cloud
     feature: "Build and smoke-test the image on x86-64 and arm64 in CI"
     rust: "docker buildx multi-arch"
-    openrattle: "Yes"
-    origin: fork
-    evidence: [.github/workflows/stack-cloud.yml]
-    test_file: .github/workflows/stack-cloud.yml
-    test_name: ubuntu-24.04-arm
-    achieved_at: 2026-12-20
+    openrattle: "No"
+    issue: 292
+    reason: "The image is built and smoke-tested on x86-64 (.github/workflows/stack-cloud.yml). Rattle can't compile programs for Linux ARM64 yet, so there is no arm64 image."
   - id: cloud-registry
     area: cloud
     feature: "Publish signed images to a registry"
@@ -2743,9 +2752,9 @@ rows:
     rust: "Rust UI libraries: window-size and media-query hooks"
     openrattle: "No"
     issue: 882
-    reason: "Part done, desktop on macOS and Windows only: stack/ui-desktop feeds the window's size, dark or light and reduced motion to stack/ui-state's signals (stack/ui-desktop/test.py and click.py). In a browser and on Linux nothing does yet."
-    done_steps: [the signals in the shared code, macOS - the window feeds them, Windows - the window feeds them]
-    open_steps: [Web - the page feeds them, Linux - the window feeds them]
+    reason: "Part done: stack/ui-desktop feeds the window's size, dark or light and reduced motion to stack/ui-state's signals on macOS and Windows, and stack/ui-web does the same in a browser. On Linux nothing does yet."
+    done_steps: [the signals in the shared code, macOS - the window feeds them, Windows - the window feeds them, Web - the page feeds them]
+    open_steps: [Linux - the window feeds them]
   - id: ui-translations
     area: frontend
     feature: "Translations for apps in several languages"
@@ -3080,7 +3089,7 @@ rows:
     origin: fork
     evidence: [stack/ui/src/server_only.rs, stack/ui-web/examples/server_only.rs, stack/ui-web/test.py]
     test_file: stack/ui/src/tests/server_only.rs
-    test_name: a_client_build_holds_no_marked_code
+    test_name: a_crates_own_tests_see_its_server_code
     achieved_at: 2026-12-23
     web_test: stack/ui-web/test.py::server_only
   - id: ui-component-registry
@@ -3778,7 +3787,7 @@ rows:
     rust: "Rust UI libraries: chart libraries"
     openrattle: "Yes"
     origin: fork
-    evidence: [stack/ui-charts/src/lib.rs, stack/ui-charts/src/line.rs, stack/ui-charts/src/bar.rs, stack/ui-charts/src/pie.rs]
+    evidence: [stack/ui-charts/src/lib.rs, stack/ui-charts/src/line.rs, stack/ui-charts/src/bar.rs, stack/ui-charts/src/pie.rs, stack/ui-charts/src/area.rs]
     test_file: stack/ui-charts/src/tests/table.rs
     test_name: the_table_has_the_same_numbers_for_a_screen_reader
     achieved_at: 2026-12-23
@@ -3800,7 +3809,7 @@ rows:
     openrattle: "Yes"
     issue: 1467
     origin: fork
-    evidence: [stack/ui-state/src/window.rs, stack/ui-web/src/window.rs]
+    evidence: [stack/ui-state/src/window.rs, stack/ui-web/src/environment.rs]
     test_file: stack/ui-web/test_theme.py
     test_name: run
     achieved_at: 2026-12-23
@@ -4129,7 +4138,9 @@ rows:
     rust: "Rust GPU and Python crates"
     openrattle: "No"
     issue: 1440
-    reason: "Not built yet."
+    reason: "The rustc-built host matched the CPU on one and two RTX 3090s. Rattle cannot yet link the GPU host against the driver."
+    done_steps: [split an array across devices and gather in order, test the split without a GPU]
+    open_steps: [link the host with Rattle, test that build on two GPUs]
   - id: compute-multi-tpu
     area: compute
     feature: "Use several TPU or Trainium chips at once"
@@ -4164,9 +4175,14 @@ rows:
     area: compute
     feature: "A formal model of SPIR-V, for proofs about kernels"
     rust: "Rust GPU and Python crates"
-    openrattle: "No"
+    openrattle: "Yes"
     issue: 1441
-    reason: "Not built yet."
+    origin: fork
+    evidence: [spirv-model/SPIRVModel/Kernel.lean, spirv-model/README.md]
+    test_file: spirv-model/cosim/run.py
+    test_name: test_vector_vulkan
+    reason: "The Lean subset covers integer operations, storage buffers and invocation IDs. Vector addition was checked against Vulkan on Apple M1 with MoltenVK."
+    achieved_at: 2026-12-25
   - id: compute-model-stablehlo
     area: compute
     feature: "A formal model of StableHLO, for proofs about programs"
@@ -4520,7 +4536,9 @@ rows:
     rust: "Rust GPU and Python crates"
     openrattle: "No"
     issue: 1440
-    reason: "Not built yet."
+    reason: "The rustc-built host matched the CPU with an RTX 3090 and an RTX 5090 on separate machines. Rattle cannot yet link the GPU host against the driver."
+    done_steps: [send parts over TCP and check each reply, test the exchange over loopback]
+    open_steps: [link the host with Rattle, test that build across two machines]
   - id: compute-package
     area: compute
     feature: "A ready-made package for GPUs and accelerators"

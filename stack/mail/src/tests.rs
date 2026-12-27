@@ -1045,7 +1045,7 @@ fn a_refused_sign_in_keeps_the_code_and_not_the_servers_words() {
 fn multiline_replies_are_read_correctly() {
     let (addr, _handle) = fake_server(
         "220-fake.server ESMTP\r\n220-second line\r\n220 third line",
-        vec!["250-fake.server greets\r\n250-PIPELINING\r\n250 SIZE 10485760\r\n250 OK"],
+        vec!["250-fake.server greets\r\n250-PIPELINING\r\n250 SIZE 10485760"],
     );
     let port = addr.port();
     let client = Client::connect("127.0.0.1", port, Options::default());
