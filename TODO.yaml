@@ -40,7 +40,7 @@ items:
     command: "test -f .github/workflows/review-bot.yml"
   refs: [.github/workflows, CONTRIBUTING.yaml]
 - id: rust-files-become-rattle
-  task: Every .rs file outside antt/ becomes a Rattle file (#2138). 928 files of stack/ are in #2142; the last 102 wait for the line #![conditional] (#2149) and a newer pinned compiler; then the examples and tests in rattle/; antt/ last
+  task: Every .rs file outside antt/ becomes a Rattle file (#2138). 928 files of stack/ are in #2142; the last 102 use the line #![conditional] (merged) and wait for a newer pinned compiler; then the examples and tests in rattle/; antt/ last
   done_when:
     command: "! git ls-files stack rattle/examples rattle/tests/library | grep -q '[.]rs$'"
   refs: ['#2138']
@@ -49,6 +49,26 @@ items:
   done_when:
     command: "! git grep -q 'dialect(Rust)' -- 'stack/*.rt'"
   refs: ['#2138']
+- id: rust-leftovers-cleanup
+  task: The Rust leftovers that are no source file go (#2138) - the calls of Rust tools that rustc_uses.py counts in LEFT, the settings of cargo, rustfmt and clippy, the workflows that install a Rust toolchain, the example rattle/examples/ptx-host, timings taken with rustc, instructions that name cargo, and branches of merged pull requests
+  done_when:
+    command: "! grep -q '^LEFT = {' .github/scripts/rustc_uses.py && ! git ls-files | grep -q 'Cargo.toml$'"
+  refs: ['#2138', '#2043']
+- id: rattle-lint-as-a-gate
+  task: rattle lint gets the rest of the usual lints (#878), our own code is cleared of what it finds, and CI runs it on every change (#880)
+  done_when:
+    command: "git grep -q 'rattle lint' -- .github/workflows"
+  refs: ['#878', '#880']
+- id: every-rust-tool-in-rattle
+  task: Every tool a Rust programmer has gets a Rattle one (#880) - types in the language server (#1365), the missing subcommands (#1154) and manifest features (#1155), the check for known vulnerabilities (#1156), the toolchain manager and debugger support (#1157), one-command install (#1371), the playground (#1370), benchmarks of single functions, and an interpreter that finds undefined behaviour
+  done_when:
+    owner: "the owner agrees that no tool is missing"
+  refs: ['#880', '#1154', '#1155', '#1156', '#1157', '#1365', '#1370', '#1371']
+- id: whole-program-build-speed
+  task: Building the proof checker with -O3 takes 52 minutes and gives a program about three times slower than rustc's (#2138). Reuse results between the runs of the optimizer, try smaller inlining budgets, merge equal functions, and measure the build and the program after each step
+  done_when:
+    command: "git grep -q 'antt_ratio' -- .github"
+  refs: ['#2138', '#2043']
 - id: rattle-plugin-for-claude
   task: A small public Claude Code plugin that starts our language server stack/lsp for .rt files and carries the Rattle skill (#1163), the counterpart of the rust-analyzer plugin. Needs a built server for the reader's system
   done_when:
