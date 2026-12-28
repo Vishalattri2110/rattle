@@ -91,7 +91,7 @@ jobs:
     defaults:
       run:
         working-directory: ${{ matrix.folder }}
-    timeout-minutes: 300
+    timeout-minutes: 330
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -137,6 +137,10 @@ jobs:
         with:
           path: rattle/build/rattle
           key: ${{ steps.sources.outputs.key }}
+      # Bazel builds these programs for their proofs, but without the checker, so they run here, where it was just built.
+      - name: The tests that call the checker
+        if: matrix.folder == '.'
+        run: bash rattle/tests/checker/run.sh rattle/build/rattle rattle/build/checker/checker.object rattle/build/checker-tests
 
   same:
     name: both compilers are the same bytes

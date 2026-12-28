@@ -68,6 +68,8 @@ enforcement:
   - test:.github/scripts/test_stack_controls.py::test_a_run_that_is_told_to_stop_ends_its_test_programs_and_leaves_no_folder
   - test:.github/scripts/test_stack_controls.py::test_a_run_that_is_told_to_stop_ends_the_build_of_the_clean_code
   - gate:.github/scripts/ci_controls.py
+  a-test-run-by-hand-only:
+  - workflow:.github/workflows/bootstrap.yml::The tests that call the checker
   a-test-that-gave-no-verdict-caught-a-planted-bug:
   - test:.github/scripts/test_stack_controls.py::test_a_test_that_came_to_no_verdict_catches_no_bug
   - test:.github/scripts/test_stack_controls.py::test_a_test_runs_in_the_process_group_of_its_run
@@ -639,6 +641,10 @@ lessons:
     cause: 'stack/controls.py starts each test program in a process group of its own, so the signal that stopped the run never reached them. Two test programs of a run of 23 Dec 2026 still ran four days later, and each stopped run left its copies of stack/ in the temporary folder'
     prevention: 'A tool that starts programs in groups of their own ends every one of those groups itself when it is told to stop (SIGTERM, SIGINT, SIGHUP), starts nothing more, and leaves through the code that takes its temporary folder away'
     guards: [.github/scripts/test_stack_controls.py StopsTestsThatRunAway in the repo checks job]
+  a-test-run-by-hand-only:
+    cause: 'The tests that call the checker itself (compiler/antt, the drafts, the quoted names and the statements'' cases) could only be started by hand, no workflow named them, and a change of ours of 24 Dec 2026 broke one that stayed broken until the conversion of the checker ran them again'
+    prevention: 'A test that Bazel or the program runner cannot run gets a script, and a workflow step runs that script in the same pull request'
+    guards: [rattle/tests/checker/run.sh in bootstrap.yml]
   a-test-that-gave-no-verdict-caught-a-planted-bug:
     cause: 'With Rattle as the judge of a planted bug, a test that ran out of time or was stopped by the system counted as a test that saw the bug, and the tests ran in process groups of their own, where the memory watch of controls.py did not see them. A reviewer found both on the pull request (26 Dec 2026, #2062).'
     prevention: 'Only the ways in which a test itself says no (a panic, an error, no panic where one is due) count as caught; any other end leaves the judgement to rustc. A test stays in the process group of its run.'
