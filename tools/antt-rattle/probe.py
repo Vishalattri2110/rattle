@@ -161,12 +161,34 @@ def read_known(text):
     return known
 
 
-def antt_env(crate):
-    """What build.rt and Cargo say to the crate as it is compiled."""
+def antt_env(crate, compiler):
+    """What a crate reads of its package as it is compiled. antt-elab also reads which sources and which compiler made it:
+    its cache keeps nothing that another build wrote."""
     env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": crate.folder}
     if crate.package == "antt-elab":
-        env |= {"ANTT_SOURCE_STAMP": "built-with-rattle", "ANTT_SOURCE_STAMP_CRATES": ""}
+        made_of, told = [*below(crate), crate], hashlib.sha256(compiler)
+        for each in made_of:
+            told.update(each.package.encode() + sources(each))
+        packages = sorted(each.package for each in made_of if isinstance(each, Crate))
+        env |= {"ANTT_SOURCE_STAMP": told.hexdigest(), "ANTT_SOURCE_STAMP_CRATES": ",".join(packages)}
     return env
+
+
+def set_flags(order, compiler):
+    """What the compiler is told of each crate of antt/, beside the crates below it."""
+    for crate in order:
+        crate.flags += ["--source-folder", f"{crate.name}/{ANTT}"]
+        for name, value in antt_env(crate, compiler).items():
+            crate.flags += ["--env", f"{crate.name}/{name}={value}"]
+
+
+@functools.cache
+def sources(crate):
+    """A hash of the crate's files, each under its path in this repository."""
+    top, told = getattr(crate, "folder", crate.root.parent), hashlib.sha256()
+    for path in sorted(Path(folder, name) for folder, _, names in os.walk(top, followlinks=True) for name in names):
+        told.update(f"{os.path.relpath(path, HERE)}\0".encode() + hashlib.sha256(path.read_bytes()).digest())
+    return told.digest()
 
 
 class Build:
@@ -181,9 +203,7 @@ class Build:
         if crate not in self.stamps:
             told = hashlib.sha256(self.compiler)
             told.update(repr([str(flag) for flag in crate.flags]).encode())
-            walk = os.walk(getattr(crate, "folder", crate.root.parent), followlinks=True)
-            for path in sorted(Path(top, name) for top, _, names in walk for name in names):
-                told.update(f"{path}\0".encode() + hashlib.sha256(path.read_bytes()).digest())
+            told.update(sources(crate))
             for dep in crate.deps:
                 told.update(self.stamp(dep))
             self.stamps[crate] = told.digest()
@@ -227,14 +247,18 @@ class Build:
         return [e for e in errors if not e.startswith("error: nothing named ")]
 
     def build(self, crate):
+        return self.front(crate) or self.step(
+            crate, "object", "--output", self.files(crate, "rto"), self.files(crate, "rtb"),
+            *(self.files(dep, "rtg") for dep in below(crate)))
+
+    def front(self, crate):
+        """What the crates above need of this one: its interface and its bodies."""
         above = (*crate.flags, *self.interfaces(crate.deps))
         return (
             self.step(crate, "interface", "--output", self.files(crate, "rti"),
                       "--codegen-output", self.files(crate, "rtc"), *above, crate.root)
             or self.step(crate, "bodies", "--output", self.files(crate, "rtb"),
-                         "--export-output", self.files(crate, "rtg"), *above, crate.root)
-            or self.step(crate, "object", "--output", self.files(crate, "rto"), self.files(crate, "rtb"),
-                         *(self.files(dep, "rtg") for dep in below(crate))))
+                         "--export-output", self.files(crate, "rtg"), *above, crate.root))
 
 
 def main(args):
@@ -253,6 +277,7 @@ def main(args):
     wanted = {c.package for top in order if top.package in named or not named for c in (*below(top), top)}
     out = Path(args[1]).resolve()
     build, failed, tried = Build(Path(args[0]).resolve(), out), {}, []
+    set_flags(order, build.compiler)
     for crate in ours().values():
         if why := build.built(crate):
             raise SystemExit(f"probe.py: {crate.package} of the library: {why}")
@@ -260,9 +285,6 @@ def main(args):
         if crate.package not in wanted:
             continue
         tried.append(crate.package)
-        crate.flags += ["--source-folder", f"{crate.name}/{ANTT}"]
-        for name, value in antt_env(crate).items():
-            crate.flags += ["--env", f"{crate.name}/{name}={value}"]
         waits = why_it_waits(crate, failed)
         why = waits or build.built(crate)
         if why:
