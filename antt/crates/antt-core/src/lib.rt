@@ -107,6 +107,9 @@ struct Asked {
 /// Kernels beside the two that are built in, by the words that `--kernel` takes for them.
 type More = &'static [(&'static str, Maker)];
 
+/// For a program that has only the two.
+pub const NO_MORE: More = &[];
+
 fn asked(more: More) -> Result<Asked, Failed> {
     let (mut it, mut args) = (Asked::default(), std::env::args_os().skip(1));
     let text = |a: std::ffi::OsString| {

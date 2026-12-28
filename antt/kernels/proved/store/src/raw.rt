@@ -59,10 +59,34 @@ pub struct Cells {
 }
 
 #[cfg(all(not(miri), not(windows), not(target_os = "macos")))]
-unsafe extern "C" {
-    fn mmap(at: usize, len: usize, prot: i32, flags: i32, fd: i32, offset: i64) -> usize;
-    fn munmap(at: usize, len: usize) -> i32;
-    fn madvise(at: usize, len: usize, advice: i32) -> i32;
+use linux::{madvise, mmap, munmap};
+
+/// The three as libc has them, over addresses.
+#[cfg(all(not(miri), not(windows), not(target_os = "macos")))]
+mod linux {
+    use libc::c_void;
+
+    pub unsafe fn mmap(
+        at: usize,
+        len: usize,
+        prot: i32,
+        flags: i32,
+        fd: i32,
+        offset: i64,
+    ) -> usize {
+        // SAFETY: the caller's.
+        unsafe { libc::mmap(at as *mut c_void, len, prot, flags, fd, offset) as usize }
+    }
+
+    pub unsafe fn munmap(at: usize, len: usize) -> i32 {
+        // SAFETY: the caller's.
+        unsafe { libc::munmap(at as *mut c_void, len) }
+    }
+
+    pub unsafe fn madvise(at: usize, len: usize, advice: i32) -> i32 {
+        // SAFETY: the caller's.
+        unsafe { libc::madvise(at as *mut c_void, len, advice) }
+    }
 }
 
 #[cfg(all(target_os = "macos", not(miri)))]

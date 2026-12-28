@@ -474,8 +474,8 @@ echo "   ok"
 
 echo "== the proved kernel links no other crate of antt, and keeps two global values, both of the process (docs/kernel/proved.md)"
 PDEPS=$(cargo tree -p antt-proved -e normal,build --depth 2 --no-dedupe --prefix none --target all | awk 'NF { print $1 }' | LC_ALL=C sort -u | tr '\n' ' ')
-if [[ "$PDEPS" != "antt-proved antt-proved-kernel antt-proved-store antt-proved-wide num-bigint " ]]; then
-  echo "THE FOUR CRATES IN kernels/proved MAY DEPEND ON ONE ANOTHER AND ON num-bigint ALONE, since the proof trusts whatever they link. Found: $PDEPS"
+if [[ "$PDEPS" != "antt-proved antt-proved-kernel antt-proved-store antt-proved-wide libc num-bigint " ]]; then
+  echo "THE FOUR CRATES IN kernels/proved MAY DEPEND ON ONE ANOTHER, ON num-bigint AND ON libc ALONE, since the proof trusts whatever they link. Found: $PDEPS"
   exit 1
 fi
 STATICS=$(grep -RhoE '^[[:space:]]*(pub[^ ]* )?static [^=]*|thread_local!' kernels/proved/{.,kernel,store,wide}/src | LC_ALL=C sort | tr -d '\n')
