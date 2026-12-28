@@ -59,6 +59,21 @@ items:
   done_when:
     command: "! grep -q '^LEFT = {' .github/scripts/rustc_uses.py && ! git ls-files | grep -q 'Cargo.toml$'"
   refs: ['#2138', '#2043']
+- id: community-rules-same-on-github
+  task: The clearer community rules, live on Discord, also land on GitHub (#2210)
+  done_when:
+    command: "! grep -q 'never a bother' .github/CODE_OF_CONDUCT.md"
+  refs: ['#2210']
+- id: ideas-from-blood
+  task: Take the ideas from the Blood language that would help us, such as skipping tests whose inputs did not change and counts that may only fall (#2207)
+  done_when:
+    owner: "each idea in #2207 is built or dropped with a reason"
+  refs: ['#2207']
+- id: notice-files-name-renamed-files
+  task: The notice files name files that were renamed or deleted (#2138). Licence files are the owner's alone, so the lines change only after the owner's yes
+  done_when:
+    owner: "the owner has said yes or no to the proposed lines"
+  refs: ['#2138']
 - id: rattle-lint-as-a-gate
   task: rattle lint gets the rest of the usual lints (#878), our own code is cleared of what it finds, and CI runs it on every change (#880)
   done_when:
