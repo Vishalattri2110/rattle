@@ -24,6 +24,11 @@ items:
   done_when:
     command: gh api repos/openrattleorg/rattle/rulesets/30051623 -q '.rules[].type' | grep -qx merge_queue
   refs: ['#2042']
+- id: licence-files-owner-only
+  task: Land the pull request that lets only the owner change a licence file (#2182), once its whole check is green
+  done_when:
+    command: git show origin/main:.github/CODEOWNERS | grep -q 'LICENSE\*'
+  refs: ['#2182']
 - id: antt-built-with-rattle
   task: Build the proof checker (antt/) with Rattle, so that rustc is used nowhere (#2077 lists what is missing). tools/antt-rattle/probe.py tries every crate with the pinned compiler, and known.txt there says where each one stops
   done_when:
