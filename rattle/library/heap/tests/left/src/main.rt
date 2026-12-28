@@ -114,6 +114,10 @@ fn main() -> u8 {
     let count = read_number() as usize;
     let seed = read_number();
     let is_timed = read_number() != 0;
+    // A thread's heap takes no more than 256 KiB for a size and its alignment.
+    if size > 262136 {
+        fail(0);
+    }
     let table = Table(unsafe { operations::map_pages(count * operations::size_of::<usize>()) } as *mut usize);
     if table.0.is_null() {
         fail(0);

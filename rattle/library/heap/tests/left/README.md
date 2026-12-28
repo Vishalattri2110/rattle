@@ -19,8 +19,9 @@ pages that the host has already given. So the two times have the same allocation
 touched, and the ratio is about the frees.
 
 ```sh
+cd rattle
 bazel build //library/heap/tests/left:left
-bash rattle/library/heap/tests/left/bench.sh bazel-bin/library/heap/tests/left/left 15
+bash library/heap/tests/left/bench.sh bazel-bin/library/heap/tests/left/left 15
 ```
 
 `bench.sh` prints the median of 15 runs of each phase, their ratio, and the machine, the commit and the command.
@@ -50,7 +51,7 @@ What to say when the number is quoted:
   happens only when two frees in a row land in the same page, which a random order makes rare.
 - An empty page is given back inside the timed loop, as it is when a program drops its last block of a size, and
   the last page of a small segment unmaps it. That is work on the blocks too, and it is in both times.
-- Neither phase replaces the blocks it frees. Reply with a second pair when replacing is what a change is about.
+- Neither phase replaces the blocks it frees.
 - The first phase runs in the main thread, whose heap is never dropped; the second runs in a thread that made one
   block of its own before the other thread ended, so that both free through the path of a thread with a heap.
 

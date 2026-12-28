@@ -11,6 +11,11 @@ runs=${2:-15}
 size=${3:-448}
 count=${4:-2000}
 seed=7
+# An odd count has one middle time.
+[[ $runs =~ ^[0-9]*[13579]$ ]] || {
+  echo "runs has to be an odd number, not '$runs'" >&2
+  exit 1
+}
 times=$(mktemp); trap 'rm -f $times' EXIT
 
 # The nanoseconds that the frees of one phase took.
@@ -54,7 +59,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 {
   echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "machine: $(uname -srmo)"
-  echo "commit: $(git -C "$here" rev-parse HEAD 2>/dev/null || echo 'not a git checkout')"
+  echo "script's commit: $(git -C "$here" rev-parse HEAD 2>/dev/null || echo 'not a git checkout')"
   echo "changed files: $(git -C "$here" status --porcelain | wc -l)"
   echo "command: $0 $*"
   echo "binary: $binary"
