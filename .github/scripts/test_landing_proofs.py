@@ -77,7 +77,7 @@ class Needed(unittest.TestCase):
 
     def test_what_no_proof_reads_needs_none(self):
         self.assertEqual(self.needs(
-            "antt/crates/antt-values/tests/read.rs", "antt/docs/lib/a.md", "antt/port/cubical/src/A.antt", "stack/ui/src/lib.rs",
+            "antt/crates/antt-values/tests/read.rs", "antt/docs/lib/a.md", "antt/port/cubical/src/A.antt", "stack/ui/src/lib.rt",
             "rattle/library/std/README.md", "rattle/library/std/tests/fs/src/main.rt", "rattle/library/std/tests/a.rt",
             "rattle/compiler/cli/listing/src/main.rt", "rattle/docs/a.rt", "rattle/logic/sep/tests/src/A.antt",
             "win-model/win-user/antt/A.antt", "x86-model/x86/C.antt"), [])
@@ -493,7 +493,7 @@ class Verdict(unittest.TestCase):
     def test_a_change_without_proofs_asks_github_nothing(self):
         def ask(path):
             raise AssertionError(path)
-        self.assertEqual(self.judged([], ["stack/ui/src/lib.rs"], ask=ask)[0], 0)
+        self.assertEqual(self.judged([], ["stack/ui/src/lib.rt"], ask=ask)[0], 0)
 
     def test_runs_that_cannot_be_read_hold_the_landing(self):
         def ask(path):

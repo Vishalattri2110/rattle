@@ -142,7 +142,7 @@ def contains_test(path: Path, test_name: object) -> bool:
     if not name:
         return False
     escaped = re.escape(name)
-    if path.suffix == ".rs":
+    if path.suffix == ".rs" or path.suffix == ".rt" and "#[test]" in path.read_text(encoding="utf-8"):
         decoration = (
             r"(?:\s|//[^\n]*|/\*(?:[^*]|\*(?!/))*\*/"
             r"|#\s*\[[^\]]*\])*"

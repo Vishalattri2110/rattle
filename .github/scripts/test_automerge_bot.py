@@ -92,11 +92,11 @@ class ConflictNote(unittest.TestCase):
             return B.note_conflict(7, facts), wrote
 
     def test_a_conflict_is_said_once_with_its_files(self):
-        told, wrote = self.go(["stack/client/src/lib.rs"])
+        told, wrote = self.go(["stack/client/src/lib.rt"])
         self.assertTrue(told)
-        self.assertEqual(wrote, [("POST", "comments", B.CONFLICT_MARK + "\n" + B.G.conflict_text(["stack/client/src/lib.rs"]))])
+        self.assertEqual(wrote, [("POST", "comments", B.CONFLICT_MARK + "\n" + B.G.conflict_text(["stack/client/src/lib.rt"]))])
         # The same files on the next run: the comment that is there stays as it is.
-        self.assertEqual(self.go(["stack/client/src/lib.rs"], comments=[wrote[0][2]]), (True, []))
+        self.assertEqual(self.go(["stack/client/src/lib.rt"], comments=[wrote[0][2]]), (True, []))
         # Other files: the one comment is rewritten, no second one is added.
         told, again = self.go(["FORK-CHANGES.yaml"], comments=[wrote[0][2]])
         self.assertEqual([(how, where) for how, where, _ in again], [("PATCH", "5")])

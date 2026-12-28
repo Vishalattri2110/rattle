@@ -75,7 +75,7 @@ fn connect(address: SocketAddr) -> TcpStream {
 }
 
 /// Reads to the end of the connection. A reset (Windows says `ConnectionAborted`) ends the read as well: a connection
-/// that is cut at a deadline may end so. An answer that it cut off shows as a wrong text, and the tests of `drain.rs`
+/// that is cut at a deadline may end so. An answer that it cut off shows as a wrong text, and the tests of `drain.rt`
 /// ask for a clean end after every last answer.
 fn read_all(stream: &mut TcpStream) -> String {
     let mut out = Vec::new();

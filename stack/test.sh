@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 # test.sh [CRATE...]: builds the crates of stack/ with the Rattle compiler, in the order of CRATES below, and runs
-# their tests. With names, only the tests of those. A crate with src/main.rs is also built as a program,
+# their tests. With names, only the tests of those. A crate with src/main.rt is also built as a program,
 # $STACK_OUT/NAME. No crates.io: each crate may use only the crates listed before it.
 #
 # rattle.sh does the building, and lists what does not pass yet; its variables (STACK_OUT, STACK_JOBS, STACK_PROGRAMS

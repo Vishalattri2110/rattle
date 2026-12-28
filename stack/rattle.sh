@@ -4,7 +4,7 @@
 #
 # rattle.sh PACKAGE [CRATE...]: builds the crates of stack/ with the Rattle compiler, and runs their tests.
 #
-# test.sh calls it with the compiler of compiler.sh. The stack is written in Rattle's Rust dialect (its .rs files), and
+# test.sh calls it with the compiler of compiler.sh. The stack is written in Rattle's Rust dialect, and
 # no other compiler builds it.
 #
 # PACKAGE is a folder with rattle (the compiler) and std/ (the standard library, built: core.rti,

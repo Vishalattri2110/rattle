@@ -247,8 +247,8 @@ def module_of(path):
 
 
 def harness_of(path):
-    if path.endswith(".rs"):
-        return "rust (cargo test in antt/, rattle --test elsewhere)"
+    if path.endswith(".rs") or path.startswith("stack/") and path.endswith(".rt"):
+        return "rattle (rattle --test; antt/ by its devloop.sh until it is built with Rattle)"
     if path.endswith(".py"):
         return "python (unittest and self-tests)"
     if path.endswith((".ts", ".js", ".mjs")):
@@ -360,7 +360,7 @@ def render(files=None):
         lines.append("    - harness: " + q(h))
     lines += [
         "  gaps:",
-        "    - Test identities are not enumerated per runner yet (cargo test -- --list, bun test, rattle system tests).",
+        "    - Test identities are not enumerated per runner yet (rattle --test, bun test, rattle system tests).",
         "modules:",
     ]
     for m in sorted(prod):

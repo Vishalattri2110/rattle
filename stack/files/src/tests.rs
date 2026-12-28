@@ -1024,16 +1024,16 @@ mod redirect;
 fn no_part_of_the_file_server_can_panic_by_construction() {
     // A program built with Rattle aborts on a panic, so a path or a conditional field that a client sent must not have a way to one.
     for (file, source) in [
-        ("condition.rs", include_str!("condition.rs")),
-        ("date.rs", include_str!("date.rs")),
-        ("lib.rs", include_str!("lib.rs")),
-        ("listing.rs", include_str!("listing.rs")),
-        ("location.rs", include_str!("location.rs")),
-        ("mime.rs", include_str!("mime.rs")),
-        ("path.rs", include_str!("path.rs")),
-        ("plan.rs", include_str!("plan.rs")),
-        ("range.rs", include_str!("range.rs")),
-        ("serve.rs", include_str!("serve.rs")),
+        ("condition.rt", include_str!("condition.rt")),
+        ("date.rt", include_str!("date.rt")),
+        ("lib.rt", include_str!("lib.rt")),
+        ("listing.rt", include_str!("listing.rt")),
+        ("location.rt", include_str!("location.rt")),
+        ("mime.rt", include_str!("mime.rt")),
+        ("path.rt", include_str!("path.rt")),
+        ("plan.rt", include_str!("plan.rt")),
+        ("range.rt", include_str!("range.rt")),
+        ("serve.rt", include_str!("serve.rt")),
     ] {
         let found = no_panic::sites(source);
         assert!(found.is_empty(), "{file} can panic here: {found:?}");

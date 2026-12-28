@@ -318,10 +318,10 @@ class RunPassesTheChangedFolder(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as work:
             (Path(work) / "ui" / "src").mkdir(parents=True)
-            (Path(work) / "ui" / "src" / "diff.rs").write_text("let a = 1;")
+            (Path(work) / "ui" / "src" / "diff.rt").write_text("let a = 1;")
             module.output_of = fake_output
-            module.run(("ui-server", "ui/src/diff.rs", "a = 1", "a = 2", "a_test"), work, "/clean", "/package")
-            self.assertEqual(Path(work, "ui", "src", "diff.rs").read_text(), "let a = 1;")
+            module.run(("ui-server", "ui/src/diff.rt", "a = 1", "a = 2", "a_test"), work, "/clean", "/package")
+            self.assertEqual(Path(work, "ui", "src", "diff.rt").read_text(), "let a = 1;")
         self.assertEqual(seen["command"], [os.path.join(work, "rattle.sh"), "/package", "ui-server"])
         self.assertEqual(seen["env"]["STACK_DIRTY"], "ui")
         self.assertEqual(seen["env"]["STACK_REUSE"], "/clean")
@@ -334,7 +334,7 @@ class RunPassesTheChangedFolder(unittest.TestCase):
             (Path(work) / "ws").mkdir()
             (Path(work) / "ws" / "a.rs").write_text("let a = 1;")
             module.run(("ws", "ws/a.rs", "a = 1", "a = 2", "a_test"), work, "/clean", "/package")
-        waits = [int(n) for path in (STACK / "server" / "src").rglob("*.rs") if "tests" in str(path)
+        waits = [int(n) for path in (STACK / "server" / "src").rglob("*.r[st]") if "tests" in str(path)
                  for n in re.findall(r"const LONG: Duration = Duration::from_secs\((\d+)\)", path.read_text())]
         self.assertGreaterEqual(int(seen["STACK_TEST_TIMEOUT"]), 4 * max(waits))
 
@@ -547,7 +547,7 @@ class Sources(unittest.TestCase):
     def missing_modules(self, root):
         """Each `mod name;` at the start of a line under root whose file is not there."""
         missing = []
-        for path in sorted(root.glob("**/src/**/*.rs")):
+        for path in sorted(root.glob("**/src/**/*.r[st]")):
             folder = path.parent if path.stem in ("lib", "main", "mod") else path.with_suffix("")
             for name in re.findall(r"^mod (\w+);", re.sub(r'r(#+)".*?"\1', "", path.read_text(), flags=re.S), re.M):
                 # (beside the file as well: a file that is named by a #[path] looks there)
@@ -566,7 +566,7 @@ class Sources(unittest.TestCase):
     def skipping(self, stack):
         """The tests that pass without a word to the run where a program doesn't start, as no program does with Rattle yet."""
         waiting, found = load_controls().Waiting(str(STACK)), []
-        for path in sorted(stack.glob("*/src/**/*.rs")):
+        for path in sorted(stack.glob("*/src/**/*.r[st]")):
             folder = path.relative_to(stack).parts[0]
             for name, body in re.findall(r"^ *#\[test\]\n(?: *#\[[^\n]*\n)*( *fn \w+)([^\n]*\{\n.*?^ *\}\n)", path.read_text(), re.M | re.S):
                 indent, name = name.split("fn ")
@@ -579,7 +579,7 @@ class Sources(unittest.TestCase):
         self.assertEqual(self.skipping(STACK), [])
         with tempfile.TemporaryDirectory() as work:
             Path(work, "notes/src").mkdir(parents=True)
-            Path(work, "notes/src/tests.rs").write_text(
+            Path(work, "notes/src/tests.rt").write_text(
                 '#[test]\nfn a_page() {\n    if Command::new("curl").output().is_err() {\n'
                 '        eprintln!("skipped: no curl");\n        return;\n    }\n}\n')
             self.assertEqual(self.skipping(Path(work)), ["notes: a_page"])

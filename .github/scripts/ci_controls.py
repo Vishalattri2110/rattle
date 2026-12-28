@@ -1604,7 +1604,7 @@ def run(control):
             copy = base / source.relative_to(ROOT)
             copy.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, copy)
-        example = "stack/ui-web/examples/settings.rs"  # test_stack_browser.py plants its bug there
+        example = "stack/ui-web/examples/settings.rt"  # test_stack_browser.py plants its bug there
         (base / example).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / example, base / example)
         shutil.copytree(ROOT / "rattle/tests/checks", base / "rattle/tests/checks",

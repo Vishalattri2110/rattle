@@ -79,7 +79,7 @@ class Ci:
 class SameAsCi(unittest.TestCase):
     CHANGES = ([".github/workflows/antt.yml"], [".github/scripts/stack_browser.py"], [".github/scripts/stack_scope.py"],
                ["antt/lib/x.antt"], ["antt/crates/antt-text/src/lib.rt"], ["stack/ui-web/src/lib.rs"],
-               ["stack/postgres/src/lib.rs"], ["stack/cargo-rattle/cargo-rattle"], ["stack/README.md"], ["stack/test.sh"],
+               ["stack/postgres/src/lib.rt"], ["stack/cargo-rattle/cargo-rattle"], ["stack/README.md"], ["stack/test.sh"],
                ["docs/a.md"])
 
     def setUp(self):
@@ -129,7 +129,7 @@ class SameAsCi(unittest.TestCase):
 
     def test_the_browser_tests_of_ci_run_here(self):
         self.assertIn("stack_browser.py $TESTS", self.jobs["stack"])
-        files = ["stack/ui-pwa/src/lib.rs"]
+        files = ["stack/ui-pwa/src/lib.rt"]
         scope = C.stack_scope(files, "BASE")
         for wanted in ("ui-pwa/test.py ui-web/test.py", ""):  # (which ones: test_stack_scope.py)
             with mock.patch.object(C, "stack_scope", return_value={**scope, "stack_browser": wanted}):
@@ -147,8 +147,8 @@ class Scope(unittest.TestCase):
     def test_antt_and_stack_changes_add_their_own(self):
         self.assertIn("release build", self.names("antt/lib/x.antt"))
         self.assertIn("cargo test -p antt-text", self.names("antt/crates/antt-text/src/lib.rt"))
-        self.assertNotIn("release build", self.names("stack/ui/src/lib.rs"))
-        self.assertIn("stack crate tests", self.names("stack/ui/src/lib.rs"))
+        self.assertNotIn("release build", self.names("stack/ui/src/lib.rt"))
+        self.assertIn("stack crate tests", self.names("stack/ui/src/lib.rt"))
 
     def test_quick_leaves_the_builds_out(self):
         self.assertNotIn("release build", self.names("antt/lib/x.antt", quick=True))
@@ -201,7 +201,7 @@ class Report(unittest.TestCase):
     def test_a_failure_is_named_however_much_is_printed_after_it(self):
         rest = [f"line {n}" for n in range(500)]
         for name in ("FAIL: test_x (test_y.Z.test_x)", "ERROR: test_x (test_y.Z.test_x)", "test tests::a ... FAILED",
-                     "error[E0308]: mismatched types", "error: could not compile", "FAIL log/src/lib.rs: 'a' -> 'b'",
+                     "error[E0308]: mismatched types", "error: could not compile", "FAIL log/src/lib.rt: 'a' -> 'b'",
                      "MISSED  test_check.test_x (tools/check.py): no test failed"):
             said = []
             C.report([C.Step("a", ["a"])], lambda s: (1, "\n".join(["before", name, *rest]), 0), said.append)

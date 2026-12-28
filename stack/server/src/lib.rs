@@ -31,7 +31,7 @@
 //! a client that still sends when it has its last answer gets that answer whole
 //! and then a clean end: the write side is shut down, and what comes is read
 //! and dropped for at most `DRAIN_TIME` and `MAX_DRAIN` bytes (`Drain`,
-//! the tests in `tests/drain.rs`);
+//! the tests in `tests/drain.rt`);
 //! `HEAD` is answered as `GET` without the body. An HTTP/1.1 request with
 //! `Expect: 100-continue` gets `100 Continue` before its body is read, unless
 //! it is answered at once with its final status (413, 404, 405) or some of
@@ -58,7 +58,7 @@
 //! last error.
 //!
 //! The same port speaks HTTP/2 with prior knowledge (RFC 9113 section 3.3),
-//! chosen by the first 24 bytes (`h2.rs` has the rules and the tests in
+//! chosen by the first 24 bytes (`h2.rt` has the rules and the tests in
 //! `tests/h2.rs`): the client preface means HTTP/2, anything else is
 //! HTTP/1.1 as above. A handler is the same for both.
 //!

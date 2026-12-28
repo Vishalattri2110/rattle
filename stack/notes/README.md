@@ -72,7 +72,7 @@ A form shows a `429` or `503` the way it shows any refusal: the page again with 
 
 ## What is stored
 
-One file with three tables. [`src/store.rs`](src/store.rs) declares them with [`orm`](../orm/README.md), which writes the SQL and never puts a value in it:
+One file with three tables. [`src/store.rt`](src/store.rt) declares them with [`orm`](../orm/README.md), which writes the SQL and never puts a value in it:
 
 | Table | Holds |
 |---|---|
@@ -98,4 +98,4 @@ stack/test.sh notes
 python3 -B stack/controls.py notes
 ```
 
-The tests go through the real routes, `server::handle` and a real database file, and cover each line of the crate doc in `src/lib.rs`: sign up, a taken name, a weak password, a wrong password, sign in and out, a note for each account, another account's note being 404, a forged, other-key, renamed, doubled or expired cookie, a session the database forgot, notes that survive a restart, a request with no session, a request from another site, the caps, the escaping of notes, a database that fails, the limit on attempts for each address (and that a proxy's header is believed only when named), the cap on hashing at once, the delay for a name that keeps its password wrong, and requests made to hit every route with odd bodies and ids. The controls plant one mistake each (a dropped owner check, a cookie without `HttpOnly`, a session that is not ended, a database that forgets at start, and so on).
+The tests go through the real routes, `server::handle` and a real database file, and cover each line of the crate doc in `src/lib.rt`: sign up, a taken name, a weak password, a wrong password, sign in and out, a note for each account, another account's note being 404, a forged, other-key, renamed, doubled or expired cookie, a session the database forgot, notes that survive a restart, a request with no session, a request from another site, the caps, the escaping of notes, a database that fails, the limit on attempts for each address (and that a proxy's header is believed only when named), the cap on hashing at once, the delay for a name that keeps its password wrong, and requests made to hit every route with odd bodies and ids. The controls plant one mistake each (a dropped owner check, a cookie without `HttpOnly`, a session that is not ended, a database that forgets at start, and so on).

@@ -32,7 +32,6 @@ LEFT = {
     ".github/workflows/slow-kernel.yml": 4,
     ".github/workflows/windows-tests.yml": 4,
     "README.md": 1,
-    "REDTEST-CHECKLIST.yaml": 2,
     "arm64-model/test/hardware/README.md": 1,
     "rattle/examples/ptx-host/README.md": 10,
     "site/index.html": 1,

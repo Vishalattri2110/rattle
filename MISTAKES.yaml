@@ -179,7 +179,7 @@ enforcement:
   common-feature-shown-as-only-one-has-it:
   - test:.github/scripts/test_support_matrix.py::test_sign_in_is_its_own_table_with_a_row_for_each_provider
   deadline-missed-by-a-rounding-error:
-  - test:stack/ui-state/src/tests/gestures.rs::a_wake_at_the_deadline_is_a_long_press_whenever_the_touch_began
+  - test:stack/ui-state/src/tests/gestures.rt::a_wake_at_the_deadline_is_a_long_press_whenever_the_touch_began
   deleted-test-file-still-used:
   - test:.github/scripts/test_stack_controls.py::test_every_module_that_is_named_has_its_file
   design-note-keeps-0000:
@@ -282,7 +282,7 @@ enforcement:
   - test:.github/scripts/test_floor_docs.py::test_a_root_document_missing_from_the_list_is_refused
   - test:.github/scripts/test_md_links.py::test_an_anchor_that_is_no_heading_is_broken
   live-test-that-cannot-fail:
-  - test:stack/tls/src/connection_openssl.rs::a_live_test_that_cannot_run_is_skipped_at_home_and_fails_in_ci
+  - test:stack/tls/src/connection_openssl.rt::a_live_test_that_cannot_run_is_skipped_at_home_and_fails_in_ci
   - gate:stack/controls.py
   long-job-holds-ci-slots:
   - gate:.github/scripts/ci_slots.py
@@ -490,8 +490,8 @@ enforcement:
   test-skipped-itself-under-the-new-compiler:
   - test:.github/scripts/test_stack_controls.py::test_no_test_skips_itself_because_rattle_starts_no_program
   test-writes-down-what-the-code-did:
-  - test:stack/db/src/tests.rs::select_orders_limits_offsets_and_counts
-  - test:stack/db/src/having_tests.rs::count_star_picked_alone_makes_having_legal_without_group_by
+  - test:stack/db/src/tests.rt::select_orders_limits_offsets_and_counts
+  - test:stack/db/src/having_tests.rt::count_star_picked_alone_makes_having_legal_without_group_by
   - gate:stack/controls.py
   tests-that-no-job-runs:
   - test:.github/scripts/test_check.py::test_every_folder_of_python_tests_in_stack_has_a_step
@@ -760,9 +760,9 @@ lessons:
   deadline-missed-by-a-rounding-error:
     cause: The page set a timer for the start of a touch plus the length of a long press, and the gesture code asked whether now minus the start had reached that length; in floating point that difference is sometimes a rounding error short, so a long press was lost for good, and stack/ui-web/test.py failed at random with "the note went" (found 23 Dec 2026)
     prevention: Code that is woken at a deadline allows a rounding error when it compares times, and its test tries many starting times, not one round number
-    guards: [stack/ui-state/src/tests/gestures.rs a_wake_at_the_deadline_is_a_long_press_whenever_the_touch_began]
+    guards: [stack/ui-state/src/tests/gestures.rt a_wake_at_the_deadline_is_a_long_press_whenever_the_touch_began]
   deleted-test-file-still-used:
-    cause: 'Removing rustc deleted stack/rpc/src/tests/shop.rs with the one test that compiled it, while tests.rs still had mod shop and two other tests used it, and an edit of stack/ui/src/tests/props.rs left half a string behind; the checks run by hand build no crate of stack/, so only the pull request''s own run showed it (26 Dec 2026)'
+    cause: 'Removing rustc deleted stack/rpc/src/tests/shop.rs with the one test that compiled it, while tests.rs still had mod shop and two other tests used it, and an edit of stack/ui/src/tests/props.rt left half a string behind; the checks run by hand build no crate of stack/, so only the pull request''s own run showed it (26 Dec 2026)'
     prevention: 'After deleting a source file or a test, search for its mod line and its uses, read the end of each edited file, and wait for the job that builds the stack''s tests before calling the change ready'
     guards: [.github/scripts/test_stack_controls.py in the repo checks job]
   design-note-keeps-0000:
@@ -880,7 +880,7 @@ lessons:
   live-test-that-cannot-fail:
     cause: stack/tls's live OpenSSL tests printed "skipped" and passed when openssl was missing or not version 3, waited a fixed 300 ms for a KeyUpdate, and looked only at the end of what came, so a server that sent the letter K as data instead of a KeyUpdate passed; stack/controls.py did not see their results at all, so nothing showed that they could fail (22 Dec 2026)
     prevention: A live test that cannot run fails under CI; it waits for the event itself, not for a time, and compares all that was received; a negative control breaks the key update and names the live tests
-    guards: [stack/controls.py LIVE_CLIENT and LIVE_SERVER controls, stack/tls/src/connection_openssl.rs usable]
+    guards: [stack/controls.py LIVE_CLIENT and LIVE_SERVER controls, stack/tls/src/connection_openssl.rt usable]
   long-job-holds-ci-slots:
     cause: The landing gate (70 minutes median, 98 at most) was a job of the test workflow, so it started on every push that touched antt, before the tests had passed, kept one of about 7 machines each and kept main's run open for over an hour; matrices started every part at once
     prevention: A job limited above long_minutes lives in a workflow of kind long (landing.yml), which on a pull request is skipped with no machine until the sweep starts it, only after that commit's tests passed and at most long_jobs at a time while tests wait; the merge bot still requires the landing check to have passed for antt code, so a skipped one never merges; every matrix sets max-parallel to matrix_parallel
@@ -1068,7 +1068,7 @@ lessons:
   temp-path-shared-by-tests:
     cause: Test helpers in stack/ui named their temporary folder by the process id alone; every test of a crate runs in one process, so a second test that calls such a helper would write into, and delete, the folder of the one beside it (22 Dec 2026)
     prevention: Name a temporary path with a counter or the caller's name besides the process id, and delete it in Drop so a failing test leaves nothing
-    guards: [.github/scripts/flaky_tests.py, run by test_flaky_tests.py in the repo checks job, stack/ui/src/tests.rs Scratch]
+    guards: [.github/scripts/flaky_tests.py, run by test_flaky_tests.py in the repo checks job, stack/ui/src/tests.rt Scratch]
   test-port-picked-then-dropped:
     cause: stack/tls's two OpenSSL tests each bound port 0, read the number, dropped the listener and handed it to openssl s_server; run at once, both could end on one port, one server took both clients and reset one (Connection reset by peer), so main's antt run failed and the automerge bot held every PR as main-red
     prevention: Never pass a port from a dropped listener; keep the listener, or let the server bind port 0 itself and read back the port it prints (s_server prints ACCEPT host:port without -quiet); a test that wants a closed port holds one (closed-port-by-dropping-a-listener)
@@ -1080,7 +1080,7 @@ lessons:
   test-writes-down-what-the-code-did:
     cause: stack/db applied LIMIT and OFFSET to the rows count(*) counted, so SELECT count(*) ... LIMIT 2 over three rows gave 2; two tests asserted that 2, taken from what the code returned, and so held the fault in place (24 Dec 2026)
     prevention: Take the value a test expects from the rule (here SQL, where LIMIT applies to the rows a query returns), never from a run of the code under test; write the rule beside the assertion and add the edge that tells the two readings apart (LIMIT 0 returns no row)
-    guards: [stack/db/src/tests.rs select_orders_limits_offsets_and_counts, two planted bugs for LIMIT and OFFSET in stack/controls.py]
+    guards: [stack/db/src/tests.rt select_orders_limits_offsets_and_counts, two planted bugs for LIMIT and OFFSET in stack/controls.py]
   tests-that-no-job-runs:
     cause: stack/cargo-rattle grew to over 500 Python tests while the stack job of the pull request ran only the Rust crates, so a green pull request said nothing about them and only tools/check.py ran them (found 22 Dec 2026)
     prevention: A folder of tests lands with the CI step that runs it; tools/check.py names for each step the CI job that runs the same command, and a test compares the two, so --before-ci can leave out only what CI runs

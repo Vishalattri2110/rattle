@@ -602,8 +602,8 @@ class Conflicts(unittest.TestCase):
             G.conflicts("main", "no-such-branch", cwd=self.repo.dir)
 
     def test_a_conflict_in_code_is_the_authors_move(self):
-        text = G.conflict_text(["FORK-CHANGES.yaml", "stack/client/src/lib.rs"])
-        self.assertIn("- `FORK-CHANGES.yaml`\n- `stack/client/src/lib.rs`\n", text)
+        text = G.conflict_text(["FORK-CHANGES.yaml", "stack/client/src/lib.rt"])
+        self.assertIn("- `FORK-CHANGES.yaml`\n- `stack/client/src/lib.rt`\n", text)
         self.assertIn("your move", text)
         self.assertNotIn("don't need to do anything", text)
 

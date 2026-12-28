@@ -21,7 +21,7 @@ class Paths(unittest.TestCase):
 
     def test_not_trusted(self):
         for path in ("antt/devloop.sh.bak", "antt/kernelsX/a", "x/lean-toolchain.txt", "my_third_party/a",
-                     "stack/ui/src/lib.rs", "github/a", "antt/docs/kernels/a.md"):
+                     "stack/ui/src/lib.rt", "github/a", "antt/docs/kernels/a.md"):
             self.assertFalse(T.trusted(path, PATS), path)
 
     def test_the_list_for_an_upstream_merge_names_the_trusted_paths_and_no_other(self):

@@ -36,7 +36,7 @@ Here device 0 is local and `@47001` uses the forwarded port. A coordinator with 
 
 The worker gives a request 60 seconds from accept through the last write. It exits with status 124 at the deadline, even if the coordinator disconnected during a GPU call. Disconnecting does not cancel a running kernel immediately. The example uses GNU `timeout` on Linux to bound the whole process too, including the wait for a connection. Before retrying on the same device, check on the worker machine that the previous process has exited.
 
-[The host library](../gpu-core/src/parts.rs) sends the starting index and count as two little-endian `u32` values, followed by the two input slices as little-endian `f32` arrays. The worker checks the count before allocating. It returns the same header and one result slice. A wrong header, a short read or a failed worker fails the calculation. The coordinator waits for every part before checking the output. This is for independent arrays, with no remote code loading, collective operations or retries.
+[The host library](../gpu-core/src/parts.rt) sends the starting index and count as two little-endian `u32` values, followed by the two input slices as little-endian `f32` arrays. The worker checks the count before allocating. It returns the same header and one result slice. A wrong header, a short read or a failed worker fails the calculation. The coordinator waits for every part before checking the output. This is for independent arrays, with no remote code loading, collective operations or retries.
 
 ## Tests
 

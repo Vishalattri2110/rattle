@@ -20,7 +20,7 @@ items:
     command: "grep -A3 'id: proofs-arm64-model$' FUNCTIONALITY-CHECKLIST.yaml | grep -q 'openrattle: \"Yes\"'"
   refs: [arm64-model, x86-model/x86/lean]
 - id: merge-queue-live
-  task: The merge queue's code (#2042) is on main. Switch the queue on in the rules of main once main's checks are green, and try it with one pull request of a person and one of the bot
+  task: The merge queue's code is on main (#2042). Left - switch the queue on in the rules of main while main is green, and try it with one pull request
   done_when:
     command: gh api repos/openrattleorg/rattle/rulesets/30051623 -q '.rules[].type' | grep -qx merge_queue
   refs: ['#2042']
