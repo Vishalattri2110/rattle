@@ -29,11 +29,6 @@ items:
   done_when:
     command: git cat-file -e origin/main:wasm-model/wasm/lean/lean-toolchain
   refs: ['#1104']
-- id: compiler-in-one-command
-  task: Land the pull request that gives contributors the ready-made compiler with one command, also on a Mac (#2187), then tell the contributors on Discord
-  done_when:
-    command: git cat-file -e origin/main:stack/in-linux.sh
-  refs: ['#2187']
 - id: antt-built-with-rattle
   task: Build the proof checker (antt/) with Rattle, so that rustc is used nowhere (#2077 lists what is missing). tools/antt-rattle/probe.py tries every crate with the pinned compiler, and known.txt there says where each one stops
   done_when:
