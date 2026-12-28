@@ -24,11 +24,16 @@ items:
   done_when:
     command: gh api repos/openrattleorg/rattle/rulesets/30051623 -q '.rules[].type' | grep -qx merge_queue
   refs: ['#2042']
-- id: licence-files-owner-only
-  task: Land the pull request that lets only the owner change a licence file (#2182), once its whole check is green
+- id: licence-rules-come-last
+  task: Land the pull request that puts the licence rules last in CODEOWNERS and lets the merge gate read them as GitHub does (#2186)
   done_when:
-    command: git show origin/main:.github/CODEOWNERS | grep -q 'LICENSE\*'
-  refs: ['#2182']
+    command: git show origin/main:.github/scripts/test_trusted_base.py | grep -q 'a60eea817514'
+  refs: ['#2186']
+- id: compiler-in-one-command
+  task: Land the pull request that gives contributors the ready-made compiler with one command, also on a Mac (#2187), then tell the contributors on Discord
+  done_when:
+    command: git cat-file -e origin/main:stack/in-linux.sh
+  refs: ['#2187']
 - id: antt-built-with-rattle
   task: Build the proof checker (antt/) with Rattle, so that rustc is used nowhere (#2077 lists what is missing). tools/antt-rattle/probe.py tries every crate with the pinned compiler, and known.txt there says where each one stops
   done_when:
