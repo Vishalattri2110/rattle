@@ -31,7 +31,7 @@ fourth arguments.
 ## Measured
 
 28 December 2026, x86-64 desktop, 6 cores / 12 threads, 16 GB, Windows 11. The library and the compiler of
-0.1.0-preview.4 at `-O3`, not those of `main`, and this program at `main` `00d40059f`. Median of 15 runs:
+0.1.0-preview.4 (commit `9e5782279`) at `-O3`, not those of `main`, with the program of this folder. Median of 15 runs:
 `bash bench.sh left.exe 15 SIZE COUNT`.
 
 | Size | Blocks | Own pages | Ended thread's pages | Ratio |
