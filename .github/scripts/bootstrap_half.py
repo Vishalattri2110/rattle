@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Run rattle/bootstrap.sh: half of it with no compiler given, or all of it with one.
+"""Run rattle/bootstrap.sh with the compiler at rattle/build/rattle: half of it with the reference, or all of it without.
 
-The whole takes up to five and a half hours on a free runner, and no job may
-take six. So bootstrap.yml has two jobs, cut before stage 2. Both halves are made
+With the reference the whole takes more hours than the six that a job may take. So
+bootstrap.yml has two jobs, cut before stage 2. Both halves are made
 from the lines of bootstrap.sh, so they cannot fall behind it. If it no longer
 has the lines at which it is cut, this fails and says which one is missing.
 
-Given a compiler, the script takes a job of its own. `given` runs it as it is, with
-the compiler at rattle/build/rattle, which it replaces when all has gone well.
+Without it the script takes one job, and `given` runs it as it is. The compiler at
+rattle/build/rattle is replaced when all has gone well. If the folder
+rattle/build/given holds the sources of that compiler's library, `first` hands them
+to the script.
 
 It prints what the script prints. In the job's summary it says how long each
 stage took. If the script fails, or takes more than MINUTES, it says at which
@@ -28,8 +30,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT, COMPILER = "rattle/bootstrap.sh", "rattle/build/rattle"
+LIBRARY = "rattle/build/given/rattle/library"
 START, CLEAR, CUT = 'echo "Stage 0"', "rm -rf build/stage{1..5}", 'echo "Stage 2"'
-STAGE = re.compile(r"Stage (\d+)")
+STAGE = re.compile(r"Stage \d+|The checker")
 
 
 def halves(text):
@@ -71,8 +74,11 @@ def escaped(text):
     return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
-def run(script, limit, name=str(ROOT / SCRIPT), given=()):
-    """Runs a script with the arguments in `given`, and gives its status, what went wrong if anything, and the summary."""
+def run(script, limit, name=str(ROOT / SCRIPT), given=(), hint=""):
+    """Runs a script with the arguments in `given`, and gives its status, what went wrong if anything, and the summary.
+
+    What went wrong ends with the hint.
+    """
     begun, late, last = time.monotonic(), [], deque(maxlen=25)
     stages = [("Setup", begun)]
     # `bash -c TEXT NAME` has NAME for $0, from which the script finds its folder.
@@ -100,8 +106,7 @@ def run(script, limit, name=str(ROOT / SCRIPT), given=()):
     if status:
         how = "ran out of time" if late else f"stopped with status {status}"
         problem = f"{stages[-1][0]} {how} after {span(end - stages[-1][1])}, {span(end - begun)} into this job."
-        if given:
-            problem += " If these sources need a newer compiler, start bootstrap.yml by hand, from source."
+        problem += hint
     return status, problem, report(stages, end, problem, last), list(last)
 
 
@@ -111,18 +116,21 @@ def main(argv):
     limit = float(argv[1]) * 60 if argv[1:] else 350 * 60
     root = Path(argv[2]).resolve() if argv[2:] else ROOT
     path, compiler = root / SCRIPT, root / COMPILER
-    script, given, failed = path.read_text(), [], "The compiler no longer builds from source"
+    script, given, hint, failed = path.read_text(), [str(compiler)], "", "The compiler no longer builds from source"
     try:
-        if argv[0] != "given":
-            script = halves(script)[argv[0] == "second"]
-        elif compiler.is_file():
-            given, failed = [str(compiler)], "The last compiler can't build this one"
+        if argv[0] == "given":
+            hint = " If these sources need a newer compiler, start bootstrap.yml by hand, from source."
+            failed = "The last compiler can't build this one"
         else:
+            script = halves(script)[argv[0] == "second"]
+        if argv[0] == "first":
+            given += ["--reference", *([str(root / LIBRARY)] if (root / LIBRARY).is_dir() else [])]
+        if not compiler.is_file():
             raise ValueError("there is no compiler at rattle/build/rattle. Start bootstrap.yml by hand, from source")
     except ValueError as error:
         print(f"::error title=The bootstrap was not run::{escaped(str(error))}")
         return 1
-    status, problem, summary, last = run(script, limit, str(path), given)
+    status, problem, summary, last = run(script, limit, str(path), given, hint)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
             out.write(summary)

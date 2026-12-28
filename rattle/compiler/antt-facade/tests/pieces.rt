@@ -1,6 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
+#![dialect(Rust)]
+
 //! A generated module that is large enough to be divided, as an author's file sees it.
 
 use antt_facade::Error;

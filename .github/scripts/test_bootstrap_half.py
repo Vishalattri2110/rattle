@@ -46,26 +46,28 @@ class Runs(unittest.TestCase):
         self.assertRegex(problem, "^Stage 4 ran out of time")
 
     def test_a_pass_has_the_time_of_each_stage(self):
-        status, problem, summary, _ = self.run_script('echo "Stage 2"\necho "Stage 3"\necho "Stages 4 and 5 are equal."\n')
+        status, problem, summary, _ = self.run_script('echo "Stage 2"\necho "Stages 4 and 5 are equal."\necho "The checker"\n')
         self.assertEqual((status, problem), (0, None))
-        self.assertEqual([line.split("|")[1].strip() for line in summary.splitlines()[2:]], ["Setup", "Stage 2", "Stage 3"])
+        self.assertEqual([line.split("|")[1].strip() for line in summary.splitlines()[2:]], ["Setup", "Stage 2", "The checker"])
 
     def test_spans(self):
         self.assertEqual([half.span(x) for x in (0, 61, 11520)], ["0 min 0 s", "1 min 1 s", "3 h 12 min"])
 
 
 class Given(unittest.TestCase):
-    def main(self, script, compiler=True):
+    def main(self, script, compiler=True, part="given", library=False):
         with tempfile.TemporaryDirectory() as folder:
             here = Path(folder)
             (here / "rattle/build").mkdir(parents=True)
             (here / half.SCRIPT).write_text(script)
             if compiler:
                 (here / half.COMPILER).write_text("the last one")
+            if library:
+                (here / half.LIBRARY).mkdir(parents=True)
             said = io.StringIO()
             with unittest.mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(here / "summary")}), \
                     contextlib.redirect_stdout(said):
-                status = half.main(["given", "1", folder])
+                status = half.main([part, "1", folder])
             summary = here / "summary"
             return status, said.getvalue(), summary.read_text() if summary.exists() else ""
 
@@ -83,12 +85,28 @@ class Given(unittest.TestCase):
             self.assertIn("start bootstrap.yml by hand, from source", text)
         self.assertIn("title=The last compiler can't build this one::Stage 1 stopped", said)
 
+    def test_the_first_half_asks_for_the_reference_and_the_second_does_not(self):
+        script = f'{half.CLEAR}\nprintf "<%s>\\n" "${{@:2}}"\n{half.START}\n{half.CUT}\n'
+        for part, library, given in (("first", False, ["--reference"]), ("first", True, ["--reference", half.LIBRARY]),
+                                     ("second", True, [""])):
+            with self.subTest(part=part, library=library):
+                status, said, _ = self.main(script, part=part, library=library)
+                self.assertEqual(status, 0)
+                got = [line[1:-1] for line in said.splitlines() if line.startswith("<")]
+                self.assertEqual([it[it.find("rattle/build"):] if "/" in it else it for it in got], given)
+
+    def test_only_the_whole_script_blames_the_age_of_the_compiler(self):
+        script = f"{half.CLEAR}\n{half.START}\nexit 1\n{half.CUT}\n"
+        self.assertNotIn("newer compiler", self.main(script, part="first")[1])
+
     def test_without_a_compiler_nothing_is_built(self):
-        """The script would go on from source, for hours."""
-        status, said, _ = self.main("echo built\n", compiler=False)
-        self.assertEqual(status, 1)
-        self.assertNotIn("built\n", said)
-        self.assertIn("there is no compiler at rattle/build/rattle", said)
+        script = f"echo built\n{half.CLEAR}\n{half.START}\n{half.CUT}\n"
+        for part in ("given", "first", "second"):
+            with self.subTest(part=part):
+                status, said, _ = self.main(script, compiler=False, part=part)
+                self.assertEqual(status, 1)
+                self.assertNotIn("built\n", said)
+                self.assertIn("there is no compiler at rattle/build/rattle", said)
 
 
 if __name__ == "__main__":

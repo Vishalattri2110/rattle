@@ -7,7 +7,7 @@
 //! A large module is divided since antt mostly checks a module on one thread. Such a piece cites only
 //! earlier ones. One whose definitions differ in their levels is divided by those, since antt takes a bound
 //! only on a module's first line. An exported one keeps what it can, since an interface has a row for
-//! each item that is passed on. But a large one is divided in layers (`pieces/layers.rs`).
+//! each item that is passed on. But a large one is divided in layers (`pieces/layers.rt`).
 
 pub(crate) mod homes;
 pub(crate) mod layers;

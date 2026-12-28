@@ -27,7 +27,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ANTT = HERE.parent.parent / "antt"
-LIBRARY = HERE.parent.parent / "rattle/library"
+RATTLE = HERE.parent.parent / "rattle"
+LIBRARY = RATTLE / "library"
 KNOWN = HERE / "known.txt"
 
 # The library's crates in build order, each with what it needs.
@@ -44,6 +45,12 @@ ALWAYS = ("core", "alloc", "std")
 LIBRARIES = "core,os,access,heap,global,alloc,std,linux_calls"
 # An error is printed as "error: .." or "error[CODE]: ..", with its place on the lines below.
 ERROR = re.compile(r"^error(\[[\w-]+\])?: .*", re.M)
+
+
+def shown(path):
+    """A source's path as the compiler is given it. It runs in rattle/, as in bootstrap.sh, and a program names its
+    sources in its messages: so it is the same wherever the checkout lies, and so is the library that it is built with."""
+    return os.path.relpath(path, RATTLE)
 
 
 class Ours:
@@ -164,7 +171,7 @@ def read_known(text):
 def antt_env(crate, compiler):
     """What a crate reads of its package as it is compiled. antt-elab also reads which sources and which compiler made it:
     its cache keeps nothing that another build wrote."""
-    env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": crate.folder}
+    env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": shown(crate.folder)}
     if crate.package == "antt-elab":
         made_of, told = [*below(crate), crate], hashlib.sha256(compiler)
         for each in made_of:
@@ -177,7 +184,7 @@ def antt_env(crate, compiler):
 def set_flags(order, compiler):
     """What the compiler is told of each crate of antt/, beside the crates below it."""
     for crate in order:
-        crate.flags += ["--source-folder", f"{crate.name}/{ANTT}"]
+        crate.flags += ["--source-folder", f"{crate.name}/{shown(ANTT)}"]
         for name, value in antt_env(crate, compiler).items():
             crate.flags += ["--env", f"{crate.name}/{name}={value}"]
 
@@ -211,11 +218,15 @@ class Build:
 
     def built(self, crate):
         """Builds a crate, unless it is there already. The answer is why it failed, or None."""
-        stamp, now = self.files(crate, "stamp"), self.stamp(crate)
+        return self.once(crate, "stamp", self.build)
+
+    def once(self, crate, kind, make):
+        """Makes something of a crate, unless the stamp of this kind says that it is there already."""
+        stamp, now = self.files(crate, kind), self.stamp(crate)
         if stamp.is_file() and stamp.read_bytes() == now:
             return None
         stamp.unlink(missing_ok=True)
-        why = self.build(crate)
+        why = make(crate)
         if not why:
             stamp.write_bytes(now)
         return why
@@ -226,7 +237,8 @@ class Build:
         with open(log, "wb") as output:
             done = subprocess.run(
                 ["/usr/bin/time", "-o", cost, "-f", "%e s %M KiB", self.rattle, step, "--library-crates", LIBRARIES,
-                 "--panic", "unwind", "--crate-name", crate.name, *args], stdout=output, stderr=subprocess.STDOUT)
+                 "--panic", "unwind", "--crate-name", crate.name, *args],
+                cwd=RATTLE, stdout=output, stderr=subprocess.STDOUT)
         if done.returncode == 0:
             return None
         return first_error(log.read_text(errors="replace")) or f"{step} ended with {done.returncode} and named no error"
@@ -241,7 +253,7 @@ class Build:
     def ahead(self, crate, failed):
         """What a crate that waits would stop at next, each error once: its macros are written out, with what there is."""
         there = [d for d in crate.deps if d.package not in failed]
-        self.step(crate, "expand", "--output", self.files(crate, "expanded"), *crate.flags, *self.interfaces(there), crate.root)
+        self.step(crate, "expand", "--output", self.files(crate, "expanded"), *crate.flags, *self.interfaces(there), shown(crate.root))
         text = (self.log / f"{crate.name}.expand").read_text(errors="replace")
         errors = dict.fromkeys(found.group(0) for found in ERROR.finditer(text))
         return [e for e in errors if not e.startswith("error: nothing named ")]
@@ -256,9 +268,9 @@ class Build:
         above = (*crate.flags, *self.interfaces(crate.deps))
         return (
             self.step(crate, "interface", "--output", self.files(crate, "rti"),
-                      "--codegen-output", self.files(crate, "rtc"), *above, crate.root)
+                      "--codegen-output", self.files(crate, "rtc"), *above, shown(crate.root))
             or self.step(crate, "bodies", "--output", self.files(crate, "rtb"),
-                         "--export-output", self.files(crate, "rtg"), *above, crate.root))
+                         "--export-output", self.files(crate, "rtg"), *above, shown(crate.root)))
 
 
 def main(args):

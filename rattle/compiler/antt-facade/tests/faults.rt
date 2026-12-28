@@ -1,6 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
+#![dialect(Rust)]
+
 //! Faults of the facade that would change what a term means, or leave a stale result.
 
 use antt_facade::Fields;

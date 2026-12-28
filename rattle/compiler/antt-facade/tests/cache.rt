@@ -1,6 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
+#![dialect(Rust)]
+
 //! What an edit leaves alone in antt's cache.
 
 use std::collections::BTreeMap;

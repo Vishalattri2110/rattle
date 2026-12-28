@@ -4,7 +4,7 @@
 //! Divides a large exported module in layers of several columns. A piece cites only earlier pieces.
 //!
 //! The pieces are in a library of their own, and the module only passes their items on. So a later check
-//! can reach one without opening the module (`stand_ins.rs`).
+//! can reach one without opening the module (`stand_ins.rt`).
 
 use std::collections::BTreeMap;
 use std::collections::HashMap;

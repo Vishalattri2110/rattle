@@ -1,6 +1,8 @@
 // Copyright 2026 Anthropic PBC
 // SPDX-License-Identifier: Apache-2.0
 
+#![conditional]
+
 //! A project: the libraries of one check, each of which may import those added before it.
 
 use std::collections::BTreeMap;

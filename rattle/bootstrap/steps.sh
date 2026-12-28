@@ -6,15 +6,11 @@
 # Each compiler runs under $RUN_UNDER, if that is set. That has to let it write only to its stage's folder,
 # and end all of its processes before it returns.
 
-export LC_ALL=C PATH=$PWD/build/cargo/release:$PATH CARGO_TARGET_DIR=$PWD/build/cargo
-RUSTFLAGS=$(grep -o -- '-C[^"]*' bazel/rust.bzl | xargs)
-export RUSTFLAGS RUSTC_WRAPPER=$PWD/bootstrap/for-musl.sh
-unset CARGO_ENCODED_RUSTFLAGS
+export LC_ALL=C PATH=$PWD/build/antt:$PATH
 # These would choose another antt, or other limits than the compiler's.
 unset ANTT TIME MAX_TYPE_DEPTH SEARCH_DEPTH MAX_MACRO_DEPTH
-musl=x86_64-unknown-linux-musl
-workspace=build/cargo/image
-image=build/cargo/$musl/release/image
+# The checker's names, for a compiler that is linked without it. See write_absent_checker.
+absent=build/absent_checker/src/lib.rt
 
 name() {
   echo "${1##*[/:]}"
@@ -54,28 +50,11 @@ crates() (
   visit "$1"
 )
 
-# Fails if Cargo has put into this lock file a crate from outside that antt's lacks.
-require_same_crates() {
-  awk 'NR == FNR { known[$0]; next } /^(source|checksum) / && !($0 in known) { print; found = 1 } END { exit found }' \
-    ../antt/Cargo.lock "$1" >&2 || { echo "error: $1 has crates that antt's lock file lacks" >&2; exit 1; }
-}
-
-# build_antt PACKAGE OPTION... Cargo runs in antt's folder, which chooses the toolchain.
-# Its copy of antt's lock file changes only in the allocator. Cargo hashes the path of a crate from
-# outside the workspace into its symbols, so the allocator is reached through a link in antt's
-# target/, which Git ignores. With for-musl.sh, the executable then does not depend on where the
-# checkout, Cargo's home or the toolchain lies.
+# build_antt COMPILER [LIBRARY]. Builds antt with this compiler, as build/antt/antt, or only what has changed of it since
+# the last time. It is a dev build: that takes minutes, and only generate_sources and the reference run it. LIBRARY is the
+# folder of the standard library that belongs to the compiler, for one that can't build the one here.
 build_antt() {
-  local antt
-  antt=$(cd ../antt && pwd -P)
-  install -D -m 644 ../antt/Cargo.lock build/cargo/antt/Cargo.lock
-  mkdir -p "$antt/target"
-  ln -sfn "$PWD/bootstrap/image/for-antt" "$antt/target/for-antt"
-  env -C ../antt cargo build --release --package "$1" --target $musl "${@:2}" \
-    --config "resolver.lockfile-path='$PWD/build/cargo/antt/Cargo.lock'" \
-    --config "patch.crates-io.mimalloc.path='$antt/target/for-antt'"
-  require_same_crates build/cargo/antt/Cargo.lock
-  install -D build/cargo/$musl/release/"$1" build/cargo/release/"$1"
+  python3 -B ../tools/antt-rattle/build.py "$1" build/antt antt --dev --jobs "${JOBS:-3}" --library "${2:-library}"
 }
 
 # Writes the three crates that are computed from other sources. Their build files do the same.
@@ -166,10 +145,10 @@ require_plain_files() {
   done
 }
 
-# step COMPILER FOLDER CRATE STEP ARGUMENT.. It is for $TARGET, if that is set.
+# step COMPILER FOLDER CRATE STEP ARGUMENT.. It is for $TARGET, and with the --panic of $PANIC, if those are set.
 step() {
   ${RUN_UNDER:-} "$1" "$4" ${TARGET:+--target "$TARGET"} --library-crates core,os,access,heap,global,alloc,std \
-    --crate-name "$(name "$3")" --output "$2/$(name "$3").$4" "${@:5}"
+    ${PANIC:+--panic "$PANIC"} --crate-name "$(name "$3")" --output "$2/$(name "$3").$4" "${@:5}"
 }
 
 # source_step COMPILER FOLDER CRATE STEP
@@ -197,32 +176,29 @@ compile() {
   for job in "${jobs[@]}"; do wait "$job"; done
 }
 
-# write_shims COMPILER FOLDER. Writes FOLDER/antt.shims, the Rust source that the image's functions come from.
+# write_shims COMPILER FOLDER. Writes FOLDER/antt.shims, the functions by which the checker is called.
 # The interfaces of compiler/antt and of the crates below it have to be in FOLDER already.
 write_shims() {
   source_step "$@" compiler/antt shims
 }
 
-# write_shims_alone COMPILER FOLDER. The same, for a host that has no stage 2 and only wants the shims, as a Windows
-# build of the image does. It makes just those interfaces, which is a small part of what stage 2 makes.
-write_shims_alone() {
-  local crate
-  for crate in $(crates compiler/antt); do
-    source_step "$1" "$2" "$crate" interface &
-    source_step "$1" "$2" "$crate" codegen-interface
-    wait $!
-  done
-  write_shims "$@"
+# write_absent_checker SHIMS. The checker is built once, by the last stage, and the stages before are linked without it:
+# they only compile. This writes a crate that has its names, so that the linker finds them. Nothing calls them there.
+write_absent_checker() {
+  mkdir -p "$(dirname $absent)"
+  {
+    echo '//! The names of the checker, for a compiler that is linked without it.'
+    sed -En 's/^unsafe extern "C" fn (rattle_shim_[A-Za-z0-9_]*)\(.*/\n#[unsafe(no_mangle)]\nunsafe extern "C" fn \1() { panic!("this compiler has no checker") }/p' "$1"
+  } > $absent
+  grep -q 'fn rattle_shim_' $absent || { echo "error: $1 names no function of the checker" >&2; exit 1; }
 }
 
-# compile_with_prover COMPILER FOLDER. It also writes the two files that the image needs.
-compile_with_prover() {
-  compile "$@" compiler/cli/rattle
-  write_shims "$@"
-  step "$@" rattle imports "$2"/*.object
+# absent_step COMPILER FOLDER STEP OPTION..
+absent_step() {
+  step "$1" "$2" absent_checker "$3" "${@:4}" --interface "$2/core.interface" --codegen-interface "$2/core.codegen-interface" $absent
 }
 
-# optimize COMPILER FOLDER [-O3]. It compiles the whole compiler, by default as a dev build.
+# optimize COMPILER FOLDER [-O3]. It compiles the whole compiler, by default as a dev build, with no checker.
 optimize() {
   local crate job jobs=()
   compile "$1" "$2" compiler/cli/rattle bodies
@@ -233,6 +209,8 @@ optimize() {
     jobs+=($!)
   done
   for job in "${jobs[@]}"; do wait "$job"; done
+  absent_step "$1" "$2" bodies
+  step "$1" "$2" absent_checker object "${@:3}" "$2"/{absent_checker,core}.bodies
 }
 
 # optimize_crate COMPILER FOLDER CRATE [-O3]. A crate may inline any function below it.
@@ -244,32 +222,24 @@ optimize_crate() {
   step "$1" "$2" "$3" object "${@:4}" "$own.bodies" "${inputs[@]}" 2>&1 | sed '/no theorem covers it/d' >&2
 }
 
-# Cargo hashes a crate's path into its symbols, and that path is relative only inside the workspace.
-# So this links antt into one. The lock file gives it the same versions of crates as antt has.
-lay_out_image() {
-  mkdir -p $workspace
-  install -m 644 bootstrap/image/{Cargo.toml,*.rs} ../antt/Cargo.lock $workspace
-  ln -sfn ../../../../antt $workspace/antt
-  ln -sfn ../../../compiler/antt-facade $workspace/facade
-}
-
-# From stage 2 on they share one image. So that everyone's is the same, it gets none of the caller's
-# variables. Cargo still reads its configuration files.
-build_image() {
-  lay_out_image
-  require_plain_files build/stage2/{antt.shims,rattle.imports}
-  cp build/stage2/{antt.shims,rattle.imports} $workspace
-  env -i -C ../antt PATH="$PATH" HOME="$HOME" ${CARGO_HOME:+"CARGO_HOME=$CARGO_HOME"} ${RUSTUP_HOME:+"RUSTUP_HOME=$RUSTUP_HOME"} \
-    RUSTFLAGS="$RUSTFLAGS" RUSTC_WRAPPER="$RUSTC_WRAPPER" \
-    cargo rustc --release --offline --target $musl --target-dir "$CARGO_TARGET_DIR" \
-    --manifest-path "$PWD/$workspace/Cargo.toml" --bin image -- -Lnative=. -Clink-arg=--build-id=sha1
-  require_same_crates $workspace/Cargo.lock
-}
-
 # link COMPILER FOLDER NAME OPTION..
 link() {
   step "$1" "$2" "$3" link --unproved "${@:4}" "$2"/*.object
   require_plain_files "$2/$3.link"
   mv --no-target-directory "$2/$3.link" "$2/$3"
   chmod +x "$2/$3"
+}
+
+# link_with_checker COMPILER FOLDER OUTPUT. The compiler of FOLDER again, now with the checker, which COMPILER builds.
+# Both have to be built by the same compiler, as they share the library.
+link_with_checker() {
+  local object
+  python3 -B ../tools/antt-rattle/build.py "$1" build/checker --checker build/stage2/antt.shims --jobs "${JOBS:-3}"
+  rm -rf "$3"
+  mkdir "$3"
+  for object in "$2"/*.object; do
+    [ "$object" = "$2/absent_checker.object" ] || ln "$object" "$3/"
+  done
+  ln build/checker/checker.object "$3/"
+  link "$1" "$3" rattle
 }

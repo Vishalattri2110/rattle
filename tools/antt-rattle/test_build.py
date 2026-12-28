@@ -51,6 +51,17 @@ class Programs(unittest.TestCase):
         (root / "a/src/main.rt").write_text("fn main() {}")
         return root, probe.crates(root)
 
+    def build(self, how):
+        """A build whose steps are only written down."""
+        class Written(how):
+            ran = []
+
+            def step(self, crate, step, *args):
+                self.ran.append((step, *map(str, args)))
+        compiler = Path(tempfile.mkdtemp()) / "rattle"
+        compiler.write_text("a compiler")
+        return Written(compiler, Path(tempfile.mkdtemp()))
+
     def test_a_program_beside_a_library_needs_the_library(self):
         _, (_, a) = self.crates()
         made = build.program(a)
@@ -64,10 +75,37 @@ class Programs(unittest.TestCase):
     def test_a_program_is_linked_after_the_objects_of_all_its_crates(self):
         _, (_, a) = self.crates()
         made = build.program(a)
-        tasks = build.tasks_of(None, {Path("out/x-a"): made})
+        tasks = build.tasks_of(self.build(build.Dev), {Path("out/x-a"): made})
         needs = {package for step, package in tasks["link", made.package][0]}
         self.assertEqual(needs, {each.package for each in (*probe.below(made), made)})
         self.assertTrue({"x-a", "x-b", "std"} <= needs)
+
+    def test_a_whole_program_is_one_object(self):
+        _, (_, a) = self.crates()
+        made = build.program(a)
+        whole = self.build(build.Whole)
+        tasks = build.tasks_of(whole, {Path("out/x-a"): made})
+        self.assertEqual(tasks["link", made.package][0], [("object", made.package)])
+        self.assertEqual([name for name in tasks if name[0] == "object"], [("object", made.package)])
+        whole.object(made)
+        given = [Path(arg).name for arg in whole.ran[-1][1:]]
+        self.assertNotIn("--bodies", given)
+        self.assertTrue({"x_a_program.rtb", "x_a.rtb", "x_b.rtb", "std.rtb"} <= set(given))
+
+    def test_the_checker_leaves_the_library_to_the_compiler(self):
+        _, crates = self.crates()
+        known = {name: crates[0] for name in build.FACADE_NEEDS}
+        folder = Path(tempfile.mkdtemp())
+        (folder / "antt.shims").write_text("the shims")
+        top = build.checker(known, folder / "antt.shims", folder)
+        self.assertEqual((top.name, top.root.read_text()), ("antt_shims", "the shims"))
+        made = self.build(build.Checker)
+        made.object(top)
+        given = [Path(arg).name for arg in made.ran[-1]]
+        beside = {given[at + 1] for at, arg in enumerate(given) if arg == "--bodies"}
+        self.assertEqual(beside, {f"{name}.rtb" for name in build.STANDARD})
+        joined = [arg for arg in given if arg.endswith(".rtb") and arg not in beside]
+        self.assertEqual(sorted(joined), ["antt_facade.rtb", "antt_shims.rtb", "x_b.rtb"])
 
 
 class Stamps(unittest.TestCase):
@@ -77,7 +115,7 @@ class Stamps(unittest.TestCase):
 
         def stamps(root):
             probe.sources.cache_clear()
-            made = build.Optimized(compiler, Path(tempfile.mkdtemp()))
+            made = build.Dev(compiler, Path(tempfile.mkdtemp()))
             return [made.stamp(crate) for crate in probe.crates(root)]
         root = workspace('["a"]', a='b = { path = "../b" }\nc = { path = "../c" }', b="", c="")
         before = stamps(root)
