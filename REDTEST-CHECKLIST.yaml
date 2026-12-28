@@ -30,13 +30,13 @@ test_inventory:
     - Test identities are not enumerated per runner yet (rattle --test, bun test, rattle system tests).
 modules:
   - id: antt-crate-antt
-    check_ids: [antt-landing-gate, antt-release-macos]
+    check_ids: [antt-landing-gate, antt-std-check]
   - id: antt-crate-antt-appendvec
     check_ids: [antt-landing-gate]
   - id: antt-crate-antt-bytes
     check_ids: [antt-landing-gate]
   - id: antt-crate-antt-cli
-    check_ids: [antt-landing-gate, antt-release-macos, first-proof-tutorial]
+    check_ids: [antt-landing-gate, antt-std-check, first-proof-tutorial]
   - id: antt-crate-antt-core
     check_ids: [antt-landing-gate]
   - id: antt-crate-antt-elab
@@ -96,7 +96,7 @@ modules:
   - id: rattle-examples
     check_ids: [rattle-names]
   - id: rattle-library
-    check_ids: [antt-release-macos, rattle-names]
+    check_ids: [antt-std-check, rattle-names]
   - id: rattle-logic
     check_ids: [rattle-bootstrap-weekly, rattle-names]
   - id: rattle-reference
@@ -119,11 +119,11 @@ checks:
     negative_control: {required: true, detection: null, note: "not yet: no mutation has been run against the landing gate"}
     freshness: {state: missing}
     status: Not tested
-  - id: antt-release-macos
+  - id: antt-std-check
     labels:
-      en: "release build on Linux x86-64 and macOS arm64 checks the standard library, twice (cold and cached)"
+      en: "antt built by Rattle on Linux x86-64 checks the standard library, twice (cold and cached)"
     production_refs: [antt-crate-antt, antt-crate-antt-cli, rattle-library]
-    automatic_entry: "python3 .github/scripts/antt_std_check.py (CI jobs: release build (Linux x86-64), release build (macOS arm64))"
+    automatic_entry: "python3 .github/scripts/antt_std_check.py (CI job: release build (Linux x86-64))"
     implementation: {product: implemented, test: implemented}
     execution: {state: not_run, evidence: null, blocked_reason: null}
     environment: {minimum: host}
@@ -134,7 +134,7 @@ checks:
     labels:
       en: "the first-proof tutorial shows what antt really prints"
     production_refs: [antt-crate-antt-cli]
-    automatic_entry: "python3 .github/scripts/first_proof.py (CI jobs: release build (Linux x86-64), release build (macOS arm64))"
+    automatic_entry: "python3 .github/scripts/first_proof.py (CI job: release build (Linux x86-64))"
     implementation: {product: implemented, test: implemented}
     execution: {state: not_run, evidence: null, blocked_reason: null}
     environment: {minimum: host}

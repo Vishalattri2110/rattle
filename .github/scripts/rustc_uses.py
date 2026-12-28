@@ -23,20 +23,11 @@ import subjects
 EXEMPT = ("antt/",)
 COMPARES = ("MISTAKES.yaml", "FUNCTIONALITY-CHECKLIST.yaml", "NAMING.yaml", "OPTIMIZE.yaml", "reviews/", "rfcs/")
 LEFT = {
-    ".github/scripts/test_check.py": 2,
-    ".github/workflows/antt.yml": 4,
-    ".github/workflows/check-branch.yml": 2,
-    ".github/workflows/landing.yml": 3,
-    ".github/workflows/macos-build.yml": 4,
-    ".github/workflows/platforms.yml": 4,
-    ".github/workflows/slow-kernel.yml": 4,
-    ".github/workflows/windows-tests.yml": 4,
     "README.md": 1,
     "arm64-model/test/hardware/README.md": 1,
     "rattle/examples/ptx-host/README.md": 10,
     "site/index.html": 1,
     "stack/cargo-rattle/tests/test_publish.py": 1,
-    "tools/check.py": 4,
 }
 CARGO_COMMANDS = "add|bench|build|check|clippy|doc|fetch|fmt|install|metadata|miri|run|rustc|test|tree|update|vendor"
 TOOLS = (r"rustup(?=\s+(?:show|toolchain|target|component|default|update|install|run|override|which|self|set)\b)|rustup-init\b"
