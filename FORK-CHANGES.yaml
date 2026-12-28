@@ -342,9 +342,9 @@ files:
   - {"path": "rattle/compiler/proving/prover/src/theorem/foreign.rt", "change": "edited", "why": "A verdict refuses a win64 function until its axioms cover the convention (#294)"}
   - {"path": "rattle/compiler/resolve/src/collect/foreign.rt", "change": "edited", "why": "Accept `unsafe extern \"win64\"` blocks and record the ABI on each import (#294); `unsafe extern \"system\"` is a win64 block in a build for Windows (#886)"}
   - {"path": "rattle/compiler/resolve/src/collect/foreign.rt", "change": "edited", "why": "Check and record `...` on an import (#879)"}
-  - {"path": "rattle/compiler/antt-facade/BUILD.bazel", "change": "edited", "why": "Run the facade's unit tests, which cover reading a stored interface by position (#291)"}
+  - {"path": "rattle/compiler/antt-facade/BUILD.bazel", "change": "deleted", "why": "The facade is part of the Rattle checker, which tools/antt-rattle builds (#2138)"}
   - {"path": "rattle/compiler/antt-facade/src/interface.rs", "change": "renamed to rattle/compiler/antt-facade/src/interface.rt", "why": "Windows: read a stored interface by position with `seek_read`, and unit tests for it (#291)"}
-  - {"path": "rattle/bootstrap/image/allocator.rs", "change": "edited", "why": "Windows: reserve address space and commit each span, `DiscardVirtualMemory` for `madvise`; Unix unchanged (#291)"}
+  - {"path": "rattle/bootstrap/image/allocator.rs", "change": "deleted", "why": "The image's allocator goes with the image: Rattle's runtime has its own (#2138)"}
   - {"path": "rattle/bootstrap/steps.sh", "change": "edited", "why": "`write_shims`, so that the image's Rust source can be written without a full stage 2 (#291); `dependencies` adds the crates of a `windows.deps` file when `TARGET=x86_64-windows` is set (#291)"}
   - {"path": "rattle/library/std/specs/Allows.antt", "change": "edited", "why": "The system calls of the DNS settings' functions that may read an interface's index, which #148 left out, so that std's theorem holds again"}
   - {"path": "rattle/compiler/cli/rattle/src/build/crates.rt", "change": "edited", "why": "A crate says whether it is built for Windows (#294)"}
@@ -1091,4 +1091,4 @@ files:
   - {"path": "rattle/bootstrap.sh", "change": "edited", "why": "Name the package that `build_antt` builds (#233)"}
   - {"path": "rattle/bootstrap/for-musl.sh", "change": "edited", "why": "Write Cargo's home as `/cargo` in executables, so that where it lies does not change them (#233)"}
   - {"path": "rattle/bootstrap/steps.sh", "change": "edited", "why": "`build_antt` reaches the allocator through a link in `antt/target`, so that the checkout's folder does not change antt, and takes the package to build (#233)"}
-  - {"path": "rattle/bazel/antt.BUILD.bazel", "change": "edited", "why": "A cargo_build_script for antt-cli, whose build.rs copies the project note templates into OUT_DIR"}
+  - {"path": "rattle/bazel/antt.BUILD.bazel", "change": "deleted", "why": "It built antt with the Rust rules, which are gone (#2138)"}

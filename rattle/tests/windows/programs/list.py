@@ -135,7 +135,7 @@ for top in folders:
                 "arguments": given.get("arguments"), "variables": given.get("variables") or {},
                 "ulimits": given.get("ulimits", ["-s 8192"]), "signal": given.get("signal"),
                 "stack_size": given.get("stack_size"), "table_space": given.get("table_space"),
-                "tags": [t for t in ("loopback", "processor", "cc_deps", "rust_deps") if t in given]
+                "tags": [t for t in ("loopback", "processor", "cc_deps") if t in given]
                         + ["manual"] * ("manual" in (given.get("tags") or [])),
                 "flags": words(name, given), "deps": deps,
                 "targets": targets_of(root_of(folder, given, "src/main")),

@@ -8,7 +8,7 @@ load("//tests:defs.bzl", "joined_test")
 rattle_library(
     name = "library",
     proved = False,
-    rust_deps = [],
+    cc_deps = [],
     deps = [
         "//library/std",
         "//tests/ffi/probes",

@@ -1,5 +1,4 @@
 """Tests for landing_proofs.py: which proofs a change needs, and which runs count."""
-import ast
 import contextlib
 import datetime as dt
 import io
@@ -73,7 +72,7 @@ class Needed(unittest.TestCase):
     def test_antt_needs_the_proof_of_the_standard_library(self):
         for path in ("antt/crates/antt-values/src/read.rt", "antt/crates/antt-elab/prelude/Init.antt", "antt/lib/std/Nat.antt",
                      "antt/kernels/judge/src/lib.rt", "antt/kernels/proved/store/src/lib.rt", "antt/port/seplogic/src/A.antt",
-                     "antt/Cargo.lock"):
+                     "antt/crates/antt-elab/Cargo.toml"):
             self.assertEqual(self.needs(path), ["library/std"], path)
 
     def test_what_no_proof_reads_needs_none(self):
@@ -263,11 +262,9 @@ class RealTree(unittest.TestCase):
     def test_antts_own_libraries_and_crates_have_an_answer(self):
         folders = [f"antt/{call['folder'].value}/src/A.antt" for rule, call in L.declared(text_of("rattle/antt/BUILD.bazel"))
                    if rule == "antt_own_library" and call["name"].value != "std"]
-        build = text_of("rattle/bazel/antt.BUILD.bazel")
-        crates = re.search(r"(?s)^LIBRARIES = (\{.*?^\})", build, re.M)[1]
-        other = ast.literal_eval(re.search(r"(?s)for crate in LIBRARIES\} \| (\{.*?^\})", build, re.M)[1])
-        folders += [f"antt/{other.get(it, f'crates/antt-{it}')}/{part}" for it in ast.literal_eval(crates)
-                    for part in ("src/a.rs", "prelude/A.antt", "modules/A.antt")]
+        crates = [it.parent.relative_to(L.ROOT).as_posix() for top in ("crates", "kernels")
+                  for it in (L.ROOT / "antt" / top).glob("**/Cargo.toml")]
+        folders += [f"{it}/{part}" for it in crates for part in ("Cargo.toml", "src/a.rt", "prelude/A.antt", "modules/A.antt")]
         self.assertGreater(len(folders), 60)
         self.assertEqual([it for it in folders if self.tree.shared(it) != {L.STD}], [])
 

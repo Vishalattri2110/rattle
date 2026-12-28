@@ -191,7 +191,7 @@ abbrev pub larger : ℕ → ℕ → ℕ
 larger x y = cond (ltb x y) y x
 ```
 
-AnTT's `docs/primer.md` teaches that language. In this module, `bazel build @antt_src//:antt` builds the `antt` command. A clause gets [the prelude's names](../logic/generated/src/Prelude.antt), such as `⊤`, but a file of `specs/` imports what it uses, such as `length` from `native.List`.
+AnTT's `docs/primer.md` teaches that language. `bash bootstrap.sh` builds the `antt` command into `build/antt`. A clause gets [the prelude's names](../logic/generated/src/Prelude.antt), such as `⊤`, but a file of `specs/` imports what it uses, such as `length` from `native.List`.
 
 | Written | Means |
 |---|---|

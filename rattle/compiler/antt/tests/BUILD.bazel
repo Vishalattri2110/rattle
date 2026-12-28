@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 load("//bazel:rules.bzl", "rattle_library")
-load("//bazel:rules.bzl", "rattle_test")
 load("//tests:defs.bzl", "theorem_test")
 
 rattle_library(
@@ -18,18 +17,10 @@ rattle_library(
     ],
 )
 
+# tests/checker/run.sh runs them, since they call the checker.
 theorem_test(
     name = "antt_tests_test",
     tags = ["manual"],
     size = "small",
     crate = ":antt_tests.tests",
-)
-
-rattle_test(
-    name = "antt_tests_run",
-    args = ["600"],
-    cc_deps = [],
-    const_eval = True,
-    crate = ":antt_tests",
-    proved = False,
 )

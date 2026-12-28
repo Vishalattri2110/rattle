@@ -195,8 +195,8 @@ def main():
         if p["targets"] is not None and not any(system in t for t in p["targets"]):
             SKIPPED[p["key"]] = "its source says `#![targets(%s)]`: it is not for %s" % (
                 ", ".join('"%s"' % t for t in p["targets"]), system.capitalize())
-        elif {"cc_deps", "rust_deps"} & set(p["tags"]):
-            SKIPPED[p["key"]] = "calls C or Rust code through `cc_deps` or `rust_deps`: needs a C toolchain beside the build"
+        elif "cc_deps" in p["tags"]:
+            SKIPPED[p["key"]] = "calls C code through `cc_deps`: needs a C toolchain beside the build"
         elif a.linux and "processor" in p["tags"]:
             SKIPPED[p["key"]] = "names a `processor`, which the machine may lack: Bazel too runs it only when it is named"
         elif "manual" in p["tags"]:

@@ -162,6 +162,11 @@ jobs:
             echo "::error::no cached compiler: no proof of stack/crypto was checked, and a run on main must check them"
             exit 1
           fi
+      - name: The checker's command, with which Bazel checks the libraries of the logic
+        if: steps.compiler_state.outputs.cold != 'true'
+        uses: ./.github/actions/antt
+        with:
+          token: ${{ github.token }}
       # Every rattle_library and alias of BUILD.bazel, so a crate added there
       # is checked with no change here. A crate in a package of its own is
       # reached only through its alias, so a package with none is an error.

@@ -2,8 +2,27 @@
 # SPDX-License-Identifier: Apache-2.0
 
 files:
+  - {"path": "rattle/.bazelrc", "change": "edited", "why": "No settings for Rust tools: Bazel builds Rattle and C only (#2138)"}
+  - {"path": "rattle/BUILD.bazel", "change": "edited", "why": "The checker's command is the one that the Rattle compiler built in build/antt (#2138)"}
+  - {"path": "rattle/MODULE.bazel", "change": "edited", "why": "The Rust rules, crates and toolchains are gone (#2138)"}
+  - {"path": "rattle/MODULE.bazel.lock", "change": "edited", "why": "Written again without the Rust rules (#2138)"}
+  - {"path": "rattle/bazel/BUILD.bazel", "change": "edited", "why": "The checker is a setting that points to the built command, not a Rust target (#2138)"}
+  - {"path": "rattle/bazel/antt.bzl", "change": "edited", "why": "The rules run the checker that the setting names (#2138)"}
+  - {"path": "rattle/bazel/antt_src.bzl", "change": "deleted", "why": "It fetched antt's sources for the Rust rules, which are gone (#2138)"}
+  - {"path": "rattle/bazel/foreign.bzl", "change": "edited", "why": "Foreign code is C and linked by the C rules; the checker's functions get stand-ins in C (#2138)"}
+  - {"path": "rattle/bazel/rust.bzl", "change": "deleted", "why": "The Rust rules it wrapped are gone (#2138)"}
   - {"path": "rattle/bootstrap/BACKEND.md", "change": "edited", "why": "The compiler is built by a Rattle compiler alone: the ways through cargo are gone (#2138)"}
   - {"path": "rattle/bootstrap/README.md", "change": "edited", "why": "The stages without Rust: a downloaded compiler builds the checker and the first stage (#2138)"}
+  - {"path": "rattle/bootstrap/image/BUILD.bazel", "change": "deleted", "why": "The compiler holds the checker as Rattle code, so no image of Rust code is linked (#2138)"}
+  - {"path": "rattle/bootstrap/image/Cargo.toml", "change": "deleted", "why": "The image of Rust code that cargo built is gone (#2138)"}
+  - {"path": "rattle/bootstrap/image/allocator/tests.rs", "change": "deleted", "why": "The tests of the image's allocator go with the image (#2138)"}
+  - {"path": "rattle/bootstrap/image/for-antt/Cargo.toml", "change": "deleted", "why": "Cargo no longer builds the checker for the image (#2138)"}
+  - {"path": "rattle/bootstrap/image/for-antt/lib.rs", "change": "deleted", "why": "The checker is built by the Rattle compiler, without this crate (#2138)"}
+  - {"path": "rattle/bootstrap/image/main.rs", "change": "deleted", "why": "The image's empty Rust program is gone with it (#2138)"}
+  - {"path": "rattle/bootstrap/image/memory.rs", "change": "deleted", "why": "The image's memory functions go with it: Rattle's runtime has its own (#2138)"}
+  - {"path": "rattle/bootstrap/image/memory/tests.rs", "change": "deleted", "why": "The tests of the image's memory functions go with them (#2138)"}
+  - {"path": "rattle/bootstrap/notices.md", "change": "edited", "why": "It describes what the compiler without a Rust part contains (#2138)"}
+  - {"path": "rattle/bootstrap/notices.sh", "change": "edited", "why": "It lists the sources of a compiler without a Rust part (#2138)"}
   - {"path": "rattle/bootstrap/recheck/README.md", "change": "edited", "why": "The checker that rechecks is built by the Rattle compiler, not by cargo (#2138)"}
   - {"path": "rattle/bootstrap/recheck/recheck.sh", "change": "edited", "why": "It takes the checker that the Rattle compiler built, and says so if there is none (#2138)"}
   - {"path": "rattle/compiler/antt-facade/src/axioms.rs", "change": "renamed to rattle/compiler/antt-facade/src/axioms.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
@@ -48,19 +67,27 @@ files:
   - {"path": "rattle/compiler/antt-facade/tests/linking.rs", "change": "renamed to rattle/compiler/antt-facade/tests/linking.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/antt-facade/tests/parts.rs", "change": "renamed to rattle/compiler/antt-facade/tests/parts.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/antt-facade/tests/pieces.rs", "change": "renamed to rattle/compiler/antt-facade/tests/pieces.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
+  - {"path": "rattle/compiler/antt/BUILD.bazel", "change": "edited", "why": "The checker's functions come from stand-ins in C, not from a Rust library (#2138)"}
+  - {"path": "rattle/compiler/antt/tests/BUILD.bazel", "change": "edited", "why": "tests/checker/run.sh runs these tests with the real checker (#2138)"}
   - {"path": "rattle/compiler/backend/abi/ffi/foreign/src/shims.rt", "change": "edited", "why": "It names a test or file that became .rt, or was deleted with the last .rs tests (#2138)"}
+  - {"path": "rattle/compiler/backend/abi/tables/listings/defs.bzl", "change": "edited", "why": "The listings are made with the checker that the setting names (#2138)"}
   - {"path": "rattle/compiler/driver/src/modules/asked.rt", "change": "edited", "why": "It names a test or file that became .rt, or was deleted with the last .rs tests (#2138)"}
   - {"path": "rattle/compiler/driver/tests/src/macro_modules.rt", "change": "edited", "why": "It names a test or file that became .rt, or was deleted with the last .rs tests (#2138)"}
+  - {"path": "rattle/compiler/proving/drafts/tests/BUILD.bazel", "change": "edited", "why": "tests/checker/run.sh runs the drafts' tests with the real checker (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/bounds/chains/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/bounds/chains/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/bounds/projected/compared/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/bounds/projected/compared/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/bounds/projected/inherited/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/bounds/projected/inherited/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/derived/compared_families/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/derived/compared_families/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
+  - {"path": "rattle/compiler/proving/proof-terms/tests/examples/derived/foreign/BUILD.bazel", "change": "edited", "why": "The example's foreign function is C, not Rust (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/dyns/awaited/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/dyns/awaited/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/pointers/ranked_parents/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/pointers/ranked_parents/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/pointers/related_results/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/pointers/related_results/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/pointers/written_discriminants/src/main.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/pointers/written_discriminants/src/main.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/unasked/file_path/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/unasked/file_path/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/proving/proof-terms/tests/examples/unasked/taken_apart/src/lib.rs", "change": "renamed to rattle/compiler/proving/proof-terms/tests/examples/unasked/taken_apart/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
+  - {"path": "rattle/compiler/proving/quote/tests/BUILD.bazel", "change": "edited", "why": "tests/checker/run.sh runs the names test with the real checker (#2138)"}
+  - {"path": "rattle/compiler/proving/statements/tests/cases/BUILD.bazel", "change": "deleted", "why": "tests/checker/run.sh reads the cases from the folder itself (#2138)"}
+  - {"path": "rattle/compiler/proving/statements/tests/check/BUILD.bazel", "change": "edited", "why": "tests/checker/run.sh runs the cases with the real checker (#2138)"}
   - {"path": "rattle/examples/ray_tracer/demo/src/flaws.rs", "change": "renamed to rattle/examples/ray_tracer/demo/src/flaws.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/examples/ray_tracer/demo/src/save.rs", "change": "renamed to rattle/examples/ray_tracer/demo/src/save.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/examples/ray_tracer/scenes/src/desk.rs", "change": "renamed to rattle/examples/ray_tracer/scenes/src/desk.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
@@ -263,6 +290,7 @@ files:
   - {"path": "rattle/tests/dialect/visible_in/src/main.rs", "change": "renamed to rattle/tests/dialect/visible_in/src/main.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/dialect/written_futures/src/main.rs", "change": "renamed to rattle/tests/dialect/written_futures/src/main.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/dialect/written_futures/timers/src/lib.rs", "change": "renamed to rattle/tests/dialect/written_futures/timers/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
+  - {"path": "rattle/tests/errors/BUILD.bazel", "change": "edited", "why": "Every error test is a .rt file, so only those are listed (#2138)"}
   - {"path": "rattle/tests/errors/bindings/alias_of_private_trait.rs", "change": "renamed to rattle/tests/errors/bindings/alias_of_private_trait.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/errors/bindings/alias_of_private_trait.stderr", "change": "edited", "why": "Every file is Rattle: the messages name the test's .rt file, and its lines where the first line moved them (#2138)"}
   - {"path": "rattle/tests/errors/bindings/async_closures.rs", "change": "renamed to rattle/tests/errors/bindings/async_closures.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
@@ -363,6 +391,8 @@ files:
   - {"path": "rattle/tests/expansion/late_imports.rs", "change": "renamed to rattle/tests/expansion/late_imports.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/expansion/macro_writers.rs", "change": "renamed to rattle/tests/expansion/macro_writers.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/expansion/macro_writers.stdout", "change": "edited", "why": "The program prints line numbers, and its marker line moves them by two (#2138)"}
+  - {"path": "rattle/tests/ffi/library/BUILD.bazel", "change": "edited", "why": "The library's foreign function comes from C (#2138)"}
+  - {"path": "rattle/tests/ffi/library/src/lib.rt", "change": "edited", "why": "It imports the function as C code, not as Rust code (#2138)"}
   - {"path": "rattle/tests/ffi/rust/BUILD.bazel", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
   - {"path": "rattle/tests/ffi/rust/handles/BUILD.bazel", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
   - {"path": "rattle/tests/ffi/rust/handles/code.rs", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
@@ -372,6 +402,8 @@ files:
   - {"path": "rattle/tests/ffi/rust/host/BUILD.bazel", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
   - {"path": "rattle/tests/ffi/rust/host/main.rs", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
   - {"path": "rattle/tests/ffi/rust/src/main.rt", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
+  - {"path": "rattle/tests/ffi/verdict/BUILD.bazel", "change": "edited", "why": "The proved program's foreign function comes from C (#2138)"}
+  - {"path": "rattle/tests/ffi/verdict/src/main.rt", "change": "edited", "why": "It calls the foreign function as C code, not as Rust code (#2138)"}
   - {"path": "rattle/tests/files/plain/BUILD.bazel", "change": "edited", "why": "It names a test or file that became .rt, or was deleted with the last .rs tests (#2138)"}
   - {"path": "rattle/tests/files/plain/fields.rs", "change": "renamed to rattle/tests/files/plain/fields.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/files/plain/in_dialect.rs", "change": "renamed to rattle/tests/files/plain/in_dialect.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
@@ -516,10 +548,13 @@ files:
   - {"path": "rattle/tests/library/values/BUILD.bazel", "change": "edited", "why": "Every file is Rattle: the target names the .rt file (#2138)"}
   - {"path": "rattle/tests/library/values/const_calls.rs", "change": "renamed to rattle/tests/library/values/const_calls.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/library/values/raw_waker.rs", "change": "renamed to rattle/tests/library/values/raw_waker.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
+  - {"path": "rattle/tests/programs/assuming/BUILD.bazel", "change": "edited", "why": "The program that assumes a contract links C code (#2138)"}
+  - {"path": "rattle/tests/programs/assuming/src/main.rt", "change": "edited", "why": "The assumed function is C code, not Rust code (#2138)"}
   - {"path": "rattle/tests/programs/mutex/src/main.rs", "change": "renamed to rattle/tests/programs/mutex/src/main.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/tests/runner/expectations/locations.txt", "change": "edited", "why": "It names a test or file that became .rt, or was deleted with the last .rs tests (#2138)"}
   - {"path": "rattle/tests/runner/expectations/src/lib.rs", "change": "renamed to rattle/tests/runner/expectations/src/lib.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/third_party/downcast-rs/tests/dialect/dyn_impls/src/main.rs", "change": "renamed to rattle/third_party/downcast-rs/tests/dialect/dyn_impls/src/main.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
+  - {"path": "rattle/third_party/llvm-libc/bootstrap/image/memory.rs", "change": "deleted", "why": "The memory functions of the Rust image go with the image (#2138)"}
   - {"path": "rattle/third_party/rust-book/tests/library/threads/dialect/channels.rs", "change": "renamed to rattle/third_party/rust-book/tests/library/threads/dialect/channels.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/third_party/rust/tests/dialect/late_temporaries/src/main.rs", "change": "deleted", "why": "Every file is Rattle: this tested how a .rs file or an older Rust edition is read, and there are none any more (#2138)"}
   - {"path": "rattle/third_party/rust/tests/dialect/scopes/src/bodies.rs", "change": "renamed to rattle/third_party/rust/tests/dialect/scopes/src/bodies.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}

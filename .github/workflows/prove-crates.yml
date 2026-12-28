@@ -87,6 +87,9 @@ jobs:
     needs: [plan, compiler]
     runs-on: ubuntu-24.04
     timeout-minutes: 350
+    permissions:
+      actions: read   # the pinned compiler's artifact
+      contents: read
     strategy:
       fail-fast: false
       # The rest of our machines are for the tests of pull requests (.github/ci-budget.yaml).
@@ -132,6 +135,12 @@ jobs:
         with:
           name: compiler
           path: rattle/build
+      # Bazel checks the libraries of the logic with it. A commit from before this action built its own.
+      - name: The checker's command
+        if: hashFiles('.github/actions/antt/action.yml') != ''
+        uses: ./.github/actions/antt
+        with:
+          token: ${{ github.token }}
       - name: Check the proofs
         env:
           COMMIT: ${{ inputs.commit }}

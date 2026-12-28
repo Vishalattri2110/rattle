@@ -16,12 +16,6 @@ unsafe extern "C" {
     safe fn name_length_by_import(index: usize) -> usize;
 }
 
-#[rust_path = "std::primitive"]
-extern "Rust" {
-    #[rust_name = "u64::isqrt"]
-    fn isqrt(value: u64) -> u64;
-}
-
 fn numbered<T: Copy>(value: T, count: u64) -> Vec<(u64, T)> {
     (0..count).map(|index| (index, value)).collect()
 }
@@ -38,7 +32,7 @@ pub extern "C" fn triangle(count: u64) -> u64 {
 
 #[unsafe(export_name = "root_on_a_thread")]
 pub extern "C" fn root(value: u64) -> u64 {
-    thread::spawn(move || isqrt(value) + name_length_by_import(1) as u64).join()
+    thread::spawn(move || value.isqrt() + name_length_by_import(1) as u64).join()
 }
 
 #[unsafe(no_mangle)]

@@ -11,6 +11,16 @@ genrule(
     visibility = ["//visibility:public"],
 )
 
+# bootstrap.sh builds it first.
+genrule(
+    name = "bootstrapped_antt",
+    srcs = ["build/antt/antt"],
+    outs = ["antt_command"],
+    cmd = "cp $< $@",
+    executable = True,
+    visibility = ["//visibility:public"],
+)
+
 # A release's proof results. bazel/checked.bzl says when the rules take them.
 filegroup(
     name = "checked",

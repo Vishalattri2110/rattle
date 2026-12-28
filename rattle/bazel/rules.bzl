@@ -21,7 +21,7 @@ TODO(crate-ids): give each crate an id apart from its name.
 
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load(":dev.bzl", "dev_script")
-load(":foreign.bzl", "FOREIGN_ATTRIBUTES", "ForeignInfo", "compile_shims", "foreign_info", "image_library", "link_image")
+load(":foreign.bzl", "FOREIGN_ATTRIBUTES", "ForeignInfo", "foreign_info", "image_library", "link_image", "stand_ins")
 load(":limits.bzl", "LIMIT_ATTRIBUTES", "limit_words")
 load(":malloc.bzl", "MALLOC_TUNING")
 load(":proofs.bzl", "PROOF_ATTRIBUTES", "ProofInfo", "crate_name", "crate_words", "if_io_tests", "is_io_harness", "is_library", "prove_and_compile", "prove_crate")
@@ -234,7 +234,7 @@ def _build_whole(ctx, crate):
     return _run_step(ctx, "build", "unproved", ctx.actions.args().add_all(words), inputs)
 
 def _binary_impl(ctx):
-    if foreign_info(ctx).shims:
+    if foreign_info(ctx).crates:
         fail("a crate below this program calls foreign code, so the program needs `cc_deps = []`")
 
     crate, listed, checks = _compile(ctx), [], []
@@ -264,7 +264,7 @@ def _dev_impl(ctx):
     return [dev_script(ctx, [dep[CrateInfo].interface for dep in ctx.attr.deps], _for_constants(ctx))]
 
 def _shims_impl(ctx):
-    return [DefaultInfo(files = depset([_run_source_step(ctx, "shims", "rs", _for_constants(ctx))]))]
+    return [DefaultInfo(files = depset([_run_source_step(ctx, "shims", "rt", _for_constants(ctx))]))]
 
 def _imports_impl(ctx):
     objects = _unproved_objects(ctx, ctx.attr.crate[CrateInfo])
@@ -435,17 +435,16 @@ def _with_tests(name, test_deps, unproved_tests, attributes):
     return attributes | {"keeps_tests": False, "with_tests": name + ".tests"}
 
 def _identifier(name):
-    """A foreign crate is named after its target, so that can't have a dot."""
+    """The target's name without its dots, for the targets that are made beside it."""
     return name.replace(".", "_")
 
-def _with_shims(name, cc_deps, rust_deps, attributes):
-    if cc_deps == None and rust_deps == None:
-        return attributes
+def _with_foreign(cc_deps, attributes):
+    return attributes if cc_deps == None else attributes | {"cc_deps": cc_deps, "is_foreign": True}
 
-    _shims(name = name + ".shims", **attributes)
-    shims = _identifier(name) + "_shims"
-    compile_shims(shims, name + ".shims", cc_deps, rust_deps)
-    return attributes | {"shims": shims}
+def _with_stand_ins(name, attributes):
+    _shims(name = name + ".shims", tags = ["manual"], **_among(attributes, _ATTRIBUTES))
+    stand_ins(_identifier(name) + "_stand_ins", name + ".shims")
+    return [_identifier(name) + "_stand_ins"]
 
 def _sizes(stack_size, table_space, foreign_stack):
     return {
@@ -454,25 +453,30 @@ def _sizes(stack_size, table_space, foreign_stack):
         "table_space": str(table_space) if table_space else None,
     }
 
-def rattle_library(name, deps = [], cc_deps = None, rust_deps = None, uses_core = True, test_deps = [], unproved_tests = [], **kwargs):
+def rattle_library(name, deps = [], cc_deps = None, has_stand_ins = False, uses_core = True, test_deps = [], unproved_tests = [], **kwargs):
     """A crate that others can depend on, made of its package's src/, specs/, lemmas/ and proofs/.
 
-    A crate with `extern` blocks gives the libraries that define their items, in `cc_deps` or `rust_deps`.
-    An empty list is enough for libc, and for a `rust_path` in `std`.
+    A crate with `extern` blocks gives the libraries that define their items, in `cc_deps`.
+    An empty list is enough for libc.
+
+    Bazel can't build the checker, which the compiler's crate for it calls. So that one says `has_stand_ins`: a program
+    above it links and gets its verdict, but ends when it first calls the checker.
 
     `test_deps` has the crates that only its tests name, and `unproved_tests` is like `unproved`, for modules that only tests have.
     """
     _export_files(name)
     attributes = _defaults(_root("src/lib", kwargs), deps, uses_core) | kwargs
     _add_dev(name, attributes)
-    _library(name = name, **_with_tests(name, test_deps, unproved_tests, _with_shims(name, cc_deps, rust_deps, attributes)))
+    if has_stand_ins:
+        cc_deps = _with_stand_ins(name, attributes)
+    _library(name = name, **_with_tests(name, test_deps, unproved_tests, _with_foreign(cc_deps, attributes)))
 
-def rattle_binary(name, deps = [], cc_deps = None, rust_deps = None, axioms = [], stack_size = 0, table_space = 0, foreign_stack = 0, test_deps = [], unproved_tests = [], **kwargs):
+def rattle_binary(name, deps = [], cc_deps = None, axioms = [], stack_size = 0, table_space = 0, foreign_stack = 0, test_deps = [], unproved_tests = [], **kwargs):
     """A crate with a `main`, linked into a Linux executable.
 
     The sizes are in bytes, and 0 means the compiler's default.
 
-    With `cc_deps` or `rust_deps`, libc starts it, and its verdict is conditional. `axioms` has the crates, functions or
+    With `cc_deps`, libc starts it, and its verdict is conditional. `axioms` has the crates, functions or
     modules, as `app::ffi::*`, whose foreign contracts that may assume, and NAME.verdict.axioms lists each one.
     Any program's `axioms` may also have the logic's, like `Prim.Axiom.lem`, which that file lists too.
     """
@@ -481,7 +485,7 @@ def rattle_binary(name, deps = [], cc_deps = None, rust_deps = None, axioms = []
     attributes = _defaults(_root("src/main", kwargs), deps, True) | kwargs | {"axioms": of_logic}
     _add_dev(name, attributes)
     config = _sizes(stack_size, table_space, foreign_stack)
-    if cc_deps == None and rust_deps == None:
+    if cc_deps == None:
         if foreign_stack or foreign:
             fail("%s calls no foreign code, so it has no use for `foreign_stack` or foreign `axioms`" % name)
         _binary(name = name, **(_with_tests(name, test_deps, unproved_tests, attributes) | config))
@@ -499,7 +503,7 @@ def rattle_binary(name, deps = [], cc_deps = None, rust_deps = None, axioms = []
         fail("%s calls foreign code and isn't proved, so nothing would read its `profile`" % name)
     common = {key: attributes[key] for key in ["tags", "threads", "visibility"] if key in attributes}
 
-    _library(name = crate, **_with_tests(name, test_deps, unproved_tests, _with_shims(name, cc_deps, rust_deps, attributes)))
+    _library(name = crate, **_with_tests(name, test_deps, unproved_tests, _with_foreign(cc_deps, attributes)))
 
     # A verdict does its own optimizing.
     _imports(name = name + ".imports", crate = crate, **(common | ({} if foreign else level)))

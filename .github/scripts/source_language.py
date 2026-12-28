@@ -35,7 +35,7 @@ import subjects
 
 RUST_ROOTS = ("antt/", "rattle/", "stack/")
 # Upstream's Rust, built with Cargo, and the hosts that have to be Rust.
-CARGO = ("antt/", "rattle/bootstrap/image/", "rattle/examples/ptx-host/")
+CARGO = ("antt/", "rattle/examples/ptx-host/")
 # Programs for a browser, macOS or Windows: they wait for Rattle's target (.github/rattle-compiler.json).
 WAITING = ("stack/ui-web/examples/", "stack/ui-web/tests/", "stack/ui-desktop/examples/",
               "stack/ui-live/examples/", "stack/ui-primitives/examples/", "stack/ui-state/browser/")

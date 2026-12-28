@@ -106,7 +106,7 @@ class Builder:
     def _crate(self, label, is_tested):
         crate = self.graph.crate(label)
         given = crate.attributes
-        if given.get("cc_deps") is not None or given.get("rust_deps") is not None:
+        if given.get("cc_deps") is not None:
             raise Unsupported(f"{crate.name} calls foreign code, which Bazel links")
         labels = [absolute(it, crate.package) for it in list(given.get("deps", [])) + (given.get("test_deps", []) if is_tested else [])]
         if given.get("uses_core", True):

@@ -49,7 +49,7 @@ import review_hold
 ROOT = Path(__file__).resolve().parents[2]
 PROVED_FOLDERS = ("antt", "rattle", "x86-model")
 # What the antt that checks the proofs is built from, and its libraries that rattle/antt/BUILD.bazel declares.
-ANTT = re.compile(r"antt/(Cargo\.lock$|(crates/[^/]+|kernels/([^/]+/)+?)/?(src|prelude|modules)/|lib/|port/(collections|seplogic)/)")
+ANTT = re.compile(r"antt/((crates/[^/]+|kernels/([^/]+/)+?)/?((src|prelude|modules)/|Cargo\.toml$)|lib/|port/(collections|seplogic)/)")
 THIRD_PARTY = re.compile(r"third_party/[^/]+/")
 # NAME.windows.rt takes the place of NAME.rt for Windows only, and NAME.wasm.rt for WebAssembly. Every proof is about Linux.
 OTHER_PLATFORM = re.compile(r"\.\w+\.rt$")
@@ -57,15 +57,14 @@ READ = re.compile(r"BUILD\.bazel|(src|specs|lemmas|proofs)/.*\.(rt|rs|antt)")  #
 SHOWN = re.compile(r"(specs|lemmas)/.*|proofs/Impls(\.antt|/.*)")  # what the contracts that others read are made of
 CRATE_RULES = {"rattle_library", "rattle_binary", "printed_crate"}
 LEMMA_RULES = {"antt_library"}
-RUST_RULES = {"rust_library"}  # built by rustc, for the antt that checks proofs. It has no theorem of Rattle's
 CODE = re.compile(r"src/.*\.(rt|rs)")
 STD = "library/std"  # the largest proof with the logic that every crate has
 LIBRARY = {"library/core", STD}  # what every crate of the compiler rests on
 WITH_ALL_LEMMAS = "compiler/backend/passes/statics/executable"  # its logic is //compiler:logic, the largest
 # (the build file, the logic it declares, the crate that is proved with all of its libraries), smallest logic first
 LOGICS = (("bazel", "logic", STD), ("bazel", "linux_logic", WITH_ALL_LEMMAS), ("compiler", "logic", WITH_ALL_LEMMAS))
-# What builds antt and declares its libraries for the proofs, and the crate that stands for all.
-ANTT_BUILDS = {"rattle/antt/BUILD.bazel": STD, "rattle/bazel/antt.BUILD.bazel": STD}
+# What declares antt's libraries for the proofs, and the crate that stands for all.
+ANTT_BUILDS = {"rattle/antt/BUILD.bazel": STD}
 # The lists of the files that a proof reads of the model of x86, and the crate that is proved with them.
 MODEL_LOCKS = {"rattle/logic/linux/table/model.lock": STD,
                "rattle/compiler/backend/refinement/model/source/model.lock": WITH_ALL_LEMMAS}
@@ -140,7 +139,7 @@ class Tree:
         found = []
         for folder in sorted({part[0] for path in files if (part := self.part(path)) and ships(part[0])}):
             top = f"rattle/{folder}/"
-            if any(rule in CRATE_RULES | RUST_RULES or value(arguments, "proved") is False
+            if any(rule in CRATE_RULES or value(arguments, "proved") is False
                    for rule, arguments in declared(self.read(f"{top}BUILD.bazel"))):
                 continue
             if any(path.startswith(top) and CODE.fullmatch(path.removeprefix(top)) for path in self.paths()):

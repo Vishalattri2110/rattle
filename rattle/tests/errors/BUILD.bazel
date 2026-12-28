@@ -15,8 +15,5 @@ load("//tests:defs.bzl", "errors_test")
             "//tests/language/linked/low",
         ],
     )
-    for src in glob([
-        "**/*.rs",
-        "**/*.rt",
-    ])
+    for src in glob(["**/*.rt"])
 ]

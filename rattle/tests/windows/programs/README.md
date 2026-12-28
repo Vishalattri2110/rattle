@@ -50,7 +50,7 @@ baseline generator is tried: the builds at the other levels, and MIR run by the 
 | Programs | Why |
 |---|---|
 | `library/formatting/failed_impl`, `failed_print`, `forms/two_views`, `io/extensions`, `paths/long`, `paths`, `owners`, `shared`, `tree`, `listing`, `every_short_path`, `own_path`, `process/variables`, `net/unix_sockets`, `programs/linux/others`, `unclaimed` (16) | Their source says `#![targets("x86_64-linux")]`: the author made them for Linux (paths with `/`, `/dev/null`, sockets named by paths, the shared-library suffix, raw Linux system calls with Linux's numbers). `build.py` reads that line, so a program that gains a Windows target runs by itself. |
-| `programs/assuming`, `assuming.o3` (2) | They link C and Rust code (`cc_deps`, `rust_deps`): this harness has no C toolchain on the build machine for Windows. |
+| `programs/assuming`, `assuming.o3` (2) | They call C code (`cc_deps`): this harness has no C toolchain on the build machine for Windows. |
 | `programs/linux/signals` (1) | The test sends the program SIGTERM when it has printed something. Windows has no signal to send (`std::signal` on Windows is another change). |
 
 ## Result

@@ -3,7 +3,6 @@
 
 files:
   - {"path": "antt/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/NOTICE.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/bench/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/crates/antt-appendvec/miri.sh", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/crates/antt-appendvec/src/sha_ni.rs", "change": "renamed to antt/crates/antt-appendvec/src/sha_ni.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1420,7 +1419,6 @@ files:
   - {"path": "antt/kernels/proved/tests/far.rs", "change": "renamed to antt/kernels/proved/tests/far.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/tests/threads.rs", "change": "renamed to antt/kernels/proved/tests/threads.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/wide/src/lib.rs", "change": "renamed to antt/kernels/proved/wide/src/lib.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
-  - {"path": "antt/mathlib/NOTICE.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/mathlib/third_party/lean4/kernel/port/kernel.rs", "change": "renamed to antt/mathlib/third_party/lean4/kernel/port/kernel.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/third_party/lean4/kernel/translate/kernel.rs", "change": "renamed to antt/mathlib/third_party/lean4/kernel/translate/kernel.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/third_party/mathlib/overrides/TrOvDirect.lean", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}

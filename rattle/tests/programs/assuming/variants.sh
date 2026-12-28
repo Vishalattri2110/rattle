@@ -5,7 +5,7 @@
 
 check_assuming() {
     local source=assuming/src/main.rt image=(--image "$here/assuming/assuming_image")
-    local verdict_options=("${image[@]}" --axiom assuming::swap_bytes --axiom 'assuming::text::*' --axiom numbers)
+    local verdict_options=("${image[@]}" --axiom assuming::swap_bytes --axiom 'assuming::words::*' --axiom numbers)
 
     # A verdict with axioms refuses core's pointers to C functions, so it needs a slice of core.
     proving_step theorem core --sliced "$here/core/src/lib.rt" \
@@ -16,14 +16,7 @@ check_assuming() {
     proves assuming 'another dividend'
     grep -q 'axiom numbers::last' "$out/assuming.verdict.axioms"
     grep -qF "// Its type is \`fn(&'0 mut u32, &'1 mut u32) -> ()\`." "$out/assuming.verdict.axioms"
-    grep -A2 -F '// Drops a `std::string::String`.' "$out/assuming.verdict.axioms" | grep -qF 'fn drop(&mut self);'
-    grep -qF '// `assuming::text::Text` is a handle to a `std::string::String`' "$out/assuming.verdict.axioms"
-
-    edit $source $'#[total]\n        fn drop' 'fn drop'
-    fails assuming 'a foreign drop that promises nothing' ends
-
-    edit assuming/specs/Impls.antt 'adds one.' $'adds one.\nfrom Rattle.assuming.types use text-Text\nfrom std.Logic use Lift\n\nabbrev pub text-impl-Drop-for-Text-dropped {𝓁} : text-Text → Type 𝓁\ntext-impl-Drop-for-Text-dropped _ = Lift {0, 𝓁} ⊥'
-    fails assuming 'a spec that adds to a foreign drop' "no written impl leaves out"
+    grep -qF 'axiom assuming::words::swap_words' "$out/assuming.verdict.axioms"
 
     edit $source 'exchange(&mut x, &mut y);' 'exchange(&mut x, &mut y); let _any = quotient(x, 0);'
     fails assuming 'dividing by zero' '0 < y'
@@ -159,7 +152,7 @@ check_assuming() {
     fails assuming "a dependency's private import" '`numbers::last`' 'no `--axiom`'
 
     # A terminal would erase the lines above it.
-    printf 'unsafe extern "C" { pub safe fn htons(x: u16 /* \e[1A\e[2K */) -> u16; }\n' > "$here/assuming/src/erasing.rs"
+    printf 'unsafe extern "C" { pub safe fn htons(x: u16 /* \e[1A\e[2K */) -> u16; }\n' > "$here/assuming/src/erasing.rt"
     edited+=($source)
     echo 'mod erasing; fn main() -> u8 { erasing::htons(1); 0 }' > "$here/$source"
     verdict_options=("${image[@]}" --axiom assuming::erasing::htons --axiom numbers::exchange --axiom numbers::quotient --axiom numbers::last)

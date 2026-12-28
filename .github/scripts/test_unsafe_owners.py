@@ -279,12 +279,6 @@ class Tree(unittest.TestCase):
         self.assertEqual({folder for folder in program if verdicts[folder] != "owned"}, {"antt/crates/antt-lsp"})
         self.assertLessEqual({"antt/crates/antt-elab", "antt/crates/antt-refiner", "antt/kernels/judge"}, program)
 
-    def test_the_images_of_the_bootstrap_are_built_with_antt(self):
-        named = {doc["package"]["name"]: {folder} for folder, doc in self.manifests.items() if "package" in doc}
-        found, lost = U.uses("rattle/bootstrap/image", self.manifests, named)
-        self.assertEqual(lost, [])
-        self.assertIn("antt/crates/antt-process-sys", found)
-
 
 if __name__ == "__main__":
     unittest.main()

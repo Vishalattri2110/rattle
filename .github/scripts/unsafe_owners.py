@@ -20,8 +20,7 @@ three of the six had none until #1541. So:
 Two packages are built into one program when one depends on the other, or a
 third one on both. The dependencies are the `path` ones of a Cargo.toml, a
 build script's too. A test's own are left out: no test is shipped. Where a
-path leads to no package of the tree, the name says which one is meant:
-rattle/bootstrap/image is built in a copy that has antt/ in another place. A
+path leads to no package of the tree, the name says which one is meant. A
 dependency that neither leads to fails the check, and so does a `[patch]` or
 a `[replace]` with a path, so none goes unread.
 

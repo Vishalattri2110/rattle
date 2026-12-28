@@ -98,34 +98,18 @@ What this does not do:
 - No verdict covers a program that has a `"win64"` import or export: the prover refuses it. A `"system"` one is the same in a build for Windows, which no step that proves takes, and is C's in a build for Linux.
 - The `xmm6` to `xmm15` of an export are kept by instructions that the adapters write as bytes, since the assembler can name no `xmm8` to `xmm14`. No proof covers those bytes.
 
-## Rust
+## The compiler's own checker
 
-```rattle
-#[rust_path = "std::string"]
-extern "Rust" {
-    type String: Drop + Send + Sync;
+`extern "Rust"` with `#[rust_path = ".."]` is how the compiler calls AnTT, which is Rattle in the Rust dialect and is compiled apart from it. No other crate needs it: a program names a Rattle crate in its `deps`. `rattle shims` writes a function for each import, so the compiler refuses a wrong name, type, marker or lifetime there.
 
-    #[rust_name = "String::new"]
-    fn new_text() -> String;
-
-    #[rust_name = "String::push_str"]
-    fn push(to: &mut String, more: &str);
-}
-```
-
-`rust_path` names a crate or a module, and `rust_name` gives an item's path below it.
-
-- A `type` is opaque, and Rattle holds a `Box` of it. It is `Drop`, `Send` or `Sync` only if it says so. Only its own crate's imports can take or return it.
-- A parameter is a scalar or an opaque type, a `&` or `&mut` to one, a slice of scalars, or a `&str`. It can also be a raw pointer to a scalar, or an `extern "C" fn` of such pointers and scalars. For a struct by value, use `extern "C"` on both sides.
+- A `type` is opaque, and is held as a `Box` of it. It is `Drop`, `Send` or `Sync` only if it says so. Only its own crate's imports can take or return it.
+- A parameter is a scalar or an opaque type, a `&` or `&mut` to one, a slice of scalars, or a `&str`. It can also be a raw pointer to a scalar, or an `extern "C" fn` of such pointers and scalars.
 - A result is any of those but a `&mut` or a reference to an opaque type. It can also be `()` or `!`.
-- A panic that leaves a function aborts the process.
-- Rust's exit code doesn't run, so flush Rust's standard output before a call returns.
-
-`rattle shims` writes a Rust function for each import, so rustc refuses a wrong name, type, marker or lifetime.
+- A panic that leaves a function ends the process.
 
 ## Building
 
-Under Bazel, a crate that has an `extern` block or calls through a C pointer names its libraries in `cc_deps` or `rust_deps`, and so does a binary above one. An empty list is enough for libc and Rust's std. The image is linked with Rust's toolchain and std even if there are only `cc_deps`, which can add a few megabytes of trusted code.
+Under Bazel, a crate that has an `extern` block or calls through a C pointer names its libraries in `cc_deps`, and so does a binary above one. An empty list is enough for libc.
 
 The system's tools link all the foreign code into an *image*, which is an executable. It may be static or dynamic, and position independent or not. Our linker then adds the Rattle program to it:
 
@@ -137,7 +121,7 @@ rattle link --unproved --crate-name app --output app --image image OBJECTS..
 
 If other crates of the program export every function that it imports, it needs no image: leave out `rattle imports` and `--image`, and under Bazel the libraries' names.
 
-The objects may be [specialized or at O3](../../README.md#o3). For Rust, link the image with rustc, from a `#![no_main]` root that has each crate's shims. To strip a program, strip its image, since `strip` breaks the joined file. That file keeps the image's build id, so programs that share an image share an id.
+The objects may be [specialized or at O3](../../README.md#o3). To strip a program, strip its image, since `strip` breaks the joined file. That file keeps the image's build id, so programs that share an image share an id.
 
 libc starts the process, and each Rattle thread is a pthread. A program ends by libc's `exit`, which runs C's handlers and destructors while other threads go on and may still call foreign code. Nothing keeps two threads from calling it at once.
 
@@ -153,7 +137,7 @@ A proved binary says whose foreign contracts it takes as axioms. Each path is a 
 rattle_binary(name = "app", axioms = ["app::strlen", "app::ffi::*", "zlib"], cc_deps = [])
 ```
 
-Each dependency with `cc_deps` or `rust_deps` needs a path even if it has no import, since a constructor runs without one. Only Bazel checks that.
+Each dependency with `cc_deps` needs a path even if it has no import, since a constructor runs without one. Only Bazel checks that.
 
 By hand, that is `rattle verdict --image image --axiom PATH..`, with core's theorem made by `--sliced`. It refuses any other import, even a dependency's private one. It prints each axiom, with its type and the definitions that it relies on as the compiler resolved them, and writes that list beside the executable, with `.axioms` after its name. It compiles the program as any verdict does, but never makes its atomic operations plain, since foreign code may start threads.
 

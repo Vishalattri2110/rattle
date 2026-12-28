@@ -16,6 +16,5 @@ program_test(
     const_eval = True,
     interpret = False,
     optimize_too = True,
-    rust_deps = [],
     deps = ["//library/std"],
 )

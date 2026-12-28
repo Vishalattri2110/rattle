@@ -13,6 +13,14 @@ label_flag(
     visibility = ["//visibility:public"],
 )
 
+# The checker on its own, which checks the libraries that are written in antt alone.
+label_flag(
+    name = "antt",
+    build_setting_default = "//:bootstrapped_antt",
+    tags = ["manual"],
+    visibility = ["//visibility:public"],
+)
+
 [
     limit(
         name = name,
@@ -23,7 +31,6 @@ label_flag(
 ]
 
 exports_files([
-    "antt.BUILD.bazel",
     "check_antt.sh",
     "checked.sh",
     "hash_library.sh",

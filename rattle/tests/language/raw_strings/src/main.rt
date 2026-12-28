@@ -7,15 +7,6 @@
 #![edition = r"2026"]
 #![targets(r"x86_64-linux")]
 
-#[rust_path = r"std"]
-extern r"Rust" {
-    #[rust_name = r"string::String"]
-    type Text: Drop;
-
-    #[rust_name = r"string::String::from"]
-    fn raw_text(start: &str) -> Text;
-}
-
 unsafe extern r"C" {
     #[link_name = r"abs"]
     safe fn raw_abs(value: i32) -> i32;

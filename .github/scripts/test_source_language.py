@@ -16,7 +16,7 @@ CONTROLS = S_ROOT / "stack/controls.py"
 
 BUILT = {"http", "ui"}
 GOOD = ["antt/crates/antt/src/lib.rs", "antt/Cargo.toml", "rattle/tests/dialect/unions/src/main.rt",
-        "rattle/compiler/driver/src/modules.rt", "rattle/bootstrap/image/Cargo.toml",
+        "rattle/compiler/driver/src/modules.rt", "rattle/examples/ptx-host/Cargo.toml",
         "stack/http/src/lib.rs", "stack/http/src/head.rt", "stack/http/src/read_head.rs",
         "stack/ui-web/examples/counter.rs", "stack/crypto/aead/src/lib.rt", "stack/test.sh"]
 
