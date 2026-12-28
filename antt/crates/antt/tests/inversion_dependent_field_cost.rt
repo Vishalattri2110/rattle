@@ -7,7 +7,7 @@
 //! DEPENDENT field (`ask : (s : S) → (T s → G S T) → G S T`) — matches §7.9 solves the index equations
 //! through `Prim.tr`, and the case's body then applies a lemma with implicits, each of which
 //! closes over the re-bound hypotheses and the goal. Without simplification
-//! (clauses/lower/simp.rs; matches §7.2) those types
+//! (clauses/lower/simp.rt; matches §7.2) those types
 //! carry the unifier's residue — `R S T f (tr … refl k t) n`, projections out of the telescope's
 //! record packing — and `inv` costs about a third more to elaborate and seven tenths more to
 //! check. The counts are deterministic; the bounds are the measured figures with a fifth of

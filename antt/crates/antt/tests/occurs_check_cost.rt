@@ -4,7 +4,7 @@
 #![dialect(Rust)]
 
 //! Cost guard: matches §7.9's occurs check on a solved index reads it back FOLDED first and unfolds
-//! only to confirm an occurrence the folded form reports (clauses/lower/unify.rs `occurs`;
+//! only to confirm an occurrence the folded form reports (clauses/lower/unify.rt `occurs`;
 //! matches §7.9, the solution step's as-built note). `hdHeavy` matches `rcons` at indices
 //! that compute to `ucons (heavy x) …`, where `heavy x`'s normal form is a tree of 2¹² leaves in
 //! each of sixteen branches: read back fully unfolded, its

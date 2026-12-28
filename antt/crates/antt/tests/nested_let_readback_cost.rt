@@ -35,7 +35,7 @@ fn nested_shared_lets_are_checked_without_an_exponential_readback() {
         assert!(
             steps <= 20_000,
             "`f` took {steps} elaboration steps (bound 20,000; 4,072 when set): matches §13's check is probably reading the \
-             nested-`let` body back instead of comparing the shared values (matches_sem/oracle.rs `state`)"
+             nested-`let` body back instead of comparing the shared values (matches_sem/oracle.rt `state`)"
         );
     });
 }

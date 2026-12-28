@@ -64,7 +64,7 @@ fn shared_lets_beneath_a_path_case_are_carried_without_an_exponential_readback()
         assert!(
             steps <= 60_000,
             "`f` took {steps} elaboration steps (bound 60,000; some 22,000 when set): a face's value is probably read back as a tree where the \
-             judge puts it under a substitution (matches_sem.rt `put_under`, matches_sem/lets.rs)"
+             judge puts it under a substitution (matches_sem.rt `put_under`, matches_sem/lets.rt)"
         );
     });
 }

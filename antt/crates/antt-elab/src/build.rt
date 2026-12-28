@@ -173,10 +173,10 @@ use std::marker::PhantomData;
 ///
 /// | the walker | what nests | `opt-level` 0 | `opt-level` 1 |
 /// |---|---|---|---|
-/// | `spell`, `clauses/scan.rs` | a recursive call's argument | 2,150 to 2,240 | 645 to 699 |
-/// | `Row::constrain`, `clauses/problem.rs` | tuple patterns in a clause | 1,790 to 1,950 | 336 to 407 |
-/// | `irrefutable`, `clauses/equations.rs` | tuple patterns in an `elim` case | 1,530 to 1,790 | 353 to 447 |
-/// | `memo_wanted`'s `build`, `clauses/lower.rs` | constructor patterns | 1,340 to 1,530 | 559 to 599 |
+/// | `spell`, `clauses/scan.rt` | a recursive call's argument | 2,150 to 2,240 | 645 to 699 |
+/// | `Row::constrain`, `clauses/problem.rt` | tuple patterns in a clause | 1,790 to 1,950 | 336 to 407 |
+/// | `irrefutable`, `clauses/equations.rt` | tuple patterns in an `elim` case | 1,530 to 1,790 | 353 to 447 |
+/// | `memo_wanted`'s `build`, `clauses/lower.rt` | constructor patterns | 1,340 to 1,530 | 559 to 599 |
 /// | `GroupKey::tm`, `restrictions`, `faces`, `incr/key.rt` | restrictions, through a face's body | 1,190 to 1,340 | not measured |
 /// | `GroupKey::tm`, `operators`, `operands`, `incr/key.rt` | operators, through the second operand | 1,190 to 1,340 | not measured |
 pub const DEPTH_BYTES: usize = 4096;

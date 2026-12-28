@@ -1070,7 +1070,7 @@ fn a_load_decides_shared_constructor_names_by_file_order() {
     assert!(b.g.lookup("zero").is_none());
     // once installed, the second `zero` prints by its sort (the in-flight case — the board's
     // declared names — is exercised through a load's error text in antt-text's tests and by
-    // `an_error_printed_during_a_declarations_own_check_sees_its_constructors` in tests/data.rs)
+    // `an_error_printed_during_a_declarations_own_check_sees_its_constructors` in tests/data.rt)
     let bzero = ConRef {
         data: b.g.cons_named("zero")[1].data,
         con: 0,
