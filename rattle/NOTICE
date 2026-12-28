@@ -509,7 +509,7 @@ See third_party/rust.
   sep/src/Places/Plans.antt.
 - Nearly its code too: four lines of compiler/resolve/src/names/globs.rt, beside the rustc of
   2026-02-27.
-- Follows: compiler/antt-facade/src/packed.rs, compiler/backend/abi/tables/model/src/Metadata.antt,
+- Follows: compiler/antt-facade/src/packed.rt, compiler/backend/abi/tables/model/src/Metadata.antt,
   compiler/backend/abi/tables/src/stubs.rt, compiler/backend/bodies/src/bodies.rt,
   compiler/backend/passes/quick-specialize/lemmas/Terms/Plain.antt, compiler/base/src, compiler/base/walk/src,
   compiler/body/specs/Syntax.antt, compiler/body/src, compiler/borrowck/specs/Moves.antt,
@@ -945,7 +945,7 @@ Apache-2.0. By Google Inc. See library/third_party/google-btree.
 
 gperftools
 BSD-3-Clause. By Google Inc. See third_party/gperftools.
-- Follows: bootstrap/image/allocator.rs.
+- Follows: nothing now. An allocator that earlier versions had followed it.
 
 gpfsl
 BSD-3-Clause. Copyright: GPFSL developers and contributors. See third_party/gpfsl.
@@ -1026,7 +1026,7 @@ See third_party/itoa.
 
 jemalloc 5.3.1
 BSD-2-Clause. By Jason Evans, the Mozilla Foundation and Facebook, Inc. See third_party/jemalloc.
-- Follows: bootstrap/image/allocator.rs, library/heap/src/vacant.rt.
+- Follows: library/heap/src/vacant.rt.
 
 Julia
 MIT. Copyright (c) 2009-2025: Jeff Bezanson, Stefan Karpinski, Viral B. Shah, and other contributors. See
@@ -1143,7 +1143,7 @@ See third_party/llvm.
   src/lanes/flags.rt, src/lanes/floats.rt, src/lanes/picks.rt, src/lanes/shifts.rt, src/scalars/composed.rt,
   src/scalars/floats.rt, src/scalars/long/bits.rt, src/scalars/long/checked/programs.rt,
   src/scalars/long/floats/programs.rt, src/scalars/long/programs.rt, src/scalars/wide.rt.
-- Follows: bootstrap/image/allocator.rs, compiler/backend/passes/prune/pass/src/emptying/search.rt,
+- Follows: compiler/backend/passes/prune/pass/src/emptying/search.rt,
   compiler/backend/passes/recursion/pass/src/turn.rt, library/core/src/num/elementary/powi.rt; in
   compiler/backend/abi/ffi/hosted/src, image.rt, lib.rt; in compiler/backend/codegen/baseline, src/long.rt,
   src/long/bits.rt, src/long/division.rt, src/statement/storage.rt, src/vector/masked.rt; in
@@ -1246,7 +1246,7 @@ See third_party/llvm-libc.
 - Nearly its code: library/core/proofs/Numbers/Elementary/Nearest/Slopes.antt,
   library/core/specs/Numbers/Elementary/Models/ArcEstimate.antt,
   library/core/src/num/elementary/nearest/arc.rt.
-- Close: bootstrap/image/memory.rs, library/core/proofs/Numbers/Elementary/Nearest/Estimate.antt,
+- Close: library/core/proofs/Numbers/Elementary/Nearest/Estimate.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Exp/Growth.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Power/Diagonal.antt,
   library/core/proofs/Numbers/Elementary/Proofs/Sine/Code.antt,
@@ -1308,7 +1308,7 @@ See third_party/rust.
 
 musl
 MIT. See bootstrap/LICENSE-MUSL.
-- Follows: bootstrap/image/allocator/tests.rs, compiler/backend/link/tests/src/relink.rt; in
+- Follows: compiler/backend/link/tests/src/relink.rt; in
   library/core/src/num/elementary, lanes/estimates/exp.rt, narrow/exp.rt, roots.rt.
 
 Muła's sse-popcount
@@ -1561,7 +1561,7 @@ salsa, bazel, rustc-hash (FxHash), embree and folly.
 - library/heap's push that swaps and then links is from the queues of Vyukov (BSD-2-Clause) and of
   snmalloc (MIT).
 - That heap's cache of a thread's last freed blocks, and that cache's low-water mark, are from the design of TCMalloc
-  (Apache-2.0), as are the threads' caches in bootstrap/image. First mapping a segment at its own size is
+  (Apache-2.0). First mapping a segment at its own size is
   from jemalloc (BSD-2-Clause) and mimalloc.
 - thread::join has the shape of the join in rayon (MIT or Apache-2.0), and Scope has one lifetime, as in
   crossbeam (MIT or Apache-2.0). mpsc hands over a blocked sender's message as the channels of Go
@@ -1617,8 +1617,7 @@ salsa, bazel, rustc-hash (FxHash), embree and folly.
   or goes unanswered; making a device's number from its major and minor, as Linux does too; a limit on the
   heap's kept segments that adapts; and some limits at which the elementary functions take a short path. The
   heap's cache of freed blocks is also like its own.
-  So, as we recall it, is the threshold for string instructions in bootstrap/image/memory.rs, and the plan of
-  its copies, whose steps are LLVM libc's. The baseline backend's aligning of a long copy's target is glibc's
+  The baseline backend's aligning of a long copy's target is glibc's
   idea too. std splits an environment's entry by a rule that Rust's library says it took from glibc.
 - Encodings, layouts and numbers are those of x86-64, ELF with GNU's extensions, the System V ABI, Linux's
   system calls, IEEE 754 and FIPS 180-4. The name resolver follows RFC 1035 and the manual page of
@@ -1686,7 +1685,7 @@ From our other work
   threads and the kinds of IO error. LinearForm.antt takes its idea of neighboring fractions from another
   earlier proof of ours.
 - The earlier Rattle's tools are the source of the layout rules of tools/format, and of
-  bazel/antt.BUILD.bazel, bazel/antt_src.bzl and logic/linux/table/call_table.bzl.
+  logic/linux/table/call_table.bzl.
 
 
 Also read or run
