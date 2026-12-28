@@ -1408,6 +1408,7 @@ files:
   - {"path": "antt/kernels/proved/kernel/src/tag.rs", "change": "renamed to antt/kernels/proved/kernel/src/tag.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/twins.rs", "change": "renamed to antt/kernels/proved/kernel/src/twins.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/type_of.rs", "change": "renamed to antt/kernels/proved/kernel/src/type_of.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/kernels/proved/store/Cargo.toml", "change": "edited", "why": "The store asks for memory through our own libc (#2138)"}
   - {"path": "antt/kernels/proved/miri.sh", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/kernels/proved/src/census.rs", "change": "renamed to antt/kernels/proved/src/census.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/src/share.rs", "change": "renamed to antt/kernels/proved/src/share.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
