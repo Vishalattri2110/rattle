@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 files:
+  - {"path": "antt/NOTICE.md", "change": "edited", "why": "It names the files of the checker as they are called now (#2138)"}
+  - {"path": "antt/mathlib/NOTICE.md", "change": "edited", "why": "It names the files of the translators as they are called now (#2138)"}
   - {"path": "antt/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/bench/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/bench/measure.sh", "change": "edited", "why": "It builds the program with the Rattle compiler, no longer with cargo (#2138)"}
