@@ -40,6 +40,12 @@ class Files(unittest.TestCase):
             (self.root / "a.antt").write_text(line + "\n")
             self.assertEqual(compare.expected("a.antt"), code, line)
 
+    def test_the_axioms_that_a_core_file_declares_are_allowed(self):
+        (self.root / "a.core.antt").write_text("-- axiom no : A\naxiom A : Type 0\n\naxiom f-g : A → A\n")
+        self.assertEqual(compare.options_of("a.core.antt"), ["--allow-axioms", "A,f-g"])
+        (self.root / "b.antt").write_text("axiom A : Type 0\n")
+        self.assertEqual(compare.options_of("b.antt"), [])
+
     def test_only_a_surface_file_outside_a_project_is_checked_in_one_of_its_own(self):
         (self.root / "p/src").mkdir(parents=True)
         (self.root / "p" / compare.PROJECT).write_text("{}")

@@ -23,12 +23,13 @@ from pathlib import Path
 
 ANTT = Path(__file__).resolve().parents[2] / "antt"
 PROJECT = "antt-project.json"
+AXIOM = re.compile(r"^axiom (\S+)", re.M)
 TIME = re.compile(rb"\b[0-9]+(?:\.[0-9]+)? ?(?:s|ms|us)\b")
 
 
 def answer(program, file, limit):
     """(exit code, output, errors) of one check, or None if it takes too long."""
-    options = ["--allow-native-ext", "nat,char,string"] if "native" in Path(file).parts else []
+    options = options_of(file)
     with tempfile.TemporaryDirectory() as scratch:
         where = file
         if alone(file):  # a surface file is checked only as a module of a library, so it gets one of its own
@@ -42,6 +43,16 @@ def answer(program, file, limit):
             return None
     gone = scratch.encode()
     return run.returncode, *(TIME.sub(b"TIME", text.replace(gone, b"")) for text in (run.stdout, run.stderr))
+
+
+def options_of(file):
+    """What a fixture may use beyond the core language: native types in their folder, and the axioms that a core file declares."""
+    options = ["--allow-native-ext", "nat,char,string"] if "native" in Path(file).parts else []
+    if file.endswith(".core.antt"):
+        axioms = AXIOM.findall((ANTT / file).read_text(encoding="utf-8"))
+        if axioms:
+            options += ["--allow-axioms", ",".join(axioms)]
+    return options
 
 
 def alone(file):
