@@ -231,6 +231,14 @@ refuses 'before `___`' 'package crates '\''{"larger____codec": {"path": "."}}'\'
 refuses 'before `___`' 'package crates '\''{"larger___a___b": {"path": "."}}'\'
 refuses 'before `___`' 'package crates '\''{"larger___a__b": {"path": "."}}'\'
 refuses 'before `___`' 'package crates '\''{"larger___a_": {"path": "."}}'\'
+# A package whose normalized name contains `___` can still declare its own and qualified crates.
+again
+rename owner---parser
+package name '"owner---parser"'
+package crates '{"owner___parser": {"path": ".", "deps": ["std"]}, "owner___parser___codec": {"path": "again", "deps": ["std", "owner___parser"]}}'
+takes '@owner---parser//owner___parser:owner___parser' bazel query @owner---parser//...
+takes '@owner---parser//owner___parser___codec:owner___parser___codec' bazel query @owner---parser//...
+refuses 'before `___`' 'rename owner---parser; package name '\''"owner---parser"'\''; package crates '\''{"owner___other": {"path": "."}}'\'
 refuses 'asks for larger' 'package name '\''"other"'\'
 refuses 'asks for 0.1.1' 'program version '\''"0.1.1"'\'
 refuses 'a version of three numbers' 'program version '\''"0.1"'\'
