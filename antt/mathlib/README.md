@@ -12,7 +12,7 @@ None of this is new mathematics. That proof's repository gives the following cre
 
 ## Running it
 
-You will need Linux, Lean 4.35.0, Bash 4.4+, Python 3.11.6+ (3.10 can hang in `check.py`, from a bug in its process pool that was never fixed there), Cargo 1.82+, and a release build of AnTT (`cargo build --release -p antt -p antt-core`).
+You will need Linux, Lean 4.35.0, Bash 4.4+, Python 3.11.6+ (3.10 can hang in `check.py`, from a bug in its process pool that was never fixed there), a Rattle compiler, and optimized builds of `antt` and `antt-core` ([Getting started](../README.md#getting-started)).
 
 ```
 git clone https://github.com/lsernau/grh-lean && cd grh-lean && git checkout 72fead10
@@ -28,7 +28,7 @@ The `small` target is a quick test. On 16 cores, `grh` takes about 10 minutes, 2
 We state the hypothesis in [about 50 lines](grh/src/Statement.antt) over AnTT's own real numbers, so you don't have to trust Lean or our translator. The result depends on:
 
 - That statement and the definitions in `lib/reals` that it uses, as elaborated by AnTT.
-- AnTT's two kernels, which each check every term, and the Rust code that they use for arithmetic. The second kernel was ported from the first, and its unpublished consistency proof doesn't cover axioms.
+- AnTT's two kernels, which each check every term, and the Rattle code that they use for arithmetic. The second kernel was ported from the first, and its unpublished consistency proof doesn't cover axioms.
 - Two axioms: excluded middle and our own choice function, which AnTT's axiom of choice only shows to exist. We expect these to be consistent with AnTT's rules, but no published result shows it.
 - The scripts that run the check.
 

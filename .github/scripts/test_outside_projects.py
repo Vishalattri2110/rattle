@@ -94,17 +94,17 @@ class TheList(unittest.TestCase):
 
 
 class TheCompilers(unittest.TestCase):
-    SOURCE, LAST = {"from source": "of-source"}, {"by last-compiler.yml": "of-last"}
+    SOURCE, LAST = {"by the pinned compiler": "of-source"}, {"by last-compiler.yml": "of-last"}
 
     def pick(self, runs, *numbers, held=None):
-        """held: what a run has, by its number; the others have a compiler from source."""
+        """held: what a run has, by its number; the others have one by the pinned compiler."""
         return op.pick(runs, lambda run: (held or {}).get(run["id"], self.SOURCE), *numbers)
 
     def test_without_numbers_the_two_newest_good_runs_on_main(self):
         runs = [bootstrap(1, OLD, 1), bootstrap(3, NEW, 20), bootstrap(2, NEW, 14), bootstrap(4, "d" * 40, 21, conclusion="failure"),
                 bootstrap(5, "e" * 40, 22, head_branch="mine"), bootstrap(6, "f" * 40, 23, path=".github/workflows/other.yml")]
-        self.assertEqual(self.pick(runs), {"last": {"run": 1, "commit": OLD, "made": "from source", "artifact": "of-source"},
-                                           "new": {"run": 3, "commit": NEW, "made": "from source", "artifact": "of-source"}})
+        self.assertEqual(self.pick(runs), {"last": {"run": 1, "commit": OLD, "made": "by the pinned compiler", "artifact": "of-source"},
+                                           "new": {"run": 3, "commit": NEW, "made": "by the pinned compiler", "artifact": "of-source"}})
 
     def test_a_run_that_holds_no_compiler_is_passed_over(self):
         runs = [bootstrap(number, str(number) * 40, number) for number in (1, 2, 3, 4)]
@@ -125,9 +125,9 @@ class TheCompilers(unittest.TestCase):
         picked = self.pick(runs, held={2: self.LAST})
         self.assertEqual((picked["last"]["artifact"], picked["new"]["artifact"]), ("of-source", "of-last"))
         text = op.compilers_text(picked)
-        self.assertIn(f"- last: commit {OLD}, made from source in run 1\n", text)
+        self.assertIn(f"- last: commit {OLD}, made by the pinned compiler in run 1\n", text)
         self.assertIn(f"- new: commit {NEW}, made by last-compiler.yml in run 2\n", text)
-        self.assertEqual(self.pick(runs, held={2: {**self.SOURCE, **self.LAST}})["new"]["made"], "from source")
+        self.assertEqual(self.pick(runs, held={2: {**self.SOURCE, **self.LAST}})["new"]["made"], "by the pinned compiler")
 
     def test_the_last_one_is_older_than_the_new_one(self):
         runs = [bootstrap(1, OLD, 1), bootstrap(2, NEW, 7), bootstrap(3, "d" * 40, 14)]

@@ -3,7 +3,7 @@
 AnTT is a proof checker: a dependent type theory with Agda-like syntax and a Cartesian cubical core.
 A proof is a term that you write.
 You leave a hole, `?`, and AnTT tells you the hole's context and goal.
-If you have no `antt` yet: `cargo build --release -p antt`, in AnTT's folder, makes `target/release/antt`.
+If you have no `antt` yet: `README.md`, "Getting started", builds it as `build/antt` in AnTT's folder.
 `rg -n '^#' docs/primer.md` lists its sections, and each heading holds the words that you would look for.
 The pages `primer-*.md` beside it hold the fine print, under the same section numbers.
 AnTT's tests check the snippets, output and names shown.

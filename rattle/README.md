@@ -2,7 +2,7 @@
 
 *This README is from upstream. "We" in it means the Rattle authors at Anthropic, not Open Rattle.*
 
-This folder contains the Rattle language: its compiler, program logic, standard library and examples. If you are new to Rattle, start with [the guide](docs/GUIDE.md). Building the compiler takes hours (see [Building from source](#building-from-source)).
+This folder contains the Rattle language: its compiler, program logic, standard library and examples. If you are new to Rattle, start with [the guide](docs/GUIDE.md). You rarely need to build the compiler: [Getting a compiler](#getting-a-compiler) says how to download the one that our checks use.
 
 ## How it works
 
@@ -10,17 +10,19 @@ This folder contains the Rattle language: its compiler, program logic, standard 
 - **Verified unsafe code**: `unsafe` blocks are verified along with everything else, so a verified program without foreign code has no undefined behavior.
 - **A Rust dialect**: Rattle supports a Rust dialect, similar to how Rust handles editions. You can start from [ordinary Rust](tests/dialect/README.md) without contracts and get memory safety proofs, often without manual proof effort.
 - **A verified backend**: Proofs are about MIR, the compiler's intermediate representation, and [the backend's theorem](compiler/backend/refinement/README.md) carries them down to the executable for programs without foreign code. The front end, which lowers source to MIR, is proven memory safe apart from its calls into AnTT, but we trust it to be correct.
-- **Self-hosting**: The compiler is written in Rattle and [bootstraps from AnTT](#bootstrapping).
+- **Self-hosting**: The compiler and AnTT are written in Rattle, and [the compiler builds both](#bootstrapping).
 
 ## Bootstrapping
 
-The Rattle compiler is written in Rattle, so something else has to compile it first. Rattle uses AnTT for this, which means that you can [build the whole toolchain from source](#building-from-source) without a prebuilt Rattle binary.
+The Rattle compiler is written in Rattle, and so is AnTT, which checks its proofs. So an earlier Rattle compiler builds the next one:
 
-1. **Build AnTT**: Cargo builds AnTT, which can run programs as well as check proofs. This currently trusts the production implementation of AnTT in Rust.
-2. **Build a first compiler**: AnTT runs a small Rattle compiler that is itself written in AnTT, with a reference front end and a simple, verified backend. This compiles the real compiler's source into an executable.
-3. **Self-host**: The compiler then rebuilds itself multiple times, ending with two O3 builds that must match byte for byte.
+1. **Build AnTT**: The given compiler builds AnTT, which computes some of the compiler's sources.
+2. **Build a first compiler**: The given compiler builds a slow one, without the checker, from the sources that are here.
+3. **Self-host**: That one rebuilds the compiler multiple times, ending with two O3 builds that must match byte for byte. The last build then compiles AnTT once more, and is linked with it.
 
-The final `rattle` executable is not verified, since it statically links AnTT and we build it without checking proofs. To avoid trusting it to check its own backend, we also [recheck those proofs](bootstrap/recheck/README.md) with AnTT alone. See [the bootstrap's README](bootstrap/README.md) for each stage and what is trusted.
+This trusts the compiler that you start from. `./bootstrap.sh --reference` trusts less of it: there AnTT runs a small Rattle compiler that is itself written in AnTT, with a reference front end and a simple, verified backend, and that builds the first compiler. It has to end with the same bytes. It takes days, and we don't run it in our checks. The given compiler still builds AnTT itself.
+
+The final `rattle` executable is not verified, since we build it without checking proofs. To avoid trusting it to check its own backend, we also [recheck those proofs](bootstrap/recheck/README.md) with AnTT alone. See [the bootstrap's README](bootstrap/README.md) for each stage and what is trusted.
 
 ## Limitations
 
@@ -30,7 +32,7 @@ A verified program can still abort by running out of stack or heap, and the back
 
 ## Getting started
 
-You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Build the compiler from source](#building-from-source), which takes four to six hours and also needs rustup and 32 GiB of memory, and then run the following from this folder.
+You will need x86-64 Linux with AVX2, 16 GiB of memory, about 10 GB of disk, network access, gcc, and [Bazelisk](https://bazel.build/install/bazelisk) installed as `bazel`. [Get a compiler](#getting-a-compiler), put it at `build/rattle`, and then run the following from this folder.
 
 ```sh
 echo hello | bazel run //tests/programs/cat   # prove a program that copies its input, and run it
@@ -52,16 +54,23 @@ build/rattle build --unproved --crate-name bank --output build/bank \
 build/bank
 ```
 
-## Building from source
-
-Bootstrapping the compiler takes four to six hours on 12 cores with 32 GiB of memory. You will need [rustup](https://rustup.rs), network access, Bash 4.4 or later, the GNU command line tools (coreutils 8.31 or later), and the x86 model in `../x86-model`. Then run:
+## Getting a compiler
 
 ```sh
-(cd ../antt && rustup target add x86_64-unknown-linux-musl)
-./bootstrap.sh
+python3 -B ../.github/scripts/rattle_compiler.py fetch NEW_FOLDER   # needs gh with a login
 ```
 
-This builds AnTT with Cargo, uses AnTT to build a first compiler, and then rebuilds the compiler with itself four times, checking that the last two builds match byte for byte. The result is in `build/rattle`. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled. After editing the compiler or the logic, run `./bootstrap.sh build/rattle` to rebuild from your existing compiler in about 45 minutes.
+This downloads the compiler that our checks use, checks its SHA-256 sum, and puts it in `NEW_FOLDER/package/rattle` with its built standard library beside it. It runs on x86-64 Linux. The sources of the library that it was built from are in `NEW_FOLDER/sources/rattle/library`.
+
+## Building from source
+
+You need this only if you change the compiler, the logic or AnTT. It takes a compiler to start from, about two hours on 12 cores with 32 GiB of memory, Python 3, Bash 4.4 or later, the GNU command line tools (coreutils 8.31 or later) with GNU `time`, and the x86 model in `../x86-model`. No other compiler takes part.
+
+```sh
+./bootstrap.sh NEW_FOLDER/download/rattle NEW_FOLDER/sources/rattle/library
+```
+
+The second word is the library of that compiler: an older compiler may be unable to build the one that is here. Leave it out if the compiler is of these sources. The script builds AnTT and a first compiler, and then rebuilds the compiler with itself four times, checking that the last two builds match byte for byte. Building the checker comes last, and takes most of an hour. The result is in `build/rattle`. A healthy run can be silent for an hour, and it prints a harmless note that some functions aren't compiled.
 
 ## Testing
 
@@ -72,7 +81,7 @@ bazel test --define checked=off //...              # tests, and proofs of the lo
 bazel test //compiler:proved //compiler:verdicts   # the compiler's own proofs
 ```
 
-The `rattle` executable checks these proofs itself, and it is not verified since it links AnTT and musl. You can [recheck the backend's proofs](bootstrap/recheck/README.md) with AnTT alone.
+The `rattle` executable checks these proofs itself, with AnTT in it, and it is not verified. You can [recheck the backend's proofs](bootstrap/recheck/README.md) with AnTT alone.
 
 ## Layout
 

@@ -30,7 +30,7 @@
       "name": "macos-arm64",
       "runner": "macos-latest",
       "state": "waiting",
-      "waits_for": "the compiler links Mac programs through its one linker path on main, and bootstrap.yml builds it from source on a Mac"
+      "waits_for": "the compiler links Mac programs through its one linker path on main, and bootstrap.yml builds it on a Mac"
     },
     {
       "name": "windows-x86-64",

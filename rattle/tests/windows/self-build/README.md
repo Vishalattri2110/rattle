@@ -3,8 +3,7 @@
 
 # Can the Windows compiler rebuild itself?
 
-This checks the Rattle part of the compiler. Both builds use the same Rust host DLL.
-They use the baseline backend and the unproved Windows linker. Matching bytes say
+Both builds use the baseline backend and the unproved Windows linker. Matching bytes say
 nothing about proof coverage.
 
 On the machine that built the Windows seed, from the same prepared rattle tree
@@ -12,8 +11,7 @@ On the machine that built the Windows seed, from the same prepared rattle tree
 
     bash tests/windows/self-build/prepare.sh /tmp/compiler-sources
 
-Copy compiler-sources and the matching seed directory (rattle.exe and
-rattle_host.dll) to Windows. The preparation step follows source links and
+Copy compiler-sources and the matching seed directory (with rattle.exe) to Windows. The preparation step follows source links and
 records the Windows dependency order from bootstrap/steps.sh. It copies no
 compiled interfaces or objects. Use only trusted inputs.
 

@@ -5,11 +5,11 @@ Every workflow and script that needs a Rattle compiler it did not build itself a
 .github/rattle-compiler.json is the one place that names it:
 
   pin         the commit of main whose compiler is used, and the day GitHub stops keeping it. The compiler is the
-              one that bootstrap.yml built from source there, twice, to the same bytes. It is named, and not "the
+              one that bootstrap.yml built there with the pin before it, twice, to the same bytes. It is named, and not "the
               newest", so that a new compiler comes in with a pull request of its own: only that pull request
               can be broken by it. bootstrap.yml opens that pull request after each of its builds on main
               (`offer`), so the pin moves long before GitHub drops the old compiler, and nobody has to remember.
-  built_twice the job of that workflow which shows that two builds from source gave the same bytes. A run
+  built_twice the job of that workflow which shows that two builds gave the same bytes. A run
               where it did not pass gives no compiler to pin.
   compilers   one row for each system that a compiler of that commit runs on: the name of its artifact and
               the SHA-256 of the artifact's zip. A system with no row has no Rattle compiler, and fetch says so
@@ -46,7 +46,7 @@ FILE = ROOT / ".github/rattle-compiler.json"
 STATES = ("waiting", "required")
 # A step that takes the compiler from the cache by itself. A line that begins with a dash is the next step's.
 OWN_WAY = re.compile(r"uses: actions/cache[^\n]*\n(?:(?! *- ) [^\n]*\n)*? +path: rattle/build/rattle\n")
-WARN_DAYS = 21  # three weekly builds from source can still replace the pin
+WARN_DAYS = 21  # three weekly builds can still replace the pin
 BRANCH = "compiler-pin"
 JOB = "stack library tests, built with Rattle ({name})"  # as antt.yml names a part of the job
 AUTHOR = ["-c", "user.name=github-actions[bot]", "-c", "user.email=41898282+github-actions[bot]@users.noreply.github.com"]
@@ -206,13 +206,13 @@ def fetch(data, folder, system, machine, today, ask=gh, run=subprocess.run):
 
 def pinned(data, run, jobs, artifacts):
     """The file with its pin moved to the compilers of one run, as GitHub describes the run, its jobs and its artifacts.
-    Only a run on main of this repository counts, of the workflow that builds from source, and only when its two
+    Only a run on main of this repository counts, of the workflow that builds it twice, and only when its two
     builds gave the same bytes. Every system keeps a compiler: a run that lacks one moves nothing."""
     here, there = (run.get("repository") or {}).get("id"), (run.get("head_repository") or {}).get("id")
     if run.get("path") != data["workflow"] or run.get("head_branch") != "main" or here is None or here != there:
         raise Refused(f"only a run of {data['workflow']} on main of this repository gives a compiler to pin")
     if [job.get("conclusion") for job in jobs if job.get("name") == data["built_twice"]] != ["success"]:
-        raise Refused(f"the run does not show that two builds from source gave the same bytes (its job `{data['built_twice']}`)")
+        raise Refused(f"the run does not show that two builds gave the same bytes (its job `{data['built_twice']}`)")
     new, commit, days = copy.deepcopy(data), run["head_sha"], []
     for row in new["compilers"]:
         name = row["artifact"].format(commit=commit)
@@ -240,12 +240,12 @@ def of_run(data, run_id, ask, run):
 def body(new, run_id):
     """The description of the pull request that moves the pin."""
     commit, repo = new["pin"]["commit"], new["repository"]
-    return (f"The runners build and test `stack/` with the Rattle compiler that `{new['workflow']}` built from source at {commit}, "
+    return (f"The runners build and test `stack/` with the Rattle compiler that `{new['workflow']}` built at {commit}, "
             f"in [this run](https://github.com/{repo}/actions/runs/{int(run_id)}). GitHub keeps it until {new['pin']['expires']}.\n\n"
             "The tests of this pull request ran with the new compiler. If a test that `stack/rattle.sh` lists as failing "
             "now passes, the job says so: take its row out here, so that no other pull request meets it.\n\n"
             "## Soundness\n\n"
-            "Two builds from source on main gave this compiler, byte for byte, and `rattle_compiler.py fetch` takes only the bytes "
+            "Two builds on main gave this compiler, byte for byte, and `rattle_compiler.py fetch` takes only the bytes "
             "whose SHA-256 sum this file names. Nothing is proved with it: the stack is built `--unproved`.\n")
 
 

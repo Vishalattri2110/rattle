@@ -5,11 +5,11 @@
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File compiler_check.ps1 [-Build DIR] [-Reference DIR] [-Work DIR] [-Plant NAME]
 #
-# DIR of -Build holds rattle.exe, rattle_host.dll and std\ (what bootstrap/windows.sh writes in build/windows). DIR of -Reference is
+# DIR of -Build holds rattle.exe and std\ (what bootstrap/windows.sh writes in build/windows). DIR of -Reference is
 # what reference.sh wrote on Linux. Each step prints one line. The exit code is the number of the first step that failed, 0 if none.
 # Each run keeps its results in a fresh directory under -Work.
 # -Plant NAME breaks the test on purpose, so that a step that stays green is seen: byte (one byte of a library file in the list
-# differs: step 2), expected (a wrong expected.txt: step 3), claim (the false claim is made true, so rattle accepts it: step 6).
+# differs: step 2), expected (a wrong expected.txt: step 3), refusal (another message is asked for: step 4).
 param(
     [string]$Build = '.',
     [string]$Reference = '.\reference',
@@ -24,8 +24,6 @@ $parent = New-Item -ItemType Directory -Force -Path $Work -ErrorAction Stop
 $work = (New-Item -ItemType Directory -Path $parent.FullName -Name ([IO.Path]::GetRandomFileName()) -ErrorAction Stop).FullName
 $first = 0
 $libraries = 'core,os,access,heap,global,alloc,std'
-$env:ANTT_CACHE_DIR = Join-Path $work 'anttcache'
-New-Item -ItemType Directory -Force $env:ANTT_CACHE_DIR | Out-Null
 
 function Run([string[]]$arguments) {
     # Runs rattle.exe; returns the exit code and what it printed.
@@ -111,54 +109,20 @@ Step 3 'the eight first programs run and print what expected.txt says' {
     ''
 }
 
-# 4 to 6: the proving chain of three crates (low: the prelude only; dep: `fn seven() -> u8 ensures { result == 7 }`; app calls it).
-$chain = Join-Path $work 'chain'
-Copy-Item -Recurse "$ref\chain" $chain
-if ($Plant -eq 'claim') { Copy-Item -LiteralPath "$chain\app.rt" -Destination "$chain\app_false.rt" -Force }
-Push-Location $chain
-$logic = @('--logic-hashes', 'hashes'); foreach ($l in Get-Content args.rel) { $logic += '--logic'; $logic += $l }
-$libs = @('--library-crates', 'low', '--threads', '8')
-$proofs = @()
-function Prove([string]$step, [string]$crate, [string[]]$rest, [bool]$checked) {
-    $extra = @(); if ($checked) { $extra = $logic + @('--checked-logic', 'low.logic') }
-    $r = Run (@($step, '--crate-name', $crate) + $libs + @('--output', "out\$crate.$step") + $rest + $extra)
-    $script:proofs += "$step $crate exit $($r.Code)"
-    return $r
+# 4: rattle.exe has no proof checker. A step that needs one says so and writes nothing. It gets all the logic it asks for, since it
+# would be refused for that otherwise.
+Step 4 'a proving step is refused, since this compiler has no proof checker' {
+    Push-Location "$ref\chain"
+    try {
+        $logic = @('--logic-hashes', 'hashes'); foreach ($l in Get-Content args.rel) { $logic += '--logic'; $logic += $l }
+        $file = Join-Path $work 'low.logic'
+        $r = Run (@('logic', '--crate-name', 'low', '--library-crates', 'low', '--threads', '8', '--output', $file) + $logic + @('low.rt'))
+        $want = 'the compiler for Windows has no proof checker yet'
+        if ($Plant -eq 'refusal') { $want = $want + 'x' }
+        if ($r.Code -eq 0) { return 'exit 0' }
+        if (Test-Path $file) { return 'a file was written' }
+        if (-not $r.Text.Contains($want)) { return "refused for another reason: $($r.Text.Trim())" }
+        ''
+    } finally { Pop-Location }
 }
-Step 4 'proving chain: logic, then interface, contracts and theorem of low, dep and app, then verdict' {
-    New-Item -ItemType Directory -Force out | Out-Null
-    $r = Run (@('logic', '--crate-name', 'low') + $libs + @('--output', 'low.logic') + $logic + @('low.rt'))
-    if ($r.Code -ne 0) { return "logic exit $($r.Code): $($r.Text.Trim())" }
-    $steps = @(
-        { Prove 'interface' 'low' @('low.rt') $false },
-        { Prove 'contracts' 'low' @('low.rt') $true },
-        { Prove 'theorem' 'low' @('low.rt', '--antt', 'Lib.antt=Lib.antt', '--contracts', 'out/low.contracts') $true },
-        { Prove 'interface' 'dep' @('--interface', 'out/low.interface', 'dep/lib.rt') $false },
-        { Prove 'contracts' 'dep' @('--interface', 'out/low.interface', '--contracts', 'out/low.contracts', 'dep/lib.rt') $true },
-        { Prove 'theorem' 'dep' @('dep/lib.rt', '--antt', 'Lib.antt=Lib.antt', '--interface', 'out/low.interface', '--contracts', 'out/low.contracts', '--contracts', 'out/dep.contracts') $true },
-        { Prove 'theorem' 'app' @('app.rt', '--antt', 'Lib.antt=Lib.antt', '--interface', 'out/low.interface', '--contracts', 'out/low.contracts', '--interface', 'out/dep.interface', '--contracts', 'out/dep.contracts') $true }
-    )
-    foreach ($s in $steps) {
-        $r = & $s
-        if ($r.Code -ne 0) { return ($script:proofs[-1] + ': ' + $r.Text.Trim()) }
-    }
-    $r = Run (@('verdict', '--crate-name', 'app') + $libs + @('--output', 'out\app.verdict', 'out\low.theorem', 'out\dep.theorem', 'out\app.theorem') + $logic + @('--checked-logic', 'low.logic'))
-    if ($r.Code -ne 0) { return "verdict exit $($r.Code): $($r.Text.Trim())" }
-    ''
-}
-Step 5 'the verdict file has the sha256 of the Linux compiler''s' {
-    if (-not (Test-Path 'out\app.verdict')) { return 'no verdict file' }
-    $got = (Get-FileHash 'out\app.verdict' -Algorithm SHA256).Hash.ToLower()
-    $want = ((Get-Content "$ref\verdict.sha256" -Raw) -split '\s+')[0].ToLower()
-    if ($got -ne $want) { return "$got is not $want" }
-    ''
-}
-Step 6 'a false claim (result == 8, where dep gives 7) is refused, with no theorem file' {
-    $r = Run (@('theorem', '--crate-name', 'app', '--library-crates', 'low', '--threads', '8', '--output', 'out\false.theorem', 'app_false.rt', '--antt', 'Lib.antt=Lib.antt', '--interface', 'out/low.interface', '--contracts', 'out/low.contracts', '--interface', 'out/dep.interface', '--contracts', 'out/dep.contracts') + $logic + @('--checked-logic', 'low.logic'))
-    if ($r.Code -eq 0) { return 'rattle.exe accepted it (exit 0)' }
-    if (Test-Path 'out\false.theorem') { return 'a theorem file was written' }
-    if ($r.Text -notmatch "tactic doesn't prove") { return "refused for another reason: $($r.Text.Trim())" }
-    ''
-}
-Pop-Location
 exit $first

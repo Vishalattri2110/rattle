@@ -15,7 +15,7 @@ Features:
 - **Good properties**: By design, typing and definitional equality are stable under substitution and conversion. Tactics (such as `rw`, `simp`, or AnTT's linear arithmetic solver, `omega`) implement checking or synthesis rules in the sense of a bidirectional type checker. Tactics can depend on the expected type and the context, but, importantly, unlike in Lean, there is no mutable goal state. Opacity/reducibility is handled via [the _controlled unfolding_ of Gratzer et al.](https://doi.org/10.1017/S0960129525100327), which is more flexible than Lean's `opaque` declarations or Lean modules and not ad hoc like Lean's `@[irreducible]`, which is merely an elaborator hint.
 - **Scale**: Type checking is parallel and cached at the declaration level, taking into account whether or not callees were unfolded. Definitions are opaque by default, so that they are not unexpectedly unfolded in such a way as to inhibit caching. On a cold run, AnTT checks [a translation of nearly all of Mathlib](mathlib/README.md) in about six minutes on 16 cores (preliminary).
 - **A small kernel**: Unlike (Cubical) Agda, but like many other proof assistants, AnTT features a minimal kernel that rechecks each term produced by its elaborator.
-- **Embedding**: AnTT is packaged as a Rust library. A host can add its own modules, syntax, or tactics as plugins or call out to AnTT components such as the parser, elaborator, or kernel. NB: hosts should build AnTT with `overflow-checks = true` so that wrapping arithmetic does not yield proofs of `⊥`.
+- **Embedding**: AnTT is packaged as Rattle libraries. A host can add its own modules, syntax, or tactics as plugins or call out to AnTT components such as the parser, elaborator, or kernel. NB: hosts should build AnTT with `overflow-checks = true` so that wrapping arithmetic does not yield proofs of `⊥`.
 
 ## Example
 
@@ -58,35 +58,36 @@ total = refl
 
 ## Getting started
 
-You will need [rustup](https://rustup.rs/), which fetches the Rust 1.99 nightly[^4] pinned in `rust-toolchain.toml`, and a C compiler, which is used to build `mimalloc`. We have only extensively tested AnTT on x86-64 Linux and can't vouch for compilation on other targets. The build takes about 15 minutes and 9 GiB of memory.
+AnTT is written in Rattle. You will need x86-64 Linux, Python 3, GNU `time`, and [a Rattle compiler](../rattle/README.md#getting-a-compiler), which is a download.
 
 ```sh
-cargo build --release -p antt -p antt-core
+python3 -B ../tools/antt-rattle/build.py NEW_FOLDER/download/rattle build antt antt-core --dev --library NEW_FOLDER/sources/rattle/library
 ```
+
+This writes `build/antt` and `build/antt-core` in a few minutes. Without `--dev` they are optimized, which takes over an hour and 11 GiB of memory, and makes them several times faster.
 
 Start with [the primer](docs/primer.md). See [the index](docs/README.md) for the rest of the documentation. [The standard library](lib/README.md) is in `lib/`, `editors/` has grammars for AnTT, and `antt lsp` provides a language server. Files ported from other projects are under `third_party/` and symlinked into the correct locations, so copy folders such as `lib/` with `cp -rL`.
 
 ## Building the same checker
 
-To check someone else's proofs with the same checker that they used, build it from the same commit with [`../rattle/bootstrap/antt.sh`](../rattle/bootstrap/antt.sh). It needs x86-64 Linux, rustup and network access, but no C compiler. It builds `antt` and `antt-core` as static executables, with the toolchain, lock file and allocator that stage 0 of [Rattle's bootstrap](../rattle/README.md#bootstrapping) uses, and stops there, so it takes minutes rather than hours. It needs about 7 GiB of memory. Where the checkout, Cargo's home or the toolchain lies does not change the executables, so two people can compare their SHA-256 sums:
+To check someone else's proofs with the same checker that they used, build it from the same commit, with the same compiler and the same options. The same input gives the same bytes, wherever the checkout lies.
 
 ```sh
-../rattle/bootstrap/antt.sh       # writes ../rattle/build/cargo/release/{antt,antt-core,SHA256SUMS}
+sha256sum build/antt build/antt-core
 export ANTT_CACHE_DIR=$(mktemp -d)
-../rattle/build/cargo/release/antt check lib
-../rattle/build/cargo/release/antt-core --show std.Nat.add_comm $ANTT_CACHE_DIR
+build/antt check lib
+build/antt-core --show std.Nat.add_comm $ANTT_CACHE_DIR
 ```
 
 A matching sum says where the checker came from, not that it is right:
 
-- The [trusted base](#trusted-base) is unchanged. In particular, you still trust the Rust toolchain that rustup downloads and the crates that `Cargo.lock` names.
-- These executables are not what `cargo build --release` gives. They use musl, and Rattle's allocator (`../rattle/bootstrap/image`) instead of `mimalloc`, which you then trust in its place. Two LLVM passes are turned off (`../rattle/bazel/rust.bzl`).
-- Cargo still reads its configuration files, such as `~/.cargo/config.toml`. A setting there that changes the build, such as a profile, changes the sums.
+- The [trusted base](#trusted-base) is unchanged. In particular, you still trust the Rattle compiler that you downloaded, and the standard library that it builds in.
+- A build with `--dev` has other bytes than one without it.
 - A check repeats someone else's only with a fresh cache, since antt trusts its cache.
 
 ## Trusted base
 
-This repository contains a fast AnTT kernel and a slow AnTT kernel, the latter of which was verified via [Aeneas](https://github.com/AeneasVerif/aeneas)[^5] (an interesting project would be to bootstrap, writing the fast AnTT kernel in Rattle). `antt check` trusts the fast kernel, the serializer and other code that pass terms to it, any cache from previous runs, any enabled native extensions, the third-party crates `libc`, `num-bigint`, and `mimalloc`, and the Rust toolchain. It also trusts that the elaborator and any plugins transform your source into the intended statement. As a final check for an important theorem, you can recheck it with a fresh cache and the slow kernel. After building, put the binaries on `PATH` from the AnTT checkout (`export PATH="$PWD/target/release:$PATH"`), or invoke them by their paths in the AnTT checkout, `target/release/antt` and `target/release/antt-core`. Then, from your project (whose sources are in `src`):
+This repository contains a fast AnTT kernel and a slow AnTT kernel, the latter of which was verified via [Aeneas](https://github.com/AeneasVerif/aeneas)[^5] (an interesting project would be to bootstrap, writing the fast AnTT kernel in Rattle). `antt check` trusts the fast kernel, the serializer and other code that pass terms to it, any cache from previous runs, any enabled native extensions, Rattle's versions of the third-party crates `libc` and `num-bigint`, and the Rattle compiler that built it, with its standard library. It also trusts that the elaborator and any plugins transform your source into the intended statement. As a final check for an important theorem, you can recheck it with a fresh cache and the slow kernel. After building, put the binaries on `PATH` from the AnTT checkout (`export PATH="$PWD/build:$PATH"`), or invoke them by their paths in the AnTT checkout, `build/antt` and `build/antt-core`. Then, from your project (whose sources are in `src`):
 
 ```sh
 export ANTT_CACHE_DIR=$(mktemp -d)
@@ -103,5 +104,4 @@ See [the overview](docs/overview.md) for a more detailed description of the trus
 [^1]: Pronounced "ant".
 [^2]: That said, AnTT does support interactive editing via holes, as one would expect from Agda.
 [^3]: For simplicity, `Bag` is not set-truncated here, so it is not quite the type of finite multisets one would expect.
-[^4]: Stable would probably work too, since we don't use any nightly features, but we tested AnTT on nightly.
 [^5]: For the slow kernel, we have proven that the axiom-free definitions that its rules accept, as translated to Lean, have a model, so that they include no proof of false. The proof does not cover the code around those rules. See [this page](docs/kernel/proved.md) for an exact statement. We have not published the proof itself.

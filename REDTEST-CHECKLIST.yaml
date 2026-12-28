@@ -198,7 +198,7 @@ checks:
     status: Not tested
   - id: rattle-bootstrap-weekly
     labels:
-      en: "the compiler builds itself from source, once a week and never on a pull request"
+      en: "the pinned compiler builds the one of main twice, once a week and never on a pull request"
     production_refs: [rattle-compiler, rattle-bootstrap, rattle-logic]
     automatic_entry: ".github/workflows/bootstrap.yml (CI workflow: weekly, Linux x86-64)"
     implementation: {product: implemented, test: implemented}

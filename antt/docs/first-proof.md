@@ -2,7 +2,7 @@
 
 This walks through one small project from nothing to a checked proof: a definition, two facts about it, and the three messages you will most likely meet on the way. Every snippet and every output below was produced by the real `antt` binary. The finished project is in [`first-proof/`](first-proof/), so you can check it yourself.
 
-You need a built `antt`: see [Building on macOS](building-on-macos.md), or run `cargo build --release -p antt` in `antt/` on Linux. The commands below run from `antt/docs/first-proof/` and call the binary as `antt`; put `antt/target/release` on your `PATH`, or write the path out.
+You need a built `antt`: see [Getting started](../README.md#getting-started), or on a Mac [Building on macOS](building-on-macos.md). The commands below run from `antt/docs/first-proof/` and call the binary as `antt`; put `antt/build` on your `PATH`, or write the path out.
 
 ## 1. Make a project
 

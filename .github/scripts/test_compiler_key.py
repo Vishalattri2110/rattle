@@ -35,14 +35,14 @@ class Key(unittest.TestCase):
             first = after("rattle/compiler/cli/src/main.rt", "1")
             self.assertRegex(first, r"^compiler-Linux-[0-9a-f]{64}$")
             for page in ("rattle/README.md", "rattle/compiler/README.md", "rattle/docs/a.txt", "rattle/tests/a/src/main.rt",
-                         "rattle/library/unproved/a/src/lib.rt", "rattle/library/third_party/num-bigint/src/a.rt",
-                         "stack/a/src/lib.rs", "README.md"):
+                         "stack/a/src/lib.rt", "tools/check.py", "README.md"):
                 self.assertEqual(after(page, "2"), first, page)
             keys = {first}
             for source in ("antt/Cargo.lock", "rattle/compiler/cli/src/main.rt", "rattle/bootstrap/notices.md",
-                           "rattle/new-folder/a", "x86-model/x.lean"):
+                           "rattle/new-folder/a", "x86-model/x.lean", "tools/antt-rattle/build.py",
+                           "rattle/library/unproved/a/src/lib.rt", "rattle/library/third_party/num-bigint/src/a.rt"):
                 keys.add(after(source, "2"))
-            self.assertEqual(len(keys), 6)
+            self.assertEqual(len(keys), 9)
             Path(folder, "rattle/build").mkdir()
             Path(folder, "rattle/build/rattle").write_text("built")
             self.assertIn(K.key(K.files(folder)), keys)

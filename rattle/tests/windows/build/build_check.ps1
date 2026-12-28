@@ -6,7 +6,7 @@
 #   powershell -NoProfile -ExecutionPolicy Bypass -File build_check.ps1 [-Build DIR] [-Programs DIR] [-Library DIR]
 #              [-Work DIR] [-Plant NAME]
 #
-# DIR of -Build holds rattle.exe, rattle_host.dll and std\ (what bootstrap/windows.sh writes in build/windows). DIR of -Programs holds
+# DIR of -Build holds rattle.exe and std\ (what bootstrap/windows.sh writes in build/windows). DIR of -Programs holds
 # one folder per program, each with main.rt and expected.txt (what tests/windows/compiler/reference.sh writes as progs\). DIR of
 # -Library holds the library's sources, NAME\src\lib.rt (what reference.sh writes as lib\, and the default is the lib\ beside -Programs):
 # only step 8 reads them. Each step prints one line. The exit code is the number of the first step that failed, 0 if none.
@@ -203,10 +203,11 @@ Step 6 'a dev build, --incremental, and a build with no --unproved are refused, 
     }
     ''
 }
-# 7: `build` takes the host DLL as `--image` for Windows, as `link` does: a program that calls no function of it still builds and runs.
+# 7: `build` takes a DLL as `--image` for Windows, as `link` does: a program that calls no function of it still builds and runs.
 Step 7 'a build with --image FILE.dll builds a program that runs' {
-    $dll = Join-Path (Split-Path $rattle) 'rattle_host.dll'
-    if (-not (Test-Path $dll)) { return "no rattle_host.dll beside rattle.exe" }
+    # A DLL that every Windows has, and that is not one of those whose functions a program may declare itself.
+    $dll = Join-Path $env:SystemRoot 'System32\version.dll'
+    if (-not (Test-Path $dll)) { return "no $dll" }
     $p = $all[0]
     $r = Build 'app' "$($p.FullName)\main.rt" "$out\image.exe" @('--image', $dll)
     if ($r.Code -ne 0) { return "build exit $($r.Code): $($r.Text.Trim())" }

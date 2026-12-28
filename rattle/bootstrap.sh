@@ -12,23 +12,29 @@
 #   Stage 5 is that again, which stage 4 builds. The two have to be equal, byte for byte.
 #   Then stage 5 builds the checker, and is linked again with it.
 #
-# The given compiler is trusted, and no stage has a theorem. With --reference it builds only antt, and antt builds
-# stage 1 with the reference and a proved backend. That takes hours, and has to give the same compiler. An older compiler
-# may be unable to build the library that is here: LIBRARY is the folder of its own, and antt is built with that.
+# The given compiler is trusted, and no stage has a theorem. An older one may be unable to build the library that is
+# here: LIBRARY is the folder of its own, and stages 0 and 1 are built with that. With --reference the given compiler
+# builds only antt, and antt builds stage 1 with the reference and a proved backend. That takes days, and has to give the
+# same compiler.
 #
 # README.md says where to get a compiler.
 
 set -euo pipefail
 
 usage() {
-  printf 'Usage: %s COMPILER [--reference [LIBRARY]]\n' "$0"
+  printf 'Usage: %s [--reference] COMPILER [LIBRARY]\n' "$0"
 }
 
 if [[ $# -eq 1 && ( $1 == -h || $1 == --help ) ]]; then
   usage
   exit 0
 fi
-if [[ $# -eq 0 || $# -gt 3 || ${2:---reference} != --reference ]]; then
+reference=
+if [[ ${1:-} == --reference ]]; then
+  reference=yes
+  shift
+fi
+if [[ $# -eq 0 || $# -gt 2 || $1 == -* ]]; then
   usage >&2
   exit 2
 fi
@@ -38,8 +44,14 @@ if [[ ! -f $1 || ! -x $1 ]]; then
   exit 2
 fi
 given=$(realpath -- "$1")
-reference=${2:-}
-library=$(realpath -- "${3:-$(dirname "$0")/library}")
+library=
+if [[ $# -eq 2 ]]; then
+  if [[ ! -f $2/core/src/lib.rt ]]; then
+    printf 'Error: not the folder of a standard library: %s\n' "$2" >&2
+    exit 2
+  fi
+  library=$(realpath -- "$2")
+fi
 
 cd "$(dirname "$0")"
 source bootstrap/steps.sh
@@ -51,7 +63,7 @@ mkdir -p build/stage{1..5}
 export ANTT_CACHE_DIR=$PWD/build/stage1/antt-cache
 
 echo "Stage 0"
-build_antt "$given" "$library"
+LIBRARY=$library build_antt "$given"
 generate_sources
 bootstrap/mounts/generate.sh
 
@@ -59,7 +71,7 @@ echo "Stage 1"
 if [ "$reference" ]; then
   compile_with_antt build/stage1/bootstrap
 else
-  compile "$given" build/stage1 compiler/cli/bootstrap
+  LIBRARY=$library compile "$given" build/stage1 compiler/cli/bootstrap
   link "$given" build/stage1 bootstrap
 fi
 

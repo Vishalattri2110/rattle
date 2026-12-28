@@ -146,7 +146,7 @@ def pick(runs, holds, new="", last=""):
     newest good one on main that holds a compiler, and the newest such run before it of another commit.
 
     holds(run) gives the compilers that a run still has (source_build.held). One of last-compiler.yml is
-    compared like one from source: both are the compiler of their commit, and bootstrap.yml fails when the two
+    compared like one by the pinned compiler: both are the compiler of their commit, and bootstrap.yml fails when the two
     ways give different bytes."""
     # The branch of a fork's pull request may be called main as well.
     good = [run for run in runs if run["conclusion"] == "success" and run["head_branch"] == "main"

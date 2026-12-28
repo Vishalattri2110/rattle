@@ -13,7 +13,7 @@ It has two implementations of that kernel, both **only days old**. The main one 
 The core of the elaborator and the tactics are **as new as the main kernel**: they were rewritten for speed, and the code that they replace is gone.
 Conversion is typed. Tests, not a proof, hold the kernels to their laws: conversion is an equivalence relation and stable under substitution, and computing keeps types. Most of those tests are not published.
 Rattle, a systems language with contracts, checks all its proofs with AnTT. The figures on Rattle here come from an earlier, unpublished version, whose logic of 52,000 declarations checked with an empty cache in under a minute at eight jobs, under the old kernel.
-This page holds for the copy that it stands in. To build it: `cargo build --release -p antt -p antt-core`, which makes both programs in the folder `target`; the last section has more. The record of attacks, row by row, is [`docs/soundness-record.md`](soundness-record.md).
+This page holds for the copy that it stands in. To build both programs, see [Getting started](../README.md#getting-started). The record of attacks, row by row, is [`docs/soundness-record.md`](soundness-record.md).
 
 ## What AnTT has
 
@@ -109,14 +109,14 @@ How grave were Lean's eight? Five matter to whoever checks untrusted proofs. By 
 | by a counter that overflows | 1, with 18 GB; "could be extended" to `False` | 1, with 215 GB and a raised step limit; shown only on a narrowed counter |
 
 The right column is the old kernel's record. The main one has two cases of the first row, one of which could also be written in ordinary source, and two of the second, both from ordinary source.
-The other three don't reach an exported proof and are left out, as misuse of our Rust API is. All eight need metaprogramming or a crafted input, and none comes from ordinary source.
+The other three don't reach an exported proof and are left out, as misuse of our API is. All eight need metaprogramming or a crafted input, and none comes from ordinary source.
 One of the five was found in a fake proof about Collatz, and two also passed a build of the outside checker nanoda.
 At least four came from outside hunters, and ours from our own attacks and Rattle's readers. `docs/soundness-record.md` lists them.
 
 ## Where to go next
 
 To write AnTT, start at `docs/primer.md`; the index is `docs/README.md`. The old kernel and the reference checker, which some pages name, are not published.
-Build it by `cargo build --release -p antt -p antt-core`, with Rust 1.99 and a C compiler (`rust-toolchain.toml` pins a nightly of 1.99, which rustup fetches; 15 to 18 minutes, much of that on one thread, and 9 GiB), or by `tools/pgo/build.sh`, whose `antt` checks a tenth or more faster; the folders, the gate (`./devloop.sh`) and each command are in `docs/layout.md`.
+Build it with a Rattle compiler, as [Getting started](../README.md#getting-started) says; the folders, the gate (`./devloop.sh`) and each command are in `docs/layout.md`.
 To recheck with the proved kernel, and leave the elaborator out, check a project's `src` into an empty cache folder (that leaves out a mounted library which no text imports, also where it fills a `mod` line; a check of the project's folder brings all that it mounts, with its axioms) and run `antt-core --show NAME FOLDER`, with `--allow-native-ext` and `--allow-axioms` for what the project file enables and accepts: that kernel checks every finished term again, and the theorem's statement and axioms are printed; `--kernel new` has the main kernel do it, and `both` each (`docs/core-checker.md`).
 Files that are ported from other projects lie under `third_party/`, with a link at their place in the tree (`NOTICE.md` names them). Copy `lib/` whole and with `cp -rL`, and `port/` and the Mathlib folder beside it if you use them (the libraries mount each other by relative paths), or keep `third_party/` beside `lib/` and `port/`, and name such a file by its place, not by its real path.
 `editors/` has a TextMate and a tree-sitter grammar, and `antt lsp` is a language server (`docs/tooling.md`); there is no editor client of ours, nor an input method for the Unicode signs.

@@ -44,6 +44,11 @@ items:
   done_when:
     command: "! git ls-files stack rattle/examples rattle/tests/library | grep -q '[.]rs$'"
   refs: ['#2138']
+- id: windows-compiler-has-a-checker
+  task: The compiler for Windows has no proof checker, since the Rust build of it went (#2138). Let Rattle build antt/ for Windows, then drop the twin file that refuses to prove
+  done_when:
+    command: "! test -e rattle/compiler/antt/src/facade.windows.rt"
+  refs: ['#2138', '#16']
 - id: plain-rattle-without-dialect
   task: After the files are Rattle files, the line #![dialect(Rust)] goes away crate by crate (#2138), with explicit drops, checked arithmetic and proofs. Long work, one crate at a time
   done_when:

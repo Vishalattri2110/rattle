@@ -5,7 +5,6 @@
 
 ignore_directories([
     "bazel-*",
-    "build/cargo",
     "build/seed",
     "build/stage*",
     "tests/outside",

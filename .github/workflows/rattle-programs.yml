@@ -11,7 +11,7 @@
 # `errors_test` (a file that has to be refused, with the exact message). Those
 # too ran nowhere but through Bazel (rattle/tests/checks/run.py).
 #
-# Once a week bootstrap.yml builds the compiler from source and then calls this
+# Once a week bootstrap.yml builds the compiler with the pinned one and then calls this
 # workflow: that run has the compiler of exactly this commit. So does each build
 # after a push to main. It can also be started by hand. On a pull request it runs
 # only when that changes this lane.
@@ -31,6 +31,7 @@ on:
     paths:
       - ".github/workflows/rattle-programs.yml"
       - "rattle/tests/checks/**"
+      - "rattle/tests/proving_chain/**"
       - "rattle/tests/windows/programs/**"
       - "rattle/tests/windows/std/compare.py"
       - "rattle/tests/unproved/*.sh"
@@ -111,6 +112,9 @@ jobs:
     if: needs.compiler.outputs.found == 'true'
     name: rattle/tests programs
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read # (the pinned compiler, which builds antt)
+      contents: read
     timeout-minutes: 45
     steps:
       - &checkout
@@ -160,13 +164,23 @@ jobs:
           set -o pipefail
           bash rattle/tests/unproved/run.sh rattle/build/rattle "$RUNNER_TEMP/unproved" | tee unproved.txt
           { echo; echo "rattle/tests/unproved: $(tail -n 1 unproved.txt)."; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Prove three crates, and see a false claim refused
+        if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
+        run: |
+          set -o pipefail
+          bash rattle/tests/proving_chain/run.sh rattle/build/rattle "$RUNNER_TEMP/proving-chain" | tee proved.txt
+          { echo; echo "rattle/tests/proving_chain: $(tail -n 1 proved.txt)."; } >> "$GITHUB_STEP_SUMMARY"
       # The program that writes a module reads what the compiler wrote, so both have to be of the same sources, as here.
-      # antt, which writes some of them, is built for a target that the pinned toolchain does not come with.
+      - &antt
+        name: Build antt, which prints some of the compiler's sources
+        if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
+        uses: ./.github/actions/antt
+        with:
+          token: ${{ github.token }}
       - name: Run the WebAssembly cases
         if: ${{ !cancelled() && steps.compiler.outcome == 'success' }}
         run: |
           set -o pipefail
-          (cd antt && { rustup show active-toolchain || rustup toolchain install; } && rustup target add x86_64-unknown-linux-musl)
           bash rattle/tests/wasm/run.sh rattle/build/rattle "$RUNNER_TEMP/wasm" | tee wasm.txt
           { echo; echo "rattle/tests/wasm: $(tail -n 1 wasm.txt)."; } >> "$GITHUB_STEP_SUMMARY"
       # Its other tests use a stand-in for the compiler (the stack job of antt.yml). A test that is skipped fails this step.
@@ -182,23 +196,20 @@ jobs:
     if: needs.compiler.outputs.found == 'true'
     name: unit tests and error messages of rattle
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read # (the pinned compiler, which builds antt)
+      contents: read
     timeout-minutes: 60
     steps:
       - *checkout
       - *processor
       - *compiler
-      - name: Install the pinned toolchain
-        working-directory: antt
-        run: |
-          rustup show active-toolchain || rustup toolchain install
-          rustup target add x86_64-unknown-linux-musl
-      # Three crates of the compiler are computed from other sources, one of them by antt. Like bootstrap.sh, with a
-      # compiler given: antt has little to do, so it isn't worth optimizing fully.
+      - *antt
+      # Three crates of the compiler are computed from other sources, one of them by antt.
       - name: Write the sources that are computed
         working-directory: rattle
         run: |
           source bootstrap/steps.sh
-          build_antt antt --config profile.release.lto=false --config profile.release.codegen-units=16
           generate_sources
       - name: Run each rattle_test and errors_test
         run: |

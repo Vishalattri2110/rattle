@@ -16,8 +16,11 @@ Set `KERNEL=both` for a release too. By default only the kernel that AnTT itself
 
 ## From source to a proved compiler
 
+GIVEN is [the compiler that you start from](../../README.md#getting-a-compiler), and LIBRARY the sources of its library.
+
 ```sh
-./bootstrap.sh
+./bootstrap.sh --reference GIVEN LIBRARY
+python3 -B ../tools/antt-rattle/build.py GIVEN build/antt antt antt-core --library LIBRARY
 bazel build --define checked=off //compiler/cli/verified
 bootstrap/recheck/listing.sh build/listing
 bootstrap/recheck/mir.sh build/listing compiler/cli/verified > build/verified.mir
@@ -25,23 +28,24 @@ MIR=$PWD/build/verified.mir LISTING=$PWD/build/listing RUN_UNDER= \
   bootstrap/recheck/recheck.sh verified build/verified $(bootstrap/recheck/caches.sh compiler/cli/verified)
 ```
 
-Each step has passed, but with other scripts in place of Bazel and `listing.sh`. These commands use no sandbox. To rule out a hostile stage, set `KERNEL=both`, set `RUN_UNDER` to a sandbox for steps 1, 4 and 5, and run step 2 in one. It has to end all of a step's processes before it returns. Even so, Cargo runs outside the sandbox on two files that stage 1 writes, `antt.shims` and `rattle.imports`. So a hostile stage 1 can have the compiler's binary include any file that you can read.
+Each step has passed, but with other scripts in place of Bazel and `listing.sh`, and with an AnTT that Cargo built. These commands use no sandbox. To rule out a hostile stage, set `KERNEL=both`, set `RUN_UNDER` to a sandbox for steps 1, 5 and 6, and run step 3 in one. It has to end all of a step's processes before it returns.
 
 | Step | What it gives | What it trusts, besides the list below |
 |---|---|---|
 | 1 | Stage 1, which acts as its MIR does, and later stages that it builds | The reference front end, and that its MIR never faults |
-| 2 | Proofs of `verified`, by the last stage | That no stage could change this tree or AnTT |
-| 3 | `listing`, which has the front end, and is built as stage 1 is | The same as step 1, but its own source has no proof of safety |
-| 4 | `verified`'s MIR, by `listing` | The front end's source |
-| 5 | A check that those proofs are of that MIR, and a proved compiler | The source of `cli/listing` and `quote`, and `quote.awk`, which turn that MIR into modules |
+| 2 | AnTT and `antt-core`, which the last step uses | The compiler that you start from |
+| 3 | Proofs of `verified`, by the last stage | That no stage could change this tree or AnTT |
+| 4 | `listing`, which has the front end, and is built as stage 1 is | The same as step 1, but its own source has no proof of safety |
+| 5 | `verified`'s MIR, by `listing` | The front end's source |
+| 6 | A check that those proofs are of that MIR, and a proved compiler | The source of `cli/listing` and `quote`, and `quote.awk`, which turn that MIR into modules |
 
-So `verified`'s source is proved, with all three backends, and `build/verified` meets its claim, with no more trust than that in a binary that they built. **That doesn't cover stages 2 to 5.** They are compiled a crate at a time and linked with an image, by code that has no theorem. `rattle` also links AnTT as foreign code.
+So `verified`'s source is proved, with all three backends, and `build/verified` meets its claim, with no more trust than that in a binary that they built. **That doesn't cover stages 2 to 5.** They are compiled a crate at a time and linked, by code that has no theorem. `rattle` also has AnTT in it.
 
-Step 3 takes as long as stage 1. The last step takes about 35 minutes on 16 cores, and 33 GB. With `KERNEL=both` it needs about 41 GB.
+Step 4 takes as long as stage 1. The last step takes about 35 minutes on 16 cores, and 33 GB. With `KERNEL=both` it needs about 41 GB.
 
 ## What is trusted
 
-- AnTT, `antt-core`, and the toolchain that builds them.
+- AnTT, `antt-core`, and the Rattle compiler that builds them.
 - The logic's definitions, the model of x86-64 and Linux, and [the statement of the backend's theorem](../../compiler/backend/refinement/DETAILS.md#reading-order).
 - The claim, the specs that it cites, and `types/`. The compiler makes those types from a crate's source, so read them beside it.
 - `Result.antt`, `Meets` in the proof's `Index`, and [what the backend's theorem trusts](../BACKEND.md#what-is-trusted), but for the reference.

@@ -22,13 +22,13 @@ verdict=${caches[-1]}
 [ "$2" = - ] || rm -f "$output"
 [ -z "$(find "${caches[@]}" ! -type f ! -type d -print -quit)" ] || { echo "error: a cache has a link or a special file" >&2; exit 1; }
 [ -z "${MIR:-}" ] || : "${LISTING:?}" "${RUN_UNDER?names what runs LISTING, and may be empty only for a faithful build}"
-export LC_ALL=C ANTT=${ANTT:-$root/build/cargo/release/antt} JOBS=${JOBS:-8}
+export LC_ALL=C ANTT=${ANTT:-$root/build/antt/antt} JOBS=${JOBS:-8}
 limits=(--step-limit 400000000000 --memory-limit 256GiB)
 
-if [ -z "${ANTT_CORE:-}" ]; then
-  env -C "$root/../antt" CARGO_TARGET_DIR="$root/build/cargo" cargo build --release --locked --package antt-core
-  ANTT_CORE=$root/build/cargo/release/antt-core
-fi
+ANTT_CORE=${ANTT_CORE:-$root/build/antt/antt-core}
+for tool in "$ANTT" "$ANTT_CORE"; do
+  [ -x "$tool" ] || { echo "error: there is no $tool: antt/README.md says how to build it, and ANTT and ANTT_CORE name others" >&2; exit 1; }
+done
 "$root/bootstrap/mounts/generate.sh"
 mkdir -p "${WORK:=$(mktemp -d)}" && cd "$WORK"
 rm -rf src claim quoted ./*.cache

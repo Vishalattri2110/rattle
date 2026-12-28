@@ -6,10 +6,11 @@ With `--kernel new` the main kernel checks them in its place, and with `--kernel
 It links no part of the elaborator, its cache or its loader; the gate holds it to that. `antt check` does not call it.
 A program that links the elaborator gets the second check while it runs if it is built by `tools/cfg/recheck.toml`; the theorem doesn't cover that.
 
+With both programs built ([Getting started](../README.md#getting-started)):
+
 ```
-cargo build --release -p antt -p antt-core
-ANTT_CACHE_DIR=/tmp/empty target/release/antt check lib
-target/release/antt-core --show std.Nat.add_comm /tmp/empty
+ANTT_CACHE_DIR=/tmp/empty build/antt check lib
+build/antt-core --show std.Nat.add_comm /tmp/empty
 ```
 
 ## Inputs

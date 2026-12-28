@@ -7,6 +7,8 @@ The two final O3 builds matched byte for byte. This records one
 [#233](https://github.com/openrattleorg/rattle/issues/233) and
 [#10](https://github.com/openrattleorg/rattle/issues/10).
 
+**This is a record of an earlier run.** Cargo built AnTT then, and the script took no compiler. [Building from source](../README.md#building-from-source) says how it is done now.
+
 ## Build and compare
 
 The host ran Ubuntu 26.04.1 LTS, Linux 7.0.0-48-generic, on an AMD Ryzen 9

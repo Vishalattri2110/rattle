@@ -1,7 +1,7 @@
-"""The reference compiler reads the library and the compiler first in a build from source. It reads no const parameter but
+"""The reference compiler reads the library and the compiler first in `bootstrap.sh --reference`. It reads no const parameter but
 `usize`, and gives a macro's plain name to its own module only: `pub use crate::NAME;` hands on the exported one.
 
-A pull request's checks start from a finished compiler, so without this test only the daily build from source would show it.
+A pull request's checks start from a finished compiler, so without this test only such a build by hand would show it.
 """
 import re
 import unittest

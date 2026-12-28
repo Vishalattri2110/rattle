@@ -1,8 +1,8 @@
 # Bootstrapping
 
-The compiler is written in Rattle, so something else has to compile it first. AnTT does that from source. [The reference](../reference/stage0/README.md) makes MIR, and a small backend here turns it into an x86-64 Linux executable. That page has the command.
+An earlier compiler builds the compiler. `../bootstrap.sh --reference` has AnTT do that from source instead, and this page is about that way. [The reference](../reference/stage0/README.md) makes MIR, and a small backend here turns it into an x86-64 Linux executable. That page has the command.
 
-The backend is proved. Plain AnTT checks the proof, so it rests on no Rattle binary.
+The backend is proved, and plain AnTT checks the proof. A Rattle compiler built that AnTT.
 
 | Part | What it does |
 |---|---|
@@ -10,7 +10,7 @@ The backend is proved. Plain AnTT checks the proof, so it rests on no Rattle bin
 | `proof/` | Its proof. `Theorem` has the statement. |
 | `mounts/` | Lets plain AnTT load the compiler's theory of x86-64, Linux and the runtime. |
 | `assemble.sh`, `modules.sh` | Run the backend in many AnTT processes. |
-| `steps.sh`, `image/` | The steps of `../bootstrap.sh`, and the foreign code that it links into the compiler. |
+| `steps.sh` | The steps of `../bootstrap.sh`. |
 | `skipped`, `uncompiled` | The headers, impls, constants and statics that the reference may leave out of stage 1, and the functions that the backend may. Anything else of these kinds stops the build at the end of that stage, which prints the lines to read and add. |
 | `check-steps.sh` | Checks that a stage's files stay in its folder. |
 
@@ -47,6 +47,6 @@ A function with any of these overflows as it starts, which the theorem allows. `
 - The front end, which here is `reference/` and its `stage0.sh`. The theorem says nothing of a program whose MIR can fault, and nothing shows that the reference's can't.
 - The statement, the semantics of MIR and the model of x86-64 and Linux, as for the compiler. `Theorem` adds `AreComputed`, `file_from`, `program_of` and `usual_config`, with the definitions that they use. That configuration has no AVX-512.
 - `mounts/generate.sh`, the model's lock file and the project files, which choose the modules that those names mean.
-- AnTT with its libraries, its evaluator, its cache, and the toolchain that built it. It uses the allocator and memory functions in `image/`.
+- AnTT with its libraries, its evaluator, its cache, and the Rattle compiler that built it.
 - `../bootstrap.sh` and `steps.sh`, with what they run and read. They pick the crates, write the table of system calls, and hash the logic that the compiler will accept.
 - `modules.sh`, `imports`, `Compiled.antt`, and the lines of `assemble.sh` that check the proof, list the statics, and print and join the pieces. Also the shell's tools.

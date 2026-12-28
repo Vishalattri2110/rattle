@@ -1,8 +1,6 @@
-# The compiler as a Windows program (#291). It takes both systems: Linux writes the
-# source of the functions that the Rust half exports, Windows builds that half as a
-# DLL, Linux builds rattle.exe with the compiler it has, and Windows runs the two
-# together. The checks are those of rattle/tests/windows/{compiler,build,self-build},
-# which people run by hand otherwise.
+# The compiler as a Windows program (#291). Linux builds rattle.exe with the compiler
+# it has, and Windows runs it. The checks are those of
+# rattle/tests/windows/{compiler,build,self-build}, which people run by hand otherwise.
 #
 # bootstrap.yml calls it once a week, when it has just built the compiler from
 # source. The files that rattle.exe writes are compared with those of the Linux
@@ -18,6 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read # (the pinned compiler, which builds antt)
   contents: read
 
 concurrency:
@@ -25,103 +24,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  shims:
-    name: the functions of the Rust half
+  exe:
+    name: rattle.exe, on Linux
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 120
     steps:
-      - &checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - &avx2
-        name: The compiler needs a CPU with AVX2, as rattle/README.md says
+      - name: The compiler needs a CPU with AVX2, as rattle/README.md says
         run: grep -q avx2 /proc/cpuinfo || { echo "::error::this runner lacks the AVX2 rattle/README.md requires"; exit 1; }
-      - &sources
-        name: Name the compiler's sources
+      - name: Name the compiler's sources
         id: sources
         run: python3 -B .github/scripts/compiler_key.py >> "$GITHUB_OUTPUT"
-      - &compiler
-        name: Restore the compiler of these sources
+      - name: Restore the compiler of these sources
         id: compiler
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: rattle/build/rattle
           key: ${{ steps.sources.outputs.key }}
-      - &found
-        name: Without it nothing can be compared
+      - name: Without it nothing can be compared
         if: steps.compiler.outputs.cache-hit != 'true'
         run: |
           echo "::error::the cache has no compiler of exactly these sources: let bootstrap.yml build it first"
           exit 1
-      - name: Write them
-        run: bash rattle/bootstrap/image/windows/write-shims.sh rattle/build/rattle "$RUNNER_TEMP/shims"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows-shims
-          path: ${{ runner.temp }}/shims/antt.shims
-          retention-days: 3
-
-  dll:
-    needs: shims
-    name: the Rust half, on Windows
-    runs-on: windows-latest
-    timeout-minutes: 120
-    steps:
-      # build.ps1 refuses a checkout whose symlinks are small text files.
-      - name: Symlinks stay symlinks
-        run: git config --global core.symlinks true
-      - *checkout
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: windows-shims
-          path: shims
-      - name: Build the DLL and call it
-        shell: powershell
-        run: rattle\bootstrap\image\windows\build.ps1 -Shims "$PWD\shims\antt.shims"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: windows-rust-half
-          path: rattle/build/windows-host/rattle_host.dll
-          retention-days: 3
-
-  exe:
-    needs: dll
-    name: rattle.exe, on Linux
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    steps:
-      - *checkout
-      - *avx2
-      - *sources
-      - *compiler
-      - *found
-      - name: Install the pinned toolchain
-        working-directory: antt
-        run: |
-          rustup show active-toolchain || rustup toolchain install
-          rustup target add x86_64-unknown-linux-musl
       # Three crates of the compiler are printed from other sources, one of them by antt.
-      - name: Build antt and print the generated crates
+      - uses: ./.github/actions/antt
+        with:
+          token: ${{ github.token }}
+      - name: Print the generated crates
         working-directory: rattle
         run: |
-          set -euo pipefail
           source bootstrap/steps.sh
-          build_antt antt --config profile.release.lto=false --config profile.release.codegen-units=16
           generate_sources
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: windows-rust-half
-          path: dll
       - name: Build rattle.exe
-        run: bash rattle/bootstrap/windows.sh "$PWD/dll/rattle_host.dll"
+        run: bash rattle/bootstrap/windows.sh
       - name: Write what the Linux compiler makes of the test's sources
         run: bash rattle/tests/windows/compiler/reference.sh "$RUNNER_TEMP/out/reference"
       - name: Keep what Windows needs
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/out/build"
-          cp -R rattle/build/windows/{rattle.exe,rattle_host.dll,std,SHA256SUMS} "$RUNNER_TEMP/out/build/"
+          cp -R rattle/build/windows/{rattle.exe,std,SHA256SUMS} "$RUNNER_TEMP/out/build/"
           bash rattle/tests/windows/self-build/prepare.sh "$RUNNER_TEMP/out/sources"
           { echo '```'; cat rattle/build/windows/SHA256SUMS; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           tar -C "$RUNNER_TEMP/out" -czf "$RUNNER_TEMP/compiler.tar.gz" .
@@ -149,7 +93,7 @@ jobs:
       - name: Unpack them
         shell: bash
         run: tar -C built -xzf built/compiler.tar.gz
-      - name: It writes what the Linux compiler writes, and refuses a false claim
+      - name: It writes what the Linux compiler writes, and proves nothing
         shell: cmd
         run: rattle\tests\windows\compiler\run.cmd -Build built\build -Reference built\reference
       # The step that a planted fault belongs to is the exit code, so a test that sees nothing fails here.
@@ -158,7 +102,7 @@ jobs:
         shell: powershell
         run: |
           $wrong = 0
-          foreach ($plant in @{ byte = 2; expected = 3; claim = 6 }.GetEnumerator()) {
+          foreach ($plant in @{ byte = 2; expected = 3; refusal = 4 }.GetEnumerator()) {
             cmd /c rattle\tests\windows\compiler\run.cmd -Build built\build -Reference built\reference -Plant $plant.Key | Out-Host
             if ($LASTEXITCODE -ne $plant.Value) { Write-Host "::error::$($plant.Key): exit code $LASTEXITCODE, not $($plant.Value)"; $wrong = 1 }
           }

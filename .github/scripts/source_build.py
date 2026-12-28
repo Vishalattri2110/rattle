@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
-"""What compiler a run of bootstrap.yml holds, and the run that built the one of a commit from source.
+"""What compiler a run of bootstrap.yml holds, and the run whose pinned compiler built the one of a commit.
 
 A run holds the compiler of its commit in an artifact, whose name says how it was made
 (MADE). A run may also have passed and hold none, or GitHub has deleted it since.
 
-last-compiler.yml asks for the run that built a commit from source, and
+last-compiler.yml asks for the run in which the pinned compiler built a commit, and
 outside_projects.py for two compilers to compare.
 
 A commit may need a newer compiler than the last one, for instance when library/core
-names a lang item that the last one doesn't know. Then only a build from source gives
-its compiler: `gh workflow run bootstrap.yml --ref BRANCH`.
+names a lang item that the last one doesn't know. Then only a build whose first stages
+use the library of the given compiler gives its compiler:
+`gh workflow run bootstrap.yml --ref BRANCH -f library=own`.
 
 Such a run counts if all of it passed, for exactly this commit, and if it is a run of
 this repository's own branch. A pull request of a fork can put any file under the
@@ -28,9 +29,9 @@ import subprocess
 import sys
 
 STARTS = ("schedule", "workflow_dispatch")
-# How a run made its compiler, and the name of the artifact that has it. What is built from source
+# How a run made its compiler, and the name of the artifact that has it. What the pinned one built
 # comes first: a run that has both is known by that one.
-MADE = {"from source": "rattle-{commit}", "by last-compiler.yml": "compiler"}
+MADE = {"by the pinned compiler": "rattle-{commit}", "by last-compiler.yml": "compiler"}
 
 
 def gh(path):
@@ -54,7 +55,7 @@ def source_build(repo, commit, api=gh):
         own = (run["head_repository"] or {}).get("full_name") == repo
         if not own or run["event"] not in STARTS or run["conclusion"] != "success" or run["head_sha"] != commit:
             continue
-        if "from source" in held(repo, run, api):
+        if "by the pinned compiler" in held(repo, run, api):
             return run["id"]
     return None
 

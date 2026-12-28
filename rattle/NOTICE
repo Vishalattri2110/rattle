@@ -509,7 +509,7 @@ See third_party/rust.
   sep/src/Places/Plans.antt.
 - Nearly its code too: four lines of compiler/resolve/src/names/globs.rt, beside the rustc of
   2026-02-27.
-- Follows: compiler/antt-facade/src/packed.rs, compiler/backend/abi/tables/model/src/Metadata.antt,
+- Follows: compiler/antt-facade/src/packed.rt, compiler/backend/abi/tables/model/src/Metadata.antt,
   compiler/backend/abi/tables/src/stubs.rt, compiler/backend/bodies/src/bodies.rt,
   compiler/backend/passes/quick-specialize/lemmas/Terms/Plain.antt, compiler/base/src, compiler/base/walk/src,
   compiler/body/specs/Syntax.antt, compiler/body/src, compiler/borrowck/specs/Moves.antt,

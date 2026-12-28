@@ -20,12 +20,11 @@ AnTT and on smalltt, Agda, Lean 4 and cctt side by side (`cross/README.md`).
   over `Below` (course-of-values recursion, as an elaborator would compile it), `fib` by `rec`.
   `n64k`/`n64kR` compute 65,536 each way; `fib20` is 6,765.
 
-How to run (release build; `nf` includes printing the numeral, the same work for both):
+How to run (an optimized build, as [Getting started](../README.md#getting-started) makes it without `--dev`; `nf` includes printing the numeral, the same work for both):
 
 ```
-cargo build --release -p antt
-/usr/bin/time -f "%es %MKB" target/release/antt nf bench/nat-rec.core.antt n64k  > /dev/null
-/usr/bin/time -f "%es %MKB" target/release/antt nf bench/nat-rec.core.antt n64kR > /dev/null
+/usr/bin/time -f "%es %MKB" build/antt nf bench/nat-rec.core.antt n64k  > /dev/null
+/usr/bin/time -f "%es %MKB" build/antt nf bench/nat-rec.core.antt n64kR > /dev/null
 ```
 
 Measured idle, three runs each: plain eliminator 0.11–0.13 s,
@@ -109,7 +108,7 @@ the value-representation work's to address, not this file's.
   the command gives the step limit explicitly.
 
 ```
-/usr/bin/time -f "%es %MKB" target/release/antt nf --step-limit 1000000000 bench/negpath.core.antt t131k
+/usr/bin/time -f "%es %MKB" build/antt nf --step-limit 1000000000 bench/negpath.core.antt t131k
 ```
 
 Measured (shared, not idle; release build, 1 GiB kernel stack):
@@ -127,7 +126,7 @@ compositions the transport builds before the read-back forces them, one link per
   whole file, the per-task memo computes them once per proof.
 
 ```
-/usr/bin/time -f "%es %MKB" target/release/antt check bench/memo-shared.core.antt
+/usr/bin/time -f "%es %MKB" build/antt check bench/memo-shared.core.antt
 ```
 
 Measured, three runs: session-wide memo
@@ -149,7 +148,7 @@ would leave traces transitively incomplete.
   `true`/`false` by parity (`c`, the contractibility half of `not`'s equivalence, is a parameter the
   forward rule never inspects). `turn8`, `turn513`, `turn4096`, `turn32k`, `turn32k1`.
 
-How to run: `/usr/bin/time -f "%es %MKB" target/release/antt nf bench/hit-cover.core.antt turn4096`.
+How to run: `/usr/bin/time -f "%es %MKB" build/antt nf bench/hit-cover.core.antt turn4096`.
 
 Measured (shared, lightly loaded), three runs: `turn4096`
 0.09–0.11 s, 67 MB; `turn32k`/`turn32k1` (32,768 and 32,769 loops) 0.7–0.85 s, 440–480 MB — linear
@@ -167,7 +166,7 @@ V coercion and their thunks each), the answers `true` and `false`. The memory is
   admitting it (the conversion forces the whole computation; `check --timings` does not cover
   surface files yet), then times `antt nf` of each numeral and checks the answer.
 
-How to run: `bench/winding.sh target/release/antt 100 1000 3000 10000`.
+How to run: `bench/winding.sh build/antt 100 1000 3000 10000`.
 
 Measured (shared node: times are indicative, step counts exact): kernel steps for +N / −N — N=100: 12,177 / 15,475;
 N=1,000: 119,326 / 150,524; N=3,000: 357,348 / 450,546; N=10,000: 1,190,349 / 1,500,547, so linear in N; `antt nf`:

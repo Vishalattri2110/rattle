@@ -1,8 +1,8 @@
-# Has the last compiler build the compiler of one commit, which skips the hours of
-# stage 1 (./bootstrap.sh PATH, in rattle/). bootstrap.yml calls it after a push to
+# Has the last compiler build the compiler of one commit (./bootstrap.sh PATH, in
+# rattle/). bootstrap.yml calls it after a push to
 # main, and prove-crates.yml for a commit whose proofs it is to check. Nothing is
-# built if the compiler is there already: from a passed build of the same commit from
-# source (source_build.py), or in the cache for the same sources (compiler_key.py).
+# built if the compiler is there already: from a passed build of the same commit by
+# the pinned compiler (source_build.py), or in the cache for the same sources (compiler_key.py).
 #
 # The caller finds the compiler as the artifact `compiler` of its own run.
 name: last-compiler
@@ -27,7 +27,7 @@ jobs:
   build:
     name: compiler
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 300
     # The second run for the same commit finds the first one's compiler.
     concurrency:
       group: last-compiler-${{ inputs.commit }}
@@ -49,7 +49,7 @@ jobs:
       - name: Name the compiler's sources
         id: sources
         run: python3 -B own/.github/scripts/compiler_key.py . >> "$GITHUB_OUTPUT"
-      - name: Look for a build of this commit from source
+      - name: Look for a build of this commit by the pinned compiler
         id: source
         env:
           COMMIT: ${{ inputs.commit }}
@@ -83,8 +83,8 @@ jobs:
         run: |
           if [ -n "$RUN" ]; then
             chmod +x rattle/build/rattle
-            echo "Run $RUN built the compiler of this commit from source, so nothing was built." >> "$GITHUB_STEP_SUMMARY"
-            echo "from=source" >> "$GITHUB_OUTPUT"
+            echo "Run $RUN built the compiler of this commit with the pinned one, so nothing was built." >> "$GITHUB_STEP_SUMMARY"
+            echo "from=pinned" >> "$GITHUB_OUTPUT"
           elif [ "$MATCHED" = "$KEY" ] || [ "$MATCHED" = "$TRIAL" ]; then
             echo "The cache already has the compiler of these sources (\`$MATCHED\`), so nothing was built." >> "$GITHUB_STEP_SUMMARY"
             echo "from=cache" >> "$GITHUB_OUTPUT"
@@ -94,19 +94,13 @@ jobs:
       - name: Room on the disk
         if: steps.found.outputs.from == ''
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-      - name: Install the pinned toolchain
-        if: steps.found.outputs.from == ''
-        working-directory: antt
-        run: |
-          rustup show active-toolchain || rustup toolchain install
-          rustup target add x86_64-unknown-linux-musl
-      # Without a compiler in the cache it fails, and says to start bootstrap.yml from source.
+      # Without a compiler in the cache it fails, and says how to start bootstrap.yml.
       - name: Stages 0 to 5
         if: steps.found.outputs.from == ''
         env:
           JOBS: "4"
           JOB_MEMORY: "2"
-        run: python3 -B own/.github/scripts/bootstrap_half.py given 170 .
+        run: python3 -B own/.github/scripts/bootstrap_run.py 285 .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: compiler

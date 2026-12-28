@@ -135,7 +135,7 @@ CHECKS = [
     },
     {
         "id": "rattle-bootstrap-weekly",
-        "label": "the compiler builds itself from source, once a week and never on a pull request",
+        "label": "the pinned compiler builds the one of main twice, once a week and never on a pull request",
         "owners": ["rattle-compiler", "rattle-bootstrap", "rattle-logic"],
         "entry": ".github/workflows/bootstrap.yml (CI workflow: weekly, Linux x86-64)",
         "environment": "linux_host",

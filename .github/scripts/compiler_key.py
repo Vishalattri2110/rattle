@@ -24,14 +24,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PREFIX, TRIAL = "compiler-Linux-", "trial-compiler-"
-FOLDERS = ("antt", "rattle", "x86-model")
-# Folders that the bootstrap doesn't read if it is given a compiler. rattle/reference makes only a first compiler, and
-# stages 4 and 5 are compiled from the compiler's own sources whoever compiled stage 1. No proved crate, so no crate of
-# the compiler, can use one of library/unproved.
+FOLDERS = ("antt", "rattle", "x86-model", "tools/antt-rattle")
+# Folders that the bootstrap doesn't read. rattle/reference makes a first compiler only by hand.
 UNREAD = (
     "antt/bench", "antt/docs", "antt/editors", "antt/fixtures", "antt/mathlib",
     "rattle/docs", "rattle/examples", "rattle/reference", "rattle/tests",
-    "rattle/library/third_party/num-bigint", "rattle/library/unproved", "x86-model/x86-demo", "x86-model/x86-examples",
+    "x86-model/x86-demo", "x86-model/x86-examples",
 )
 PAGE = "README.md"
 
@@ -39,7 +37,7 @@ PAGE = "README.md"
 def counts(path):
     """True when a change to this file may give another compiler."""
     parts = path.split("/")
-    return parts[0] in FOLDERS and parts[-1] != PAGE and not path.startswith(tuple(f"{it}/" for it in UNREAD))
+    return path.startswith(tuple(f"{it}/" for it in FOLDERS)) and parts[-1] != PAGE and not path.startswith(tuple(f"{it}/" for it in UNREAD))
 
 
 def filters():
@@ -61,7 +59,7 @@ def files(repo=ROOT, commit="HEAD"):
 
 
 def key(found):
-    for folder in FOLDERS:
+    for folder in FOLDERS[:3]:  # (a commit from before tools/antt-rattle has a key too)
         if not any(path.startswith(f"{folder}/") for path in found):
             raise ValueError(f"this commit has no file of {folder}/, so the key would not name the compiler's sources")
     text = "".join(f"{mode} {name} {path}\0" for path, (mode, name) in sorted(found.items()))

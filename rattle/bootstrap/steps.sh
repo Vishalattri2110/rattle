@@ -7,8 +7,8 @@
 # and end all of its processes before it returns.
 
 export LC_ALL=C PATH=$PWD/build/antt:$PATH
-# These would choose another antt, or other limits than the compiler's.
-unset ANTT TIME MAX_TYPE_DEPTH SEARCH_DEPTH MAX_MACRO_DEPTH
+# These would choose another antt, other limits than the compiler's, or another library.
+unset ANTT TIME MAX_TYPE_DEPTH SEARCH_DEPTH MAX_MACRO_DEPTH LIBRARY
 # The checker's names, for a compiler that is linked without it. See write_absent_checker.
 absent=build/absent_checker/src/lib.rt
 
@@ -16,24 +16,34 @@ name() {
   echo "${1##*[/:]}"
 }
 
+# The folder of a crate. The standard library is in $LIBRARY, if that is set: a compiler may need its own.
+folder() {
+  local folder=${1%:*}
+  if [ "${LIBRARY:-}" ] && [[ $folder == library/* ]]; then folder=$LIBRARY/${folder#library/}; fi
+  echo "$folder"
+}
+
 # The file of a crate's root module. A generated one is under build/.
 root() {
-  ls "${1%:*}"/src/{lib,main}.rt "build/${1%:*}/src/lib.rt" 2> /dev/null || true
+  local folder
+  folder=$(folder "$1")
+  ls "$folder"/src/{lib,main}.rt "build/$folder/src/lib.rt" 2> /dev/null || true
 }
 
 # TARGET=x86_64-windows (windows.sh) adds what a crate lists in `windows.deps` beside its BUILD.bazel: one crate a line.
 # TARGET=wasm32-unknown-unknown (../tests/wasm/run.sh) adds `wasm.deps` in the same way.
 # Bazel does not read the files, and a Linux build never sets TARGET.
 dependencies() {
-  local list
+  local list folder
+  folder=$(folder "$1")
   [ "$1" = library/core ] || echo library/core
-  sed -En 's|^ *(deps = \[)?"//([^"]*).*|\2|p' "${1%:*}/BUILD.bazel"
+  sed -En 's|^ *(deps = \[)?"//([^"]*).*|\2|p' "$folder/BUILD.bazel"
   case "${TARGET:-}" in
     x86_64-windows) list=windows.deps ;;
     wasm32-unknown-unknown) list=wasm.deps ;;
     *) return 0 ;;
   esac
-  if [ -f "${1%:*}/$list" ]; then cat "${1%:*}/$list"; fi
+  if [ -f "$folder/$list" ]; then cat "$folder/$list"; fi
 }
 
 # Lists a crate and all those below it, each after its dependencies.
@@ -50,11 +60,10 @@ crates() (
   visit "$1"
 )
 
-# build_antt COMPILER [LIBRARY]. Builds antt with this compiler, as build/antt/antt, or only what has changed of it since
-# the last time. It is a dev build: that takes minutes, and only generate_sources and the reference run it. LIBRARY is the
-# folder of the standard library that belongs to the compiler, for one that can't build the one here.
+# build_antt COMPILER. Builds antt with this compiler, as build/antt/antt, or only what has changed of it since the last
+# time. It is a dev build: that takes minutes, and only generate_sources and the reference run it.
 build_antt() {
-  python3 -B ../tools/antt-rattle/build.py "$1" build/antt antt --dev --jobs "${JOBS:-3}" --library "${2:-library}"
+  python3 -B ../tools/antt-rattle/build.py "$1" build/antt antt --dev --jobs "${JOBS:-3}" --library "${LIBRARY:-library}"
 }
 
 # Writes the three crates that are computed from other sources. Their build files do the same.

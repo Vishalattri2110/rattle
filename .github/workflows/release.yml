@@ -150,7 +150,7 @@ jobs:
         run: |
           set -o pipefail
           fail() { echo "::error::$*"; exit 1; }
-          again="Start bootstrap.yml on $TAG with from=source (tools/install/README.md, Making a release), wait for it to pass, then run this workflow again."
+          again="Start bootstrap.yml on $TAG with from=pinned (tools/install/README.md, Making a release), wait for it to pass, then run this workflow again."
           api=repos/$GH_REPO/actions
           # Filter on the server before paging. A re-run can reuse artifacts
           # from an earlier attempt, including the input to stage 2.
@@ -171,21 +171,21 @@ jobs:
             record=$(gh api --paginate "$api/runs/$candidate/attempts/1/jobs?per_page=100" \
               --jq '.jobs[] | select(.conclusion == "success") |
                 if .name == "with the last compiler" or .name == "with the last compiler / compiler" then "last"
-                elif .name == "stages 2 to 5" then
+                elif .name == "stages 0 to 5" then
                   [.steps[] | select(.conclusion == "success" and (.name | startswith("Compiler artifact "))) | .name]
                   | if length == 1 then .[0] else "invalid" end
                 else empty end') ||
               fail "Could not read the jobs of bootstrap.yml run $candidate. Retry this workflow."
             [ "$record" != last ] || continue
             [[ $record =~ $pattern ]] ||
-              fail "Expected one compiler artifact ID and SHA-256 from stages 2 to 5 in run $candidate. $again"
+              fail "Expected one compiler artifact ID and SHA-256 from stages 0 to 5 in run $candidate. $again"
             id=${BASH_REMATCH[1]}
             digest=${BASH_REMATCH[2]}
             run=$candidate
             break
           done <<< "$ordered"
           [ -n "$run" ] ||
-            fail "No scheduled or manual bootstrap.yml run passed on its first attempt from source at $GITHUB_SHA. If one is still running, wait for it. Otherwise: $again"
+            fail "No scheduled or manual bootstrap.yml run with from=pinned passed on its first attempt at $GITHUB_SHA. If one is still running, wait for it. Otherwise: $again"
 
           # The same name can refer to a different upload later in the run.
           name=rattle-$GITHUB_SHA
@@ -483,7 +483,7 @@ jobs:
             echo
             echo 'For automation, download the script to a new file with curl -o and run it only if curl succeeds. A shell given empty input can exit successfully.'
             echo
-            echo "The compiler was bootstrapped from source by bootstrap.yml and is unverified: tools/install/README.md says what that means."
+            echo "bootstrap.yml built the compiler twice from these sources, with the compiler before it, and it is unverified: tools/install/README.md says what that means."
             echo
             echo '```'
             echo "$version"

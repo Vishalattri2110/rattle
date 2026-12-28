@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # run.sh COMPILER OUT: builds this crate as a WebAssembly module and as a native program, and has check.mjs compare
-# them. It needs Node.js, and Cargo for antt, but no Bazel. COMPILER has to be of exactly these sources, since the
+# them. It needs Node.js, but no Bazel. COMPILER has to be of exactly these sources, since the
 # program that writes the module reads its files. Exits 1 if a check fails.
 set -euo pipefail
 
@@ -20,8 +20,7 @@ writes=$out/writer native=$out/native web=$out/web
 mkdir -p "$writes" "$native" "$web"
 
 echo "The sources that are generated"
-[ -x build/cargo/release/antt ] ||
-  build_antt antt --config profile.release.lto=false --config profile.release.codegen-units=16
+[ -x build/antt/antt ] || build_antt "$compiler"
 generate_sources
 
 echo "The program that writes modules"

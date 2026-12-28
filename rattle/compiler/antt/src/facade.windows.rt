@@ -1,0 +1,575 @@
+// Copyright 2026 Anthropic PBC
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+//! The functions of `facade.rt` in a compiler for Windows, where the checker isn't built yet: it compiles, and a step that
+//! needs the checker ends the program with a message. A function that `facade.rt` gets and this file lacks is an error
+//! when the compiler for Windows is built.
+
+#[derive(Drop)]
+pub struct Path {}
+
+pub fn new_path() -> Path {
+    absent()
+}
+
+pub fn push_name(_path: &mut Path, _name: &str) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Term {}
+
+pub fn universe(_n: u32) -> Term {
+    absent()
+}
+
+pub fn universe_above_level(_n: u32) -> Term {
+    absent()
+}
+
+pub fn universe_at(_level: Level) -> Term {
+    absent()
+}
+
+pub fn number_of_level(_level: Level) -> Term {
+    absent()
+}
+
+pub fn global_at(_path: Path, _item: &str, _levels: Levels) -> Term {
+    absent()
+}
+
+pub fn universe_of_body() -> Term {
+    absent()
+}
+
+pub fn own_universe() -> Term {
+    absent()
+}
+
+pub fn universe_above_both_levels() -> Term {
+    absent()
+}
+
+pub fn snippet(_text: &str, _column: usize, _location_id: u32, _level: &str) -> Term {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Level {}
+
+pub fn level_number(_constant: u32) -> Level {
+    absent()
+}
+
+pub fn blank_level() -> Level {
+    absent()
+}
+
+pub fn raise_to_logic(_level: &mut Level, _steps: u32) {
+    absent()
+}
+
+pub fn raise_to_further(_level: &mut Level, _index: u32, _steps: u32) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Levels {}
+
+pub fn new_levels() -> Levels {
+    absent()
+}
+
+pub fn push_level(_levels: &mut Levels, _level: Level) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Signature {}
+
+pub fn signature_above(_least: Level) -> Signature {
+    absent()
+}
+
+pub fn push_parameter(_signature: &mut Signature, _name: &str, _key: u64, _least: Level) {
+    absent()
+}
+
+pub fn make_optional(_signature: &mut Signature) {
+    absent()
+}
+
+pub fn leave_out_level(_signature: &mut Signature) {
+    absent()
+}
+
+pub fn allow_empty(_signature: &mut Signature) {
+    absent()
+}
+
+pub fn leave_out_instance(_signature: &mut Signature) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Packer {}
+
+pub fn packer_of(_module: &Module) -> Packer {
+    absent()
+}
+
+pub fn push_word(_terms: &mut Packer, _word: &str) {
+    absent()
+}
+
+pub fn push_node(_terms: &mut Packer, _node: Term) {
+    absent()
+}
+
+pub fn finish(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn global(_terms: &mut Packer, _item: &str) {
+    absent()
+}
+
+pub fn innermost(_terms: &mut Packer, _index: usize) {
+    absent()
+}
+
+pub fn local(_terms: &mut Packer, _level: usize) {
+    absent()
+}
+
+pub fn number(_terms: &mut Packer, _high: u64, _low: u64) {
+    absent()
+}
+
+pub fn variable(_terms: &mut Packer, _name: &str) {
+    absent()
+}
+
+pub fn apply(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn lambda(_terms: &mut Packer, _name: &str) {
+    absent()
+}
+
+pub fn pi(_terms: &mut Packer, _name: &str) {
+    absent()
+}
+
+pub fn record_type(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn let_instance(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn let_in(_terms: &mut Packer, _name: &str) {
+    absent()
+}
+
+pub fn telescope(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn record_value(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn project_field(_terms: &mut Packer, _field: &str) {
+    absent()
+}
+
+pub fn or_else(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn pair(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn instance_pi(_terms: &mut Packer, _name: &str) {
+    absent()
+}
+
+pub fn opened_field(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn tactic(_terms: &mut Packer, _name: &str) {
+    absent()
+}
+
+pub fn cases(_terms: &mut Packer, _path_length: usize) {
+    absent()
+}
+
+pub fn declared(_terms: &mut Packer) {
+    absent()
+}
+
+pub fn data_type(_terms: &mut Packer) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Module {}
+
+pub fn new_module() -> Module {
+    absent()
+}
+
+pub fn set_signature(_module: &mut Module, _signature: Signature) {
+    absent()
+}
+
+pub fn take_level(_module: &mut Module) {
+    absent()
+}
+
+pub fn take_instance(_module: &mut Module, _from: Path, _item: &str) {
+    absent()
+}
+
+pub fn fingerprint(_module: &Module) -> Fingerprint {
+    absent()
+}
+
+pub fn open_module(_module: &mut Module, _opened: Path) {
+    absent()
+}
+
+pub fn use_module(_module: &mut Module, _used: Path) {
+    absent()
+}
+
+pub fn pass_on(_module: &mut Module, _from: Path, _item: &str) {
+    absent()
+}
+
+pub fn unfold(_module: &mut Module, _from: Path, _item: &str) {
+    absent()
+}
+
+pub fn withhold(_module: &mut Module, _location_id: u32, _name: &str) {
+    absent()
+}
+
+pub fn import_line(_module: &mut Module, _snippet: u32, _text: &str, _generics: &str, _at: u32) {
+    absent()
+}
+
+pub fn define(
+     module: &mut Module,
+    _name: &str,
+    _terms: &mut Packer,
+    _opaque: bool,
+    _location_id: u32,
+) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Parts {}
+
+pub fn parts_of(_module: &Module, _total: usize) -> Parts {
+    absent()
+}
+
+pub fn begin_part(_parts: &Parts) -> Module {
+    absent()
+}
+
+pub fn finish_part(_parts: &Parts, _position: usize, _part: Module, _location_count: u32) {
+    absent()
+}
+
+pub fn add_parts(_parts: Parts, _module: &mut Module, _first_location_id: u32) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Files {}
+
+pub fn new_files() -> Files {
+    absent()
+}
+
+pub fn add_file(_files: &mut Files, _path: &str, _text: &str, _location_id: u32) {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Project {}
+
+pub fn new_project() -> Project {
+    absent()
+}
+
+pub fn add_folder(_project: &mut Project, _name: &str, _folder: &str) {
+    absent()
+}
+
+pub fn hold_folder(_project: &mut Project, _name: &str, _paths: &str, _bytes: &[u8]) {
+    absent()
+}
+
+pub fn check_whole(_project: &mut Project, _library: &str) {
+    absent()
+}
+
+pub fn accept_axiom(_project: &mut Project, _name: &str) {
+    absent()
+}
+
+pub fn describe_axioms(_project: &Project, _cache: &str, _threads: usize) -> Report {
+    absent()
+}
+
+pub fn add_cache(_project: &mut Project, _folder: &str) {
+    absent()
+}
+
+pub fn number_greater_level_by(_project: &mut Project, _module: Path, _item: &str) {
+    absent()
+}
+
+pub fn type_by(_project: &mut Project, _written: Path, _generated: Path, _suffix: &str) {
+    absent()
+}
+
+pub fn add_interface(_project: &mut Project, _bytes: &[u8]) {
+    absent()
+}
+
+pub fn add_stored_interface(
+     project: &mut Project,
+    _records: &[u8],
+    _path: &str,
+    _start: u64,
+    _length: u64,
+    _checksum: &[u8],
+    _is_shared: bool,
+    _is_passed_on: bool,
+) {
+    absent()
+}
+
+pub fn add_files(_project: &mut Project, _library: &Path, _files: Files) {
+    absent()
+}
+
+pub fn redirect(_project: &mut Project, _from: Path, _to: Path) {
+    absent()
+}
+
+pub fn add_module(_project: &mut Project, _library: &Path, _module: Module) {
+    absent()
+}
+
+pub fn export(_project: &mut Project, _library: &Path) {
+    absent()
+}
+
+pub fn report_alone(_project: &mut Project, _library: &Path) {
+    absent()
+}
+
+pub fn mark_indirect(_project: &mut Project, _library: &Path) {
+    absent()
+}
+
+pub fn compute(_project: &mut Project, _library: &Path, _item: &str) {
+    absent()
+}
+
+pub fn check(_project: Project, _cache: &str, _threads: usize) -> Report {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Fingerprint {}
+
+pub fn fingerprint_word(_fingerprint: &Fingerprint, _index: usize) -> u64 {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Names {}
+
+pub fn public_functions(_text: &str) -> Names {
+    absent()
+}
+
+pub fn given_fields(_text: &str) -> Names {
+    absent()
+}
+
+pub fn public_modules(_text: &str) -> Names {
+    absent()
+}
+
+pub fn named_paths(_text: &str) -> Names {
+    absent()
+}
+
+pub fn name_count(_names: &Names) -> usize {
+    absent()
+}
+
+pub fn name_at(_names: &Names, _index: usize) -> &str {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Product {}
+
+pub fn product(_text: &str) -> Product {
+    absent()
+}
+
+pub fn product_variable(_product: &Product) -> &str {
+    absent()
+}
+
+pub fn factor_count(_product: &Product) -> usize {
+    absent()
+}
+
+pub fn factor_head(_product: &Product, _index: usize) -> &str {
+    absent()
+}
+
+pub fn factor_start(_product: &Product, _index: usize) -> usize {
+    absent()
+}
+
+pub fn factor_end(_product: &Product, _index: usize) -> usize {
+    absent()
+}
+
+pub fn binds_elsewhere(_text: &str, _name: &str, _position: usize) -> bool {
+    absent()
+}
+
+pub fn binders(_text: &str) -> Names {
+    absent()
+}
+
+pub fn arguments(_text: &str, _head: &str, _index: usize) -> Names {
+    absent()
+}
+
+pub fn names_in_import(_text: &str) -> Names {
+    absent()
+}
+
+pub fn whole_paths(_import: &str, _path: &str) -> Names {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Parsed {}
+
+pub fn parsed(_text: &str) -> Parsed {
+    absent()
+}
+
+pub fn part_count(_parsed: &Parsed) -> usize {
+    absent()
+}
+
+pub fn part_kind(_parsed: &Parsed, _part: usize) -> u32 {
+    absent()
+}
+
+pub fn part_name(_parsed: &Parsed, _part: usize) -> &str {
+    absent()
+}
+
+pub fn first_child(_parsed: &Parsed, _part: usize) -> u32 {
+    absent()
+}
+
+pub fn child_count(_parsed: &Parsed, _part: usize) -> u32 {
+    absent()
+}
+
+pub fn has_hash(_bytes: &[u8], _hash: &str) -> bool {
+    absent()
+}
+
+pub fn records_length(_interface: &[u8]) -> usize {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Report {}
+
+pub fn is_accepted(_report: &Report) -> bool {
+    absent()
+}
+
+pub fn interface(_report: &Report) -> &[u8] {
+    absent()
+}
+
+pub fn described_axioms(_report: &Report) -> Names {
+    absent()
+}
+
+pub fn computed_count(_report: &Report) -> usize {
+    absent()
+}
+
+pub fn computed_at(_report: &Report, _index: usize) -> &[u8] {
+    absent()
+}
+
+pub fn error_count(_report: &Report) -> usize {
+    absent()
+}
+
+pub fn error_at(_report: &Report, _index: usize) -> Error {
+    absent()
+}
+
+#[derive(Drop)]
+pub struct Error {}
+
+pub fn location_id(_error: &Error) -> u32 {
+    absent()
+}
+
+pub fn has_range(_error: &Error) -> bool {
+    absent()
+}
+
+pub fn start(_error: &Error) -> u32 {
+    absent()
+}
+
+pub fn end(_error: &Error) -> u32 {
+    absent()
+}
+
+pub fn is_undefined(_error: &Error) -> bool {
+    absent()
+}
+
+pub fn message(_error: &Error) -> &str {
+    absent()
+}
+
+fn absent() -> ! {
+    std::eprintln!("error: the compiler for Windows has no proof checker yet: prove on Linux, and give `--unproved` here");
+    std::process::exit(1)
+}

@@ -1,11 +1,10 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Rebuild the Rattle half of the Windows compiler twice with the same host DLL."""
+"""Rebuild the Windows compiler twice, the second time with the result of the first."""
 import argparse
 import filecmp
 from pathlib import Path
-import shutil
 import subprocess
 
 LIBRARIES = "core,os,access,heap,global,alloc,std"
@@ -20,8 +19,6 @@ def compare(first, second):
 def build(seed, sources, out, whole=False, check=False):
     out.mkdir()
     compiler = seed / "rattle.exe"
-    dll = out / "rattle_host.dll"
-    shutil.copyfile(seed / dll.name, dll)
     inputs = []
     code = "bodies" if whole else "object"
     for row in (sources / "plan").read_text(encoding="utf-8").splitlines():
@@ -49,7 +46,7 @@ def build(seed, sources, out, whole=False, check=False):
             compare(seed / "rattle.object", out / "rattle.object")
         objects = []
     subprocess.run([compiler, "link", "--unproved", *TARGET, "--crate-name", "rattle",
-                    "--image", dll.name, "--output", "rattle.exe", "rattle.object", *objects],
+                    "--output", "rattle.exe", "rattle.object", *objects],
                    cwd=out, check=True)
     subprocess.run([out / "rattle.exe", "--help"], cwd=out, check=True, stdout=subprocess.DEVNULL)
     if check:

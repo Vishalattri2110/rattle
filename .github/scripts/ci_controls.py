@@ -1399,9 +1399,9 @@ CONTROLS = [
     # The programs are built with whatever compiler is in the cache, and fail for want of a newer one.
     ("workflows/rattle-programs.yml", "          fail-on-cache-miss: true\n", "          restore-keys: compiler-Linux-\n",
      "test_compiler_key.Workflows", "test_the_programs_run_only_with_the_compiler_of_these_sources"),
-    # With an empty cache the job would build from source until its time is up.
-    ("scripts/bootstrap_half.py", "elif compiler.is_file():", "elif True:",
-     "test_bootstrap_half.Given", "test_without_a_compiler_nothing_is_built"),
+    # With an empty cache the job has no compiler to build with.
+    ("scripts/bootstrap_run.py", "if not compiler.is_file():", "if False:",
+     "test_bootstrap_run.Given", "test_without_a_compiler_nothing_is_built"),
     # A compiler of a commit that is not on main is found as main's.
     ("workflows/prove-crates.yml", "      name: trial\n", "      name: key\n",
      "test_compiler_key.Workflows", "test_main_keeps_its_own_compiler_and_no_trial"),

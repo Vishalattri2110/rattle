@@ -5,7 +5,7 @@ This page says how to get the Rattle compiler onto a Windows machine today, how 
 Short version:
 
 - There is no Windows installer and no prebuilt `rattle.exe` anywhere. On 21 December 2026 the repository had no release and no tag.
-- You build `rattle.exe` yourself. That takes a Linux x86-64 machine (hours) and a Windows x86-64 machine (about 20 minutes).
+- You build `rattle.exe` yourself. That takes a Linux x86-64 machine, for hours. Windows only runs it.
 - The programs it makes run on Windows. **Nothing about them is proved**: nothing models Windows yet, so the compiler refuses every proof step for it.
 - It is a preview. [`FUNCTIONALITY-CHECKLIST.yaml`](../../FUNCTIONALITY-CHECKLIST.yaml) lists "The Rattle compiler runs on Windows" ([#291](https://github.com/openrattleorg/rattle/issues/291)) and "Compile programs for Windows x86-64 and ARM64" ([#294](https://github.com/openrattleorg/rattle/issues/294)) as `No`.
 
@@ -13,54 +13,38 @@ Short version:
 
 | Machine | Needs | Why |
 |---|---|---|
-| Linux, x86-64 with AVX2 | The prerequisites of [building from source](../README.md#building-from-source): about 12 cores, 32 GiB of memory, rustup, Bash 4.4 or later, GNU coreutils, and `python3` for `windows.sh` | `bootstrap.sh` builds the compiler there, and `bootstrap/windows.sh` cross-compiles `rattle.exe` |
-| Windows, x86-64 | 64-bit Windows PowerShell 5.1, rustup and the Visual Studio build tools. The tests ran on Windows Server 2025 with 16 cores | `build.ps1` builds the compiler's Rust half as a DLL |
+| Linux, x86-64 with AVX2 | The prerequisites of [building from source](../README.md#building-from-source): about 12 cores, 32 GiB of memory, Bash 4.4 or later, GNU coreutils and `python3` | `bootstrap.sh` builds the compiler there, and `bootstrap/windows.sh` cross-compiles `rattle.exe` |
+| Windows, x86-64 | 64-bit Windows PowerShell 5.1 for the tests. They ran on Windows Server 2025 with 16 cores | It runs `rattle.exe` |
 
 Windows ARM64 is not covered. The compiler targets x86-64 Windows only (`x86_64-windows`).
 
-On the Windows machine, use a checkout in which `antt/` holds real files and not symlinks. `build.ps1` stops and says so if it finds a symlink that was checked out as a small text file. Three tracked paths of this repository are refused by Git for Windows ([#33](https://github.com/openrattleorg/rattle/issues/33)); a copy made on Linux with `cp -rL` works too.
-
 ## Get `rattle.exe`
 
-The compiler is written in Rattle, so a Windows build starts from a Linux one. The steps below are those of [`bootstrap/windows.sh`](../bootstrap/windows.sh) and [`bootstrap/image/windows`](../bootstrap/image/windows/README.md). Run the Linux steps in `rattle/`.
+The compiler is written in Rattle, so a Windows build starts from a Linux one. The steps below are those of [`bootstrap/windows.sh`](../bootstrap/windows.sh). Run the Linux steps in `rattle/`.
 
-1. **On Linux, build the compiler.** It takes four to six hours.
+1. **On Linux, build the compiler.** It takes hours. [Building from source](../README.md#building-from-source) says which compiler it starts from.
 
-       ./bootstrap.sh
+       ./bootstrap.sh COMPILER
 
    The result is `build/rattle`. [The Linux bootstrap record](bootstrap-linux.md) shows what a run looks like.
 
-2. **On Linux, write the shims.** They are the list of functions that the DLL has to export. It takes a few seconds.
+2. **On Linux, build `rattle.exe`.**
 
-       bash bootstrap/image/windows/write-shims.sh build/rattle OUT
+       bash bootstrap/windows.sh
 
-   It writes `OUT/antt.shims` and prints how many functions it holds. A Linux stage 2 also writes `build/stage2/rattle.imports`. It is optional, and it lets the next step check the DLL against what the compiler imports.
+   It checks its inputs, builds the Windows linker `link_windows`, compiles `std` and the compiler for `x86_64-windows`, links `build/windows/rattle.exe` and writes `build/windows/SHA256SUMS`. Every step is `--unproved`. Two runs write the same bytes ([the check](../tests/windows/compiler/README.md)).
 
-3. **Copy `antt.shims` (and `rattle.imports`) to the Windows machine.** On it, in 64-bit Windows PowerShell, from `rattle\`:
+   `build/windows/` now holds `rattle.exe`, `std\` (21 files: an interface, a codegen interface and an object for each of seven crates) and `SHA256SUMS`.
 
-       bootstrap\image\windows\build.ps1 -Shims C:\path\antt.shims -Imports C:\path\rattle.imports
+3. **Copy `build/windows` to the Windows machine.** `rattle.exe` needs no other file of ours to start.
 
-   The first run downloads 16 crates from crates.io, and the lock file is enforced. The fat-LTO build takes about 15 to 20 minutes on 16 cores. It writes `build\windows-host\rattle_host.dll` (about 56 MB) and ends with a line like this one, from the run of the pull request that added the script:
-
-       test-host: ok (141 exports, all 141 shims found, all 141 imports of the compiler found, 3 calls made)
-
-4. **Copy the DLL back to Linux, and build `rattle.exe` there.**
-
-       bash bootstrap/windows.sh PATH/TO/rattle_host.dll
-
-   It checks its inputs, builds the Windows linker `link_windows`, compiles `std` and the compiler for `x86_64-windows`, links `build/windows/rattle.exe`, checks that every function it imports from `rattle_host.dll` is one that the DLL exports, and writes `build/windows/SHA256SUMS`. Every step is `--unproved`. Two runs write the same bytes ([the check](../tests/windows/compiler/README.md)).
-
-   `build/windows/` now holds `rattle.exe`, `rattle_host.dll`, `std\` (21 files: an interface, a codegen interface and an object for each of seven crates) and `SHA256SUMS`.
-
-5. **Copy `build/windows` to the Windows machine**, and keep `rattle.exe` and `rattle_host.dll` in one folder. Windows finds the DLL beside the program. Put them in a folder that only trusted users can write to: Windows looks for the DLL beside the program first, and then in folders that others may write to ([the reference](REFERENCE.md#a-crate) says why, in its paragraph on `--image`).
-
-6. **Check that it starts.**
+4. **Check that it starts.**
 
        .\rattle.exe --help
 
-To compare it with the Linux compiler, run [`tests/windows/compiler`](../tests/windows/compiler/README.md): it prints one line for each of six steps, and the exit code is the number of the first one that failed. It needs the reference that `tests/windows/compiler/reference.sh` writes on Linux.
+To compare it with the Linux compiler, run [`tests/windows/compiler`](../tests/windows/compiler/README.md): it prints one line for each of four steps, and the exit code is the number of the first one that failed. It needs the reference that `tests/windows/compiler/reference.sh` writes on Linux.
 
-On GitHub, [`windows-compiler.yml`](../../.github/workflows/windows-compiler.yml) goes through these steps on machines of both systems, once a week and by hand.
+On GitHub, [`windows-compiler.yml`](../../.github/workflows/windows-compiler.yml) builds it on Linux and tests it on Windows, once a week and by hand.
 
 ## Build and run a first program
 
@@ -127,7 +111,7 @@ Taken from the pages named in each row. The numbers are those of the day they we
 | Gap | What is true today |
 |---|---|
 | A download | None. You build everything, and the Linux half takes hours |
-| Proofs | None for Windows. `--unproved` is required, and a step that makes or checks a proof refuses `--target x86_64-windows`, since nothing models Windows. A `rattle.exe` has no verdict. This is the roadmap's A2 level for a target: calls into the OS would be stated assumptions, and even that model is not written |
+| Proofs | None for Windows. `--unproved` is required, and a step that makes or checks a proof refuses `--target x86_64-windows`, since nothing models Windows. A `rattle.exe` has no verdict and no proof checker: a step that needs the checker ends with a message that says so. This is the roadmap's A2 level for a target: calls into the OS would be stated assumptions, and even that model is not written |
 | The compiler on Windows | A preview, built by cross-compiling. [A GitHub job](../../.github/workflows/windows-compiler.yml) builds it once a week and compares what it writes with what the Linux compiler writes. The checklist says `No` |
 | The standard library | Most system calls have no Windows body yet and answer `-38` (`ENOSYS`). Programs that reach one can fail to link and say which |
 | Programs | Of 441 test programs, 18 are not run on Windows (they say `#![targets("x86_64-linux")]`, or link C or Rust code, or need a signal). Of the 423 that run, 416 give the expected result and 7 are known to fail: raw socket options, `read_vectored` of a pipe, `dup2` onto descriptors 1 and 2, `TcpStream::try_clone`, `UnixStream::pair` and file attributes. Measured on `main` 54f640de4. [The list with each cause](../tests/windows/programs/README.md) |
@@ -144,5 +128,4 @@ Other pieces that run on Windows:
 
 - [`rfcs/0190-windows-target.md`](../../rfcs/0190-windows-target.md): the plan, and why each default was chosen ([#16](https://github.com/openrattleorg/rattle/issues/16), [#294](https://github.com/openrattleorg/rattle/issues/294)).
 - [`REFERENCE.md`](REFERENCE.md#a-crate): `--target`, `link_windows` and `--image`; [how a program ends on Windows](REFERENCE.md#a-panic-aborts).
-- [`bootstrap/image/windows`](../bootstrap/image/windows/README.md): the DLL, and why its `Cargo.lock` is its own.
 - [`tests/windows`](../tests/windows/): one folder for each thing that is checked on a Windows machine.

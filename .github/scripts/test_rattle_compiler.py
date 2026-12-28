@@ -196,7 +196,7 @@ class Pin(unittest.TestCase):
     def test_a_run_that_did_not_compare_its_two_builds_gives_nothing(self):
         for jobs in ([], [{**SAME, "conclusion": "failure"}], [{**SAME, "conclusion": "skipped"}], [{**SAME, "conclusion": None}],
                      [{"name": "another", "conclusion": "success"}]):
-            with self.assertRaisesRegex(R.Refused, "two builds from source gave the same bytes"):
+            with self.assertRaisesRegex(R.Refused, "two builds gave the same bytes"):
                 R.pinned(a_file(), a_run(), jobs, [its_artifact()])
 
     def test_a_run_that_lacks_a_compiler_moves_nothing(self):
@@ -269,8 +269,8 @@ class Pin(unittest.TestCase):
         """Only the weekly build ran them, and three tests stayed broken on main for a day."""
         text = (ROOT / R.load()["workflow"]).read_text(encoding="utf-8")
         job = re.search(r"(?m)^  programs:\n((?:    .*\n)+)", text)[1]
-        self.assertIn("    needs: [last, second, same]\n", job)
-        self.assertIn("(needs.second.result == 'success' || needs.last.result == 'success')", job)
+        self.assertIn("    needs: [last, build, same]\n", job)
+        self.assertIn("(needs.build.result == 'success' || needs.last.result == 'success')", job)
         self.assertIn("    uses: ./.github/workflows/rattle-programs.yml\n", job)
 
     def test_bootstrap_offers_what_it_built_on_main_and_compared(self):

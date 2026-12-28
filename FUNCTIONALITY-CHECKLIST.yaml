@@ -224,11 +224,11 @@ rows:
     open_steps: [built with a verified compiler, a check that fails when a number moves, the tutorial]
   - id: compiler-reproducible-bootstrap
     area: compiler
-    feature: "Bootstrap the compiler from source and get the same bytes"
+    feature: "Build the compiler twice and get the same bytes"
     rust: "Reproducible rustc builds"
     openrattle: "No"
     issue: 233
-    reason: "Two machines got the same bytes from source at 163b03906 (rattle/docs/bootstrap-linux.md). The weekly bootstrap.yml now builds it twice and compares the bytes. It stays No until that has passed once."
+    reason: "Two machines got the same bytes from source at 163b03906 (rattle/docs/bootstrap-linux.md). The weekly bootstrap.yml now builds it twice with the pinned compiler and compares the bytes. It stays No until that has passed once."
   - id: compiler-llvm-backend
     area: compiler
     feature: "Cross-compile to every Rust target through an LLVM backend (unproved)"

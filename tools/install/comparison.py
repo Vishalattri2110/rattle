@@ -47,7 +47,7 @@ def baseline(repo, run, api):
     if len(assets) != 1:
         raise ValueError(f"run {number} has more than one {name}")
     jobs = [j for j in pages(api, f"{url}/attempts/1/jobs?", "jobs") if j["conclusion"] == "success"]
-    source = [j for j in jobs if j["name"] == "stages 2 to 5"]
+    source = [j for j in jobs if j["name"] == "stages 0 to 5"]
     cached = any(j["name"] in ("with the last compiler", "with the last compiler / compiler") for j in jobs)
     if cached and not source:
         return None
@@ -68,7 +68,7 @@ def baseline(repo, run, api):
         text = base64.b64decode(workflow["content"])
         uploads = [s for s in source[0]["steps"] if s["conclusion"] == "success"
                    and s["name"].startswith("Run actions/upload-artifact@")]
-        valid = (b"Stages 2 to 5" in text and b"Compiler artifact " not in text and len(uploads) == 1
+        valid = (b"Stages 0 to 5" in text and b"Compiler artifact " not in text and len(uploads) == 1
                  and uploads[0]["started_at"] <= asset["created_at"] <= uploads[0]["completed_at"])
     if not valid:
         raise ValueError(f"missing or mismatched build record for {name} in run {number}")
@@ -116,7 +116,7 @@ def pair(repo, number, commit, api=gh, differs=lambda last: True):
         if last and differs(last):
             return {"last": last, "new": {"run": new["id"], "commit": commit, "artifact": "rattle-" + commit}}
     raise ValueError("no source build of an older commit still has a compiler that differs from this one. "
-                     "Start bootstrap.yml with from=source on a branch at an older commit of main "
+                     "Start bootstrap.yml with from=pinned on a branch at an older commit of main "
                      "whose compiler has other sources. When it has passed on its first attempt, re-run the failed jobs")
 
 

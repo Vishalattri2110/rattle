@@ -2,6 +2,10 @@
 # SPDX-License-Identifier: Apache-2.0
 
 files:
+  - {"path": "rattle/bootstrap/BACKEND.md", "change": "edited", "why": "The compiler is built by a Rattle compiler alone: the ways through cargo are gone (#2138)"}
+  - {"path": "rattle/bootstrap/README.md", "change": "edited", "why": "The stages without Rust: a downloaded compiler builds the checker and the first stage (#2138)"}
+  - {"path": "rattle/bootstrap/recheck/README.md", "change": "edited", "why": "The checker that rechecks is built by the Rattle compiler, not by cargo (#2138)"}
+  - {"path": "rattle/bootstrap/recheck/recheck.sh", "change": "edited", "why": "It takes the checker that the Rattle compiler built, and says so if there is none (#2138)"}
   - {"path": "rattle/compiler/antt-facade/src/axioms.rs", "change": "renamed to rattle/compiler/antt-facade/src/axioms.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/antt-facade/src/check.rs", "change": "renamed to rattle/compiler/antt-facade/src/check.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}
   - {"path": "rattle/compiler/antt-facade/src/check/filed.rs", "change": "renamed to rattle/compiler/antt-facade/src/check/filed.rt", "why": "Every file is Rattle: a test written in the Rust dialect is a .rt file that says so in its first line (#2138)"}

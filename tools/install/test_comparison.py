@@ -26,7 +26,7 @@ DIGEST = "c" * 64
 
 
 def source(*steps):
-    return {"name": "stages 2 to 5", "conclusion": "success",
+    return {"name": "stages 0 to 5", "conclusion": "success",
             "steps": [{"name": s, "conclusion": "success"} for s in steps]}
 
 
@@ -61,8 +61,8 @@ class Selection(unittest.TestCase):
                 self.choose()
 
     def test_only_a_workflow_predating_build_records_can_use_the_upload_digest_alone(self):
-        self.workflow = b"- name: Stages 2 to 5"
-        self.jobs = [source("Stages 2 to 5", "Run actions/upload-artifact@v7")]
+        self.workflow = b"- name: Stages 0 to 5"
+        self.jobs = [source("Stages 0 to 5", "Run actions/upload-artifact@v7")]
         self.jobs[0]["steps"][1].update(started_at="09:01:30", completed_at="09:01:42")
         self.files[5][0]["created_at"] = "09:01:38"
         self.assertEqual(self.choose()["last"]["sha256"], DIGEST)
@@ -161,7 +161,7 @@ class Selection(unittest.TestCase):
             return last["run"] != 6
         self.assertEqual(self.choose(differs=differs)["last"]["run"], 5)
         self.assertEqual(seen, [6, 5])
-        with self.assertRaisesRegex(ValueError, "from=source on a branch at an older commit"):
+        with self.assertRaisesRegex(ValueError, "from=pinned on a branch at an older commit"):
             self.choose(differs=lambda last: False)
 
     def test_the_tag_build_is_paired_with_the_latest_live_source_build_of_an_older_commit(self):

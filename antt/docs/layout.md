@@ -121,25 +121,24 @@ tools/paste-back/paste_back.py --antt BINARY --tree . --out OUT_DIR signatures g
 tools/long-mismatches/long_mismatches.py --antt BINARY --whole-antt UNCAPPED --tree . --out OUT_DIR plant   # not part of the gate: long type mismatches, made by planted slips, and whether each refusal shows where its sides differ (tools/long-mismatches/README.md)
 tools/limit-ladder/limit_ladder.py fixtures --antt BINARY --work OUT_DIR   # not part of the gate: every accept fixture under a ladder of step limits; `projects` in its place: lib, the ports and Rattle's logic under ladders of three limits (tools/limit-ladder/README.md)
 
-cargo run -p antt -- check FILE          # check a file of definitions (.antt: surface language, and then a module of a library that an antt-project.json above it names, or else the nearest one in or above the working directory: docs/packaging.md §2.2; .core.antt: core format; -j N: up to N threads, for checking a core file's items; a long surface file's proofs go to idle jobs, and up to N modules go side by side, on threads (the modules of DIR's libraries; the modules that FILE's imports reach): docs/parallelism.md; --timings: per-item rows and phases, core files only (for a surface file use `report`); --step-limit N: the most kernel steps one item may take, also for print/nf/type/report; --memory-limit SIZE: the most memory one item's values may take, a whole number with its unit, as in 16GiB or 512MiB (default 8GiB), for the same commands; the cache stays on under both: a cached module states the limits it was checked under, and serves a run that has the same step limit and at least that memory limit (that very one, if its check met it): docs/packaging.md §4.3a)
-cargo run -p antt -- check DIR           # check every module of the library of DIR/antt-project.json and of all that it mounts, in one session; or, with DIR the source root of one library, that library and what it reaches (docs/tooling.md "Checking a library")
-cargo run -p antt -- check --no-cache FILE|DIR   # the same from scratch: nothing is read from the cache or written to it, everything is elaborated and checked in this run
-cargo run -p antt -- print FILE [NAME]   # …and print FILE's declarations, or NAME alone, as core text with nothing unfolded: of a surface file, the terms that its text was taken for (--standalone adds all that they rest on, as a core file that checks by itself unless it rests on a native extension: docs/primer-goals.md §3)
-cargo run -p antt -- nf FILE NAME        # …and print NAME's normal form, proofs left as written (--proofs computes them)
-cargo run -p antt -- type FILE NAME      # …or its type
-cargo run -p antt -- report FILE|DIR     # (DIR: all that `check DIR` counts) a surface file's verdicts, goals, obligations, per-declaration steps and times, as one JSON object (docs/elaborator/s7-report-and-formatter.md §7.1, which lists the values of "verdict"; rejected:elaborator-bug means a bug in antt, not in the file)
-cargo run -p antt -- fmt FILE…           # rewrite surface files in the canonical layout (--check, --stdout)
-cargo run -p antt -- info FILE:LINE:COL  # what the editor shows there (token, type, definition site), and what antt filled in for a `_` or an omitted implicit argument (--json)
-cargo run -p antt -- info FILE:LINE:COL-LINE:COL  # the type of the term in that stretch of the file (--json)
-cargo run -p antt -- info FILE           # the same for every `_` and omitted implicit argument of the file, with the edits that write them in, checked all together (docs/tooling.md)
-cargo run -p antt -- tokens FILE         # as JSON, what `info` shows at each token that the editor colors: kind, type, definition site (docs/tooling.md)
-cargo run -p antt -- interface DIR FILE  # check DIR and write what its modules show into FILE, for a build in steps (docs/tooling.md)
-cargo run -p antt -- lsp                 # the language server
-cargo run -p antt -- --version           # the version and the build's stamp, for a bug report
+antt check FILE          # check a file of definitions (.antt: surface language, and then a module of a library that an antt-project.json above it names, or else the nearest one in or above the working directory: docs/packaging.md §2.2; .core.antt: core format; -j N: up to N threads, for checking a core file's items; a long surface file's proofs go to idle jobs, and up to N modules go side by side, on threads (the modules of DIR's libraries; the modules that FILE's imports reach): docs/parallelism.md; --timings: per-item rows and phases, core files only (for a surface file use `report`); --step-limit N: the most kernel steps one item may take, also for print/nf/type/report; --memory-limit SIZE: the most memory one item's values may take, a whole number with its unit, as in 16GiB or 512MiB (default 8GiB), for the same commands; the cache stays on under both: a cached module states the limits it was checked under, and serves a run that has the same step limit and at least that memory limit (that very one, if its check met it): docs/packaging.md §4.3a)
+antt check DIR           # check every module of the library of DIR/antt-project.json and of all that it mounts, in one session; or, with DIR the source root of one library, that library and what it reaches (docs/tooling.md "Checking a library")
+antt check --no-cache FILE|DIR   # the same from scratch: nothing is read from the cache or written to it, everything is elaborated and checked in this run
+antt print FILE [NAME]   # …and print FILE's declarations, or NAME alone, as core text with nothing unfolded: of a surface file, the terms that its text was taken for (--standalone adds all that they rest on, as a core file that checks by itself unless it rests on a native extension: docs/primer-goals.md §3)
+antt nf FILE NAME        # …and print NAME's normal form, proofs left as written (--proofs computes them)
+antt type FILE NAME      # …or its type
+antt report FILE|DIR     # (DIR: all that `check DIR` counts) a surface file's verdicts, goals, obligations, per-declaration steps and times, as one JSON object (docs/elaborator/s7-report-and-formatter.md §7.1, which lists the values of "verdict"; rejected:elaborator-bug means a bug in antt, not in the file)
+antt fmt FILE…           # rewrite surface files in the canonical layout (--check, --stdout)
+antt info FILE:LINE:COL  # what the editor shows there (token, type, definition site), and what antt filled in for a `_` or an omitted implicit argument (--json)
+antt info FILE:LINE:COL-LINE:COL  # the type of the term in that stretch of the file (--json)
+antt info FILE           # the same for every `_` and omitted implicit argument of the file, with the edits that write them in, checked all together (docs/tooling.md)
+antt tokens FILE         # as JSON, what `info` shows at each token that the editor colors: kind, type, definition site (docs/tooling.md)
+antt interface DIR FILE  # check DIR and write what its modules show into FILE, for a build in steps (docs/tooling.md)
+antt lsp                 # the language server
+antt --version           # the version and the build's stamp, for a bug report
 ```
 
-For a first try, `CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release -p antt` takes some 3 minutes at 24 jobs and 9 GB, and gives a program about a tenth slower.
-For long checks, `tools/pgo/build.sh` takes some 11 minutes at 12 jobs and 10 GiB, needs `llvm-profdata`, and gives one about a tenth faster, in `target/pgo/release`.
+`README.md`, "Getting started", builds `antt`: with `--dev` in some minutes, for a first try, and without it optimized, for long checks.
 
 Where the repository has a `rust-toolchain.toml` at its root, it pins the toolchain, and plain `cargo` inside this
 directory uses it. The green of `./devloop.sh` is what green means.

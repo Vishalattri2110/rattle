@@ -1,0 +1,34 @@
+# rattle/build/antt/antt, the checker that prints some of the compiler's sources (generate_sources in
+# rattle/bootstrap/steps.sh). The pinned compiler builds it, which takes minutes, unless the cache has one of these sources.
+name: antt
+description: Builds antt with the pinned compiler, as rattle/build/antt/antt, or takes it from the cache
+inputs:
+  token:
+    description: A token that reads the pinned compiler's artifact
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore the antt of these sources
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: rattle/build/antt/antt
+        key: antt-${{ runner.os }}-${{ hashFiles('antt/**/*.rt', 'antt/**/Cargo.toml', 'tools/antt-rattle/**', '.github/rattle-compiler.json') }}
+    - name: Build antt with the pinned compiler
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        python3 -B .github/scripts/rattle_compiler.py fetch "$RUNNER_TEMP/antt-compiler"
+        cd rattle
+        source bootstrap/steps.sh
+        LIBRARY=$RUNNER_TEMP/antt-compiler/sources/rattle/library build_antt "$RUNNER_TEMP/antt-compiler/download/rattle"
+        rm -rf "$RUNNER_TEMP/antt-compiler"
+    - name: Keep it for the next run
+      if: steps.cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: rattle/build/antt/antt
+        key: ${{ steps.cache.outputs.cache-primary-key }}

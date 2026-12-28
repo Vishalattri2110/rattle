@@ -28,7 +28,7 @@ class Held(unittest.TestCase):
         return S.held(REPO, run(7), api)
 
     def test_a_run_says_which_compilers_it_has_and_how_they_were_made(self):
-        source, last = {"from source": f"rattle-{COMMIT}"}, {"by last-compiler.yml": "compiler"}
+        source, last = {"by the pinned compiler": f"rattle-{COMMIT}"}, {"by last-compiler.yml": "compiler"}
         self.assertEqual(self.held(files("stage1", f"rattle-{COMMIT}", f"rattle-{COMMIT}-again")), source)
         self.assertEqual(self.held(files("compiler")), last)
         self.assertEqual(list(self.held(files("compiler", f"rattle-{COMMIT}")).items()), [*source.items(), *last.items()])
@@ -72,7 +72,7 @@ class Workflow(unittest.TestCase):
         def kept(workflow, name, folder=""):
             step = rf"actions/upload-artifact@.*\n        with:\n          name: {re.escape(name)}\n          path: {re.escape(folder)}rattle/build/rattle\n"
             self.assertRegex((WORKFLOWS / workflow).read_text(), step)
-        kept("bootstrap.yml", S.MADE["from source"].format(commit="${{ github.sha }}") + "${{ matrix.suffix }}", "${{ matrix.folder }}/")
+        kept("bootstrap.yml", S.MADE["by the pinned compiler"].format(commit="${{ github.sha }}") + "${{ matrix.suffix }}", "${{ matrix.folder }}/")
         self.assertIn('            suffix: ""\n', (WORKFLOWS / "bootstrap.yml").read_text())
         kept("last-compiler.yml", S.MADE["by last-compiler.yml"])
         self.assertIn("    uses: ./.github/workflows/last-compiler.yml\n", (WORKFLOWS / "bootstrap.yml").read_text())
