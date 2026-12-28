@@ -244,6 +244,24 @@ fn moved() {
     println!("{} {}", std::mem::offset_of!(Record, ratio), std::mem::offset_of!(Outer, code));
 }
 
+/// With a reference on its right, the place is found before the value, which changes `it` here.
+fn found_first() {
+    let (mut one, mut two) = (small(), small());
+    let mut it = &raw mut one;
+    unsafe {
+        (*it).length += {
+            it = &raw mut two;
+            &10
+        };
+        (*it).length += {
+            it = &raw mut one;
+            20
+        };
+        (*it).length += &300;
+    }
+    println!("{} {}", { one.length }, { two.length });
+}
+
 /// Each struct is packed more than the one in it, so `value` is moved at three levels.
 #[repr(C, packed(4))]
 #[derive(Clone, Copy)]
@@ -301,5 +319,6 @@ fn main() {
     enums();
     structs();
     moved();
+    found_first();
     nested();
 }

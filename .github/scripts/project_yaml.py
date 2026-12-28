@@ -4,7 +4,7 @@
 """Keep the project YAML templates, their samples and antt's copy of them in step.
 
 1. Keep antt/crates/antt-cli/templates/project-yaml the same as
-   docs/templates/project-yaml/*.yaml, and the table in its src/project_yaml/files.rs,
+   docs/templates/project-yaml/*.yaml, and the table in its src/project_yaml/files.rt,
    which embeds them (with --check, fail if one differs).
 2. Check that docs/templates/project-yaml/samples follows every template, with
    the same check_project_yaml.py a project runs on its own root.
@@ -27,10 +27,12 @@ def texts(folder):
 
 
 def table(templates=TEMPLATES):
-    """The text of files.rs: each template's name, and its text from antt's copy."""
+    """The text of files.rt: each template's name, and its text from antt's copy."""
     rows = "".join(f'    ("{name}", include_str!("../../templates/project-yaml/{name}")),\n' for name in sorted(texts(templates)))
     return f"""// Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
+
+#![conditional]
 
 //! Written by `.github/scripts/project_yaml.py`: a row for each file of `templates/project-yaml`.
 

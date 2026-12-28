@@ -14,7 +14,7 @@ use crate::checker::Checker;
 use crate::tree::Filling;
 use crate::{BinaryOp, Callee, Error, Expr, ExprKind, Statement};
 use base::{SmallVec, Span};
-use types::{Head, LangItem, Ty};
+use types::{Access, Head, LangItem, Ty};
 
 impl Checker<'_> {
     /// The type of the value, the type that gives the alignment, and how many of those there are.
@@ -167,7 +167,8 @@ impl Checker<'_> {
         place
     }
 
-    /// `p.k += value`, as `{ let new = value; p.k = p.k + new; }`.
+    /// `p.k += value`, as `{ let new = value; p.k = p.k + new; }`. If the value may change which place that
+    /// is, the block finds it first, with `let place = &mut p.k;`. A `Moved` is aligned, so that is fine.
     pub(crate) fn assign_to_moved(
         &mut self,
         span: Span,
@@ -175,10 +176,28 @@ impl Checker<'_> {
         field: Expr,
         old: Expr,
         value: Expr,
+        is_found_first: bool,
     ) -> Expr
         requires { HasExpr self.old.cx field × HasExpr self.old.cx old × HasExpr self.old.cx value }
         ensures { Builds self.old.cx self.new.cx result }
     {
+        let (mut field, mut old) = (field, old);
+        let mut begun = Filling::new(3);
+        if is_found_first {
+            let declared = self.cx.ty(field);
+            let place = self.autoref(Access::Unique, field);
+            let (pattern, found) = self.unnamed(span, self.cx.ty(place), false);
+            let finding = Statement::Let {
+                pattern,
+                written: None,
+                value: Some(place),
+                otherwise: None,
+            };
+            begun = self.cx.fill_statement(begun, finding);
+            field = self.pointee(found, declared);
+            old = self.out_of_moved(field);
+        }
+
         let (pattern, right) = self.unnamed(span, self.cx.ty(value), false);
         let first = Statement::Let {
             pattern,
@@ -186,8 +205,7 @@ impl Checker<'_> {
             value: Some(value),
             otherwise: None,
         };
-        let both = Filling::new(2);
-        let started = self.cx.fill_statement(both, first);
+        let started = self.cx.fill_statement(begun, first);
 
         let ty = self.cx.ty(old);
         let target = self.same_path(field);

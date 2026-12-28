@@ -35,6 +35,7 @@ Record { kind: 0, length: 0, point: Point(0, 0), list: [0, 0, 0], ratio: 0.0 } t
 1099511627777 false
 [Inner(1, 2), Inner(3, 4)]
 27 12
+332 2
 43 1
 7 7
 7

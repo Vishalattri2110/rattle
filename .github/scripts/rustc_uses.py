@@ -53,7 +53,6 @@ LEFT = {
     "site/index.html": 1,
     "stack/cargo-rattle/tests/test_publish.py": 1,
     "tools/check.py": 4,
-    "tools/hooks/pre-push": 2,
 }
 CARGO_COMMANDS = "add|bench|build|check|clippy|doc|fetch|fmt|install|metadata|miri|run|rustc|test|tree|update|vendor"
 TOOLS = (r"rustup(?=\s+(?:show|toolchain|target|component|default|update|install|run|override|which|self|set)\b)|rustup-init\b"

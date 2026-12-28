@@ -550,8 +550,8 @@ rows:
     rust: "cargo new"
     openrattle: "Owner added function"
     origin: fork
-    evidence: [antt/crates/antt-cli/src/project_yaml.rs, docs/templates/project-yaml]
-    test_file: antt/crates/antt/tests/cli_init.rs
+    evidence: [antt/crates/antt-cli/src/project_yaml.rt, docs/templates/project-yaml]
+    test_file: antt/crates/antt/tests/cli_init.rt
     test_name: a_check_of_a_project_writes_the_missing_notes
     owner_decision: "we can put blank in the repo? so people that pick up our language, have their own development checklist etc? to be filled in by their own repo agent (24 Dec 2026: mandatory, written by antt check, with nothing to turn it off; the opt-in of 22 Dec is taken back)"
     achieved_at: 2026-12-22

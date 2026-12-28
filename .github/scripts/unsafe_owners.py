@@ -65,16 +65,17 @@ from automerge_gate import owned, owner_rules  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FORBID = "#![forbid(unsafe_code)]"
+MARKS = ("#![dialect(Rust)]", "#![conditional]")  # what a .rt file begins with
 # (Cargo takes the name with an underscore too, but for the newest edition.)
 OWN_DEPENDENCIES = ("dependencies", "build-dependencies", "build_dependencies")
-PROGRAM = re.compile(r"src/bin/[^/]+(\.rs|/main\.rs)")
+PROGRAM = re.compile(r"src/bin/[^/]+(\.r[st]|/main\.r[st])")
 
 
 def forbids_unsafe(text):
-    """True when the first line that is neither blank nor a `//` comment is the attribute, and nothing else."""
+    """True when the first line that is neither blank, a mark of the file's dialect nor a `//` comment is the attribute, and nothing else."""
     for line in text.split("\n"):
         line = line.strip()
-        if line and not line.startswith("//"):
+        if line and not line.startswith("//") and line not in MARKS:
             return line == FORBID
     return False
 
@@ -134,14 +135,14 @@ def build_scripts(folder, doc, files):
         said = [said]
     if isinstance(said, list):
         return {joined(folder, path) for path in said if isinstance(path, str)}
-    usual = joined(folder, "build.rs")
-    return {usual} if said is True or (said is None and usual in files) else set()
+    usual = {joined(folder, "build.rs"), joined(folder, "build.rt")} & set(files)
+    return usual or {joined(folder, "build.rs")} if said is True else usual if said is None else set()
 
 
 def roots(folder, doc, files, programs):
     """The files that a package's library, its programs and its build script begin with."""
     here = folder + "/" if folder else ""
-    usual = {here + "src/lib.rs", here + "src/main.rs"} & files
+    usual = {here + "src/" + name for name in ("lib.rs", "lib.rt", "main.rs", "main.rt")} & files
     usual |= {f for f in programs if f.startswith(here) and PROGRAM.fullmatch(f[len(here):])}
     return sorted(usual | build_scripts(folder, doc, files)
                   | {joined(folder, t["path"]) for t in (doc.get("lib", {}), *doc.get("bin", [])) if "path" in t})
