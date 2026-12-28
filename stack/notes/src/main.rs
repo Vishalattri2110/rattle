@@ -10,14 +10,24 @@
 //! `NOTES_CLIENT_HEADER` names the header in which that proxy puts the client's
 //! address (for example `X-Real-IP`), for the limit on sign in attempts; leave it
 //! out unless the proxy always replaces that header.
+//!
+//! SIGTERM and Ctrl+C stop it cleanly: the requests in hand are finished, and the program ends with status 0.
 
 use notes::store::Store;
 use notes::Config;
+use server::signals::StopSignals;
 use session::signed::Keys;
 use std::net::TcpListener;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let signals = match StopSignals::new() {
+        Ok(signals) => Some(signals),
+        Err(error) => {
+            eprintln!("notes: a signal will cut off open requests: {error}");
+            None
+        }
+    };
     let args: Vec<String> = std::env::args().skip(1).collect();
     let options = match notes::parse_args(&args, std::env::var("PORT").ok().as_deref()) {
         Ok(options) => options,
@@ -50,6 +60,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let behind_tls = std::env::var("NOTES_SECURE").is_ok_and(|v| v == "1");
     let mut config = Config::new(keys, behind_tls);
     config.client_header = std::env::var("NOTES_CLIENT_HEADER").ok().filter(|name| !name.is_empty());
+    config.signals = signals;
     let scheme = if tls.is_some() { "https" } else { "http" };
     eprintln!("notes: listening on {scheme}://{}, database {}", options.address, path.display());
     notes::serve(listener, tls, config, store)

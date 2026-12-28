@@ -122,7 +122,7 @@ pub fn kernel_parameters(ptx: &str, kernel: &str) -> Option<Vec<Param>> {
     None
 }
 
-/// One `.param .TYPE NAME`.
+/// One `.param` with an optional `.align N` before the scalar type.
 fn parameter(declaration: &str) -> Option<Param> {
     if declaration.contains('[') {
         return None;
@@ -131,7 +131,17 @@ fn parameter(declaration: &str) -> Option<Param> {
     if words.next()? != ".param" {
         return None;
     }
-    Some(match words.next()? {
+    let scalar = match words.next()? {
+        ".align" => {
+            let alignment = words.next()?.parse::<u32>().ok()?;
+            if !alignment.is_power_of_two() {
+                return None;
+            }
+            words.next()?
+        }
+        other => other,
+    };
+    Some(match scalar {
         ".b8" | ".u8" | ".s8" => Param::Bits(8),
         ".b16" | ".u16" | ".s16" => Param::Bits(16),
         ".b32" | ".u32" | ".s32" => Param::Bits(32),

@@ -840,6 +840,16 @@ CONTROLS = [
     # A lesson's guard is a workflow file that exists, whatever step went from it.
     ("scripts/mistakes.py", "return None if name in named else", "return None if named else",
      "test_mistakes", "test_a_workflow_ref_names_a_step_or_a_job_that_is_there"),
+    # A `hold` label stands for ever without a reason, a stranger gives it one, or the owner never hears of it.
+    ("scripts/holds.py", "        return None  # the event", "        return ''  # the event", "test_holds.Note", "test_the_label_is_told_from_others"),
+    ("scripts/holds.py", 'and reason(c["body"])\n            and (', 'and reason(c["body"])\n            or (', "test_holds.Note", ("test_the_bots_own_note_is_no_reason", "test_what_is_no_reason")),
+    ("scripts/holds.py", "HOURS = 48", "HOURS = 480", "test_holds.Note", "test_the_owner_is_told_after_two_days_without_news"),
+    ("scripts/holds.py", "dt.timedelta(hours=1)\n", "dt.timedelta(hours=99)\n", "test_holds.Note", "test_what_is_no_reason"),
+    ("scripts/holds.py", "if not ours(c) and reason(", "if reason(", "test_holds.Note", "test_the_bots_own_note_is_no_reason"),
+    ("scripts/holds.py", 'r"^[ \\t]*(?:[-*][ \\t]+)', 'r"^\\s*(?:[-*]\\s+)', "test_holds.Note", "test_a_long_comment_takes_no_long_reading"),
+    ("scripts/holds.py", "and said(pr) not in (None, GONE)]", "and False]", "test_holds.Told", "test_the_note_goes_when_the_label_goes"),
+    ("scripts/holds.py", '    if pr["comments"]["pageInfo"]["hasPreviousPage"]:\n', "    if False:\n", "test_holds.Told", "test_a_long_history_is_read_in_full"),
+    ("scripts/automerge_bot.py", "            if text and text != before:\n", "            if text:\n", "test_holds.Told", "test_a_note_is_written_once_and_taken_back"),
     # The merge bot looks at a pull request's own tree, not at what the merge would make.
     ("scripts/automerge_bot.py", '    return not passed\n', '    return False\n',
      "test_automerge_bot", "test_two_changes_that_only_break_together_are_held"),
@@ -1111,6 +1121,13 @@ CONTROLS = [
     # The pump starts a run the box holds, line or no line.
     (S, 'return pr_box.problem(pr) is None and pr_box.waits(pr) is None', 'return True',
      "test_ci_slots", "test_a_run_held_by_the_box_starts_once_the_description_is_right"),
+    # The merge bot's own reading of CODEOWNERS knows fewer forms than trusted_base.py's.
+    (G, "return any(form.match(pat) for form in trusted_base.FORMS) and",
+     "return any(form.match(pat) for form in trusted_base.FORMS[:-1]) and",
+     "test_automerge_gate", "test_the_licence_files_never_count_as_ownerless"),
+    # A licence file is the owner's only where its name is LICENSE and nothing more.
+    ("scripts/trusted_base.py", 'if ("/" + path).find("/" + part[:-1]) >= 0:', 'if path.endswith("/" + part[:-1]):',
+     "test_trusted_base", "test_the_licence_files_are_the_owners_everywhere"),
     # Anyone's owner-approved status opens the owner's paths.
     ("scripts/trusted_base.py", 's.get("context") == APPROVAL and (s.get("creator") or {}).get("id") == owner',
      's.get("context") == APPROVAL',

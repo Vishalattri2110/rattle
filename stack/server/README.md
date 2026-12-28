@@ -52,7 +52,7 @@ The same port speaks HTTP/2 with prior knowledge ([RFC 9113 section 3.3](https:/
 | `101`, or another status under 200 | 501: an interim answer can't be the last one, and there is no upgrade in HTTP/2. The one `101` that is served is the answer to a WebSocket's `CONNECT` ([below](#websockets-over-http2)) |
 | Handler panics | 500 on that stream; the connection goes on |
 | Protocol error by the client | `GOAWAY` and the connection ends. Requests that had arrived but were not answered yet are dropped, so the stream named in `last_stream` may not have been answered |
-| Stop | `GOAWAY` `NO_ERROR` once the request in hand is answered; the deadline cuts what is left. With a WebSocket open: [below](#websockets-over-http2) |
+| Stop | `GOAWAY` `NO_ERROR` once no request is in hand; the deadline cuts what is left. A request that the client starts on the open connection before that is still served. With a WebSocket open: [below](#websockets-over-http2) |
 | Idle for `TIMEOUT` with no request in progress (PING does not count) | `GOAWAY` `NO_ERROR`, then closed |
 | Request not complete `TIMEOUT` after its first frame | `RST_STREAM` `CANCEL` |
 
@@ -141,7 +141,33 @@ server.serve(router)?;                   // returns once the stop is done
 
 `accept` of `serve` is woken by a connection to the listener's own address, so there is no busy waiting. For a listener on `0.0.0.0` or `::` that is loopback; if nothing can connect there, `Report::woken` is false and the loop ends at the next connection from anyone. A full connection limit does not block it. A request still in transit at the very moment of the stop may be dropped.
 
-SIGTERM doesn't stop it yet: std can't catch a signal, and `stack/` allows neither `unsafe` nor crates. So your program decides when to call `stop`, and one that can catch signals calls it from there.
+### SIGTERM and Ctrl+C
+
+A container host sends SIGTERM and kills the program some seconds later. `signals::StopSignals` calls `stop` at that signal, and at SIGINT (Ctrl+C):
+
+```rust
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let signals = server::signals::StopSignals::new()?;        // first: it fails once a thread was started
+    let server = server::Server::new(std::net::TcpListener::bind("0.0.0.0:8080")?)?;
+    let stopper = server.stopper();
+    signals.on_first(move || {
+        stopper.stop(std::time::Duration::from_secs(8));
+    })?;
+    server.serve(router)?;                                     // returns after a signal, once the stop is done
+    Ok(())
+}
+```
+
+| Case | What happens |
+|---|---|
+| The first signal | Your closure runs, and the stop goes as in the table above. Then `serve` returns and `main` goes on, so the program ends with its own status |
+| The deadline | Make it shorter than what the host waits: Docker and Cloud Run wait 10 s, Kubernetes 30 s |
+| A second signal | The program ends at once, with status 143 (SIGTERM) or 130 (SIGINT), also while requests are open |
+| A program with no `StopSignals` | A signal ends it at once and cuts off the open requests. As the first process of a container it does not even get the signal, so the host waits and then kills it |
+| `serve_async`, `https::server` and `https::h3` | The same: each has a `stopper()`. With two servers, stop each on a thread of its own in the closure, so that they share the time |
+| Windows | `new` returns `ErrorKind::Unsupported`, since there is no SIGTERM (not tried there yet) |
+
+No handler runs: `std::signal` blocks the signals and a thread reads them. They stay blocked for good, so they reach the program only through that thread.
 
 ## Transports
 
@@ -196,7 +222,7 @@ app.example.com {
 
 ## Tests
 
-Each case in the tables above has a test (the async mode's in `src/tests/asynch.rs`) (the transport ones with a small greeting protocol that can be left half done, in `src/tests/transport.rs`), run over an in-memory pipe (a byte at a time and all at once) and over a real loopback socket.
+Each case in the tables above has a test (the async mode's in `src/tests/asynch.rs`) (the transport ones with a small greeting protocol that can be left half done, in `src/tests/transport.rs`; the signals in `src/tests/signals.rt`, from a channel, since Rattle's std can't send one: [`cloud/smoke.sh`](../cloud/smoke.sh) sends a real SIGTERM to the `notes` container), run over an in-memory pipe (a byte at a time and all at once) and over a real loopback socket.
 
 ```sh
 stack/test.sh server

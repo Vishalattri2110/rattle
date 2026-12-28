@@ -1,5 +1,6 @@
 """Tests for trusted_base.py: which paths are trusted, and what counts as a reason."""
 import contextlib
+import hashlib
 import io
 import os
 import shutil
@@ -146,6 +147,23 @@ class CoreSelfMerge(unittest.TestCase):
         files = ["README.md", "site/index.html", "site/llms.txt", "site/_headers", "site/support.json"]
         self.assertEqual(T.owner_only(files), files)
 
+    def test_the_licence_files_are_the_owners_everywhere(self):
+        # Pull request 2181 put another licence in LICENSE, and a core maintainer could have merged it alone.
+        files = ["LICENSE", "LICENSE-APACHE", "LICENSE-MIT.txt", "LICENCE", "COPYING", "UNLICENSE", "antt/mathlib/LICENSE",
+                 "stack/new/LICENSE.md", "rattle/library/third_party/std/COPYRIGHT",
+                 ".github/ISSUE_TEMPLATE/LICENSE", "docs/templates/COPYING.txt"]
+        self.assertEqual(T.owner_only(files), files)
+        self.assertEqual(T.owner_only(["stack/ui/copying.rt", "stack/ui/src/no_LICENSE.rt"]), [])
+
+    @unittest.skipUnless((T.ROOT / "CONTRIBUTING.yaml").is_file(), "only .github is here")
+    def test_the_project_and_what_it_takes_in_are_under_apache(self):
+        # The whole text of Apache 2.0, not its heading: a sentence changed below the heading is another licence.
+        self.assertEqual(hashlib.sha256((T.ROOT / "LICENSE").read_bytes()).hexdigest(),
+                         "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2")
+        said = (T.ROOT / "CONTRIBUTING.yaml").read_text()
+        self.assertIn("rule: Licensed under Apache 2.0, like upstream", said)
+        self.assertIn("agree that it is licensed under [Apache 2.0](LICENSE)", said)
+
     def test_a_design_note_waits_for_a_person(self):
         # The merge bot lands only paths with no owner. It merged an RFC before its question was answered.
         self.assertTrue(T.owners("rfcs/0000-a.md"))
@@ -164,7 +182,7 @@ class CoreSelfMerge(unittest.TestCase):
         self.assertEqual(T.owner_only(files), files)
 
     def test_what_cannot_take_the_org_over_is_the_core_teams(self):
-        files = ["AGENTS.md", "CLAUDE.md", "SECURITY.yaml", "LICENSE", "NOTICE", "skills/a/SKILL.md",
+        files = ["AGENTS.md", "CLAUDE.md", "SECURITY.yaml", "NOTICE", "skills/a/SKILL.md",
                  "antt/Cargo.lock", "antt/rust-toolchain.toml", "antt/devloop.sh", "rattle/bazel/a.bzl",
                  "x86-model/lakefile.lean", "win-model/win-user/lean/lean-toolchain", "win-model/new.antt"]
         self.assertEqual(T.owner_only(files), [])

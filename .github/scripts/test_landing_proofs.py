@@ -294,11 +294,13 @@ class RealTree(unittest.TestCase):
 
     def test_the_reference_says_which_platforms_have_files_of_their_own_and_that_no_proof_reads_them(self):
         others = {L.OTHER_PLATFORM.search(it)[0] for it in self.paths if L.OTHER_PLATFORM.search(it)}
-        self.assertEqual(others, {".wasm.rt", ".windows.rt"})
+        self.assertEqual(others, {".unwind.rt", ".wasm.rt", ".windows.rt"})
         said = text_of("rattle/docs/REFERENCE.md")
         self.assertIn("For Linux a `.windows.rt` file is never read. For WebAssembly the same holds of `NAME.wasm.rt`, and each target "
                       "reads only its own files.", said)
         self.assertIn("A step that makes or checks a proof refuses both targets", said)
+        self.assertIn("In a build with `--panic unwind`, a file `NAME.unwind.rt` takes the place of `NAME.rt` in the same way.", said)
+        self.assertIn("A step that makes or checks a proof refuses `--panic unwind`.", said)
 
     def test_prove_crates_can_take_every_crate(self):
         self.assertLess({"library/std", "library/core", "compiler/cli", "compiler/cli/rattle", "compiler/typeck"},

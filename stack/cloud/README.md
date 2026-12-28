@@ -14,6 +14,7 @@ stack/cloud/smoke.sh notes   # what CI checks
 | Runs read-only with every capability dropped, and a tmpfs at `/data` | The app needs no privilege, and writes only its database folder |
 | Image user is `65534:65534` | Never root |
 | Image under 5 MB | Nothing but the binary crept in |
+| `docker stop` while a request is half sent: its answer arrives whole, a new request gets none, and the exit status is 0 | A deploy or a restart gives open requests 8 seconds to finish, and Docker does not have to kill the app |
 
 CI (`.github/workflows/stack-cloud.yml`) builds and smoke-tests on free GitHub runners for Linux x86-64 (Rattle does not build for arm64 yet) whenever `stack/` changes. It pushes nothing to a registry. To do that from your own repository, see [below](#push-and-deploy-from-github-actions).
 

@@ -24,6 +24,8 @@ and named `__Host-sid` with no `NOTES_SECURE`.
 | `NOTES_CLIENT_HEADER` | For an app behind a proxy: the header in which the proxy puts the client's address (for example `X-Real-IP`), used for the limit on sign in attempts. Set it only if the proxy always replaces that header and nobody can reach the app except through it. Never `X-Forwarded-For`. See [Sign in attempts](#sign-in-attempts) |
 | `NOTES_SECURE=1` | Say that a proxy ends TLS in front of the app (not needed with `--tls`): the cookie is then `Secure` and named `__Host-sid` |
 
+Ctrl+C or SIGTERM stops it cleanly: open requests have 8 seconds to finish ([`server`](../server/README.md#sigterm-and-ctrlc)). A second one ends it at once.
+
 Open <http://127.0.0.1:8080/> in a browser, or use these commands in another terminal. `-c` and `-b` keep the cookie in a file:
 
 ```sh

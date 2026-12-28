@@ -123,7 +123,8 @@ class ConflictNote(unittest.TestCase):
         """What merge() says on a pull request the gate holds as `state, unreadable`."""
         said, cleared = [], []
         facts = {"head_sha": self.SHA, "author_id": 1}
-        with mock.patch.multiple(B, git=mock.DEFAULT, log=mock.DEFAULT, base_context=lambda: {"policy": {"merges_per_run": 5}},
+        with mock.patch.multiple(B, tell_holds=lambda: None,
+                                 git=mock.DEFAULT, log=mock.DEFAULT, base_context=lambda: {"policy": {"merges_per_run": 5}},
                                  main_red=lambda: False, merges_today=lambda owed: ({}, 0), open_prs=lambda: [{"number": 7}],
                                  checklist_stale=lambda: (False, b""), pr_facts=lambda raw: facts, gh=lambda path: [],
                                  read_files=lambda *a: None, head_checks=lambda sha: [],
@@ -148,7 +149,7 @@ class MergeCap(unittest.TestCase):
         facts = {"head_sha": "ab" * 20, "author_id": 1, "author_login": "someone"}
         read, noted = [], []
         with mock.patch.multiple(
-                B, git=mock.DEFAULT, log=mock.DEFAULT,
+                B, tell_holds=lambda: None, git=mock.DEFAULT, log=mock.DEFAULT,
                 base_context=lambda: {"policy": {"merges_per_run": 1}},
                 main_red=lambda: False, merges_today=lambda owed: ({}, 0),
                 open_prs=lambda: [{"number": n} for n in (7, 8, 9)],
@@ -223,7 +224,8 @@ class RefusedChecklist(unittest.TestCase):
         def reconcile():
             if refuse:
                 raise subprocess.CalledProcessError(1, "gh", stderr="HTTP 403")
-        with mock.patch.multiple(B, git=mock.DEFAULT, log=mock.DEFAULT, base_context=lambda: {"policy": {}}, gh=lambda path: [],
+        with mock.patch.multiple(B, tell_holds=lambda: None,
+                                 git=mock.DEFAULT, log=mock.DEFAULT, base_context=lambda: {"policy": {}}, gh=lambda path: [],
                                  main_red=lambda: False, merges_today=lambda owed: ({}, 0), open_prs=lambda: [],
                                  checklist_stale=lambda: (True, b""), reconcile=reconcile):
             return B.merge()
@@ -250,7 +252,7 @@ class MainGates(unittest.TestCase):
             if refuse:
                 raise subprocess.CalledProcessError(1, "gh", stderr="HTTP 403")
         with mock.patch.multiple(
-                B, git=mock.DEFAULT, log=logs.append, acting=lambda: True,
+                B, tell_holds=lambda: None, git=mock.DEFAULT, log=logs.append, acting=lambda: True,
                 base_context=lambda: {"policy": {"merges_per_run": 5}}, main_red=lambda: False,
                 merges_today=lambda owed: ({}, 0), open_prs=lambda: [{"number": 7}],
                 checklist_stale=lambda: (stale, b"fresh"), pr_facts=lambda raw: facts,
@@ -336,7 +338,8 @@ class IncompleteSearch(unittest.TestCase):
 
     def test_the_run_stops_before_any_pull_request_is_read_or_merged(self):
         opened = mock.Mock()
-        with mock.patch.multiple(B, git=mock.DEFAULT, log=mock.DEFAULT,
+        with mock.patch.multiple(B, tell_holds=lambda: None,
+                                 git=mock.DEFAULT, log=mock.DEFAULT,
                                  base_context=lambda: {"policy": {}}, main_red=lambda: False,
                                  gh=lambda path: [],  # main has no merge queue
                                  merges_today=mock.Mock(side_effect=B.SearchIncomplete("page 2")),

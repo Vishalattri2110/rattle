@@ -58,6 +58,20 @@ fn a_kernels_parameters_are_those_of_its_entry() {
 }
 
 #[test]
+fn alignment_does_not_change_a_scalar_parameter_type() {
+    let ptx = ".entry scale(.param .align 8 .u64 address, .param .u32 count, .param .align 4 .f32 factor) {}";
+    assert_eq!(kernel_parameters(ptx, "scale"), Some(vec![Param::Bits(64), Param::Bits(32), Param::F32]));
+}
+
+#[test]
+fn a_parameter_alignment_must_be_a_power_of_two() {
+    for alignment in ["", "0", "3", "eight"] {
+        let ptx = format!(".entry scale(.param .align {alignment} .u64 address) {{}}");
+        assert_eq!(kernel_parameters(&ptx, "scale"), None);
+    }
+}
+
+#[test]
 fn arguments_have_to_match_the_parameters() {
     let declared = [Param::Bits(64), Param::F32];
     assert_eq!(check(&declared, &[Arg::U64(1), Arg::F32(2.0)]), Ok(()));

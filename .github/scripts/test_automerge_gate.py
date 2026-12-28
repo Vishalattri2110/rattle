@@ -664,6 +664,14 @@ class Owners(unittest.TestCase):
                      "tools/maintainer/land-pr.sh", "site/index.html", "CLAUDE.md", "skills/x/SKILL.md"):
             self.assertTrue(G.owned(path, rules), path)
 
+    def test_the_licence_files_never_count_as_ownerless(self):
+        # The gate read "**/LICENSE*" as a file of that very name, so a new licence below stack/ had no owner for it.
+        rules = G.owner_rules((ROOT / ".github/CODEOWNERS").read_text())
+        for path in ("stack/new/LICENSE.md", "docs/LICENCE", "stack/a/UNLICENSE", "stack/a/COPYING.txt", "stack/a/COPYRIGHT",
+                     ".github/ISSUE_TEMPLATE/LICENSE"):
+            self.assertTrue(G.owner_alone(path, rules), path)
+        self.assertFalse(G.owner_alone("stack/a/src/licence.rt", rules))
+
     def test_trusted_base_refuses_an_ownerless_line_after_an_owned_one(self):
         with self.assertRaises(T.BadPattern):
             T.patterns("* @o\n/antt/kernels/ @o\n/antt/\n")

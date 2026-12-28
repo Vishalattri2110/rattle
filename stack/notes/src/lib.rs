@@ -72,6 +72,7 @@ use http::router::{percent_decode, Router};
 use json::Value;
 use middleware::limit::{self, Limit};
 use middleware::Layer;
+use server::signals::StopSignals;
 use server::{Call, Handler};
 use session::cookie::{Cookies, SetCookie};
 use session::signed::{self, Keys, Policy};
@@ -115,6 +116,9 @@ pub const ATTEMPTS_PER: Duration = Duration::from_secs(10 * 60);
 const BUSY_RETRY: u64 = 1;
 /// The longest a header that names the client may be; a longer one counts as none.
 const MAX_CLIENT_NAME: usize = 64;
+/// How long the open requests have to finish after a signal. Docker and Cloud Run kill a program 10 seconds after
+/// their SIGTERM, so it has to be less.
+const STOP_TIME: Duration = Duration::from_secs(8);
 /// The most iterations of an account's stored hash that `sign_in` will run.
 const MAX_ITERATIONS: u32 = 1_000_000;
 
@@ -173,6 +177,8 @@ pub struct Config {
     /// header here only if the proxy always sets it, replacing what the client sent (`X-Real-IP`), and
     /// the app can be reached only through the proxy. Never `X-Forwarded-For`: the client can write it.
     pub client_header: Option<String>,
+    /// SIGTERM and Ctrl+C, at the first of which `serve` finishes the open requests and returns.
+    pub signals: Option<StopSignals>,
 }
 
 impl Config {
@@ -183,6 +189,7 @@ impl Config {
             attempts: ATTEMPTS,
             attempts_per: ATTEMPTS_PER,
             client_header: None,
+            signals: None,
         }
     }
 }
@@ -256,7 +263,15 @@ pub fn serve(listener: TcpListener, tls: Option<https::Tls>, config: Config, sto
 
 fn serve_on<T: server::Transport>(server: server::Server<T>, mut config: Config, store: Store) -> Result<(), Box<dyn std::error::Error>> {
     config.secure = config.secure || server.is_secure();
-    server.serve(app(config, store)?)?;
+    let signals = config.signals.take();
+    let app = app(config, store)?;
+    if let Some(signals) = signals {
+        let stopper = server.stopper();
+        signals.on_first(move || {
+            stopper.stop(STOP_TIME);
+        })?;
+    }
+    server.serve(app)?;
     Ok(())
 }
 

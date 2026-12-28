@@ -73,6 +73,7 @@
 //! only when nothing can connect there, and `Report::woken` says so. A full
 //! connection limit does not matter, the stop is checked before the limit.
 //! (The async mode needs no such connection, its tasks are woken.)
+//! `signals::StopSignals` calls it at SIGTERM or Ctrl+C.
 //!
 //! A `Transport` is what `Server<T>` leaves open: how a socket becomes the stream that requests are read from
 //! (`Plain` is the socket itself; the `https` crate has TLS). `Transport::accept` runs on the connection's own
@@ -98,6 +99,8 @@ mod asynch;
 pub use asynch::{serve_async, AsyncConfig, MAX_ASYNC_CONNECTIONS};
 
 mod h2;
+#[cfg(any(unix, windows))]
+pub mod signals;
 mod tunnel;
 
 pub use h2::{answer_of, fields_of, request_of, Bad, MAX_STREAMS, MAX_TUNNELS};
