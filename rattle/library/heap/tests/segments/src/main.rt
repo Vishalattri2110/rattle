@@ -1,4 +1,4 @@
-// Copyright 2026 Open Rattle contributors
+// Copyright 2026 Rattle Foundation contributors
 // SPDX-License-Identifier: Apache-2.0
 
 //! Frees blocks that an ended thread left in several segments, in the order of their addresses and in no order, so
@@ -60,5 +60,4 @@ fn main() {
             check(places[index].as_ref().unwrap(), index);
         }
     }
-    println!("ok");
 }
