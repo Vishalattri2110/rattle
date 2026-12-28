@@ -266,7 +266,7 @@ RUST_TEST = re.compile(rb"#\[(?:test|tokio::test)\]")
 def rust_test_count(paths):
     n = 0
     for p in paths:
-        if p.endswith(".rs"):
+        if p.endswith((".rs", ".rt")):
             try:
                 n += len(RUST_TEST.findall((ROOT / p).read_bytes()))
             except OSError:
@@ -301,7 +301,7 @@ def census(files=None):
 def inventory():
     """The census, counted now from the tree; never committed (see the module text)."""
     files, classes, prod, tests = census()
-    rust_prod = [p for ps in prod.values() for p in ps if p.endswith(".rs")]
+    rust_prod = [p for ps in prod.values() for p in ps if p.endswith((".rs", ".rt"))]
     lines = ["inventory:", "  discovery: git ls-files", "  tracked_files: %d" % len(files), "  classes:"]
     for c in ("production", "test", "vendored", "tooling", "docs"):
         lines.append("    %s: %d" % (c, classes[c]))

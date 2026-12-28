@@ -425,6 +425,34 @@ class Verdict(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn(f'%0A  gh workflow run prove-crates.yml -R o/r -f commit={HEAD} -f crates="library/std"\n', out)
 
+    def test_no_command_starts_a_crate_whose_run_still_goes_on(self):
+        # The run that goes on names other crates than the two that are needed: another list, the same proof.
+        code, out = self.judged([run("compiler/cli, compiler/types", conclusion=None)])
+        self.assertEqual(code, 1)
+        self.assertIn(f'The commands:%0A  gh workflow run prove-crates.yml -R o/r -f commit={HEAD} -f crates="library/std"%0A', out)
+        self.assertIn("%0A  going: compiler/cli (", out)
+        self.assertEqual(out.count("gh workflow run"), 1)
+        code, out = self.judged([run("library/std", conclusion=None), run("compiler/cli", conclusion=None)])
+        self.assertEqual(code, 1)
+        self.assertNotIn("gh ", out)
+        self.assertNotIn("The commands:", out)
+        self.assertIn("%0A  going: compiler/cli, library/std (", out)
+
+    def test_the_newest_run_of_a_crate_at_the_commit_says_how_it_stands(self):
+        asked = [({"conclusion": None}, HEAD, {"library/std"}), ({"conclusion": "failure"}, HEAD, {"library/std", "compiler/cli"}),
+                 ({"conclusion": "success"}, HEAD, {"compiler/cli", "compiler/types"}), ({"conclusion": None}, OLD, {"library/os"})]
+        self.assertEqual(L.newest(asked, HEAD, {"library/std", "compiler/cli", "compiler/types", "library/os"}),
+                         {"library/std": "going", "compiler/cli": "failed", "compiler/types": "passed"})
+        dated = [({"conclusion": "failure", "created_at": "2026-12-01T00:00:00Z"}, HEAD, {"library/std"}),
+                 ({"conclusion": None, "created_at": "2026-12-02T00:00:00Z"}, HEAD, {"library/std"})]
+        self.assertEqual(L.newest(dated, HEAD, {"library/std"}), {"library/std": "going"})
+
+    def test_a_run_that_failed_or_does_not_count_gets_no_command_either(self):
+        code, out = self.judged([run("compiler/cli", conclusion="failure")], files=self.FILES[1:])
+        self.assertEqual(code, 1)
+        self.assertIn("%0A  failed: compiler/cli (", out)
+        self.assertNotIn("gh ", out)
+
     def test_a_crate_without_a_theorem_lands_only_if_it_says_so(self):
         code = "rattle/compiler/new/src/lib.rt"
 

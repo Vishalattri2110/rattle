@@ -159,6 +159,37 @@ class Scope(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
+    def setUp(self):
+        # What these tests say holds on any machine, also on the runner that says to have every tool.
+        env = mock.patch.dict(C.os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        C.os.environ.pop("CHECK_HAS_EVERY_TOOL", None)
+
+    def test_a_step_that_a_runner_of_ci_could_not_start_fails_there(self):
+        steps = [C.Step("a", ["a"]), C.Step("b", ["b"], missing="cargo is not installed"),
+                 C.Step("c", ["c"], missing="long; run it yourself", left_out=True)]
+        said = []
+        self.assertEqual(C.report(steps, lambda s: (0, "", 0), said.append, equipped=True), (["b"], ["c"]))
+        self.assertTrue(any(line.startswith("FAILED   b: cargo is not installed") for line in said), said)
+        self.assertEqual(C.report(steps, lambda s: (0, "", 0), said.append, equipped=False), ([], ["b", "c"]))
+
+    def test_the_workflow_that_installs_the_tools_says_so(self):
+        # Being a runner is not enough: an older workflow file runs a newer check.py, and has not the newest tool.
+        for env, wanted in (({"CHECK_HAS_EVERY_TOOL": "true"}, (["b"], [])), ({"GITHUB_ACTIONS": "true"}, ([], ["b"]))):
+            with mock.patch.dict(C.os.environ, env):
+                self.assertEqual(C.report([C.Step("b", ["b"], missing="no b")], say=lambda line: None), wanted)
+
+    def test_only_the_long_tests_are_left_out_by_choice(self):
+        # (the names are given, so the test is the same in a tree without antt/)
+        with mock.patch.object(C.shutil, "which", lambda name: None), \
+                mock.patch.object(C, "antt_crates", lambda files: ["antt-elab", "antt-text"]):
+            steps = C.antt_steps([])
+        crates = {s.name.split()[-1]: s.left_out for s in steps}
+        self.assertIn("antt-text", crates)
+        self.assertEqual([crate for crate, left_out in crates.items() if left_out], ["antt-elab"])
+        self.assertTrue(all(s.missing for s in steps))
+
     def test_a_failure_does_not_hide_the_next_one(self):
         steps = [C.Step("a", ["a"]), C.Step("b", ["b"]), C.Step("c", ["c"], missing="no c"), C.Step("d", ["d"])]
         codes = {"a": 1, "b": 0, "d": 1}

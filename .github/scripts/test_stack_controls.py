@@ -7,11 +7,14 @@ the compiler that only writes down what it was asked to build.
 import importlib.util
 import os
 import re
+import shlex
 import shutil
+import signal
 import stat
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -453,6 +456,75 @@ class StopsTestsThatRunAway(unittest.TestCase):
             self.assertEqual(self.stopped_by(code, most_seconds=2), "TimeoutExpired")
             # A child that lives on holds the pipes open, so output_of comes back only after it.
             self.assertFalse(ended.exists())
+
+    def told_to_stop(self, broken, number, early=False):
+        """How a run of one control ends that gets a signal as its test runs, or as the clean code is built with BROKEN,
+        whether the test program lives on, and what is left of its folder. EARLY: the signal comes before the run has
+        noted the program that it started."""
+        with tempfile.TemporaryDirectory() as top:
+            top = Path(top).resolve()
+            started, temporary, script = top / "started", top / "tmp", top / "stack/rattle.sh"
+            for folder in (temporary, script.parent / "ui", top / "rattle/bazel/harness"):
+                folder.mkdir(parents=True)
+            (script.parent / "ui/a.rs").write_text("let a = 1;")
+            test = "sleep 60 & echo $! > %s.new; mv %s.new %s; wait\n" % ((shlex.quote(str(started)),) * 3)
+            build = "" if broken else '[ -z "$STACK_BUILD_ONLY" ] || exit 0\n'
+            script.write_text("#!/bin/sh\n" + build + test)
+            script.chmod(0o755)
+            (top / "package/std").mkdir(parents=True)
+            shutil.copy("/bin/sh", top / "package/rattle")
+            (top / "package/std/std.rti").touch()
+            # (what a shell starts in the background ignores an interrupt, and so would this run)
+            code = ("import importlib.util as util, signal, sys\n"
+                    "for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP): signal.signal(number, signal.SIG_DFL)\n"
+                    "spec = util.spec_from_file_location('controls', sys.argv.pop(1)); it = util.module_from_spec(spec)\n"
+                    "spec.loader.exec_module(it); it.STACK = %r\n"
+                    "it.CONTROLS = [('ui', 'ui/a.rs', 'a = 1', 'a = %%d' %% n, 'a_test') for n in range(9)]\n"
+                    "it.Waiting = lambda: type('None', (), {'without': lambda self, it: it})()\n"
+                    % str(script.parent))
+            if early:
+                code += ("import os, time; start = it.subprocess.Popen\n"
+                         "def begin(*args, **more):\n"
+                         "    made = start(*args, **more)\n"
+                         "    while not os.path.exists(%r): time.sleep(0.02)\n"
+                         "    os.kill(os.getpid(), %d); time.sleep(0.2)\n"
+                         "    return made\n"
+                         "it.subprocess.Popen = begin\n" % (str(started), number))
+            code += "sys.exit(it.main())"
+            run = subprocess.Popen([sys.executable, "-c", code, str(STACK / "controls.py")], env=dict(
+                os.environ, TMPDIR=str(temporary), STACK_RATTLE=str(top / "package"), STACK_JOBS="2"))
+            try:
+                until = time.monotonic() + 30
+                while not started.exists() and run.poll() is None and time.monotonic() < until:
+                    time.sleep(0.02)
+                program = int(started.read_text())
+                run.send_signal(number)
+                code = run.wait(30)
+            except subprocess.TimeoutExpired:
+                code = "it goes on"
+            finally:
+                run.kill()
+                run.wait()
+            for _ in range(100):  # (a process that was killed is there until its new parent has seen it)
+                state = subprocess.run(["ps", "-o", "stat=", "-p", str(program)], capture_output=True, text=True).stdout
+                lives = bool(state.strip()) and not state.startswith("Z")
+                if not lives:
+                    break
+                time.sleep(0.02)
+            else:
+                os.kill(program, signal.SIGKILL)
+            return code, lives, list(temporary.iterdir())
+
+    def test_a_run_that_is_told_to_stop_ends_its_test_programs_and_leaves_no_folder(self):
+        for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+            with self.subTest(number=number):
+                self.assertEqual(self.told_to_stop(False, number), (128 + number, False, []))
+
+    def test_a_run_that_is_told_to_stop_ends_the_build_of_the_clean_code(self):
+        self.assertEqual(self.told_to_stop(True, signal.SIGTERM), (128 + signal.SIGTERM, False, []))
+
+    def test_a_signal_right_after_a_program_has_started_ends_it_too(self):
+        self.assertEqual(self.told_to_stop(True, signal.SIGTERM, early=True), (128 + signal.SIGTERM, False, []))
 
     def test_the_control_that_ran_away_is_named_and_its_change_undone(self):
         module = load_controls()

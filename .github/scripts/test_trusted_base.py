@@ -24,6 +24,13 @@ class Paths(unittest.TestCase):
                      "stack/ui/src/lib.rs", "github/a", "antt/docs/kernels/a.md"):
             self.assertFalse(T.trusted(path, PATS), path)
 
+    def test_the_list_for_an_upstream_merge_names_the_trusted_paths_and_no_other(self):
+        # upstream-sync.yml writes these into the Soundness section of its pull request.
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            code = T.judge(["--paths", "antt/kernels/a.rs", "stack/ui/src/lib.rs", ".github/workflows/a.yml"], lambda sha: [])
+        self.assertEqual((code, said.getvalue().split()), (0, ["antt/kernels/a.rs", ".github/workflows/a.yml"]))
+
     def test_the_real_list_reads(self):
         self.assertIn("/antt/kernels/", T.patterns())
 

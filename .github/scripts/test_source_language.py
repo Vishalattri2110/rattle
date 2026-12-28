@@ -11,7 +11,8 @@ from pathlib import Path
 
 import source_language as S
 
-CONTROLS = Path(__file__).resolve().parents[2] / "stack/controls.py"
+S_ROOT = Path(__file__).resolve().parents[2]
+CONTROLS = S_ROOT / "stack/controls.py"
 
 BUILT = {"http", "ui"}
 GOOD = ["antt/crates/antt/src/lib.rs", "antt/Cargo.toml", "rattle/tests/dialect/unions/src/main.rt",
@@ -59,6 +60,41 @@ class State(unittest.TestCase):
         self.assertEqual(S.crates("no list"), set())
 
 
+class LeftOut(unittest.TestCase):
+    """The list of stack/rattle.sh of what is in no Rattle build, against the marks in the sources."""
+    SCRIPT = ("set -uo pipefail\n\n# Left out, and not in the lists below: a test under the mark is in no build.\n"
+              "# Whoever makes one work deletes its line.\n#   ui-state: tests::mapped, the whole module\n#       (a reason: with a colon)\n"
+              "#   rpc: form::tests::a_form\n\n# The library does not build.\n#   decoy: not in the list\nKNOWN_LIBRARY=(\n)\n")
+
+    def marks(self, *crates):
+        return S.hidden({f"stack/{crate}/src/tests.rs": f"{S.HIDDEN}\nfn a() {{}}\n" for crate in crates})
+
+    def test_the_list_is_read_up_to_its_last_comment_line(self):
+        self.assertEqual(S.left_out(self.SCRIPT), {"ui-state", "rpc"})
+        self.assertEqual(S.left_out("no list"), set())
+
+    def test_the_list_and_the_marks_that_agree_pass(self):
+        self.assertEqual(S.list_problems(self.marks("ui-state", "rpc"), self.SCRIPT), [])
+        self.assertEqual(S.list_problems({"http": 0, **self.marks("ui-state", "rpc")}, self.SCRIPT), [])
+
+    def test_a_crate_with_a_mark_that_the_list_does_not_name_is_refused(self):
+        found = S.list_problems(self.marks("ui-state", "rpc", "client"), self.SCRIPT)
+        self.assertEqual(kinds(found), ["left-out-list"])
+        self.assertIn("stack/client has lines like", found[0])
+
+    def test_a_listed_crate_with_no_mark_is_refused(self):
+        found = S.list_problems(self.marks("rpc"), self.SCRIPT)
+        self.assertEqual(kinds(found), ["left-out-list"])
+        self.assertIn("names ui-state, which has no line like", found[0])
+
+    @unittest.skipUnless(any((S_ROOT / "stack").glob("*/src")), "ci_controls.py runs a copy without the sources of stack/")
+    def test_the_list_of_today_names_the_crates_that_have_a_mark(self):
+        texts = {path.relative_to(S_ROOT).as_posix(): path.read_text(encoding="utf-8")
+                 for end in ("rs", "rt") for path in (S_ROOT / "stack").glob(f"*/src/**/*.{end}")}
+        self.assertEqual(S.list_problems(S.hidden(texts), (S_ROOT / "stack/rattle.sh").read_text(encoding="utf-8")), [])
+        self.assertTrue(S.left_out((S_ROOT / "stack/rattle.sh").read_text(encoding="utf-8")))
+
+
 class Delta(unittest.TestCase):
     def test_one_more_test_hidden_from_rattle_is_refused(self):
         old = S.hidden({"stack/ui/src/tests.rs": f"{S.HIDDEN}\nfn a() {{}}\n"})
@@ -95,6 +131,25 @@ class Delta(unittest.TestCase):
                 (Path(folder) / "ui/src/tests.rs").write_text(text)
                 self.assertEqual(controls.Waiting(folder).left_out("ui"), {"a"}, line)
                 self.assertEqual(S.hidden({"stack/ui/src/tests.rs": text}), {"ui": 1}, line)
+
+    def test_controls_py_reads_the_files_of_rattle_as_those_of_rust(self):
+        spec = importlib.util.spec_from_file_location("stack_controls", CONTROLS)
+        controls = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(controls)
+        lists = "".join(f"{name}=(\n)\n" for name in ("KNOWN_LIBRARY", "KNOWN_TESTS_DO_NOT_BUILD", "KNOWN_TEST_FAILS"))
+        test = "#[test]\nfn {}() {{}}\n"
+        for end in ("rs", "rt"):
+            with tempfile.TemporaryDirectory() as folder:
+                (Path(folder) / "ui/src/tests/deep").mkdir(parents=True)
+                (Path(folder) / "rattle.sh").write_text(lists)
+                (Path(folder) / f"ui/src/lib.{end}").write_text(f"{S.HIDDEN}\nmod tests;\n")
+                (Path(folder) / f"ui/src/tests.{end}").write_text(test.format("in_a_module") + f"{S.HIDDEN}\nmod deep;\n")
+                (Path(folder) / f"ui/src/tests/deep/mod.{end}").write_text(test.format("in_a_folder"))
+                (Path(folder) / f"ui/src/other.{end}").write_text(S.HIDDEN + "\n" + test.format("alone"))
+                self.assertEqual(controls.Waiting(folder).left_out("ui"), {"in_a_module", "in_a_folder", "alone"}, end)
+                (Path(folder) / f"ui/src/tests.{end}").unlink()
+                with self.assertRaises(FileNotFoundError):
+                    controls.Waiting(folder).left_out("ui")
 
     def test_the_marks_are_read_from_a_commit(self):
         before = os.getcwd()
@@ -175,6 +230,55 @@ class Ban(unittest.TestCase):
     def test_upstreams_files_and_the_open_pull_requests_of_that_day_come_in(self):
         self.assertEqual(S.comes_back(GOOD, GOOD + ["antt/crates/antt/src/new.rs"], ["antt/crates/antt/src/new.rs"]), [])
         self.assertEqual(S.comes_back(GOOD, GOOD + list(S.BEFORE_THE_BAN)), [])
+
+
+class Verdict(unittest.TestCase):
+    """main() itself: what the parts find is what the check ends with."""
+    def ended(self, argv, **found):
+        from unittest import mock
+        import contextlib
+        import io
+        parts = {name: [] for name in ("state_problems", "list_problems", "delta_problems", "comes_back", "dialect_comes_in")}
+        parts.update(found)
+        with contextlib.ExitStack() as stack:
+            for name, problems in parts.items():
+                stack.enter_context(mock.patch.object(S, name, lambda *args, problems=problems: list(problems)))
+            for name, value in (("tree", ([], {})), ("git", ""), ("marked", []), ("crates", []), ("hidden", {})):
+                stack.enter_context(mock.patch.object(S, name, lambda *args, value=value: value))
+            stack.enter_context(contextlib.redirect_stderr(io.StringIO()))
+            stack.enter_context(contextlib.redirect_stdout(io.StringIO()))
+            return S.main(argv)
+
+    def test_a_tree_with_no_problem_passes_and_one_problem_of_any_part_fails(self):
+        self.assertEqual(self.ended([]), 0)
+        self.assertEqual(self.ended(["--base", "main"]), 0)
+        for part in ("state_problems", "list_problems"):
+            self.assertEqual(self.ended([], **{part: ["it"]}), 1, part)
+        for part in ("delta_problems", "comes_back", "dialect_comes_in"):
+            self.assertEqual(self.ended(["--base", "main"], **{part: ["it"]}), 1, part)
+
+    def test_the_whole_commit_is_read_wherever_the_check_is_started(self):
+        # Started in a folder, git lists and searches that folder alone: the check judged a part of the tree, or crashed.
+        import os, subprocess, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            run = lambda *args: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args], cwd=tmp, check=True, capture_output=True)
+            run("init", "-q")
+            Path(tmp, "deep").mkdir()
+            Path(tmp, "deep/in.rt").write_text("#![dialect(Rust)]\ncargo build\n")
+            Path(tmp, "top.rt").write_text("#![dialect(Rust)]\ncargo build\n")
+            run("add", "-A")
+            run("commit", "-qm", "two files")
+            before = os.getcwd()
+            os.chdir(Path(tmp, "deep"))
+            try:
+                listed = sorted(set(S.git("ls-tree", "-r", "--name-only", "HEAD").split()) & set(S.marked("HEAD")))
+            finally:
+                os.chdir(before)
+        self.assertEqual(sorted(listed), ["deep/in.rt", "top.rt"])
+
+    def test_what_a_change_brings_is_judged_only_against_a_base(self):
+        self.assertEqual(self.ended([], delta_problems=["it"]), 0)
 
 
 if __name__ == "__main__":

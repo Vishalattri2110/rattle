@@ -112,7 +112,7 @@ Without a `Rattle.json`, `pack` makes one from a `rattle.toml` and a `BUILD.baze
 
 ## Test and time it
 
-`test` and `bench` need a toolchain that this guide cannot give you in one line. Build the compiler first ([Rattle's README](../../rattle/README.md#building-from-source)).
+`test` and `bench` need a toolchain that this guide cannot give you in one line. Fetch the compiler that CI uses first ([Build and test](../README.md#build-and-test) says how).
 
 ```console
 $ cargo rattle test                         # the rattle_test targets of a Bazel module, then tests/, then the doc tests

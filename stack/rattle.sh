@@ -41,14 +41,20 @@ cd "$(dirname "$0")"
 # ---- what does not pass yet: "crate|reason" or "crate::path::of::the_test|reason" ----------------------
 
 # Left out, and not in the lists below: a test or module under `#[cfg(panic = "unwind")]` is in no build, since Rattle's
-# `panic` is "abort". The script does not check this list; whoever makes one of them work deletes its attribute and its
-# line here.
+# `panic` is "abort". .github/scripts/source_language.py holds the crates of this list to the attributes in the sources, both
+# ways, and lets no crate get more of them; whoever makes one of these work deletes its attribute and its line here.
+#   client: tests::tls and tests::client_auth, the whole modules
+#       (they start openssl with std::process::Child, which Rattle's std does not have)
 #   server: tests::h2::a_connection_that_waits_for_window_holds_no_more_for_what_the_client_goes_on_to_send
 #       (its counting allocator needs std::alloc::GlobalAlloc, which Rattle's std does not have)
 #   ui-state: tests::mapped, the whole module
 #       (its signals have the type `Mapped<User, str>`, and Rattle refuses `str` as a type argument there)
 #   rpc: form::tests::a_form_with_a_file_reaches_the_function_the_same_with_or_without_a_script
 #       (runs node with std::process::Command, which Rattle's std does not have)
+#   tls: connection_openssl and client_openssl, the whole modules
+#       (they start openssl with std::process::Child, which Rattle's std does not have)
+#   ui: tests::registry, the three tests of a link that leads outside
+#       (they make a folder link, on Windows with std::process::Command, which Rattle's std does not have)
 
 # The library does not build. Its dependents are not built either, and are not listed.
 KNOWN_LIBRARY=(

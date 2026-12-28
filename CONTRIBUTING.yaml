@@ -184,7 +184,10 @@ body:
         full gate'
     - change: AnTT proofs or the standard library
       run: '`antt check` on the library you changed'
-    - change: Rattle compiler (x86-64 Linux only, takes hours)
+    - change: A crate of `stack/`
+      run: '`stack/test.sh CRATE` on x86-64 Linux, `stack/in-linux.sh stack/test.sh CRATE` elsewhere. It fetches the
+        Rattle compiler that CI uses in a few minutes (it needs `gh` with a login); nothing has to be built from source'
+    - change: The Rattle compiler itself (x86-64 Linux only, takes hours)
       run: see [rattle/README.md](rattle/README.md#building-from-source)
     - change: Docs
       run: Every command and output you show must come from a real run

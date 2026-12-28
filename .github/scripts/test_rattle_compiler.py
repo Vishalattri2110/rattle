@@ -5,6 +5,7 @@ import datetime
 import hashlib
 import io
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -82,6 +83,14 @@ class Fetch(unittest.TestCase):
             with self.assertRaisesRegex(R.Refused, f"no Rattle compiler for {system} {machine} yet.*No other compiler stands in"):
                 self.fetch(system=system, machine=machine)
             self.assertEqual((self.asked, self.ran), ([], []))
+
+    def test_the_refusal_names_a_script_that_is_there_and_can_be_run(self):
+        with self.assertRaises(R.Refused) as refused:
+            self.fetch(system="Darwin", machine="arm64")
+        self.assertIn("stack/in-linux.sh COMMAND", str(refused.exception))
+        script = ROOT / "stack/in-linux.sh"
+        if (ROOT / ".git").exists():  # ci_controls.py runs a copy that lacks the script
+            self.assertTrue(os.access(script, os.X_OK), "stack/in-linux.sh cannot be run")
 
     def test_other_bytes_than_the_named_ones_are_refused_before_anything_runs(self):
         with self.assertRaisesRegex(R.Refused, "SHA-256"):

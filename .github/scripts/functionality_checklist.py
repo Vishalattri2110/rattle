@@ -41,6 +41,8 @@ import sys
 from datetime import date
 from pathlib import Path
 
+import subjects
+
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "FUNCTIONALITY-CHECKLIST.yaml"
 FIELDS = {
@@ -299,6 +301,7 @@ def main(argv: list[str]) -> int:
         for state, n in totals(rows, meta["allowed_states"]).items():
             print(f"{state}: {n}")
         return 0
+    subjects.some(NAME, "rows", rows)
     found = problems(meta, rows, tracked()) + deleted(rows, args.base)
     for p in found:
         print(f"{NAME}: {p}", file=sys.stderr)

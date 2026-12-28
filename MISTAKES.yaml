@@ -6,6 +6,9 @@ enforcement:
   - gate:.github/scripts/rustc_uses.py
   - test:.github/scripts/test_rustc_uses.py::test_every_rust_tool_is_a_call_and_so_is_installing_one
   - test:.github/scripts/test_rustc_uses.py::test_a_listed_file_may_have_exactly_its_calls
+  a-check-ahead-of-its-workflow:
+  - test:.github/scripts/test_check.py::test_the_workflow_that_installs_the_tools_says_so
+  - test:.github/scripts/test_check_branch.py::test_the_runner_has_the_tools_that_the_repo_checks_need
   a-check-in-the-queue-knew-only-main:
   - test:.github/scripts/test_trusted_base.py::test_a_change_that_undoes_the_one_ahead_in_the_queue_is_seen
   - test:.github/scripts/test_merge_queue.py::test_a_hold_put_on_in_the_queue_fails_the_required_check
@@ -53,10 +56,18 @@ enforcement:
   a-run-on-a-mac-kept-a-test-slot:
   - test:.github/scripts/test_ci_slots.py::test_a_run_with_only_mac_jobs_left_takes_no_slot
   - test:.github/scripts/test_ci_slots.py::test_the_pump_fills_the_slot_of_a_run_with_only_a_mac_left
+  a-second-proof-run-beside-one-going:
+  - test:.github/scripts/test_land_queue.py::test_no_run_starts_beside_one_that_goes_on_under_another_list_of_crates
+  - test:.github/scripts/test_landing_proofs.py::test_no_command_starts_a_crate_whose_run_still_goes_on
+  - gate:.github/scripts/ci_controls.py
   a-silent-panic-in-stds-own-file:
   - test:.github/scripts/test_unwinding_twins.py::test_a_twin_in_std_panics_so_that_it_can_be_caught
   a-slow-page-held-every-landing:
   - test:.github/scripts/test_land_pr.py::test_the_page_is_published_at_once_or_left_to_the_caller
+  a-stopped-run-left-its-test-programs:
+  - test:.github/scripts/test_stack_controls.py::test_a_run_that_is_told_to_stop_ends_its_test_programs_and_leaves_no_folder
+  - test:.github/scripts/test_stack_controls.py::test_a_run_that_is_told_to_stop_ends_the_build_of_the_clean_code
+  - gate:.github/scripts/ci_controls.py
   a-test-that-gave-no-verdict-caught-a-planted-bug:
   - test:.github/scripts/test_stack_controls.py::test_a_test_that_came_to_no_verdict_catches_no_bug
   - test:.github/scripts/test_stack_controls.py::test_a_test_runs_in_the_process_group_of_its_run
@@ -546,6 +557,10 @@ lessons:
     cause: 'The check that no Rust tool is started outside antt/ looked for the words rustc and cargo, skipped every line that named antt, and read neither Markdown nor settings. It printed ok while eleven workflows installed a Rust toolchain with rustup.'
     prevention: 'A ban counts every start of a forbidden tool file by file, installing it included, and holds the exact number that is left, refused when it differs either way. What it skips is a short list of folders, never a word on the line.'
     guards: ['.github/scripts/rustc_uses.py', '#2043', '#2138']
+  a-check-ahead-of-its-workflow:
+    cause: 'tools/check.py failed each step whose tool a runner lacks, and the same change made check-branch.yml install that tool. That workflow is started on main, so main''s older file ran the newer check.py, and every branch check was red. Its tests passed where the tool was installed.'
+    prevention: 'A new demand on a runner is made by the workflow file that meets it, through a variable that it sets. The tests of such a rule take that variable out of the environment, and are run once without the tool.'
+    guards: ["#2174"]
   a-check-in-the-queue-knew-only-main:
     cause: 'The first draft of the merge queue ran trusted-base there with the questions of a pull request: what changes against main, and nothing about what happened since it was queued. So a change that undid an owner''s change ahead of it touched no owner''s path, a hold put on in the queue waited for the bot''s next pass (and, after the first repair, one put on while the checks ran was read by none of them), and what merged while the bot counted was in no count. Found by Schnuffel356 in review of #2042, before it landed (26 Dec 2026)'
     prevention: 'A check that runs in the queue is asked against the commit ahead as well as main, reads the pull request''s state again as the last thing before the verdict, and reads what can only leave a list before the list it moves to. Each has a test that fails without it'
@@ -610,6 +625,10 @@ lessons:
     cause: 'A run gave its test slot back while its last job waited for a Mac and took it again when the Mac started, and it kept the slot while only ci-ok was left; so on 24 Dec 2026 three runs that held no Linux machine took three of the four slots, and 15 runs waited'
     prevention: 'A run takes a slot only while a job other than ci-ok that runs on no Mac is unfinished; the admit step, the pump and the cancelling of the sweep all count with in_the_way of ci_slots.py, which reads the labels of the jobs'
     guards: [.github/scripts/test_ci_slots.py and its planted bugs in ci_controls.py in the repo checks job]
+  a-second-proof-run-beside-one-going:
+    cause: 'The landing check told a person to start a proof run also when one for the same crate and commit still went on, and the landing queue looked for such a run in its own way, by the whole list of crates. So proofs of an hour ran twice beside each other in December 2026'
+    prevention: 'One function finds the newest proof run of each crate at a commit (newest in landing_proofs.py). Whoever starts a run asks it first, and a crate whose run goes on or failed gets no command'
+    guards: [.github/scripts/landing_proofs.py newest and verdict]
   a-silent-panic-in-stds-own-file:
     cause: 'Two files of std that stand in for others in an unwinding build wrote a bare panic!, which inside std is core''s macro. That one ends the program without a message and can''t be caught, so a scope with a failed thread and a poisoned Once stopped the program instead of panicking.'
     prevention: 'In a NAME.unwind.rt of std write crate::panic!. A test reads those files and refuses the bare macros.'
@@ -618,6 +637,10 @@ lessons:
     cause: 'After a merge the landing script published the web page while it still held the lock that lets one landing run at a time. The page''s fork table asks GitHub about every fork, so for eight minutes and more no approved pull request could land (28 Dec 2026)'
     prevention: 'Work that comes after the merge and that no later landing needs runs after the lock is given back. The caller that holds a lock names a file in LAND_SITE_LATER, and publishes when it has let go'
     guards: [.github/scripts/ci_controls.py, '#2138']
+  a-stopped-run-left-its-test-programs:
+    cause: 'stack/controls.py starts each test program in a process group of its own, so the signal that stopped the run never reached them. Two test programs of a run of 23 Dec 2026 still ran four days later, and each stopped run left its copies of stack/ in the temporary folder'
+    prevention: 'A tool that starts programs in groups of their own ends every one of those groups itself when it is told to stop (SIGTERM, SIGINT, SIGHUP), starts nothing more, and leaves through the code that takes its temporary folder away'
+    guards: [.github/scripts/test_stack_controls.py StopsTestsThatRunAway in the repo checks job]
   a-test-that-gave-no-verdict-caught-a-planted-bug:
     cause: 'With Rattle as the judge of a planted bug, a test that ran out of time or was stopped by the system counted as a test that saw the bug, and the tests ran in process groups of their own, where the memory watch of controls.py did not see them. A reviewer found both on the pull request (26 Dec 2026, #2062).'
     prevention: 'Only the ways in which a test itself says no (a panic, an error, no panic where one is due) count as caught; any other end leaves the judgement to rustc. A test stays in the process group of its run.'

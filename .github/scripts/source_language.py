@@ -14,6 +14,8 @@ stack-was-rattle-in-name-only). This reads names and a few lines, builds nothing
   stack/rattle.sh, which reads that list, would never build it with Rattle;
 - not-built: a `.rs` file of stack/ outside a crate's src/ and outside WAITING;
 - two-files: NAME.rt beside NAME.rs or NAME/mod.rs in stack/, which Rattle refuses;
+- left-out-list: a crate of stack/ with a line such as `#[cfg(panic = "unwind")]` that the list at the top of
+  stack/rattle.sh does not name with its reason, or a crate in that list that has no such line;
 and with --base REF, against that commit:
 - hidden-from-rattle: more lines such as `#[cfg(panic = "unwind")]` in a crate than before
   (what it marks is in no build: Rattle ends a panic with an abort);
@@ -28,6 +30,8 @@ and with --base REF, against that commit:
 import re
 import subprocess
 import sys
+
+import subjects
 
 RUST_ROOTS = ("antt/", "rattle/", "stack/")
 # Upstream's Rust, built with Cargo, and the hosts that have to be Rust.
@@ -62,6 +66,8 @@ HIDDEN = '#[cfg(panic = "unwind")]'
 # The same mark in each spelling, also with more conditions. stack/controls.py (Waiting.left_out) looks for it too, and
 # test_source_language.py holds the two together.
 HIDES = re.compile(r'#!?\[\s*cfg\s*\((?!not)(?:[^\n]*?|[^\]]*?)panic\s*=\s*"unwind"')
+# The list in stack/rattle.sh of what such a mark leaves out: comment lines, up to the first line that is none.
+LEFT_OUT = re.compile(r"^# Left out, and not in the lists below:[^\n]*\n((?:#[^\n]*\n)*)", re.M)
 ROOTS = ("src/lib.rs", "src/main.rs", "src/lib.rt", "src/main.rt")
 # Built and proved by crypto-proofs.yml instead of stack/rattle.sh.
 PROVED_ALONE = ("db-proofs",)
@@ -117,6 +123,21 @@ def hidden(texts):
     return count
 
 
+def left_out(rattle_sh):
+    """The crates that the comment at the top of stack/rattle.sh says to have something in no Rattle build."""
+    said = LEFT_OUT.search(rattle_sh)
+    return set(re.findall(r"^#   ([\w-]+): ", said[1], re.M)) if said else set()
+
+
+def list_problems(now_hidden, rattle_sh):
+    """Where the list of stack/rattle.sh and the marks in the sources say different things."""
+    listed, marked = left_out(rattle_sh), {crate.replace("_", "-") for crate, count in now_hidden.items() if count}
+    out = [f"left-out-list: stack/{crate} has lines like {HIDDEN}, and the list at the top of stack/rattle.sh does not name it. "
+           "Write there what is left out, and why" for crate in sorted(marked - listed)]
+    return out + [f"left-out-list: the list at the top of stack/rattle.sh names {crate}, which has no line like {HIDDEN}. "
+                  "Delete its lines there" for crate in sorted(listed - marked)]
+
+
 def delta_problems(old_files, new_files, old_hidden, new_hidden):
     """What a change makes worse."""
     out, new = [], set(new_files)
@@ -161,7 +182,7 @@ def dialect_comes_in(old_files, old_marked, new_marked):
 
 
 def git(*args):
-    return subprocess.run(["git", *args], check=True, capture_output=True, text=True).stdout
+    return subprocess.run(["git", "-C", subjects.top("source_language"), *args], check=True, capture_output=True, text=True).stdout
 
 
 def tree(ref):
@@ -175,7 +196,7 @@ def tree(ref):
 
 def marked(ref):
     """The .rt files of a commit that say they are in the Rust dialect."""
-    said = subprocess.run(["git", "grep", "-lzE", r"^#!\[dialect\(Rust\)\]", ref, "--", "*.rt"], capture_output=True, text=True)
+    said = subprocess.run(["git", "-C", subjects.top("source_language"), "grep", "-lzE", r"^#!\[dialect\(Rust\)\]", ref, "--", "*.rt"], capture_output=True, text=True)
     if said.returncode > 1:
         raise SystemExit(f"source_language: git grep failed: {said.stderr.strip()[:300]}")
     return [name.split(":", 1)[1] for name in said.stdout.split("\0") if name]
@@ -187,6 +208,7 @@ def main(argv):
     upstream = next((a.split("=", 1)[1] for a in argv if a.startswith("--upstream=")), "")
     files, texts = tree("HEAD")
     problems = state_problems(files, crates(git("show", "HEAD:stack/test.sh")))
+    problems += list_problems(hidden(texts), git("show", "HEAD:stack/rattle.sh"))
     if base:
         old_files, old_texts = tree(base)
         problems += delta_problems(old_files, files, hidden(old_texts), hidden(texts))

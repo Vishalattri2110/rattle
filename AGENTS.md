@@ -36,7 +36,7 @@ We write Rattle: a new file is a `.rt` file, and CI refuses a new or moved `.rs`
 | Rattle code, contracts or proofs (`.rt` files, `specs/`, `proofs/`) | [skills/rattle/SKILL.md](skills/rattle/SKILL.md), then the one below |
 | AnTT definitions or proofs (`.antt` files) | [skills/antt/SKILL.md](skills/antt/SKILL.md) |
 
-The compiler has to be [built from source](rattle/README.md#building-from-source) first, which takes hours. Check for `rattle/build/rattle` before you start that.
+Don't build the compiler to check your work: the one that CI uses is a download of a few minutes. On x86-64 Linux, `stack/test.sh json` fetches it, builds that crate and runs its tests; on a Mac or an ARM machine, `stack/in-linux.sh stack/test.sh json` does the same in a container. Both need `gh` with a login. For any other program, `python3 -B .github/scripts/rattle_compiler.py fetch NEW_FOLDER` puts the compiler in `NEW_FOLDER/package/rattle`, with its built standard library beside it. Only a change of the compiler itself needs a [build from source](rattle/README.md#building-from-source), which takes hours; check for `rattle/build/rattle` before you start one.
 
 ---
 
