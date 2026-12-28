@@ -265,6 +265,14 @@ class Pin(unittest.TestCase):
         said, written = self.offer(data)
         self.assertEqual((said, written, self.ran), (f"{NEWER} is the pin already", None, []))
 
+    def test_the_programs_run_after_every_build_of_the_compiler(self):
+        """Only the weekly build ran them, and three tests stayed broken on main for a day."""
+        text = (ROOT / R.load()["workflow"]).read_text(encoding="utf-8")
+        job = re.search(r"(?m)^  programs:\n((?:    .*\n)+)", text)[1]
+        self.assertIn("    needs: [last, second, same]\n", job)
+        self.assertIn("(needs.second.result == 'success' || needs.last.result == 'success')", job)
+        self.assertIn("    uses: ./.github/workflows/rattle-programs.yml\n", job)
+
     def test_bootstrap_offers_what_it_built_on_main_and_compared(self):
         text = (ROOT / R.load()["workflow"]).read_text(encoding="utf-8")
         self.assertEqual(text.count(f"    name: {R.load()['built_twice']}\n"), 1)

@@ -112,7 +112,7 @@ walk-guards-impl-Walk-a-share_let = record {
 abbrev pub walk-guards-impl-Walk-a-share_lets : walk-guards-impl-Walk-a-share_lets-given {0}
 walk-guards-impl-Walk-a-share_lets = record {
   loop-patterns = λ now.
-      Keeps now.self-initial.old now.self.old × All (HasPattern now.self.old) now.patterns.old;
+      Keeps now.self-initial.old now.self.old × All (HasPattern now.self.old) now.patterns;
 }
 
 abbrev pub walk-guards-impl-Walk-a-view : walk-guards-impl-Walk-a-view-given {0}

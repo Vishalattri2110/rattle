@@ -85,6 +85,9 @@ CONTROLS = [
     # A compiler is offered before its two builds are compared.
     ("workflows/bootstrap.yml", "    needs: [same, programs]", "    needs: second",
      "test_rattle_compiler", "test_bootstrap_offers_what_it_built_on_main_and_compared"),
+    # After a push to main the new compiler runs none of its test programs.
+    ("workflows/bootstrap.yml", " || needs.last.result == 'success')", ")",
+     "test_rattle_compiler", "test_the_programs_run_after_every_build_of_the_compiler"),
     # The path of a later step counts for a cache step.
     (RC, "(?:(?! *- ) [^", "(?: [^",
      "test_rattle_compiler", "test_the_path_of_the_next_step_is_not_this_step_s"),
