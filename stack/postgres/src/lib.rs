@@ -56,6 +56,15 @@
 //! second time only when the server never read its `Bind` and `Execute`. It
 //! is off by default, and then the bytes sent are the same as before.
 //!
+//! With `Options::cancel_timeout` above 0 a statement that runs past its
+//! deadline is cancelled on the server (`CancelRequest` on a second
+//! connection, over TLS when the first uses it) and its answer is read after
+//! all; the tests are in `tests/cancel.rt`. The connection goes on only when
+//! the server has closed the second one, so a cancel never hits the next
+//! statement. A statement that commits after all is still `Error::Timeout`,
+//! since the cancel may have ended its wait for a synchronous standby. It is
+//! off by default too.
+//!
 //! Like `ui`, these files are Rattle's Rust dialect (`.rs`), so Rattle builds
 //! them; contracts come when a file is renamed to `.rt`.
 
@@ -213,6 +222,18 @@ pub struct Options {
     /// deadline, so a server that sends a byte now and then cannot hold the
     /// caller. When it passes the connection is unusable.
     pub timeout: Duration,
+    /// How much longer a call may take once `timeout` has passed, to have the
+    /// server cancel the statement and to read how it ended: usually
+    /// `Error::Server` with SQLSTATE `57014`, or the normal answer when the
+    /// cancel came too late. The connection stays usable after both. If the
+    /// statement committed by then (`COMMIT`, or any statement outside a
+    /// transaction), the call says `Error::Timeout`: the commit may not have
+    /// waited for its synchronous standby. The cancel that ended this wait
+    /// also let other sessions see the write, so keep 0 if they must not see
+    /// what the standby doesn't have. 0, the default, sends no cancel: the
+    /// call ends at `timeout` and the server may go on working. COPY is not
+    /// cancelled.
+    pub cancel_timeout: Duration,
     /// The largest single message from the server.
     pub max_message: usize,
     /// The most rows in one answer.
@@ -244,6 +265,7 @@ impl Default for Options {
         Options {
             connect_timeout: Duration::from_secs(10),
             timeout: Duration::from_secs(30),
+            cancel_timeout: Duration::ZERO,
             max_message: 16 * 1024 * 1024,
             max_rows: 1_000_000,
             max_result_bytes: 64 * 1024 * 1024,
@@ -460,10 +482,31 @@ fn request_tls(stream: &mut TcpStream, deadline: Instant) -> Result<(), Error> {
     upgrade::quiet(waiting?)
 }
 
+/// Starts TLS on a socket that is connected: `SSLRequest` first unless `tls.direct`, then the handshake, which checks
+/// the server's certificate.
+fn start_tls(mut stream: TcpStream, secure: Arc<ClientConfig>, tls: &Tls, deadline: Instant) -> Result<TlsStream<TcpStream>, Error> {
+    if !tls.direct {
+        request_tls(&mut stream, deadline)?;
+    }
+    let stream = match TlsStream::connect(stream, secure, Some(deadline)) {
+        Ok(stream) => stream,
+        Err(tls::stream::ConnectError::Tls(e)) => return Err(Error::Tls(e)),
+        Err(tls::stream::ConnectError::Io(e)) => return Err(failure(e)),
+    };
+    // `sslnegotiation=direct` is only for a server that has said it speaks PostgreSQL.
+    if tls.direct && stream.alpn().as_deref() != Some(ALPN) {
+        return Err(Error::Protocol("the server did not agree to the ALPN name postgresql"));
+    }
+    Ok(stream)
+}
+
 /// One session. Not for sharing between threads without a lock: one
 /// statement at a time.
 pub struct Connection {
     wire: Wire,
+    /// The address that answered and the TLS settings, for the second connection that carries a cancel.
+    address: SocketAddr,
+    secure: Option<(Arc<ClientConfig>, Tls)>,
     options: Options,
     tx: TxStatus,
     /// The statements kept prepared on the server (none unless `Options::max_statements` says so).
@@ -483,7 +526,10 @@ impl Connection {
     pub fn connect(config: &Config, options: &Options) -> Result<Connection, Error> {
         // The TLS settings are checked first: a name that no certificate can be for is refused before any
         // connection is made.
-        let secure = config.tls.as_ref().map(|tls| secure_config(config, tls)).transpose()?;
+        let secure = match &config.tls {
+            Some(tls) => Some((secure_config(config, tls)?, tls.clone())),
+            None => None,
+        };
         let deadline = Instant::now().checked_add(options.connect_timeout).ok_or(Error::BadRequest("the timeout is too long"))?;
         let startup = {
             let mut pairs = vec![("user", config.user.as_str()), ("client_encoding", "UTF8")];
@@ -495,14 +541,14 @@ impl Connection {
         let (host, port) = (config.host.clone(), config.port);
         let mut addresses = resolve(deadline, move || (host.as_str(), port).to_socket_addrs().map(Iterator::collect))?.into_iter();
         let mut failed = io::ErrorKind::NotFound;
-        let stream = loop {
+        let (stream, address) = loop {
             let Some(address) = addresses.next() else { return Err(Error::Connect(failed)) };
             let left = deadline.saturating_duration_since(Instant::now());
             if left.is_zero() {
                 return Err(Error::Timeout);
             }
             match TcpStream::connect_timeout(&address, left) {
-                Ok(stream) => break stream,
+                Ok(stream) => break (stream, address),
                 Err(e) if e.kind() == io::ErrorKind::TimedOut => return Err(Error::Timeout),
                 Err(e) => failed = e.kind(),
             }
@@ -511,27 +557,14 @@ impl Connection {
         // TLS comes first and carries everything else: the start-up message, which names the user, and the
         // password proof only go out once the server's certificate has been checked.
         let mut login = Login::new(config.password.clone(), options.nonce, options.max_iterations);
-        let transport = match (secure, &config.tls) {
-            (Some(secure), Some(tls)) => {
-                let mut stream = stream;
-                if !tls.direct {
-                    request_tls(&mut stream, deadline)?;
-                }
-                match TlsStream::connect(stream, secure, Some(deadline)) {
-                    Ok(stream) => {
-                        // `sslnegotiation=direct` is only for a server that has said it speaks PostgreSQL.
-                        if tls.direct && stream.alpn().as_deref() != Some(ALPN) {
-                            return Err(Error::Protocol("the server did not agree to the ALPN name postgresql"));
-                        }
-                        let certificate = stream.peer_certificate().ok_or(Error::Protocol("the server presented no certificate"))?;
-                        login = login.over_tls(certificate.to_vec(), tls.require_channel_binding);
-                        Transport::Tls(Box::new(stream))
-                    }
-                    Err(tls::stream::ConnectError::Tls(e)) => return Err(Error::Tls(e)),
-                    Err(tls::stream::ConnectError::Io(e)) => return Err(failure(e)),
-                }
+        let transport = match &secure {
+            Some((client, tls)) => {
+                let stream = start_tls(stream, client.clone(), tls, deadline)?;
+                let certificate = stream.peer_certificate().ok_or(Error::Protocol("the server presented no certificate"))?;
+                login = login.over_tls(certificate.to_vec(), tls.require_channel_binding);
+                Transport::Tls(Box::new(stream))
             }
-            _ => Transport::Plain(stream),
+            None => Transport::Plain(stream),
         };
         let mut wire = Wire { transport, decoder: Decoder::new(options.max_message) };
         wire.write(&startup, deadline)?;
@@ -555,7 +588,7 @@ impl Connection {
         let mut token = [0u8; 8];
         let max_statements = if options.max_statements > 0 && (options.nonce)(&mut token).is_ok() { options.max_statements } else { 0 };
         let statements = Statements::new(max_statements, &token);
-        Ok(Connection { wire, options: *options, tx, statements, unusable: false, ended: false, params: login.params, key: login.key, notifications, channels: Vec::new(), listen_stale: false })
+        Ok(Connection { wire, address, secure, options: *options, tx, statements, unusable: false, ended: false, params: login.params, key: login.key, notifications, channels: Vec::new(), listen_stale: false })
     }
 
     /// Runs one statement. `$1`, `$2`, ... in `sql` stand for `params`; the
@@ -849,25 +882,61 @@ impl Connection {
         self.converse(bytes, &mut exchange, deadline)?.map_err(Error::Server)
     }
 
-    /// Writes `bytes` and reads the answer with `exchange` up to `ReadyForQuery`.
-    fn converse(&mut self, bytes: &[u8], exchange: &mut Exchange, deadline: Instant) -> Result<Result<Rows, ServerError>, Error> {
+    /// Writes `bytes` and reads the answer with `exchange` up to `ReadyForQuery`. When the deadline passes while the
+    /// server works, and `Options::cancel_timeout` allows it, the statement is cancelled and its answer read after
+    /// all. A commit is then not reported as a success.
+    fn converse(&mut self, bytes: &[u8], exchange: &mut Exchange, mut deadline: Instant) -> Result<Result<Rows, ServerError>, Error> {
         self.wire.write(bytes, deadline)?;
+        let mut cancelled = false;
         loop {
-            let message = match self.wire.read_message(deadline)? {
-                Backend::Notification { pid, channel, payload } => {
+            let message = match self.wire.read_message(deadline) {
+                Err(Error::Timeout) if !cancelled && !self.options.cancel_timeout.is_zero() => {
+                    cancelled = true;
+                    deadline = Instant::now().checked_add(self.options.cancel_timeout).ok_or(Error::Timeout)?;
+                    // The caller's trouble is the statement's deadline, not what went wrong with the cancel.
+                    self.cancel(deadline).map_err(|_| Error::Timeout)?;
+                    continue;
+                }
+                Err(e) => return Err(e),
+                Ok(Backend::Notification { pid, channel, payload }) => {
                     self.notifications.push(Notification { pid, channel, payload })?;
                     continue;
                 }
-                message => message,
+                Ok(message) => message,
             };
             match exchange.on_message(message)? {
                 Outcome::More => {}
                 Outcome::Fatal(e) => return Err(Error::Server(e)),
                 Outcome::Done(result, status) => {
                     self.tx = status;
-                    return Ok(result);
+                    // A cancel also ends a commit's wait for a synchronous standby. The answer is the normal one all the
+                    // same, and the warning that comes with it can be switched off. `COMMIT AND CHAIN` ends in a transaction.
+                    // The tag `SELECT` doesn't mean a read: a function can write, and `CREATE TABLE AS` has that tag too.
+                    let committed = matches!(&result, Ok(rows) if status == TxStatus::Idle || rows.tag() == "COMMIT");
+                    return if cancelled && committed { Err(Error::Timeout) } else { Ok(result) };
                 }
             }
+        }
+    }
+
+    /// Asks the server to cancel the statement that runs: `CancelRequest` with the key from the start-up, on a
+    /// second connection to the same address, over TLS with the same checks when this one has it. The server never
+    /// answers there. It closes that connection once it has signalled the session, and this waits for that: a
+    /// request still on its way could cancel the next statement instead.
+    fn cancel(&self, deadline: Instant) -> Result<(), Error> {
+        let (pid, key) = self.key.as_ref().ok_or(Error::Unsupported("the server gave no key to cancel with"))?;
+        let stream = TcpStream::connect_timeout(&self.address, Wire::left(deadline)?).map_err(failure)?;
+        let transport = match &self.secure {
+            Some((client, tls)) => Transport::Tls(Box::new(start_tls(stream, client.clone(), tls, deadline)?)),
+            None => Transport::Plain(stream),
+        };
+        let mut wire = Wire { transport, decoder: Decoder::new(self.options.max_message) };
+        wire.write(&frontend::cancel_request(*pid, key), deadline)?;
+        match wire.read_message(deadline) {
+            // Only an orderly end says that the server has taken it. After a reset it may still be on its way.
+            Err(Error::Io(io::ErrorKind::UnexpectedEof)) if !wire.decoder.has_pending() => Ok(()),
+            Err(e) => Err(e),
+            Ok(_) => Err(Error::Protocol("an answer to CancelRequest")),
         }
     }
 

@@ -6,6 +6,7 @@
 //! `S` before the handshake are refused; a cut without `close_notify` is an error; the password proof is bound to
 //! the certificate that the server presented (see `binding`).
 
+use super::cancel::{listening, REQUEST};
 use super::*;
 use crate::binding;
 use crate::scram::MECHANISM_PLUS;
@@ -718,6 +719,56 @@ fn a_real_server_takes_the_bound_password() {
     let mut db = Connection::connect(&real_config().with_tls(tls), &Options::default()).unwrap();
     assert_eq!(db.query("SELECT 1", &[]).unwrap().len(), 1);
     db.close().unwrap();
+}
+
+// ---- a cancel goes the way the session went ----
+
+/// Takes one connection and says `S`, up to the handshake.
+fn accept(listener: &TcpListener, pki: &Pki) -> Secure {
+    let (mut tcp, _) = listener.accept().unwrap();
+    tcp.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+    let mut request = [0u8; 8];
+    tcp.read_exact(&mut request).unwrap();
+    assert_eq!(request, SSL_REQUEST);
+    tcp.write_all(b"S").unwrap();
+    Secure::new(tcp, pki, &[])
+}
+
+/// A session over TLS with a server that shows `second` to the connection of its cancel, and what became of the
+/// cancel. `None`: the client refused that certificate. Otherwise the request that came inside TLS.
+fn cancel_over_tls(second: fn() -> Pki, request: Option<&'static str>) -> Result<(), Error> {
+    let pki = Pki::new();
+    let config = Tls::new(pki.roots());
+    let fake = listening(move |listener| {
+        let mut first = accept(listener, &pki);
+        first.handshake().unwrap();
+        let mut session = Peer { stream: Box::new(first) };
+        session.trust_login();
+        let mut other = accept(listener, &second());
+        assert_eq!(other.handshake().is_ok(), request.is_some());
+        if let Some(expected) = request {
+            let mut sent = [0u8; 16];
+            other.read_exact(&mut sent).unwrap();
+            assert_eq!(hex(&sent), expected);
+            other.conn.close();
+            other.send().unwrap();
+        }
+    });
+    let conn = Connection::connect(&fake.config().with_tls(config), &options()).unwrap();
+    let result = conn.cancel(Instant::now() + options().timeout);
+    fake.finish();
+    result
+}
+
+#[test]
+fn the_cancel_of_a_tls_session_goes_over_tls() {
+    assert_eq!(cancel_over_tls(Pki::new, Some(REQUEST)), Ok(()));
+}
+
+#[test]
+fn the_key_is_not_sent_to_a_server_whose_certificate_is_refused() {
+    let other = || Pki::with(&[dns("other.example.test")], (FROM, TO), 1);
+    assert!(cancel_over_tls(other, None).is_err());
 }
 
 // ---- COPY goes through the secure channel, not the bare socket ----

@@ -11,6 +11,9 @@ use crate::error::Error;
 /// Protocol version 3.0: major 3 in the high 16 bits, minor 0 in the low.
 pub const PROTOCOL_3_0: i32 = 196608;
 
+/// The request code of `CancelRequest`: 1234 in the high 16 bits, 5678 in the low.
+pub const CANCEL_REQUEST_CODE: i32 = 80877102;
+
 /// The most parameters one statement takes (the count is a 16-bit field).
 pub const MAX_PARAMS: usize = 32767;
 
@@ -61,6 +64,16 @@ pub fn ssl_request() -> [u8; 8] {
     let mut out = [0u8; 8];
     out[..4].copy_from_slice(&8i32.to_be_bytes());
     out[4..].copy_from_slice(&crate::upgrade::SSL_REQUEST_CODE.to_be_bytes());
+    out
+}
+
+/// `CancelRequest`: the code, then the process ID and the secret key that `BackendKeyData` gave. Like `SSLRequest` it
+/// has no type byte, and it is the first and only message of its connection.
+pub fn cancel_request(pid: i32, key: &[u8]) -> Vec<u8> {
+    let mut out = ((12 + key.len()) as i32).to_be_bytes().to_vec();
+    out.extend_from_slice(&CANCEL_REQUEST_CODE.to_be_bytes());
+    out.extend_from_slice(&pid.to_be_bytes());
+    out.extend_from_slice(key);
     out
 }
 
