@@ -57,7 +57,7 @@ class Calls(unittest.TestCase):
 
     def test_antt_is_exempt_and_nothing_else(self):
         self.assertEqual(count("antt/build.sh", f"{R} -O a.rs", f"{C} build"), 0)
-        for path in ("antt.sh", "stack/antt/build.sh", "rattle/bootstrap.sh", "rattle/bootstrap/stage1.sh", "tools/build.sh"):
+        for path in ("made-up/antt.sh", "stack/antt/build.sh", "rattle/bootstrap.sh", "rattle/bootstrap/stage1.sh", "tools/build.sh"):
             self.assertEqual(count(path, f"{R} -O a.rs", f"cd antt && {C} build -p antt"), 2, path)
 
     def test_every_rust_tool_is_a_call_and_so_is_installing_one(self):
