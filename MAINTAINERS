@@ -242,8 +242,6 @@ M:	@noler-projects
 M:	@openrattleorg/core-maintainers
 S:	Maintained
 F:	/antt/devloop.sh
-F:	/antt/Cargo.lock
-F:	/antt/rust-toolchain.toml
 F:	/rattle/bazel/
 F:	/x86-model/lakefile.lean
 

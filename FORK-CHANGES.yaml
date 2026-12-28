@@ -143,6 +143,7 @@ files:
   - {"path": "antt/tools/paste-back/paste_back.py", "change": "edited", "why": "Same as above"}
   - {"path": "antt/tools/sketch-sweep/sweep.py", "change": "edited", "why": "Its self-test passes on macOS"}
   - {"path": "antt/tools/par-tests/par_tests.py", "change": "deleted", "why": "It ran the test programs cargo had built; tools/antt-rattle/run_tests.py builds and runs them now (#2138)"}
+  - {"path": "skills/antt/SKILL.md", "change": "edited", "why": "It builds and tests the checker with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "x86-model/x86-examples/nginx/run.sh", "change": "edited", "why": "Stop the server only if the pid that the guest wrote is a process of this run (#97)"}
   - {"path": "x86-model/x86-examples/doom/run.sh", "change": "edited", "why": "Keep the guest's frame names whole and out of `mv`'s options, and replace its links rather than follow them (#97)"}
   - {"path": "x86-model/x86-run/host.c", "change": "edited", "why": "A forked runner drops the timers it copied, and `signal` is atomic, since `watch` reads it while the runner sets it (#136)"}
