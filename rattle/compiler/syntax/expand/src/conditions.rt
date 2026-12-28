@@ -127,18 +127,11 @@ pub struct Conditions<'a> {
     pub configuration: &'a Configuration,
     /// Whether the file can't have antt. Otherwise the only condition is `test`, on an item.
     pub allows_any: bool,
+    /// The year of the edition that the file is written for.
+    pub edition: u16,
 }
 
 impl Conditions<'_> {
-    /// The year of the edition that the file is written for.
-    pub fn edition(self) -> u16 {
-        if self.allows_any {
-            self.configuration.edition
-        } else {
-            Configuration::NEWEST_EDITION
-        }
-    }
-
     /// Whether the condition in these tokens holds.
     pub(crate) fn holds(self, tokens: &Tokens, first: usize, after: usize) -> Result<bool, Error> {
         let mut words = Words::new(tokens, first, after);

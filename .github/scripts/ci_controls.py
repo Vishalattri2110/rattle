@@ -556,13 +556,34 @@ CONTROLS = [
      "test_source_language", "test_the_crates_are_read_from_test_sh"),
     # A new Rust file comes in.
     ("scripts/source_language.py", "    for f in sorted(set(new_files) - known):\n", "    for f in ():\n",
-     "test_source_language", ("test_no_new_rust_file_comes_in", "test_a_rust_file_that_moves_is_new")),
+     "test_source_language", ("test_no_new_rust_file_comes_in", "test_a_rust_file_that_moves_is_new",
+                              "test_no_new_settings_of_a_rust_tool_come_in")),
     # The weekly merge of upstream is refused for upstream's own files.
     ("scripts/source_language.py", "{*old_files, *upstream, *BEFORE_THE_BAN}", "{*old_files, *BEFORE_THE_BAN}",
      "test_source_language", "test_upstreams_files_and_the_open_pull_requests_of_that_day_come_in"),
+    # The settings of a Rust tool come in, or its dialect into a crate of plain Rattle.
+    ("scripts/source_language.py", "elif f.rsplit(\"/\", 1)[-1] in TOOL_FILES or f.endswith(CARGO_CONFIG):",
+     "elif f.rsplit(\"/\", 1)[-1] == \"Cargo.toml\":",
+     "test_source_language", "test_no_new_settings_of_a_rust_tool_come_in"),
+    ("scripts/source_language.py", "if folder(f) in plain]", "if folder(f) in ()]",
+     "test_source_language", "test_a_crate_of_plain_rattle_stays_plain"),
+    # A Soundness section that gives no reason passes.
+    ("scripts/trusted_base.py", "- NO_REASON else \"\"", "else \"\"",
+     "test_trusted_base", "test_a_section_that_gives_no_reason_does_not_count"),
     # A call of rustc or cargo is found, and the check is green all the same.
-    ("scripts/rustc_uses.py", "    if found:\n", "    if False:\n",
+    ("scripts/rustc_uses.py", "    if wrong:\n", "    if False:\n",
      "test_rustc_uses", "test_one_call_anywhere_fails_and_is_named"),
+    # A listed file starts a Rust tool once more, or keeps a place it no longer needs.
+    ("scripts/rustc_uses.py", "if len(here) > left:", "if len(here) > left and not left:",
+     "test_rustc_uses", "test_a_listed_file_may_have_exactly_its_calls"),
+    ("scripts/rustc_uses.py", "elif len(here) < left:", "elif False:",
+     "test_rustc_uses", "test_a_listed_file_may_have_exactly_its_calls"),
+    # Installing a toolchain is no call.
+    ("scripts/rustc_uses.py", "|\" + INSTALLS)", "\")",
+     "test_rustc_uses", ("test_a_call_is_found_in_each_kind_of_file", "test_every_rust_tool_is_a_call_and_so_is_installing_one")),
+    # The text of a document counts as well as its code blocks.
+    ("scripts/rustc_uses.py", "code = not path.endswith(\".md\")", "code = True",
+     "test_rustc_uses", ("test_a_document_counts_by_its_code_blocks", "test_what_starts_no_program_is_no_call")),
     # Shipped text that is no longer the proved one passes.
     ("scripts/proved_text.py", "        if a != b:\n", "        if False:\n",
      "test_proved_text", ("test_a_changed_line_is_named", "test_a_shipped_file_of_rattle_is_read_too")),
@@ -574,15 +595,12 @@ CONTROLS = [
     # Browser tests are planned before Rattle builds for the browser.
     ("scripts/stack_scope.py", '    browser = [] if browser_waits(rows) else ', "    browser = ",
      "test_stack_scope", "test_main_prints_the_five_outputs"),
-    # Bazel builds with rustc again in a file that the list does not name.
-    ("scripts/rustc_uses.py", "elif path not in BAZEL_ANTT:", 'elif path not in BAZEL_ANTT and ".bazel" not in path:',
-     "test_rustc_uses", "test_a_bazel_file_loads_the_rust_rules_only_if_it_is_listed"),
     # The name of a CI job in a script counts as a call.
     ("scripts/rustc_uses.py", r'r")\b(?! \())))")', r'r")\b)))")',
      "test_rustc_uses", "test_what_starts_no_program_is_no_call"),
     # Any folder named antt is exempt.
-    ("scripts/rustc_uses.py", "path.startswith(EXEMPT) else kind", "any(e in path for e in EXEMPT) else kind",
-     "test_rustc_uses", "test_antt_is_exempt_and_nothing_else"),
+    ("scripts/rustc_uses.py", "path.startswith(EXEMPT + COMPARES) else kind", "any(e in path for e in EXEMPT) else kind",
+     "test_rustc_uses", ("test_antt_is_exempt_and_nothing_else", "test_what_compares_with_rust_is_not_read")),
     # A required document that is missing passes.
     ("scripts/floor_docs.py", "            problems.append(f\"{name}.yaml: missing, and every checkout holds it\")\n",
      "            pass\n",

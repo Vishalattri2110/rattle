@@ -48,15 +48,64 @@ pub fn arguments(words: &[String]) -> Result<Options, String> {
     Ok(options)
 }
 
-fn read(file: &Path) -> Result<Option<String>, String> {
-    if !file.is_file() {
+fn resolve_stepwise(root_dir: &Path, file: &Path) -> Result<Option<PathBuf>, String> {
+    let mut cur = PathBuf::new();
+    for component in file.components() {
+        let is_cur = matches!(component, std::path::Component::CurDir)
+            || matches!(component, std::path::Component::Normal(s) if s == ".");
+        let is_parent = matches!(component, std::path::Component::ParentDir)
+            || matches!(component, std::path::Component::Normal(s) if s == "..");
+        if is_cur {
+            continue;
+        }
+        if is_parent {
+            // Resolve before stepping up so Windows does not collapse missing or symlinked directories lexically.
+            let parent = match fs::canonicalize(&cur) {
+                Ok(parent) => parent,
+                Err(error) if matches!(error.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory) => return Ok(None),
+                Err(error) => return Err(format!("{}: {error}", file.display())),
+            };
+            if !parent.starts_with(root_dir) {
+                return Err(format!("{}: leaves the crate", file.display()));
+            }
+            if !fs::metadata(&parent).map_err(|error| format!("{}: {error}", file.display()))?.is_dir() {
+                return Ok(None);
+            }
+            cur = parent;
+            if !cur.pop() {
+                return Ok(None);
+            }
+        } else {
+            cur.push(component);
+        }
+    }
+    match fs::canonicalize(&cur) {
+        Ok(real) => Ok(Some(real)),
+        Err(error) if matches!(error.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory) => Ok(None),
+        Err(error) => Err(format!("{}: {error}", file.display())),
+    }
+}
+
+fn read_under(root_dir: &Path, file: &Path) -> Result<Option<String>, String> {
+    let Some(real) = resolve_stepwise(root_dir, file)? else { return Ok(None) };
+    if !real.starts_with(root_dir) {
+        return Err(format!("{}: leaves the crate", file.display()));
+    }
+    // Check before opening so a FIFO inside the crate cannot block `open`.
+    if !fs::metadata(&real).map_err(|error| format!("{}: {error}", file.display()))?.is_file() {
         return Ok(None);
     }
-    let size = fs::metadata(file).map_err(|error| format!("{}: {error}", file.display()))?.len();
-    if size > MAX_FILE {
+    let mut opened = fs::File::open(&real).map_err(|error| format!("{}: {error}", file.display()))?;
+    let meta = opened.metadata().map_err(|error| format!("{}: {error}", file.display()))?;
+    if !meta.is_file() {
+        return Ok(None);
+    }
+    if meta.len() > MAX_FILE {
         return Err(format!("{}: larger than {MAX_FILE} bytes", file.display()));
     }
-    fs::read_to_string(file).map(Some).map_err(|error| format!("{}: {error}", file.display()))
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut opened, &mut text).map_err(|error| format!("{}: {error}", file.display()))?;
+    Ok(Some(text))
 }
 
 /// The crate's root file and its name, which is its folder's.
@@ -77,7 +126,9 @@ fn root(place: &Path) -> Result<(PathBuf, String), String> {
 
 pub fn generate(place: &Path) -> Result<write::Written, String> {
     let (file, name) = root(place)?;
-    let written = write::header(&names::read_crate(&file, &read)?, &name);
+    let raw_dir = file.parent().unwrap_or(Path::new(""));
+    let source_dir = fs::canonicalize(raw_dir).map_err(|error| format!("{}: {error}", raw_dir.display()))?;
+    let written = write::header(&names::read_crate(&file, &|path| read_under(&source_dir, path))?, &name);
     if written.functions == 0 && written.left_out.is_empty() {
         return Err(format!("{}: it exports no function, which `#[unsafe(no_mangle)]` on an `extern \"C\" fn` does", place.display()));
     }

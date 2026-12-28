@@ -48,6 +48,14 @@ class Reasons(unittest.TestCase):
             self.assertFalse(T.soundness_text(body), body)
 
 
+    def test_a_section_that_gives_no_reason_does_not_count(self):
+        for said in ("n/a", "N/A.", "None", "- [ ] none", "- [ ] The kernel is unchanged", "```\nThe kernel is unchanged\n```",
+                     "~~~\nThe kernel is unchanged", "Nothing.", "TODO", "not applicable", "This change is safe."):
+            self.assertEqual(T.reason(f"## Soundness\n{said}\n"), "", said)
+        for said in ("The kernel is unchanged.", "Only docs move.", "- [x] No proof reads this file", "```\nx\n```\nIt runs no pull request's code."):
+            self.assertEqual(T.reason(f"## Soundness\n{said}\n"), said)
+
+
 class MergeResult(unittest.TestCase):
     def test_a_revert_hidden_by_two_merge_bases_is_seen(self):
         repo = Repo()
@@ -161,7 +169,7 @@ class CoreSelfMerge(unittest.TestCase):
                  "x86-model/lakefile.lean", "win-model/win-user/lean/lean-toolchain", "win-model/new.antt"]
         self.assertEqual(T.owner_only(files), [])
 
-    def judged(self, files, statuses, body="## Soundness\nfine\n", author="noler-projects", holds=0, proofs=0, runs=0):
+    def judged(self, files, statuses, body="## Soundness\nThe proofs still run.\n", author="noler-projects", holds=0, proofs=0, runs=0):
         """trusted_base.main() for a PR that changes `files` and whose head has `statuses`."""
         import io, contextlib
         saved = (T.changed_files, T.commit), os.environ.get("PR_AUTHOR"), os.environ.get("PR_BODY")
@@ -228,9 +236,9 @@ class CoreSelfMerge(unittest.TestCase):
             with mock.patch.object(T.landing_proofs, "main", return_value=answer) as asked, \
                     mock.patch.object(T, "changed_files", return_value=["antt/lib/a.antt"]), \
                     mock.patch.object(T, "merged_tree", return_value="c" * 40), \
-                    mock.patch.dict(os.environ, PR="7", GH_REPO="o/r", PR_BODY="## Soundness\nfine\n"), contextlib.redirect_stdout(io.StringIO()):
+                    mock.patch.dict(os.environ, PR="7", GH_REPO="o/r", PR_BODY="## Soundness\nThe proofs still run.\n"), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(T.unproved("b" * 40, "a" * 40), code)
-            asked.assert_called_once_with("o/r", "main", "b" * 40, "a" * 40, "c" * 40, ["antt/lib/a.antt"], "fine")
+            asked.assert_called_once_with("o/r", "main", "b" * 40, "a" * 40, "c" * 40, ["antt/lib/a.antt"], "The proofs still run.")
 
     def test_a_red_run_of_another_workflow_fails_the_required_check(self):
         for files, statuses in ((["stack/crypto/src/aes.rt"], []), (["tools/x.sh"], [self.status()])):

@@ -58,12 +58,13 @@ impl<M> Outbox<M> {
     }
 }
 
-/// Set when a spawned future can go on, from any thread.
+/// Set when a spawned future can go on, from any thread. Always with a swap:
+/// a store over another thread's wake would hide what that one wrote.
 struct Woken(AtomicBool);
 
 impl Wake for Woken {
     fn wake(self: Arc<Self>) {
-        self.0.store(true, Ordering::Release);
+        self.0.swap(true, Ordering::Release);
     }
 }
 
@@ -220,15 +221,17 @@ impl<A: App> Runtime<A> {
     fn adopt(&mut self, tasks: Vec<Task<A::Msg>>) {
         if !tasks.is_empty() {
             self.tasks.extend(tasks);
-            self.woken.0.store(true, Ordering::Release);
+            self.woken.0.swap(true, Ordering::Release);
         }
     }
 
     /// Polls every spawned future once, oldest first, and gives the messages
     /// of those that completed.
     fn poll_tasks(&mut self) -> Vec<A::Msg> {
-        // Cleared first, so that a wake during the polls is not lost.
-        self.woken.0.store(false, Ordering::Release);
+        // Cleared first, so that a wake during the polls is not lost. With a
+        // swap, so that the polls see all that was written before a wake that
+        // this clears; after a store alone they could still read old values.
+        self.woken.0.swap(false, Ordering::AcqRel);
         let waker = Waker::from(Arc::clone(&self.woken));
         let mut cx = Context::from_waker(&waker);
         let mut done = Vec::new();

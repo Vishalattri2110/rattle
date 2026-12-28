@@ -197,8 +197,21 @@ impl Contents {
     fn parse_code(source: SourceFile, extension: Extension, configuration: &Configuration) -> Self {
         let tokens = match extension {
             Extension::Rs => expansion::rs_tokens(source.as_str()),
-            Extension::Rt => None,
+            Extension::Rt | Extension::RtWithConditions => None,
         };
+        if extension == Extension::RtWithConditions {
+            let errors = rs_files::contracts_beside_conditions(&source);
+            if !errors.is_empty() {
+                return Contents {
+                    file: Arc::new(syntax::parse_source(source)),
+                    original: None,
+                    has_mark: false,
+                    extension,
+                    is_left_out: false,
+                    errors: Arc::new(errors),
+                };
+            }
+        }
         let input = match &tokens {
             Some(it) => it.input(),
             None => Input::source(source.as_str()),
@@ -227,6 +240,9 @@ impl Contents {
         };
         if errors.is_empty() && extension == Extension::Rs {
             errors = rs_files::errors_in(&file);
+        }
+        if errors.is_empty() && extension == Extension::RtWithConditions {
+            errors = rs_files::errors_beside_conditions(&file);
         }
         if errors.is_empty() {
             errors = syntax_errors(&file);
@@ -289,9 +305,11 @@ fn erasing_errors(found: &[(Span, expansion::Error)]) -> Errors {
 }
 
 impl Place {
-    fn extension(&self) -> Extension {
+    fn extension(&self, text: &str) -> Extension {
         if self.route != Route::ByName || self.path.as_str().ends_with(".rs") {
             Extension::Rs
+        } else if rs_files::asks_for_conditions(text) {
+            Extension::RtWithConditions
         } else {
             Extension::Rt
         }
@@ -327,7 +345,7 @@ pub enum LoadError {
     PathOutside,
     /// It is the crate's root, and isn't in the folder that the build gives for the crate's files.
     RootOutside,
-    /// It is a `.rt` file, and a `#[path]` leads to it.
+    /// It is a `.rt` file, and a `#[path]` leads to it, or a macro does and it has no `#![conditional]`.
     PathToContracts,
     /// It is the file of a module inside its own.
     CyclicPath,
@@ -475,7 +493,12 @@ impl Session {
         let configuration = self.configuration.clone();
         for it in &mut self.modules {
             if it.id() == module {
-                it.contents = Contents::parse(source, it.extension(), &configuration);
+                let mut extension = it.place.extension(source.as_str());
+                // As [`read`] has it, a module that a macro leads to never has contracts.
+                if !it.is_certain() && extension == Extension::Rt {
+                    extension = Extension::RtWithConditions;
+                }
+                it.contents = Contents::parse(source, extension, &configuration);
                 break;
             }
         }
@@ -537,8 +560,7 @@ fn locate<F: Files>(
         Some(path) => path.clone(),
         None => file_for(files, child.folder.as_str(), configuration)?,
     };
-    // A macro could lose a module's contracts, just as it could those in its arguments.
-    if (child.route != Route::ByName || !child.is_certain) && path.as_str().ends_with(".rt") {
+    if child.route != Route::ByName && path.as_str().ends_with(".rt") {
         return Err((path, LoadError::PathToContracts));
     }
     Ok(Place {
@@ -636,7 +658,12 @@ fn read<F: Files>(
         Err(error) => return Err((place.path.clone(), error)),
     };
     let surroundings = included::surroundings(files, top, place.path.as_str(), source.as_str());
-    let extension = place.extension();
+    let extension = place.extension(source.as_str());
+    // A macro could lose a module's contracts, just as it could those in its arguments. A file with
+    // `#![conditional]` has none.
+    if !place.is_certain && extension == Extension::Rt {
+        return Err((place.path.clone(), LoadError::PathToContracts));
+    }
     let (contents, is_new) = match old.get(&place.id) {
         Some(old) if old.extension == extension && old.is_from(&source, has_mark) => {
             (old.clone(), false)

@@ -14,7 +14,7 @@ import source_language as S
 CONTROLS = Path(__file__).resolve().parents[2] / "stack/controls.py"
 
 BUILT = {"http", "ui"}
-GOOD = ["antt/crates/antt/src/lib.rs", "antt/Cargo.toml", "rattle/tests/dialect/unions/src/main.rs",
+GOOD = ["antt/crates/antt/src/lib.rs", "antt/Cargo.toml", "rattle/tests/dialect/unions/src/main.rt",
         "rattle/compiler/driver/src/modules.rt", "rattle/bootstrap/image/Cargo.toml",
         "stack/http/src/lib.rs", "stack/http/src/head.rt", "stack/http/src/read_head.rs",
         "stack/ui-web/examples/counter.rs", "stack/crypto/aead/src/lib.rt", "stack/test.sh"]
@@ -140,6 +140,33 @@ class Ban(unittest.TestCase):
                   "stack/ui-web/examples/new.rs", "antt/crates/new/Cargo.toml"):
             self.assertEqual(kinds(S.comes_back(GOOD, GOOD + [f])), ["rust-comes-back"], f)
         self.assertEqual(S.comes_back(GOOD, GOOD + ["stack/http/src/new.rt"]), [])
+
+    def test_no_new_settings_of_a_rust_tool_come_in(self):
+        for f in ("tools/fast/Cargo.lock", "rust-toolchain.toml", "rattle/rustfmt.toml", "antt/crates/new/clippy.toml",
+                  "antt/crates/new/miri.sh", "rattle/.cargo/config.toml"):
+            self.assertEqual(kinds(S.comes_back(GOOD, GOOD + [f])), ["rust-comes-back"], f)
+        self.assertEqual(S.comes_back(GOOD, GOOD + ["stack/http/config.toml"]), [])
+
+    def test_a_crate_of_plain_rattle_stays_plain(self):
+        old = ["rattle/tools/format/src/main.rt", "stack/http/src/lib.rs", "stack/http/src/head.rt", "rattle/tests/dialect/a/src/main.rt"]
+        self.assertEqual(kinds(S.dialect_comes_in(old, [], ["rattle/tools/format/src/new.rt"])), ["dialect-comes-in"])
+        self.assertEqual(kinds(S.dialect_comes_in(old, [], ["rattle/tools/format/src/main.rt"])), ["dialect-comes-in"])
+        for f in ("stack/http/src/lib.rt", "rattle/tests/dialect/a/src/more.rt", "stack/orm/src/lib.rt"):
+            self.assertEqual(S.dialect_comes_in(old, [], [f]), [], f)
+        self.assertEqual(S.dialect_comes_in(old, [old[0]], [old[0], "rattle/tools/format/src/new.rt"]), [])
+
+    def test_the_mark_of_the_dialect_is_read_from_a_commit(self):
+        before = os.getcwd()
+        with tempfile.TemporaryDirectory() as folder:
+            try:
+                os.chdir(folder)
+                Path("a.rt").write_text("// one\n#![dialect(Rust)]\n")
+                Path("b.rt").write_text("// #![dialect(Rust)] is not here\n")
+                for args in (["init", "-q"], ["add", "."], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "a"]):
+                    subprocess.run(["git", *args], check=True)
+                self.assertEqual(S.marked("HEAD"), ["a.rt"])
+            finally:
+                os.chdir(before)
 
     def test_a_rust_file_that_moves_is_new(self):
         self.assertEqual(kinds(S.comes_back(["stack/a/src/b.rs"], ["stack/a/src/c.rs"])), ["rust-comes-back"])

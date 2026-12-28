@@ -12,7 +12,27 @@ use crate::write::{self, Written};
 /// The crate whose files are these, the root first.
 fn read(files: &[(&str, &str)]) -> Result<Crate, String> {
     let files: BTreeMap<PathBuf, String> = files.iter().map(|(name, text)| (PathBuf::from(name), text.to_string())).collect();
-    names::read_crate(Path::new("src/lib.rs"), &|file: &Path| Ok(files.get(file).cloned()))
+    let resolve = |file: &Path| -> Option<PathBuf> {
+        let mut out = PathBuf::new();
+        for component in file.components() {
+            match component {
+                std::path::Component::CurDir => {}
+                std::path::Component::ParentDir => {
+                    // Only collapse `dir/..` when `dir` actually exists in the fake crate.
+                    let exists = files.keys().any(|known| known.starts_with(&out) && known != &out);
+                    if !exists || !out.pop() {
+                        return None;
+                    }
+                }
+                other => out.push(other),
+            }
+        }
+        Some(out)
+    };
+    names::read_crate(Path::new("src/lib.rs"), &|file: &Path| {
+        let Some(real) = resolve(file) else { return Ok(None) };
+        Ok(files.get(&real).cloned())
+    })
 }
 
 fn header_of(files: &[(&str, &str)]) -> Written {
@@ -455,4 +475,116 @@ fn a_header_that_is_out_of_date_is_found() {
     fs::write(&root, "extern \"C\" fn one() {}").unwrap();
     assert!(run::generate(&folder).err().unwrap_or_default().contains("exports no function"));
     fs::remove_dir_all(&folder).unwrap();
+}
+
+#[test]
+fn a_module_path_stays_in_the_crate() {
+    let shared = "#[unsafe(no_mangle)] extern \"C\" fn shared() {}";
+    let b = "#[unsafe(no_mangle)] extern \"C\" fn b() {}";
+    for files in [
+        vec![("src/lib.rs", "mod a;"), ("src/a/mod.rs", "#[path = \"../shared.rs\"] mod s;"), ("src/shared.rs", shared)],
+        vec![("src/lib.rs", "#[path = \"a/../b.rs\"] mod b;"), ("src/a/mod.rs", ""), ("src/b.rs", b)],
+        vec![("src/lib.rs", "#[path = \"./b.rs\"] mod b;"), ("src/b.rs", b)],
+        vec![("src/lib.rs", "mod outer { mod inner; }"), ("src/outer/inner.rs", "#[path = \"../shared.rs\"] mod s;"), ("src/shared.rs", shared)],
+    ] {
+        let written = header_of(&files);
+        assert!(written.left_out.is_empty(), "{:?}", written.left_out);
+        assert!(written.header.contains("void shared(void);") || written.header.contains("void b(void);"), "{}", written.header);
+    }
+
+    let cases = [
+        vec![("src/lib.rs", "#[path = \"../outside.rs\"] mod x;")],
+        vec![("src/lib.rs", "mod a;"), ("src/a/mod.rs", "#[path = \"../../outside.rs\"] mod x;")],
+        vec![("src/lib.rs", "mod a;"), ("src/a.rs", "#[path = \"../outside.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"../src/b.rs\"] mod x;"), ("src/b.rs", b)],
+        vec![("src/lib.rs", "#[cfg(windows)] #[path = \"../outside.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"/etc/passwd\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"//server/share/x.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"\\\\server\\share\\x.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"\\foo.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"C:foo.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"C:/foo.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"\\\\.\\CON\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"\\\\?\\C:\\foo.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"..\\outside.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"b.rs:stream\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"b.rs::$DATA\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"CON.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"nul\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"COM1.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"lpt9.rt\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"b.rs.\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"b.rs \"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \".\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"./\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"sub/\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"sub/..\"] mod x;")],
+        vec![("src/lib.rs", "#[path = \"a//b.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"a\0b.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"a\tb.rs\"] mod x;")],
+        vec![("src/lib.rs", "#[path = r\"a\nb.rs\"] mod x;")],
+    ];
+    for files in cases {
+        let error = read(&files).err().unwrap_or_default();
+        assert!(error.contains("leaves the crate"), "{:?}: {error}", files);
+    }
+}
+
+#[test]
+fn a_missing_parent_in_module_path_is_not_collapsed() {
+    struct Guard(PathBuf);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    let root = folder("missing-parent");
+    let _guard = Guard(root.clone());
+    let src = root.join("src");
+    fs::write(src.join("b.rt"), "#[unsafe(no_mangle)] extern \"C\" fn b() {}").unwrap();
+    fs::create_dir(src.join("a")).unwrap();
+
+    fs::write(src.join("lib.rt"), "#[path = \"a/../b.rt\"] mod b;").unwrap();
+    let written = run::generate(&root).unwrap();
+    has(&written.header, "void b(void);");
+
+    fs::write(src.join("lib.rt"), "#[path = \"missing/../b.rt\"] mod b;").unwrap();
+    let error = run::generate(&root).err().unwrap_or_default();
+    assert!(error.contains("no "), "{error}");
+}
+
+#[cfg(unix)]
+#[test]
+fn a_symlink_outside_the_crate_is_refused() {
+    use std::os::unix::fs::symlink;
+
+    struct Guard(PathBuf);
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    let root = folder("symlink");
+    let _guard = Guard(root.clone());
+    let src = root.join("src");
+    fs::write(root.join("secret.rt"), "#[unsafe(no_mangle)] extern \"C\" fn secret() {}").unwrap();
+    fs::write(src.join("real.rt"), "#[unsafe(no_mangle)] extern \"C\" fn ok() {}").unwrap();
+    symlink(src.join("real.rt"), src.join("ok_link.rt")).unwrap();
+    symlink(root.join("secret.rt"), src.join("bad_link.rt")).unwrap();
+    symlink(&root, src.join("bad_dir")).unwrap();
+
+    fs::write(src.join("lib.rt"), "mod ok_link;").unwrap();
+    let written = run::generate(&root).unwrap();
+    has(&written.header, "void ok(void);");
+
+    fs::write(src.join("lib.rt"), "mod bad_link;").unwrap();
+    let error = run::generate(&root).err().unwrap_or_default();
+    assert!(error.contains("leaves the crate"), "{error}");
+
+    fs::write(src.join("lib.rt"), "#[path = \"bad_dir/secret.rt\"] mod s;").unwrap();
+    let error = run::generate(&root).err().unwrap_or_default();
+    assert!(error.contains("leaves the crate"), "{error}");
 }

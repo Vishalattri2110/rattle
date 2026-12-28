@@ -41,6 +41,8 @@ fn the_left_arrow_goes_on_in_every_component_of_a_page_from_right_to_left() {
     tree.key(on);
     assert!(tree.is_open(0), "what is inside is further to the left");
 
+    super::tree_grid::horizontal_keys_follow_reading_direction(on, Key::Right.in_direction(RightToLeft));
+
     let mut area = ScrollArea::new("a", Orientation::Horizontal);
     area.resize(1000, 100);
     assert!(area.key(on), "the rest of the content is on the left");

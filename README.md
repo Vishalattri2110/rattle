@@ -329,7 +329,7 @@ On a Mac, start with [AnTT](antt/docs/building-on-macos.md): it builds in about 
 - You are responsible for your PR. Be ready to explain it.
 - Proofs are checked by AnTT, so a proof that passes counts, however it was written.
 - Changes to the [trusted base](CONTRIBUTING.yaml) get a careful human review, because one bug there can make false proofs pass.
-- Be kind. Many people here are new to formal verification.
+- Be kind. Many people here are new to formal verification. Our [community rules](.github/CODE_OF_CONDUCT.md) say what we love to see, what to leave out and how to tell us when something is wrong.
 
 ---
 

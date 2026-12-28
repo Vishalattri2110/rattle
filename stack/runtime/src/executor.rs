@@ -66,12 +66,41 @@ impl Shared {
     }
 }
 
-/// One task's waker. `queued` keeps a task in the ready queue once, however
-/// often it is woken before it runs.
+/// All that `Queued` may do with its flag. There is no `store`: it would read
+/// nothing, so the poll after it could miss what was written before a wake.
+/// The tests have a flag of their own, which keeps to the memory model only.
+pub(crate) trait Flag {
+    fn swap(&self, value: bool, order: Ordering) -> bool;
+}
+
+impl Flag for AtomicBool {
+    fn swap(&self, value: bool, order: Ordering) -> bool {
+        AtomicBool::swap(self, value, order)
+    }
+}
+
+/// Keeps a task in the ready queue once, however often it is woken before it
+/// runs. A wake that queues nothing leaves what its thread wrote to the poll
+/// that is still to come, which sees all of it.
+pub(crate) struct Queued<F = AtomicBool>(pub(crate) F);
+
+impl<F: Flag> Queued<F> {
+    /// Whether this wake has to queue the task.
+    pub(crate) fn wake(&self) -> bool {
+        !self.0.swap(true, Ordering::AcqRel)
+    }
+
+    /// Called right before a poll: a wake from here on queues the task again.
+    pub(crate) fn start_poll(&self) {
+        self.0.swap(false, Ordering::AcqRel);
+    }
+}
+
+/// One task's waker.
 struct TaskWaker {
     id: usize,
     generation: u64,
-    queued: AtomicBool,
+    queued: Queued,
     shared: Arc<Shared>,
 }
 
@@ -81,7 +110,7 @@ impl Wake for TaskWaker {
     }
 
     fn wake_by_ref(self: &Arc<Self>) {
-        if !self.queued.swap(true, Ordering::AcqRel) {
+        if self.queued.wake() {
             self.shared.schedule(self.id, self.generation);
         }
     }
@@ -120,7 +149,7 @@ impl Core {
         let waker = Arc::new(TaskWaker {
             id,
             generation: slot.generation,
-            queued: AtomicBool::new(false),
+            queued: Queued(AtomicBool::new(false)),
             shared: Arc::clone(&self.shared),
         });
         slot.future = Some(future);
@@ -176,7 +205,7 @@ impl Core {
             slot.running = true;
             (future, waker)
         };
-        waker.queued.store(false, Ordering::Release);
+        waker.queued.start_poll();
         self.polls.set(self.polls.get() + 1);
         let done = future.as_mut().poll(&mut Context::from_waker(&Waker::from(waker))).is_ready();
         let cancelled = {
@@ -225,7 +254,7 @@ pub fn block_on<F: Future>(future: F) -> F::Output {
     CURRENT.set(Some(Rc::clone(&core)));
     // Cancels what is left and clears CURRENT, also when `future` panics.
     let _guard = Guard(Rc::clone(&core));
-    let main = Arc::new(TaskWaker { id: MAIN, generation: 0, queued: AtomicBool::new(true), shared: Arc::clone(&shared) });
+    let main = Arc::new(TaskWaker { id: MAIN, generation: 0, queued: Queued(AtomicBool::new(true)), shared: Arc::clone(&shared) });
     let main_waker = Waker::from(Arc::clone(&main));
     let mut future = std::pin::pin!(future);
     shared.schedule(MAIN, 0);
@@ -233,7 +262,7 @@ pub fn block_on<F: Future>(future: F) -> F::Output {
         let ready = shared.take_ready();
         for (id, generation) in ready {
             if id == MAIN {
-                main.queued.store(false, Ordering::Release);
+                main.queued.start_poll();
                 core.polls.set(core.polls.get() + 1);
                 if let Poll::Ready(output) = future.as_mut().poll(&mut Context::from_waker(&main_waker)) {
                     return output;

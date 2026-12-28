@@ -165,14 +165,18 @@ pub enum Pick {
     Expr(Expr, String),
 }
 
-/// Whether to keep a left row when no right row satisfies `ON`.
+/// Which rows to keep when `ON` finds no match.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum JoinKind {
     Inner,
     Left,
+    Right,
+    Full,
+    Cross,
 }
 
 /// `JOIN table [[AS] alias] ON condition` with its kind of join.
+/// `CROSS JOIN` has no `ON`; its condition is always true.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Join {
     pub kind: JoinKind,
@@ -258,7 +262,7 @@ impl Parser {
             return self.name().map(Some);
         }
         match self.peek() {
-            Some(Token::Word(w)) if w == "left" => Ok(None),
+            Some(Token::Word(w)) if matches!(w.as_str(), "left" | "right" | "full" | "cross") => Ok(None),
             Some(Token::Word(w)) if UNSUPPORTED_JOINS.contains(&w.as_str()) => Err(format!("{} JOIN is not supported", w.to_ascii_uppercase())),
             Some(Token::Word(w)) if w != "where" && !KEYWORDS.contains(&w.as_str()) => self.name().map(Some),
             _ => Ok(None),
@@ -580,6 +584,14 @@ impl Parser {
                     let kind = if self.eat_word("left") {
                         self.eat_word("outer");
                         JoinKind::Left
+                    } else if self.eat_word("right") {
+                        self.eat_word("outer");
+                        JoinKind::Right
+                    } else if self.eat_word("full") {
+                        self.eat_word("outer");
+                        JoinKind::Full
+                    } else if self.eat_word("cross") {
+                        JoinKind::Cross
                     } else if self.eat_word("inner") || self.is_word("join") {
                         JoinKind::Inner
                     } else {
@@ -588,8 +600,16 @@ impl Parser {
                     self.word("join")?;
                     let table = self.name()?;
                     let alias = self.alias()?;
-                    self.word("on")?;
-                    joins.push(Join { kind, table, alias, on: self.expr()? });
+                    let on = if kind == JoinKind::Cross {
+                        if self.is_word("on") {
+                            return Err("CROSS JOIN has no ON".into());
+                        }
+                        Expr::Value(Value::Int(1))
+                    } else {
+                        self.word("on")?;
+                        self.expr()?
+                    };
+                    joins.push(Join { kind, table, alias, on });
                 }
                 let filter = if self.eat_word("where") { Some(self.expr()?) } else { None };
                 let mut group = Vec::new();
@@ -676,7 +696,7 @@ fn expr_depth(expr: &Expr) -> usize {
     max_depth
 }
 
-const UNSUPPORTED_JOINS: [&str; 5] = ["cross", "full", "natural", "outer", "right"];
+const UNSUPPORTED_JOINS: [&str; 2] = ["natural", "outer"];
 
 /// Words that can't be names. `group` and `having` are reserved; the
 /// aggregate names `sum`, `avg`, `min` and `max` are not — they are read as

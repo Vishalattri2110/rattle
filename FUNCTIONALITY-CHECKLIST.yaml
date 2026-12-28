@@ -2101,10 +2101,10 @@ rows:
     feature: "Editions 2015, 2018 and 2021 for .rs files"
     rust: "edition in Cargo.toml, rustc --edition"
     openrattle: "No"
-    evidence: [rattle/tests/dialect/README.md, rattle/tests/dialect/late_temporaries/BUILD.bazel, rattle/tests/dialect/edition_2018/BUILD.bazel, rattle/tests/dialect/edition_2021/BUILD.bazel, rattle/tests/dialect/expr_2021/BUILD.bazel, rattle/tests/dialect/older_panics/BUILD.bazel, rattle/tests/dialect/older_c_strings/BUILD.bazel, rattle/tests/dialect/older_paths/BUILD.bazel, rattle/tests/dialect/older_fragments/BUILD.bazel, rattle/tests/dialect/older_captures/BUILD.bazel, rattle/tests/dialect/older_never/BUILD.bazel]
+    evidence: [rattle/tests/dialect/README.md, rattle/tests/dialect/expr_2021/BUILD.bazel]
     issue: 1500
     reason: "Refused: `use *` for the whole root in 2015, and syntax that only 2015 has, such as `async` as a name; a difference that rattle/tests/dialect/README.md (Older editions) doesn't list follows 2024."
-    done_steps: [the drop order of temporaries, what a closure captures, into_iter on arrays and boxed slices, the traits of the prelude, the type after a panic, panic! with one argument, C strings in macros and the paths of 2015, each with a test program]
+    done_steps: [the drop order of temporaries, what a closure captures, into_iter on arrays and boxed slices, the traits of the prelude, the type after a panic, panic! with one argument, C strings in macros and the paths of 2015]
     open_steps: [use * for the root in 2015, names of 2015 that are keywords since]
   - id: lang-type-aliases
     area: language
@@ -2473,7 +2473,7 @@ rows:
     rust: "unused/dead_code/deprecated warnings; #[allow], #[deny], #[expect]"
     openrattle: "No"
     issue: 878
-    reason: "`rattle lint` finds unused variables, parameters, private items, imports and `mut`, and an unused Result or #[must_use] of a function of the same crate, and a use of the crate's own deprecated items. It obeys allow, warn, deny, forbid and expect, and reports an unfulfilled #[expect] of unused_variables and unused_mut where it can be sure. Still missing: warnings from an ordinary build, an unused result or a deprecated item of another crate, #[must_use] on a type, a deprecated field or method that needs types, unreachable code, and an unfulfilled #[expect] of any other lint."
+    reason: "`rattle lint` finds unused variables, parameters, private items, imports and `mut`, and an unused Result or #[must_use] of a function of the same crate, and a use of the crate's own deprecated items. It also finds code after a return, break or continue, needless parentheses and unusual names. It obeys allow, warn, deny, forbid and expect, and reports an unfulfilled #[expect] of unused_variables and unused_mut where it can be sure. Still missing: warnings from an ordinary build, an unused result or a deprecated item of another crate, #[must_use] on a type, a deprecated field or method that needs types, code after a call that never returns, and an unfulfilled #[expect] of any other lint."
   - id: compiler-opt-levels
     area: compiler
     feature: "Optimized builds"
@@ -2587,7 +2587,7 @@ rows:
     issue: 1152
     origin: fork
     achieved_at: 2026-12-23
-    evidence: [rattle/library/std/src/env/changes.rt, rattle/tests/library/process/changed_variables.rs]
+    evidence: [rattle/library/std/src/env/changes.rt, rattle/tests/library/process/changed_variables.rt]
     test_file: rattle/tests/ffi/doubled_variables/src/main.rt
     test_name: "fn are_listed"
   - id: lib-ffi-strings
@@ -2682,7 +2682,7 @@ rows:
     rust: "clippy"
     openrattle: "No"
     issue: 878
-    reason: "`rattle lint` has only the compiler's lints for unused code (unused_variables, dead_code, unused_imports, unused_mut and unused_must_use), deprecated and unfulfilled_lint_expectations, and no style or correctness check; see compiler-warnings."
+    reason: "Besides the compiler's own lints (see compiler-warnings), `rattle lint` has eleven of Clippy's by the same names: eq_op, never_loop, self_assignment, collapsible_if, collapsible_else_if, needless_bool, needless_return, redundant_field_names, redundant_static_lifetimes, unused_unit and wildcard_in_or_patterns, and the groups clippy::all, style, complexity and correctness. Clippy has several hundred. It knows no types, so every lint that needs one is missing."
   - id: tool-bench
     area: tooling
     feature: "Benchmarks"
@@ -2833,7 +2833,7 @@ rows:
     rust: "std::os::unix::net"
     openrattle: "Yes"
     origin: upstream
-    evidence: [rattle/library/std/src/os/unix/net.rt, rattle/tests/library/net/unix_sockets.rs, .github/workflows/rattle-programs.yml]
+    evidence: [rattle/library/std/src/os/unix/net.rt, rattle/tests/library/net/unix_sockets.rt, .github/workflows/rattle-programs.yml]
     achieved_at: 2026-12-23
   - id: lib-fs-directories-metadata
     area: library

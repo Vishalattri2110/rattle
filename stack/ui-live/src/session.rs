@@ -54,7 +54,9 @@ struct Session<A: App> {
 enum Step {
     Send(String),
     Ignore,
-    /// The session is gone, or another connection holds it now.
+    /// Another connection holds the session now.
+    Moved,
+    /// The session ended after a handler panicked, so the browser may reconnect.
     Gone,
 }
 
@@ -109,28 +111,41 @@ where
         let owner = self.connections.fetch_add(1, Ordering::Relaxed);
         let Ok(Some(Message::Text(hello))) = socket.recv() else { return };
         let asked = json::decode(&hello).ok().and_then(|v| v.get("session").and_then(Value::as_str).map(str::to_owned));
-        let Some((id, first)) = self.open(asked.as_deref(), owner) else {
+        let Some((id, first, created)) = self.open(asked.as_deref(), owner) else {
             let _ = socket.close(CloseCode::new(1013).unwrap_or(CloseCode::INTERNAL_ERROR), "too many sessions");
             return;
         };
-        if socket.send_text(&first).is_ok() {
-            loop {
-                let data = match socket.recv() {
-                    Ok(Some(Message::Binary(data))) => data,
-                    Ok(Some(Message::Text(_))) => continue,
-                    Ok(None) | Err(_) => break,
-                };
-                match self.event(&id, owner, &data) {
-                    Step::Send(frame) => {
-                        if socket.send_text(&frame).is_err() {
-                            break;
-                        }
+        if socket.send_text(&first).is_err() {
+            if created {
+                let mut sessions = lock(&self.sessions);
+                if sessions.get(&id).is_some_and(|s| s.owner == owner) {
+                    sessions.remove(&id);
+                }
+            } else {
+                self.leave(&id, owner);
+            }
+            return;
+        }
+        loop {
+            let data = match socket.recv() {
+                Ok(Some(Message::Binary(data))) => data,
+                Ok(Some(Message::Text(_))) => continue,
+                Ok(None) | Err(_) => break,
+            };
+            match self.event(&id, owner, &data) {
+                Step::Send(frame) => {
+                    if socket.send_text(&frame).is_err() {
+                        break;
                     }
-                    Step::Ignore => {}
-                    Step::Gone => {
-                        let _ = socket.close(CloseCode::NORMAL, "the session moved");
-                        return;
-                    }
+                }
+                Step::Ignore => {}
+                Step::Moved => {
+                    let _ = socket.close(CloseCode::NORMAL, "the session moved");
+                    return;
+                }
+                Step::Gone => {
+                    let _ = socket.close(CloseCode::INTERNAL_ERROR, "the session ended");
+                    return;
                 }
             }
         }
@@ -138,8 +153,8 @@ where
     }
 
     /// The session `asked` for if it is still kept, now held by `owner`, or
-    /// a new one; and the first frame. `None` when there is no room.
-    fn open(&self, asked: Option<&str>, owner: u64) -> Option<(String, String)> {
+    /// a new one; its first frame; and whether it was newly created. `None` when there is no room.
+    fn open(&self, asked: Option<&str>, owner: u64) -> Option<(String, String, bool)> {
         let mut sessions = lock(&self.sessions);
         let now = Instant::now();
         sessions.retain(|_, s| s.left.is_none_or(|left| now.duration_since(left) < self.keep));
@@ -148,21 +163,21 @@ where
         {
             session.owner = owner;
             session.left = None;
-            return Some((id.to_owned(), tree_frame(Some(id), session)));
+            return Some((id.to_owned(), tree_frame(Some(id), session), false));
         }
         if sessions.len() >= self.max {
             return None;
         }
-        let id = id::new();
+        let id = id::new().ok()?;
         let session = Session { runtime: Runtime::new((self.start)()), seq: 0, owner, left: None };
         let frame = tree_frame(Some(&id), &session);
         sessions.insert(id.clone(), session);
-        Some((id, frame))
+        Some((id, frame, true))
     }
 
     fn event(&self, id: &str, owner: u64, data: &[u8]) -> Step {
         let mut sessions = lock(&self.sessions);
-        let Some(session) = sessions.get_mut(id).filter(|s| s.owner == owner) else { return Step::Gone };
+        let Some(session) = sessions.get_mut(id).filter(|s| s.owner == owner) else { return Step::Moved };
         let Some((seen, frame)) = data.split_first_chunk::<4>() else { return Step::Ignore };
         let Some((path, event)) = ui_web::event(frame) else { return Step::Ignore };
         // The path was found in a tree older than the server's: send the

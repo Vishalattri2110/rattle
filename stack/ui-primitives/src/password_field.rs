@@ -25,13 +25,26 @@ impl Autocomplete {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// The state of a password field. Its debug form leaves out the text.
+#[derive(Clone, PartialEq, Eq)]
 pub struct PasswordField {
     id: String,
     text: String,
     shown: bool,
     autocomplete: Autocomplete,
     disabled: bool,
+}
+
+impl std::fmt::Debug for PasswordField {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("PasswordField")
+            .field("id", &self.id)
+            .field("text", &"[redacted]")
+            .field("shown", &self.shown)
+            .field("autocomplete", &self.autocomplete)
+            .field("disabled", &self.disabled)
+            .finish()
+    }
 }
 
 impl PasswordField {

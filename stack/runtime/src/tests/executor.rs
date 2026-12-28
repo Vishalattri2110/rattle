@@ -1,9 +1,10 @@
-use crate::executor::polls;
+use crate::executor::{polls, Flag, Queued};
 use crate::{block_on, sleep, spawn, yield_now, JoinError};
 use std::cell::{Cell, RefCell};
 use std::future::Future;
 use std::pin::Pin;
 use std::rc::Rc;
+use std::sync::atomic::Ordering;
 use std::sync::{Arc, Mutex};
 use std::task::{Context, Poll, Waker};
 use std::time::{Duration, Instant};
@@ -132,6 +133,54 @@ fn a_wake_from_another_thread_ends_the_wait() {
     assert_eq!(result, Ok(()));
     assert!(start.elapsed() < Duration::from_secs(4), "{:?}", start.elapsed());
     opener.join().unwrap();
+}
+
+/// A flag by the memory model alone, the same on every run and machine. Each bit of `seen` is something that was written,
+/// and the thread whose turn it is can rely on seeing it. A swap that releases leaves that with the flag, and only one that
+/// acquires takes it from there.
+struct Modeled {
+    set: Cell<bool>,
+    left: Cell<u8>,
+    seen: Cell<u8>,
+}
+
+impl Flag for Modeled {
+    fn swap(&self, value: bool, order: Ordering) -> bool {
+        if matches!(order, Ordering::Acquire | Ordering::AcqRel | Ordering::SeqCst) {
+            self.seen.set(self.seen.get() | self.left.get());
+        }
+        if matches!(order, Ordering::Release | Ordering::AcqRel | Ordering::SeqCst) {
+            self.left.set(self.left.get() | self.seen.get());
+        }
+        self.set.replace(value)
+    }
+}
+
+#[test]
+fn a_poll_sees_what_was_written_before_each_wake() {
+    const POLL: u8 = 0;
+    // Two threads, 1 and 2, write and then wake a task that is in the queue already, in every order with its poll.
+    for order in [[1, 2, POLL], [2, 1, POLL], [1, POLL, 2], [2, POLL, 1], [POLL, 1, 2], [POLL, 2, 1]] {
+        let queued = Queued(Modeled { set: Cell::new(true), left: Cell::new(0), seen: Cell::new(0) });
+        let (mut polled, mut again) = (0, 0);
+        for turn in order {
+            queued.0.seen.set(turn);
+            if turn == POLL {
+                queued.start_poll();
+                polled = queued.0.seen.get();
+            } else if queued.wake() {
+                again += 1;
+            }
+        }
+        // A wake after the poll puts the task into the queue again, once.
+        assert_eq!(again, usize::from(order[2] != POLL), "{order:?}");
+        if again > 0 {
+            queued.0.seen.set(polled);
+            queued.start_poll();
+            polled = queued.0.seen.get();
+        }
+        assert_eq!(polled, 1 | 2, "{order:?}");
+    }
 }
 
 #[test]

@@ -24,8 +24,8 @@ pub enum Error {
     /// `Subscriber`. The connection is unusable afterwards.
     TooLarge(&'static str),
     /// The server replied with an error (`-ERR ...` or a RESP3 blob error).
-    /// The connection stays usable: the error reply is a whole reply, and the
-    /// next command can be sent on this connection.
+    /// For an ordinary command this is a whole reply, so the connection stays
+    /// usable.
     Server(String),
     /// Our own check refused the call before anything was sent.
     BadRequest(&'static str),
@@ -34,9 +34,10 @@ pub enum Error {
 }
 
 impl Error {
-    /// Whether the connection can carry on after this error. A server error
-    /// reply and our own refusals leave it usable; everything else leaves it
-    /// unusable.
+    /// Whether this error by itself leaves the connection usable. A server
+    /// error reply and our own refusals do. The operation can still close
+    /// the connection: [`crate::Subscriber::into_connection`] does so if
+    /// the server refuses its `PING`.
     pub fn leaves_connection_usable(&self) -> bool {
         match self {
             Error::Server(_) | Error::BadRequest(_) => true,

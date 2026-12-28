@@ -69,6 +69,19 @@ fn submitting_hides_it_again() {
 }
 
 #[test]
+fn the_debug_form_leaves_out_the_text() {
+    let mut field = PasswordField::new("password", Autocomplete::Current);
+    let empty = format!("{field:?}");
+    field.type_text("correct horse");
+    assert_eq!(format!("{field:?}"), empty, "nor does it tell whether there is a text");
+    field.show();
+    for printed in [format!("{field:?}"), format!("{field:#?}"), format!("{:?}", Some(&field))] {
+        assert!(printed.contains("[redacted]") && !printed.contains("correct horse"), "{printed}");
+        assert!(printed.contains("shown: true"), "{printed}");
+    }
+}
+
+#[test]
 fn autocomplete_is_current_or_new_as_the_caller_says() {
     let current = PasswordField::new("password", Autocomplete::Current)
         .view("Password", "Show")

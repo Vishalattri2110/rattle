@@ -178,6 +178,13 @@ impl Served {
     }
 }
 
+impl Drop for Served {
+    fn drop(&mut self) {
+        // A failed assertion must still let the gated handlers return.
+        self.seen.go.store(true, Ordering::SeqCst);
+    }
+}
+
 const HANDSHAKE: [(&str, &str); 5] = [(":method", "CONNECT"), (":protocol", "websocket"), (":scheme", "http"), (":path", "/echo"), (":authority", "a")];
 
 /// The handshake of RFC 8441 for `path`.
@@ -245,6 +252,17 @@ fn places_are_free(served: &Served) {
         assert!(since.elapsed() < LONG, "{} places are still held", served.places.load(Ordering::SeqCst));
         std::thread::sleep(Duration::from_millis(5));
     }
+}
+
+/// The same, and `handlers` have returned. For a test whose stream is reset while its handler still runs, and that
+/// goes on to end the connection: what it says then doesn't depend on which of the two is faster.
+fn handlers_are_done(served: &Served, handlers: usize) {
+    let since = Instant::now();
+    while served.seen.returned.load(Ordering::SeqCst) < handlers {
+        assert!(since.elapsed() < LONG, "{} handlers have returned", served.seen.returned.load(Ordering::SeqCst));
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    places_are_free(served);
 }
 
 /// A `GET /hi` on `stream` is answered: the connection's thread is not held up. The frames that came up to there.
@@ -463,11 +481,12 @@ fn bytes_that_no_handler_will_read_are_released_all_the_same() {
     let frames = until(&mut wire, |f| matches!(f, Frame::Data { stream: 5, end_stream: true, .. }));
     assert!(frames.contains(&data(5, b"bye")), "{frames:?}");
     wire.client.frame(data(5, &[5; 500])).frame(Frame::Data { stream: 5, end_stream: true, data: vec![5; 500] });
-    // The handlers that wait return: the one that was reset finds its stream broken.
-    served.seen.go.store(true, Ordering::SeqCst);
+    // The GET is answered after the resets are processed. Both gated handlers still hold their places.
     wire.client.frame(reset(3, ErrorCode::CANCEL));
     wire.send();
     get_is_answered(&mut wire, 9);
+    assert_eq!(served.places.load(Ordering::SeqCst), 2);
+    served.seen.go.store(true, Ordering::SeqCst);
     places_are_free(&served);
     assert_eq!(*served.seen.error.lock().unwrap(), Some(ErrorKind::ConnectionReset));
     // Every byte of the three was released: else `http2` would keep the stream's place, and one of these would be
@@ -524,7 +543,7 @@ fn a_second_head_on_a_websockets_stream_resets_it_and_the_handler_is_told() {
     let frames = until(&mut wire, |f| matches!(f, Frame::RstStream { .. }));
     assert_eq!(frames.last(), Some(&reset(1, ErrorCode::PROTOCOL_ERROR)));
     // The handler's read fails, it returns, and its place is free.
-    places_are_free(&served);
+    handlers_are_done(&served, 1);
     get_is_answered(&mut wire, 3);
     drop(wire);
     served.is_over(1);
@@ -546,7 +565,7 @@ fn a_client_that_never_opens_its_window_has_its_websocket_reset_with_cancel() {
     // the WebSocket's bytes used up, has room again).
     wire.client.frame(update(0, 1000));
     get_is_answered(&mut wire, 3);
-    places_are_free(&served);
+    handlers_are_done(&served, 1);
     assert!(matches!(*served.seen.error.lock().unwrap(), Some(ErrorKind::TimedOut | ErrorKind::BrokenPipe)));
     drop(wire);
     served.is_over(1);
@@ -844,6 +863,8 @@ fn a_stop_says_goaway_and_gives_open_websockets_the_timeout() {
     let resets: Vec<&Frame> = frames.iter().filter(|f| matches!(f, Frame::RstStream { .. })).collect();
     assert_eq!(resets, [&reset(1, ErrorCode::CANCEL), &reset(3, ErrorCode::CANCEL)]);
     assert!(!frames.iter().any(|f| matches!(f, Frame::Headers { .. })), "{frames:?}");
+    // The one that waits still has its place. (The other may have returned.)
+    assert!(served.places.load(Ordering::SeqCst) >= 1);
     // The connection ends when the handlers have: the one that waits is told to go only now.
     assert!(served.over.recv_timeout(Duration::from_millis(100)).is_err());
     served.seen.go.store(true, Ordering::SeqCst);
@@ -857,7 +878,7 @@ fn a_stop_reaches_the_websockets_while_an_answer_waits_for_the_clients_window() 
     let served = serve_one(timeout, 1);
     let mut wire = Wire::open(served.address);
     wire.client.frame(update(0, 1 << 20));
-    open(&mut wire, 1, "/echo");
+    open(&mut wire, 1, "/idle");
     // 200,000 bytes for a window of 65,535: the answer waits, on the connection's thread.
     wire.client.get(3, "/big");
     wire.send();
@@ -868,8 +889,8 @@ fn a_stop_reaches_the_websockets_while_an_answer_waits_for_the_clients_window() 
         }
     }
     // The client is told of the stop while the answer waits, not when it has gone.
-    served.stopping.store(true, Ordering::SeqCst);
     let said = Instant::now();
+    served.stopping.store(true, Ordering::SeqCst);
     let frames = until(&mut wire, |f| matches!(f, Frame::GoAway { .. }));
     assert_eq!(frames, [Frame::GoAway { last_stream: 3, code: ErrorCode::NO_ERROR, debug: Vec::new() }]);
     // A client that takes the answer slowly keeps it waiting past the end of the WebSocket's time.
@@ -879,13 +900,18 @@ fn a_stop_reaches_the_websockets_while_an_answer_waits_for_the_clients_window() 
     let frames = until(&mut wire, |f| matches!(f, Frame::RstStream { .. }));
     assert_eq!(frames.last(), Some(&reset(1, ErrorCode::CANCEL)));
     assert!(said.elapsed() >= timeout, "{:?}", said.elapsed());
+    // The stop has reset the stream, and the handler still holds its place until we let it return.
+    assert_eq!(served.places.load(Ordering::SeqCst), 1);
     // The answer itself comes whole, and then the connection is over.
     wire.client.frame(update(3, 70_000));
     wire.send();
     let rest = until(&mut wire, |f| matches!(f, Frame::Data { stream: 3, end_stream: true, .. }));
     let sizes = frames.iter().chain(&rest).map(|f| if let Frame::Data { data, .. } = f { data.len() } else { 0 });
     assert_eq!(got + sizes.sum::<usize>(), 200_000);
+    served.seen.go.store(true, Ordering::SeqCst);
     served.is_over(1);
+    // Its handler was told that the stream is over: its read did not just run out of time.
+    assert_ne!(*served.seen.error.lock().unwrap(), Some(ErrorKind::TimedOut));
 }
 
 #[test]

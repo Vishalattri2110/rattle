@@ -1,10 +1,10 @@
 //! Accessible primitive components: dialog, alert dialog, popover, hover
 //! card, menu, context menu, tabs, accordion, slider, switch, tooltip,
 //! select, combobox, number field, calendar, date picker, colour picker,
-//! toggle group, toolbar, navigation menu, sidebar, data table, tree view,
+//! toggle group, toolbar, navigation menu, sidebar, data table, tree grid, tree view,
 //! virtual list, scroll area, pull to refresh, file drop, resizable panels, carousel,
 //! toast, progress, loading, avatar, badge, separator, breadcrumb,
-//! pagination, and the document of a rich text editor. Each
+//! pagination, sheet, and the document of a rich text editor. Each
 //! is a plain state value, with a `key` method for the keyboard on the ones
 //! that are operated, and a view that builds an element tree with the roles,
 //! states and relations a screen reader needs, so an app gets keyboard use,
@@ -55,14 +55,18 @@ pub mod scroll_area;
 pub mod search_field;
 pub mod select;
 pub mod separator;
+pub mod sheet;
 pub mod sidebar;
 pub mod slider;
 pub mod switch;
 pub mod tabs;
+pub mod tags_input;
+pub mod time_picker;
 pub mod toast;
 pub mod toggle_group;
 pub mod toolbar;
 pub mod tooltip;
+pub mod tree_grid;
 pub mod tree_view;
 pub mod virtual_list;
 pub mod week;

@@ -104,7 +104,7 @@ impl Role {
                 | Role::MenuItem
                 | Role::Tab
                 | Role::Tooltip
-        )
+        ) || matches!(self, Role::Other(name) if name == "gridcell" || name == "rowheader")
     }
 
     fn from_attribute(value: &str) -> Option<Role> {

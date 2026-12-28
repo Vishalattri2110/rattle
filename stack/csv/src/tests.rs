@@ -402,11 +402,19 @@ fn the_formula_guard_prefixes_dangerous_fields() {
     assert_eq!(writer.record(&["-1"]), "'-1\r\n");
     assert_eq!(writer.record(&["@sum"]), "'@sum\r\n");
     assert_eq!(writer.record(&["\ttab"]), "'\ttab\r\n");
-    // A field starting with CR is quoted (it contains CR) after the prefix.
+    // A field starting with CR or LF is quoted after the prefix.
     assert_eq!(writer.record(&["\ra"]), "\"'\ra\"\r\n");
-    // = not at the start, and safe fields, are unchanged.
+    assert_eq!(writer.record(&["\na"]), "\"'\na\"\r\n");
+    // Leading spaces, VT, FF, or BOM before a formula trigger are guarded too.
+    assert_eq!(writer.record(&[" =1+1"]), "' =1+1\r\n");
+    assert_eq!(writer.record(&["  +1"]), "'  +1\r\n");
+    assert_eq!(writer.record(&["\x0b=1+1"]), "'\x0b=1+1\r\n");
+    assert_eq!(writer.record(&["\x0c@sum"]), "'\x0c@sum\r\n");
+    assert_eq!(writer.record(&["\u{feff}=1+1"]), "'\u{feff}=1+1\r\n");
+    // = not at the start, and safe fields (including leading spaces), are unchanged.
     assert_eq!(writer.record(&["a=b"]), "a=b\r\n");
     assert_eq!(writer.record(&["hello"]), "hello\r\n");
+    assert_eq!(writer.record(&[" hello"]), " hello\r\n");
     // With the guard off there is no prefix.
     let plain = Writer::new(b',');
     assert_eq!(plain.record(&["=1+1"]), "=1+1\r\n");

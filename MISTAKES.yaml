@@ -2,6 +2,10 @@ schema: mistakes
 document: MISTAKES
 # key -> the checks that fail if the mistake returns (test:PATH::NAME, gate:PATH, lint:PATH, workflow:PATH::STEP, RT-/OPT- id)
 enforcement:
+  a-ban-that-named-two-programs-let-the-others-in:
+  - gate:.github/scripts/rustc_uses.py
+  - test:.github/scripts/test_rustc_uses.py::test_every_rust_tool_is_a_call_and_so_is_installing_one
+  - test:.github/scripts/test_rustc_uses.py::test_a_listed_file_may_have_exactly_its_calls
   a-check-in-the-queue-knew-only-main:
   - test:.github/scripts/test_trusted_base.py::test_a_change_that_undoes_the_one_ahead_in_the_queue_is_seen
   - test:.github/scripts/test_merge_queue.py::test_a_hold_put_on_in_the_queue_fails_the_required_check
@@ -481,6 +485,9 @@ enforcement:
   the-done-mark-came-before-the-work:
   - test:.github/scripts/test_merge_queue.py::test_the_thanks_wait_until_mains_gates_have_started
   - gate:.github/scripts/ci_controls.py
+  the-library-used-what-the-reference-refuses:
+  - test:.github/scripts/test_library_consts.py::test_every_const_parameter_is_a_usize
+  - test:.github/scripts/test_library_consts.py::test_every_macro_is_handed_on_by_its_full_path
   the-same-failed-runs-took-every-read:
   - test:.github/scripts/test_ci_slots.py::test_a_run_behind_a_dozen_failed_ones_is_read_within_two_sweeps
   the-slot-step-missed-a-new-import:
@@ -531,6 +538,10 @@ enforcement:
   - test:.github/scripts/test_pre_commit_hook.py::test_a_staged_good_workflow_passes_when_the_working_copy_is_broken
 # key -> cause, prevention, guards; a fix commit adds or cites one with a Mistake: KEY trailer
 lessons:
+  a-ban-that-named-two-programs-let-the-others-in:
+    cause: 'The check that no Rust tool is started outside antt/ looked for the words rustc and cargo, skipped every line that named antt, and read neither Markdown nor settings. It printed ok while eleven workflows installed a Rust toolchain with rustup.'
+    prevention: 'A ban counts every start of a forbidden tool file by file, installing it included, and holds the exact number that is left, refused when it differs either way. What it skips is a short list of folders, never a word on the line.'
+    guards: ['.github/scripts/rustc_uses.py', '#2043', '#2138']
   a-check-in-the-queue-knew-only-main:
     cause: 'The first draft of the merge queue ran trusted-base there with the questions of a pull request: what changes against main, and nothing about what happened since it was queued. So a change that undid an owner''s change ahead of it touched no owner''s path, a hold put on in the queue waited for the bot''s next pass (and, after the first repair, one put on while the checks ran was read by none of them), and what merged while the bot counted was in no count. Found by Schnuffel356 in review of #2042, before it landed (26 Dec 2026)'
     prevention: 'A check that runs in the queue is asked against the commit ahead as well as main, reads the pull request''s state again as the last thing before the verdict, and reads what can only leave a list before the list it moves to. Each has a test that fails without it'
@@ -1043,6 +1054,10 @@ lessons:
     cause: 'The merge bot wrote its thanks on a pull request that the merge queue had landed, which is also its mark that nothing is owed there, and started main''s gates after that. Had a start failed, the next run would have found the mark and main would have gone untested. Found in review of #2042, before it landed (26 Dec 2026)'
     prevention: 'A mark that says a piece of work is done is written last, after everything it stands for, so a failure in between is done again; a test lets the work fail and looks that no mark was left'
     guards: [.github/scripts/test_merge_queue.py, .github/scripts/ci_controls.py]
+  the-library-used-what-the-reference-refuses:
+    cause: 'std''s new _mm_prefetch copied Rust''s `const STRATEGY: i32`; rattle/reference reads no const parameter but usize, and a pull request''s checks start from a finished compiler, so only the daily build from source failed, after the merge (27 Dec 2026). Behind it stood a second one, `pub use is_x86_feature_detected;`, which olekspa found by running the reference on the fix'
+    prevention: 'Write const parameters of the library and the compiler as usize, and hand a macro on as `pub use crate::NAME;`; after a change that uses a newer feature of the language in core, os, access, heap, global, alloc or std, start one build from source by hand'
+    guards: [.github/scripts/test_library_consts.py in the repo checks job]
   the-same-failed-runs-took-every-read:
     cause: The pump gave its job reads to whoever had waited longest among the failed runs, so a dozen that may not start again kept every other one unread at every sweep
     prevention: The line begins further on at every ten minutes and only its start is read, held by a test with more failed runs than reads

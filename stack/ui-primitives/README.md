@@ -7,6 +7,7 @@ Each component is a plain state value, with a `key` method for the keyboard on t
 | File | Owns |
 |---|---|
 | [`src/dialog.rs`](src/dialog.rs) | A modal dialog: Tab and Shift+Tab stay inside, Escape closes, focus goes back to the opener |
+| [`src/sheet.rt`](src/sheet.rt) | A modal panel from an edge: Tab and Shift+Tab stay inside, Escape or a click outside or a drag closes it, a close button always does the same, and no movement for people who ask for less motion |
 | [`src/alert_dialog.rs`](src/alert_dialog.rs) | A question that must be answered: starts on the cancel button, Tab stays on the buttons, Escape cancels only if there is a cancel button, a click outside leaves it open |
 | [`src/popover.rs`](src/popover.rs) | A button and a panel; Escape or a click outside closes it |
 | [`src/menu.rs`](src/menu.rs) | A menu button: arrows go round the items, Home/End, typeahead, Enter chooses, Escape and Tab close, even with every item disabled |
@@ -22,10 +23,12 @@ Each component is a plain state value, with a `key` method for the keyboard on t
 | [`src/combobox.rs`](src/combobox.rs) | A text box that filters a list: matches any part of a label, arrows go round the matches, Enter chooses, Escape or leaving puts the choice back |
 | [`src/number_field.rs`](src/number_field.rs) | A whole number typed or stepped by arrows and buttons: kept within its limits, half-typed text left alone until the user is done |
 | [`src/search_field.rs`](src/search_field.rs) | A search box with a clear button that appears once there is text: Escape clears it, and clearing returns focus to the box |
+| [`src/tags_input.rt`](src/tags_input.rt) | A field for tags: Enter or a comma adds one, empty and repeated ones are refused with a message, and Backspace selects the last tag before removing it |
 | [`src/otp_field.rs`](src/otp_field.rs) | A one-time code in one named text box, with decorative slots, filtered paste and a completion signal |
 | [`src/password_field.rs`](src/password_field.rs) | A password typed in a masked box, with a button that shows or hides it; submitting hides it again, and the browser fills a current or a new password as the caller says |
 | [`src/calendar.rs`](src/calendar.rs) | A month as a grid: arrows by day and week, Page Up/Down by month, Home/End in the week, disabled days and limits |
 | [`src/date_picker.rs`](src/date_picker.rs) | A button showing the chosen day that opens a calendar; choosing or Escape closes it |
+| [`src/time_picker.rt`](src/time_picker.rt) | A time of day in spin buttons for the hours, minutes and optional seconds: 12-hour or 24-hour, within a smallest and largest time and with the minutes stepped |
 | [`src/week.rs`](src/week.rs) | The day a week starts on, by the place or the language of a locale |
 | [`src/color_picker.rs`](src/color_picker.rs) | A colour by hue, saturation and lightness sliders or typed as `#rrggbb`; greys keep the last hue |
 | [`src/toggle_group.rs`](src/toggle_group.rs) | Buttons that stay pressed, one at most or any number, as one Tab stop |
@@ -40,6 +43,7 @@ Each component is a plain state value, with a `key` method for the keyboard on t
 | [`src/resizable_panels.rs`](src/resizable_panels.rs) | Panels with dividers moved by dragging or the arrow keys, never below each panel's smallest size; another window size shares the room as before |
 | [`src/carousel.rs`](src/carousel.rs) | Slides that move on by themselves, but not under the pointer or focus, nor for people who ask for less motion; a slide the user goes to stays |
 | [`src/data_table.rs`](src/data_table.rs) | A table whose column names sort up, down and not at all, with a filter under each; equal rows keep their order, empty cells come last |
+| [`src/tree_grid.rt`](src/tree_grid.rt) | A tree with app-defined columns, row-first keyboard focus and one Tab stop |
 | [`src/tree_view.rs`](src/tree_view.rs) | Names inside names: Right opens or goes in, Left closes or goes out, a letter finds a visible name |
 | [`src/rich_text.rs`](src/rich_text.rs) and [`src/rich_text/`](src/rich_text/) | The document of a rich text editor: paragraphs, headings and lists with bold, italic and links, a selection, undo by the word, compositions, and pasted HTML read down to those. [Browser editing](#rich-text) |
 | [`src/toast.rs`](src/toast.rs) | Toasts in a polite region, errors in an assertive one, closing on time, by button or by Escape |
@@ -63,6 +67,44 @@ let mut wifi = Switch::new(false);
 wifi.key(Key::Space);               // on
 let view = wifi.view("Wi-Fi")?;     // <button role="switch" aria-checked="true" data-state="on">Wi-Fi</button>
 ```
+
+## Tree grids
+
+Give `TreeGrid::new` column names in reading order and a tree of `Row` values.
+Use `Element::text` for text and `Element::node` for markup in a cell. The
+first cell displays the row name supplied to `Row::new`, which also names
+that row for speech and typeahead. Every row must have exactly one cell
+per column, even inside a closed folder. An empty grid takes Tab on the
+table itself. Links, controls and explicit Tab stops supplied in a cell
+are kept in its content and removed from the Tab sequence. Use a cell
+for a single keyboard target and put independently operated controls
+outside the grid. A cell containing `details` needs an authored
+`summary` child. The constructor returns `CellContent` with the row and
+column when the browser would generate its own disclosure control. Give a
+box in a cell that scrolls `tabindex="-1"`: Chrome makes it a Tab stop
+otherwise, and the grid can't see from a stylesheet that it scrolls.
+
+Tab enters the last used row, or the first row on a new grid. Up/Down and
+Home/End move among visible rows. Right opens a closed parent or enters
+its first cell. Left closes an open parent or goes to the parent row.
+A letter finds the next visible matching row. In a cell, Left/Right and
+Home/End move along its row, Up/Down stay in the column, and Left from
+the first cell returns to its row. Enter and Space choose the row from
+either location. A click uses `click` with the row or cell target.
+To open or close a parent from a pointer, call `toggle` and render again.
+If it returns a focus target, move focus there after applying the update.
+
+The stable, zero-based preorder row number is in `data-row`. Look up a
+cell below that row by its zero-based `data-column`. Cell columns start
+at the reading edge. On a right-to-left page pass keys through
+`Key::in_direction` before calling `key`. When focus is on a managed
+row or cell, cancel the default action for unmodified arrows, Home, End,
+Enter and Space before dispatch. Dispatch typeahead letters on rows.
+Render after dispatch even when the reply is empty, since an open or
+close can keep focus on the same row. Let the platform handle Tab and
+Shift+Tab. Once focus moves outside the whole grid, call `leave` and
+render to put the next entry stop on a row. While focus stays inside,
+including moves between a row and its cells, keep the current stop.
 
 ## Star ratings
 
@@ -90,11 +132,12 @@ The components hold state and markup; the app passes them what happened. For tho
 | Alert dialog | A click on a button is `answer(Answer::Confirm)` or `answer(Answer::Cancel)`; a click elsewhere is `click_outside` |
 | Hover card | Pointer and focus going in and out of the link and the card, and the time that passed (`tick`); `wait` says how long until it matters |
 | Context menu | The `contextmenu` event with its default prevented (`open`), a `longpress` gesture (`hold`), every `pointerdown` on the page (`press`), and once the open menu is measured, `fit` with its size and the window's. In the stylesheet, turn off text selection and `-webkit-touch-callout` in the area, or a long press starts those as well |
-| Combobox, number field | The text of the box after each edit (`type_text`), and focus going out (`leave`). A key they do not take is the text box's own: leave its default alone |
+| Combobox, number field, time picker | The text of the box after each edit (`type_text`), and focus going out (`leave`). A key they do not take is the text box's own: leave its default alone |
 | Date picker | Today's date, the words of the user's language (`calendar::Words`), and `calendar().turn(±1)` for a click on the buttons beside the title |
 | Colour picker | The text of the box, and `drag` with the value under the pointer |
 | Navigation menu | `leave` when focus or a click goes outside it, or a link is followed |
 | Sidebar | The same, and the width of the window when it changes, with whether focus is in the sidebar |
+| Tree grid | Pass keys and clicked rows or cells to the grid, render again, and move focus to the target in its reply. Call `leave` when focus exits the whole table |
 | Data table | A click on a column name (`press`), and the text of a filter after each edit (`filter`); `shown` says which of its rows are shown |
 | Virtual list | How far it is scrolled (`scroll`), the height of the visible part (`set_view`) and of each row built (`measured`); after each change, scroll to `top` |
 | Scroll area | The lengths of the content and the view (`resize`), the position when it scrolls (`scroll`), and the pointer on the bar: `press`, `drag`, `release`; after each change, scroll to `position` |
@@ -103,6 +146,7 @@ The components hold state and markup; the app passes them what happened. For tho
 | Resizable panels | `drag` with the position of the pointer, and `resize` with the room for the panels, without the dividers |
 | Carousel | Pointer and focus going in and out, the time that passed (`tick`), whether the user asks for less motion, and clicks: `press_play`, `previous`, `next`, `show` |
 | Tree view | A click on a name (`click`) or beside it, where the stylesheet draws the open or closed mark (`toggle`) |
+| Tags input | The text of the box after each edit (`type_text`); `leave` when focus leaves the whole field (not when it moves from the box to a tag); keys pressed on a tag (Backspace removes it) |
 
 ## One-time codes
 
@@ -176,3 +220,5 @@ A browser counts `scrollLeft` down from zero there: pass its absolute value to `
 `python3 -B stack/ui-primitives/test_touch.py` builds [the touch example](examples/touch.rs) for the browser and touches it in a phone-sized Chrome or Chromium: a long press opens the menu and its lift chooses nothing, the scroll area follows the finger and flings while the page stays still, and a pull from the top loads again. Set `CHROME` to pick the browser. The example also shows how an app puts its listeners on the parts of a component.
 
 `python3 -B stack/ui-primitives/test_rtl.py` does the same with [the page in English and Arabic](examples/rtl.rs): with real keys and a mouse, tabs, a divider and a scroll bar must go the way the arrow or the mouse goes, in both directions.
+
+`python3 -B stack/ui-primitives/test_tree_grid.py` builds [the file example](examples/tree_grid.rt) with Rattle on Linux and opens six views in Chrome or Chromium. It checks the exposed roles, visible rows, column order and real Tab and Shift+Tab traversal. The crate tests cover the state changes between those views.

@@ -183,6 +183,19 @@ def soundness_text(body):
     return m.group(1).strip() if m else ""
 
 
+# The words of a section that gives no reason.
+NO_REASON = {"n", "a", "na", "no", "non", "none", "nothing", "not", "applicable", "nil", "null", "tbd", "todo", "yes", "ok", "x",
+             "fine", "sound", "same", "above", "see", "is", "it", "the", "this", "change", "safe"}
+
+
+def reason(body):
+    """The Soundness section, or "" where it gives no reason: "n/a", an empty box, or nothing but a code block."""
+    text = soundness_text(body)
+    said = re.sub(r"^\s*(`{3,}|~{3,}).*?(^\s*\1[`~]*\s*$|\Z)", "", text, flags=re.S | re.M)
+    said = re.sub(r"^\s*[-*]\s+\[ \].*$", "", said, flags=re.M)
+    return text if set(re.findall(r"\w+", said.lower())) - NO_REASON else ""
+
+
 def merged_tree(base, head, cwd=ROOT):
     """The id of the tree that merging head into base gives, or None on a merge conflict."""
     said = subprocess.run(["git", "merge-tree", "--write-tree", "--no-messages", base, head],
@@ -309,7 +322,7 @@ def judge(argv, statuses):
         print(f"  {f}")
     if len(hit) > 50:
         print(f"  ... and {len(hit) - 50} more")
-    if soundness_text(os.environ.get("PR_BODY", "")):
+    if reason(os.environ.get("PR_BODY", "")):
         print("trusted-base: the PR explains why the change is sound")
         return 0
     print("::error::This PR changes the trusted base. Add a `## Soundness` section to the PR "
