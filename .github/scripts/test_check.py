@@ -79,7 +79,7 @@ class Ci:
 class SameAsCi(unittest.TestCase):
     CHANGES = ([".github/workflows/antt.yml"], [".github/scripts/stack_browser.py"], [".github/scripts/stack_scope.py"],
                ["antt/lib/x.antt"], ["antt/crates/antt-text/src/lib.rs"], ["stack/ui-web/src/lib.rs"],
-               ["stack/postgres/src/lib.rs"], ["stack/cargo-rattle/cargo-rattle"], ["stack/README.md"], ["stack/test.sh"],
+               ["stack/postgres/src/lib.rt"], ["stack/cargo-rattle/cargo-rattle"], ["stack/README.md"], ["stack/test.sh"],
                ["docs/a.md"])
 
     def setUp(self):
@@ -105,9 +105,9 @@ class SameAsCi(unittest.TestCase):
                 self.assertNotIn("continue-on-error", ci.jobs[step.job])
                 jobs_named.add(step.job)
             for step in here[repo:]:
-                for job in ("antt", "stack"):
+                for job in ("antt", "stack", "stack-rattle"):
                     self.assertNotIn((step.cwd, plain(step.cmd)), ci.commands(job), f"{files}: {step.name}")
-        self.assertEqual(jobs_named, {"antt", "stack"})
+        self.assertEqual(jobs_named, {"antt", "stack", "stack-rattle"})
 
     def test_every_folder_of_python_tests_in_stack_has_a_step(self):
         folders = {p.parent.relative_to(ROOT).as_posix() for p in (ROOT / "stack").glob("*/tests/test_*.py")}
@@ -129,16 +129,12 @@ class SameAsCi(unittest.TestCase):
 
     def test_the_browser_tests_of_ci_run_here(self):
         self.assertIn("stack_browser.py $TESTS", self.jobs["stack"])
-        for files, wanted in ((["stack/test.sh"], ["app/test.py", "ui-web/test.py", "ui-web/test_lazy.py"]),
-                              (["stack/ui-pwa/src/lib.rs"], ["ui-pwa/test.py"]), (["stack/postgres/src/lib.rs"], [])):
-            steps = [s.cmd for s in C.stack_steps(files, "BASE") if s.name == "browser tests"]
-            self.assertEqual(len(steps), 1 if wanted else 0, files)
-            for test in wanted:
-                self.assertIn(test, steps[0])
-        # A changed runner is tried out before a pull request asks CI to use it.
-        for own in ("stack_scope.py", "stack_browser.py"):
-            names = [s.name for s in C.steps_for([".github/scripts/" + own], "BASE", "UP")]
-            self.assertIn("browser tests", names)
+        files = ["stack/ui-pwa/src/lib.rt"]
+        scope = C.stack_scope(files, "BASE")
+        for wanted in ("ui-pwa/test.py ui-web/test.py", ""):  # (which ones: test_stack_scope.py)
+            with mock.patch.object(C, "stack_scope", return_value={**scope, "stack_browser": wanted}):
+                steps = [s.cmd for s in C.stack_steps(files, "BASE") if s.name == "browser tests"]
+            self.assertEqual([step[-2:] for step in steps], [wanted.split()] if wanted else [])
 
 
 class Scope(unittest.TestCase):
@@ -151,8 +147,8 @@ class Scope(unittest.TestCase):
     def test_antt_and_stack_changes_add_their_own(self):
         self.assertIn("release build", self.names("antt/lib/x.antt"))
         self.assertIn("cargo test -p antt-text", self.names("antt/crates/antt-text/src/lib.rs"))
-        self.assertNotIn("release build", self.names("stack/ui/src/lib.rs"))
-        self.assertIn("stack crate tests", self.names("stack/ui/src/lib.rs"))
+        self.assertNotIn("release build", self.names("stack/ui/src/lib.rt"))
+        self.assertIn("stack crate tests", self.names("stack/ui/src/lib.rt"))
 
     def test_quick_leaves_the_builds_out(self):
         self.assertNotIn("release build", self.names("antt/lib/x.antt", quick=True))
@@ -163,6 +159,37 @@ class Scope(unittest.TestCase):
 
 
 class Report(unittest.TestCase):
+    def setUp(self):
+        # What these tests say holds on any machine, also on the runner that says to have every tool.
+        env = mock.patch.dict(C.os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        C.os.environ.pop("CHECK_HAS_EVERY_TOOL", None)
+
+    def test_a_step_that_a_runner_of_ci_could_not_start_fails_there(self):
+        steps = [C.Step("a", ["a"]), C.Step("b", ["b"], missing="cargo is not installed"),
+                 C.Step("c", ["c"], missing="long; run it yourself", left_out=True)]
+        said = []
+        self.assertEqual(C.report(steps, lambda s: (0, "", 0), said.append, equipped=True), (["b"], ["c"]))
+        self.assertTrue(any(line.startswith("FAILED   b: cargo is not installed") for line in said), said)
+        self.assertEqual(C.report(steps, lambda s: (0, "", 0), said.append, equipped=False), ([], ["b", "c"]))
+
+    def test_the_workflow_that_installs_the_tools_says_so(self):
+        # Being a runner is not enough: an older workflow file runs a newer check.py, and has not the newest tool.
+        for env, wanted in (({"CHECK_HAS_EVERY_TOOL": "true"}, (["b"], [])), ({"GITHUB_ACTIONS": "true"}, ([], ["b"]))):
+            with mock.patch.dict(C.os.environ, env):
+                self.assertEqual(C.report([C.Step("b", ["b"], missing="no b")], say=lambda line: None), wanted)
+
+    def test_only_the_long_tests_are_left_out_by_choice(self):
+        # (the names are given, so the test is the same in a tree without antt/)
+        with mock.patch.object(C.shutil, "which", lambda name: None), \
+                mock.patch.object(C, "antt_crates", lambda files: ["antt-elab", "antt-text"]):
+            steps = C.antt_steps([])
+        crates = {s.name.split()[-1]: s.left_out for s in steps}
+        self.assertIn("antt-text", crates)
+        self.assertEqual([crate for crate, left_out in crates.items() if left_out], ["antt-elab"])
+        self.assertTrue(all(s.missing for s in steps))
+
     def test_a_failure_does_not_hide_the_next_one(self):
         steps = [C.Step("a", ["a"]), C.Step("b", ["b"]), C.Step("c", ["c"], missing="no c"), C.Step("d", ["d"])]
         codes = {"a": 1, "b": 0, "d": 1}
@@ -174,7 +201,7 @@ class Report(unittest.TestCase):
     def test_a_failure_is_named_however_much_is_printed_after_it(self):
         rest = [f"line {n}" for n in range(500)]
         for name in ("FAIL: test_x (test_y.Z.test_x)", "ERROR: test_x (test_y.Z.test_x)", "test tests::a ... FAILED",
-                     "error[E0308]: mismatched types", "error: could not compile", "FAIL log/src/lib.rs: 'a' -> 'b'",
+                     "error[E0308]: mismatched types", "error: could not compile", "FAIL log/src/lib.rt: 'a' -> 'b'",
                      "MISSED  test_check.test_x (tools/check.py): no test failed"):
             said = []
             C.report([C.Step("a", ["a"])], lambda s: (1, "\n".join(["before", name, *rest]), 0), said.append)
@@ -196,13 +223,17 @@ class Report(unittest.TestCase):
         self.assertEqual(many[:32], [*(f"FAIL: {n}" for n in range(30)), "(60 more lines like these)", "(the last 40 of 130 lines)"])
         self.assertEqual(many[32:], ["end"] * 40)
 
-    def run_main(self, codes, *argv, files="docs/a.md", conflict=0):
+    def run_main(self, codes, *argv, files="docs/a.md", conflict=0, heads=("0123456789ab",), statuses=("",)):
         said, self.ran = [], []
-        answers = {"status": "", "merge-base": "b" * 40, "merge-tree": "t" * 40, "diff": files + "\n",
-                   "rev-list": "0", "rev-parse": "0123456789ab"}
+        answers = {"merge-base": "b" * 40, "merge-tree": "t" * 40, "diff": files + "\n", "rev-list": "0"}
+        heads, statuses = list(heads), list(statuses)
+
+        def take(values):
+            return values.pop(0) if len(values) > 1 else values[0]
 
         def git(*a, check=True):
-            return mock.Mock(stdout=answers[a[0]], returncode=conflict if a[0] == "merge-tree" else 0)
+            out = take(heads) if a[0] == "rev-parse" else take(statuses) if a[0] == "status" else answers[a[0]]
+            return mock.Mock(stdout=out, returncode=conflict if a[0] == "merge-tree" else 0)
 
         def run(step):
             self.ran.append(step.name)
@@ -222,7 +253,7 @@ class Report(unittest.TestCase):
         self.assertEqual((code, pr_box.named(said)), (0, ["0123456789ab"]))
         self.assertIn("`tools/check.py --before-ci` passed at", said)
         self.assertEqual(self.ran, [s.name for s in C.repo_steps("BASE", "UP") if not s.missing])
-        self.assertRegex(said, "left to the pull request's CI: stack crate tests, .*cargo rattle, browser tests")
+        self.assertRegex(said, "left to the pull request's CI: stack crate tests, .*cargo rattle")
 
     def test_before_ci_runs_what_no_job_of_ci_runs(self):
         with mock.patch.object(C.shutil, "which", lambda name: name), mock.patch.object(C.tree_checks, "missing", lambda *_: None):
@@ -241,6 +272,34 @@ class Report(unittest.TestCase):
         self.assertEqual((code, pr_box.named(said)), (1, []))
         self.assertEqual(pr_box.named(self.run_main(1, "--before-ci")[1]), [])
         self.assertEqual(pr_box.named(self.run_main(0, "--quick")[1]), [])
+
+    def test_a_commit_made_during_the_checks_gets_no_green_line(self):
+        # The first rev-parse is before the steps, the second after: a commit landed meanwhile.
+        for argv in ([], ["--before-ci"]):
+            code, said = self.run_main(0, *argv, heads=("0123456789ab", "fedcba987654"))
+            self.assertEqual(code, 1, argv)
+            self.assertEqual(pr_box.named(said), [], argv)
+            self.assertIn("HEAD moved from 0123456789ab to fedcba987654", said)
+            self.assertIn("there is no receipt for it", said)
+            code, said = self.run_main(0, *argv)
+            self.assertEqual((code, pr_box.named(said)), (0, ["0123456789ab"]), argv)
+
+    def test_a_tree_changed_during_the_checks_gets_no_green_line(self):
+        for argv in ([], ["--before-ci"]):
+            code, said = self.run_main(0, *argv, statuses=("", " M docs/a.md"))
+            self.assertEqual(code, 1, argv)
+            self.assertEqual(pr_box.named(said), [], argv)
+            self.assertIn("the working tree changed", said)
+            self.assertIn("there is no receipt for it", said)
+            code, said = self.run_main(0, *argv)
+            self.assertEqual((code, pr_box.named(said)), (0, ["0123456789ab"]), argv)
+
+    def test_a_merge_with_main_gets_no_line_if_head_moved_during_the_checks(self):
+        branch, ours = "a" * 40, "d" * 40
+        with mock.patch.object(C, "merge_of", lambda commit, main_ref: ours if commit == branch else None):
+            code, said = self.run_main(0, "--merge-of", branch, heads=("0123456789ab", "fedcba987654"))
+        self.assertEqual((code, pr_box.named(said)), (1, []))
+        self.assertIn("HEAD moved from 0123456789ab to fedcba987654", said)
 
     def test_a_merge_with_main_names_the_branch_and_not_the_merge(self):
         branch, ours = "a" * 40, "d" * 40

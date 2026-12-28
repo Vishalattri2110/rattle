@@ -6,27 +6,34 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import tree_checks as T
+import trusted_base
 from test_ci_queue import jobs, workflow_texts
 
 STEP = "workflow:.github/workflows/antt.yml::The quick checks of the whole tree (tree_checks.py)"
 
 
 def programs():
-    return {w for c in T.CHECKS for w in c.cmd if "/" in w and w != T.PY[0]}
+    return {w for c in T.CHECKS for w in c.cmd if w.endswith((".py", ".sh"))}
 
 
 class OneList(unittest.TestCase):
     def test_every_program_of_the_list_is_there(self):
         self.assertEqual([p for p in programs() if not (T.ROOT / p).is_file()], [])
 
+    def test_every_file_a_check_runs_has_an_owner(self):
+        text = (T.ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
+        run = {p for p in programs() | set(T.CODE) if p.endswith((".py", ".sh"))}
+        self.assertEqual(sorted(p for p in run if not trusted_base.owners(p, text)), [])
+
     def test_the_callers_run_the_list_and_keep_none_of_their_own(self):
         own = programs()
         # What a caller runs for another reason: the bot and the landing regenerate this file.
         own.remove(".github/scripts/redtest_checklist.py")
         repo = jobs(workflow_texts()["antt.yml"])["repo"]
-        self.assertIn("run: python3 -B .github/scripts/tree_checks.py --all --base \"$BASE\" --upstream refs/upstream/main\n", repo)
+        self.assertRegex(repo, r'(?m)^ +python3 -B \.github/scripts/tree_checks\.py --all --base "\$BASE" --upstream refs/upstream/main$')
         self.assertIn("PR_BODY: ${{ github.event.pull_request.body }}", repo)
         land = (T.ROOT / "tools/maintainer/land-pr.sh").read_text(encoding="utf-8")
         # Keeping both sides of a conflict in two of the lists is no check.
@@ -76,6 +83,12 @@ class Run(unittest.TestCase):
         failed, said = self.go(*fork)
         self.assertEqual((failed, said[0][:27]), ([], "NOT RUN  FORK-CHANGES.yaml:"))
         self.assertEqual(self.go(*fork, everything=True)[0], ["FORK-CHANGES.yaml"])
+
+    def test_the_check_that_reads_toml_is_not_run_on_a_python_that_cannot(self):
+        check, = (c for c in T.CHECKS if c.cmd == T.script("unsafe_owners.py"))
+        for version, why in (((3, 9, 6), "unsafe_owners.py needs Python 3.11"), ((3, 11, 0), "None")):
+            with mock.patch.object(T.sys, "version_info", version):
+                self.assertTrue(str(T.missing(check, None)).startswith(why), version)
 
     def test_a_check_compares_only_when_there_is_a_base(self):
         c = T.Check("x", ("x", "{upstream}"), ("--commits", "{base}..HEAD"))
@@ -136,7 +149,7 @@ class Code(unittest.TestCase):
         """The merge bot takes T.CODE from main; code that is not named there would run as a pull request wrote it."""
         self.assertEqual(self.watched(T.CODE), [])
         # The watch sees what it looks for.
-        self.assertEqual(len(self.watched(T.CODE[:1])), 2)
+        self.assertEqual(len(self.watched(T.CODE[:1])), 3)
 
 
 class Merged(unittest.TestCase):
@@ -175,6 +188,16 @@ class Merged(unittest.TestCase):
             self.assertIn(f"FAILED   not both\nparents {main} {self.topic}", said)
         self.assertEqual((self.git("status", "--porcelain"), self.git("rev-parse", "HEAD")), (before, main))
 
+    def test_a_pull_request_is_compared_with_the_main_it_is_merged_with(self):
+        old = self.git("rev-parse", "main")
+        main = self.commit("c", "1\n")
+        self.git("merge", "-q", "--no-ff", "-m", "m", self.topic)
+        self.assertEqual(T.newest_base(old, self.root, "pull_request"), main)
+        # A push to main brings all that is new since the last one, and a head that is no merge stays.
+        self.assertEqual(T.newest_base(old, self.root, "push"), old)
+        self.git("switch", "-q", "topic")
+        self.assertEqual(T.newest_base(old, self.root, "pull_request"), old)
+
     def test_only_a_reviewed_head_runs_its_own_scripts(self):
         self.git("switch", "-q", "topic")
         head = self.commit(".github/scripts/a.py", "import sys\nsys.exit('mine')\n")
@@ -182,6 +205,23 @@ class Merged(unittest.TestCase):
         self.assertEqual(T.on_merge("main", head, self.root)[0], True)
         passed, said = T.on_merge("main", head, self.root, reviewed=True)
         self.assertEqual((passed, "mine" in said), (False, True))
+
+    def test_a_reviewed_head_is_compared_with_the_base_and_another_runs_only_the_scripts_of_the_base(self):
+        from unittest import mock
+        real, asked = subprocess.run, []
+
+        def run(cmd, *args, **kwargs):
+            asked.append(cmd)
+            return real(cmd, *args, **kwargs)
+
+        base = self.git("rev-parse", "main")
+        with mock.patch.object(T.subprocess, "run", run):
+            T.on_merge("main", self.topic, self.root, reviewed=True)
+            T.on_merge("main", self.topic, self.root)
+        reviewed, other = [cmd[cmd.index(next(a for a in cmd if a.endswith("tree_checks.py"))) + 1:]
+                           for cmd in asked if cmd[0] != "git" and any(a.endswith("tree_checks.py") for a in cmd)]
+        # Without the base the checks that compare a change with it find nothing to compare, and pass.
+        self.assertEqual((reviewed, other), (["--base", base], ["--scripts-only"]))
 
     def test_only_a_reviewed_head_brings_the_code_its_scripts_load(self):
         # The reader of the YAML documents lies outside the folder of the scripts.

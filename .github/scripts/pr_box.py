@@ -74,6 +74,9 @@ LINE = re.compile(r"^\s*[-*+]\s+\[[xX]\]\s(?![^\n]*\b(?:red|not|failed|fails)\b)
 # The box in any state: not ticked, ticked with no commit, or answered with a failure.
 ANSWER = re.compile(r"^\s*[-*+]\s+\[[ xX]\]\s[^\n]*" + re.escape(COMMAND), re.M)
 
+# The author's licence box (the owner, 26 Dec 2026), asked of pull requests opened from APACHE_SINCE on.
+APACHE_SINCE = "2026-12-26T00:00:00Z"
+APACHE = re.compile(r"^\s*[-*+]\s+\[[xX]\]\s+I may send this under Apache 2\.0\b", re.M)
 DECLARES = "declares that the checks passed on what it submits"
 AGENT = re.compile(r"^\s*[-*+]\s+\[[xX]\]\s+Agent:[ \t]*([^\n]*?)\s+" + DECLARES + r"\.?\s*$", re.M)
 NO_LLM = re.compile(r"^\s*[-*+]\s+\[[xX]\]\s+No LLM was used\b", re.M)
@@ -134,21 +137,21 @@ def applies(pr):
     return (pr.get("user") or {}).get("type") != "Bot" and pr["created_at"] >= SINCE
 
 
-def protected(files):
+def protected(files, codeowners=None):
     """The files a maintainer must look at before CI spends a runner on them."""
-    pats = trusted_base.patterns()
-    alone = set(trusted_base.owner_only(files))
+    pats = trusted_base.patterns(codeowners)
+    alone = set(trusted_base.owner_only(files, codeowners))
     return [f for f in files if f in alone or trusted_base.trusted(f, pats)]
 
 
-def waits(pr):
+def waits(pr, maintainers=None, codeowners=None):
     """Why a pull request that changes protected files must wait for a person, or None."""
     if not applies(pr):
         return None
-    may = trusted_base.core_maintainers() | {OWNER}
+    may = (trusted_base.core_maintainers() if maintainers is None else maintainers) | {OWNER}
     if {who.lower() for who in [pr["user"]["login"], *pr["started_by"]]} & may:
         return None
-    found = protected(pr["files"])
+    found = protected(pr["files"], codeowners)
     if not found and len(pr["files"]) < LISTED:
         return None
     what = ", ".join(f"`{f}`" for f in found[:3]) + (" and more" if len(found) > 3 else "")
@@ -175,6 +178,10 @@ def problem(pr):
     why = agent_problem(pr.get("body")) if pr["created_at"] >= AGENT_SINCE else None
     if why:
         return f"{why}\n\n{HELP}"
+    if pr["created_at"] >= APACHE_SINCE and not APACHE.search(shown(pr.get("body"))):
+        return ("Tick the licence box under Checklist in the description: "
+                "`- [x] I may send this under Apache 2.0`. Only the person who sends the work can say that; "
+                "an agent asks its owner before it ticks.")
     return None
 
 
