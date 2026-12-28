@@ -4,11 +4,6 @@ row_shapes:
   items: [id, task, done_when, refs]
 rule: Each row is open work with one done_when probe and live refs.
 items:
-- id: hold-says-why
-  task: The merge bot asks why a pull request is on hold and tells the owner after 48 hours without news (#2178, #2043)
-  done_when:
-    command: test -f .github/scripts/holds.py
-  refs: ['#2043']
 - id: linux-ci-green
   task: Get the Linux devloop --landing job green three runs in a row on a free runner, then add landing to ci-ok's needs (#1194). Under Rosetta in the VM 282 of 287 test programs pass; the 5 address-space tests need native x86-64
   done_when:
