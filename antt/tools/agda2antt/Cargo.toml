@@ -11,6 +11,3 @@ publish.workspace = true
 mimalloc.workspace = true
 # Agda's --interaction-json protocol answers in JSON, one document per line (src/agda.rt)
 serde_json.workspace = true
-
-[lints]
-workspace = true

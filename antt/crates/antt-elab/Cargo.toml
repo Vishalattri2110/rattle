@@ -33,12 +33,12 @@ serde_json.workspace = true
 
 # on macOS, the load commands of the running executable, whose LC_UUID tells builds apart for
 # the cache (src/artifact.rt, linker_build_id); on Windows, its image, with the linker's hash
-# (build.rt counts this table in the source stamp only where the target is one of them)
+# (tools/antt-rattle/probe.py reads the tables for Linux alone, so this one is not in its source stamp)
 [target.'cfg(any(target_os = "macos", windows))'.dependencies]
 antt-process-sys = { path = "../antt-process-sys" }
 
-# the second opinion of tools/cfg/recheck.toml
-[target.'cfg(antt_recheck)'.dependencies]
+# the second opinion of pinned.sh --with recheck
+[target.'cfg(feature = "recheck")'.dependencies]
 antt-proved = { path = "../../kernels/proved" }
 
 # a program of its own, not a libtest harness: it judges how a process ENDS (tests/uncaught_limit.rt)
@@ -50,6 +50,3 @@ harness = false
 [[test]]
 name = "antt_elab_our_tactics_from_outside"
 path = "tests/our_tactics_from_outside.rt"
-
-[lints]
-workspace = true

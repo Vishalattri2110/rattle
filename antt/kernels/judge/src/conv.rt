@@ -71,7 +71,7 @@ impl Pairs {
 
     #[inline]
     pub fn get(&self, a: Val, b: Val) -> Option<Val> {
-        if self.taken == 0 || cfg!(antt_plain_way) {
+        if self.taken == 0 || cfg!(feature = "plain-way") {
             return None;
         }
         let row = self.rows[self.row(a, b)];
@@ -380,7 +380,7 @@ impl State<'_> {
 
 #[inline(always)]
 fn same(a: Val, b: Val) -> bool {
-    a == b && (!cfg!(antt_plain_way) || a.tag() < Tag::Con)
+    a == b && (!cfg!(feature = "plain-way") || a.tag() < Tag::Con)
 }
 
 /// 0, which is no key, unless both offsets have 32 bits.
@@ -713,7 +713,7 @@ impl<'h> Machine<'h> {
 
     fn note_yes(&mut self, a: Val, b: Val, how: Val) {
         let key = places(a, b);
-        if how == UNTYPED && key >> 32 != 0 && key as u32 != 0 && !cfg!(antt_plain_way) {
+        if how == UNTYPED && key >> 32 != 0 && key as u32 != 0 && !cfg!(feature = "plain-way") {
             self.mark(a, 1);
             return self.conv.equal.put(key);
         }
@@ -1167,7 +1167,7 @@ impl<'h> Machine<'h> {
 
     /// Of a projection from what has been computed, the field, as far as it has been opened.
     fn field_at_hand(&mut self, v: Val) -> Val {
-        if v.tag() != Tag::Flex || self.kind(v) != Kind::Proj || cfg!(antt_plain_way) {
+        if v.tag() != Tag::Flex || self.kind(v) != Kind::Proj || cfg!(feature = "plain-way") {
             return v;
         }
         let on = self.below(v);
@@ -1205,7 +1205,7 @@ impl<'h> Machine<'h> {
     /// Of two sides that are alike: the outermost application of a field on the left, and the two fields, if they differ.
     fn applied_fields(&mut self, j: Judgment) -> Option<(Val, Val, Val)> {
         let (mut a, mut b) = (j.a, j.b);
-        while [a.tag(), b.tag()] == [Tag::Flex; 2] && a != b && !cfg!(antt_plain_way) {
+        while [a.tag(), b.tag()] == [Tag::Flex; 2] && a != b && !cfg!(feature = "plain-way") {
             self.tick();
             let (f, g) = (self.below(a), self.below(b));
             if self.kind(a) == Kind::App && self.kind(f) == Kind::Proj {
@@ -1281,7 +1281,7 @@ impl<'h> Machine<'h> {
             v = self.below(v);
         }
         v.tag() == Tag::Var
-            && !cfg!(antt_plain_way)
+            && !cfg!(feature = "plain-way")
             && (ty == SORT || matches!(self.glance(ty).tag(), Tag::Data | Tag::Imm))
     }
 
@@ -1367,7 +1367,7 @@ impl<'h> Machine<'h> {
             }
         }
         if self.meter.spent() - work >= WORTH[0] {
-            #[cfg(antt_lower_at_once)]
+            #[cfg(feature = "lower-at-once")]
             self.audit(start, crate::held::Held::NONE, v);
             self.conv.landed.put(start, key, v);
         }
@@ -1691,7 +1691,7 @@ impl<'h> Machine<'h> {
                 self.arguments(cx, a, b, 1, x.len() - 1)
             }
             Kind::ExtApp => Done(x.from(1).same(y.from(1))),
-            Kind::Elim if !x.from(1).same(y.from(1)) || cfg!(antt_plain_way) => {
+            Kind::Elim if !x.from(1).same(y.from(1)) || cfg!(feature = "plain-way") => {
                 let [a, b] = [a, b].map(|v| self.elim_whole(v, 0));
                 self.constants(cx, a, b, 2)
             }
@@ -1958,7 +1958,7 @@ impl<'h> Machine<'h> {
     /// agree. `lines`: they take a dimension, else the proof. With no type they are types.
     fn cover(&mut self, mut cx: Cx, ty: Val, x: Run<'h>, y: Run<'h>, lines: bool) -> bool {
         self.meter.words(x.len());
-        if x.same(y) && !cfg!(antt_plain_way) {
+        if x.same(y) && !cfg!(feature = "plain-way") {
             return true;
         }
         let (region, other) = (
@@ -1997,7 +1997,7 @@ mod tests {
     use crate::{globals::Globals, machine::Memory};
 
     #[test]
-    #[cfg(all(target_pointer_width = "64", not(antt_plain_way)))]
+    #[cfg(all(target_pointer_width = "64", not(feature = "plain-way")))]
     #[cfg_attr(windows, ignore = "no heap passes 32 GiB there, and this takes 75")]
     fn objects_past_32_bits_are_told_from_those_below() {
         let (g, memory) = (Globals::new(1 << 16), Memory::new(1 << 33).expect("room"));

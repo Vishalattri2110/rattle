@@ -46,6 +46,18 @@ class InTurn(unittest.TestCase):
 
 
 class Programs(unittest.TestCase):
+    def test_a_package_has_a_program_and_examples(self):
+        [crate] = probe.crates(workspace('["*"]', a=""))
+        for name in ("src/main.rt", "examples/try.rt"):
+            (crate.folder / name).parent.mkdir(exist_ok=True)
+            (crate.folder / name).touch()
+        plain, example = build.program(crate), build.program(crate, "try")
+        self.assertEqual((plain.root, plain.name), (crate.folder / "src/main.rt", "x_a_program"))
+        self.assertEqual((example.root, example.name, example.of), (crate.folder / "examples/try.rt", "x_a_try", "x-a"))
+        self.assertIn(crate, example.deps)
+        with self.assertRaisesRegex(SystemExit, "no examples/other.rt"):
+            build.program(crate, "other")
+
     def crates(self):
         root = workspace('["a"]', a='b = { path = "../b" }', b="")
         (root / "a/src/main.rt").write_text("fn main() {}")
@@ -69,7 +81,7 @@ class Programs(unittest.TestCase):
 
     def test_a_package_without_a_program_is_refused(self):
         _, (b, _) = self.crates()
-        with self.assertRaisesRegex(SystemExit, "no program"):
+        with self.assertRaisesRegex(SystemExit, "no src/main.rt"):
             build.program(b)
 
     def test_a_program_is_linked_after_the_objects_of_all_its_crates(self):

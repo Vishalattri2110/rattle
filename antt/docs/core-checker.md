@@ -4,7 +4,7 @@
 So it is a second check, though not an independent one, of `antt check`, whose verdicts are the main kernel's (`kernels/judge`).
 With `--kernel new` the main kernel checks them in its place, and with `--kernel both` each does. "The kernel" below is the one that was chosen.
 It links no part of the elaborator, its cache or its loader; the gate holds it to that. `antt check` does not call it.
-A program that links the elaborator gets the second check while it runs if it is built by `tools/cfg/recheck.toml`; the theorem doesn't cover that.
+A program that links the elaborator gets the second check while it runs if it is built by `pinned.sh --with recheck`; the theorem doesn't cover that.
 
 With both programs built ([Getting started](../README.md#getting-started)):
 
@@ -70,7 +70,7 @@ These items are the elaborator's work. The kernel checks them at each start; onl
 Each start holds what the kernel got of them to what the session keeps, and `tests/core`, which uses no elaborator, holds the texts to the print of a session's items. `tests/with_elab` holds the texts to what the elaborator makes of their sources, and the format's number and lines (`src/built_in.rt`) to its own. If the texts differ, write them anew:
 
 ```
-ANTT_WRITE_BUILT_IN=1 cargo test -p antt-core built_in
+ANTT_WRITE_BUILT_IN=1 ../tools/antt-rattle/pinned.sh test antt-core --named built_in
 ```
 
 Reading a numeral in core text, or printing one, is bounded in memory and not in time: a megabyte of digits takes seconds, and the time grows as the square.

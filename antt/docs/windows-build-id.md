@@ -4,7 +4,7 @@ AnTT's cache stores what one build of `antt` has checked, and an entry is only s
 
 ## What the build id is
 
-`crates/antt/build.rt` passes `/Brepro` to Microsoft's linker. The linker then writes a hash that it computes from the file's content into the file's debug directory, as the entry of type 16, `IMAGE_DEBUG_TYPE_REPRO` ([PE format, "Debug Type"](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#debug-type)). With the linker of Visual Studio 2022 it has 32 bytes. `repro_hash_of` in [`artifact.rt`](../crates/antt-elab/src/artifact.rt) reads it.
+AnTT is not built for Windows today: its build script passed `/Brepro` to Microsoft's linker, and a Windows build with Rattle must see to the same entry. With that option the linker writes a hash that it computes from the file's content into the file's debug directory, as the entry of type 16, `IMAGE_DEBUG_TYPE_REPRO` ([PE format, "Debug Type"](https://learn.microsoft.com/en-us/windows/win32/debug/pe-format#debug-type)). With the linker of Visual Studio 2022 it has 32 bytes. `repro_hash_of` in [`artifact.rt`](../crates/antt-elab/src/artifact.rt) reads it.
 
 ## Why not the GUID of the PDB
 
@@ -27,7 +27,7 @@ The last column is from links in fresh folders. Program one gave the same hash i
 
 | Case | Effect | Sound? |
 |---|---|---|
-| `cargo build` in this workspace | The id is a hash of the file | Yes |
+| Linked with `/Brepro` | The id is a hash of the file | Yes |
 | Linked without `/Brepro` (test programs, other build systems) | No id; `antt` runs without the cache | Yes, only slower |
 | A linker that leaves the entry empty, as the format allows | The same | Yes, only slower |
 | Signing afterward | The hash stays; code and data are unchanged | Yes |

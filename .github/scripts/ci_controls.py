@@ -145,8 +145,8 @@ CONTROLS = [
     # The code of outside projects runs beside a token that can read the repository's runs.
     ("workflows/outside-projects.yml", "    permissions: {}\n", "    permissions:\n      actions: read\n",
      "test_outside_projects", "test_the_job_that_runs_their_code_has_no_right_and_no_secret"),
-    # The question whether a change needs every platform crashes, and the builds are skipped with a green gate.
-    ("workflows/platforms.yml", "        shell: bash   # with pipefail, so a crash of the question is red\n", "",
+    # The question whether the nightly job is needed crashes, and the job is skipped with a green run.
+    ("workflows/crypto-proofs.yml", "        shell: bash   # with pipefail, so a crash of the question is red\n", "",
      "test_workflow_steps", "test_an_answer_that_goes_through_a_pipe_fails_with_its_program"),
     # Of two equal ids in a list the second goes unseen, or only the lists at the top are read.
     ("scripts/root_yaml.py", "            seen.add(one)", "            seen = {one}",
@@ -450,14 +450,14 @@ CONTROLS = [
     (ANTT, "          python3 -B .github/scripts/stack_browser.py $TESTS\n", "          echo $TESTS\n",
      "test_check.SameAsCi", "test_the_browser_tests_of_ci_run_here"),
     # A failure of a step that is left to CI no longer counts there.
-    (ANTT, "        run: python3 -B ../.github/scripts/first_proof.py target/release/antt\n",
-     "        run: python3 -B ../.github/scripts/first_proof.py target/release/antt || true\n",
+    (ANTT, "        run: python3 -B .github/scripts/first_proof.py rattle/build/antt/antt\n",
+     "        run: python3 -B .github/scripts/first_proof.py rattle/build/antt/antt || true\n",
      "test_check.SameAsCi", "test_ci_runs_what_check_runs"),
     # The job that runs them can be red and ci-ok still green.
     (ANTT, "needs: [changes, antt, stack, stack-rattle, repo]", "needs: [changes, antt, stack-rattle, repo]",
      "test_check.SameAsCi", "test_ci_runs_what_check_runs"),
     # --before-ci leaves out a step that no job of CI runs.
-    (CHECK, '"--all", "--check"], "antt", cargo)', '"--all", "--check"], "antt", cargo, job="antt")',
+    (CHECK, 'missing=long or rattle, left_out', 'missing=long or rattle, job="antt", left_out',
      "test_check.SameAsCi", "test_ci_runs_what_check_runs"),
     # --before-ci also skips the merge with main, which CI needs before it can start.
     (CHECK, "if not base or tree.returncode:", "if not base or (tree.returncode and not args.before_ci):",
@@ -566,9 +566,6 @@ CONTROLS = [
     # A true line is sent back for an option of another command in the author's own words after it.
     ("scripts/pr_box.py", '(?![^\\n`]*\\s--', '(?![^\\n]*\\s--',
      "test_pr_box", "test_the_author_may_add_what_else_ran"),
-    # A cfg(windows) change no longer counts, so a pull request that can break Windows skips the lane.
-    ("scripts/platform_lanes.py", "(windows|unix|target_os", "(unix|target_os",
-     "test_platform_lanes", "test_a_changed_line_that_names_a_platform_builds"),
     # A rule with no check slips through: only refs that are listed get looked at.
     ("scripts/floor_docs.py", "        for k in sorted(body - set(enforcement)):\n", "        for k in sorted(set()):\n",
      "test_floor_docs", "test_a_rule_with_no_check_is_refused"),
@@ -1194,9 +1191,6 @@ CONTROLS = [
     # Every merge waits for a Mac again.
     (ANTT, "    name: release build (Linux x86-64)\n    needs: [changes, repo]\n", "    name: release build (Linux x86-64)\n    runs-on: macos-latest\n    needs: [changes, repo]\n",
      "test_ci_queue", "test_no_merge_waits_for_a_mac"),
-    # The Mac build checks less than the Linux one.
-    ("workflows/macos-build.yml", "        run: python3 -B ../.github/scripts/first_proof.py target/release/antt\n", "        run: true\n",
-     "test_ci_queue", "test_no_merge_waits_for_a_mac"),
     # A std cache that checks some modules again passes.
     ("scripts/antt_std_check.py", "if m is None or m[1] != m[2]:", "if m is None:",
      "test_antt_std_check", "test_a_module_checked_again_is_told"),
@@ -1480,10 +1474,10 @@ CONTROLS = [
     # A workflow that the clock starts is on nobody's list.
     ("workflows/nightly.yml", "slow-kernel, ", "", "test_nightly", "test_every_workflow_that_runs_by_the_clock_is_watched"),
     # The long daily job runs whatever the question's answer is.
-    ("workflows/windows-tests.yml", " && needs.ready.outputs.go != 'false')", ")",
+    ("workflows/crypto-proofs.yml", " && needs.ready.outputs.go != 'false')", ")",
      "test_nightly", "test_a_long_daily_job_asks_whether_it_is_needed"),
     # No answer skips the long job, and the scheduled run is green.
-    ("workflows/windows-tests.yml", "needs.ready.outputs.go != 'false'", "needs.ready.outputs.go == 'true'",
+    ("workflows/crypto-proofs.yml", "needs.ready.outputs.go != 'false'", "needs.ready.outputs.go == 'true'",
      "test_nightly", "test_a_question_that_crashes_is_red_and_only_a_no_skips_the_job"),
     # A crash of the question is hidden by the program that prints its answer.
     ("workflows/crypto-proofs.yml", "        shell: bash   # with pipefail, so a crash of the question is red\n", "",

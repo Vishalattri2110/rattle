@@ -117,11 +117,11 @@ impl<'h> Machine<'h> {
         } else {
             flags & !atom_bit(EXACT)
         };
-        if s.dom & flags == 0 && !cfg!(antt_plain_way) {
+        if s.dom & flags == 0 && !cfg!(feature = "plain-way") {
             return Subst::ID;
         }
         // (a long one is not written again for each value)
-        if s.dom & !flags == 0 || self.header(s.word).len() > 64 || cfg!(antt_plain_way) {
+        if s.dom & !flags == 0 || self.header(s.word).len() > 64 || cfg!(feature = "plain-way") {
             return s;
         }
         let mut map = Vec::from_iter(self.entries(s).filter(|e| atom_bit(e.0) & flags != 0));
@@ -147,7 +147,7 @@ impl<'h> Machine<'h> {
         if v.flags() & atom_bit(z) == 0
             && v.tag() != Tag::Dim
             && !self.is_cof(v)
-            && !cfg!(antt_plain_way)
+            && !cfg!(feature = "plain-way")
         {
             let v = self.subst(v, s);
             return self.mk(Kind::Delay, 0, [v]);
@@ -200,7 +200,7 @@ impl<'h> Machine<'h> {
     #[inline]
     fn moved(&mut self, v: Val, s: Subst, fuel: &mut u32) -> Val {
         let seen =
-            v.flags() & s.dom != 0 || cfg!(antt_plain_way) && s.dom != 0 && v.tag() > Tag::Lit;
+            v.flags() & s.dom != 0 || cfg!(feature = "plain-way") && s.dom != 0 && v.tag() > Tag::Lit;
         if seen { self.moved_slow(v, s, fuel) } else { v }
     }
 
@@ -232,7 +232,7 @@ impl<'h> Machine<'h> {
         self.meter.probe();
         self.tick();
         let (kind, aux, parts, mark) = (self.kind(v), self.aux(v), self.parts(v), self.sp);
-        let known = v.tag() == Tag::Cell && self.cell(v) != Val::NONE && !cfg!(antt_plain_way);
+        let known = v.tag() == Tag::Cell && self.cell(v) != Val::NONE && !cfg!(feature = "plain-way");
         match kind {
             DimClo | Moved if kind == DimClo || !known => {
                 let both = self.compose(self.subst_of(parts.get(1)), s);
@@ -294,7 +294,7 @@ impl<'h> Machine<'h> {
         let known = if v.waits() { self.cell(v) } else { Val::NONE };
         let atom = known.tag() <= Tag::Lit && known.flags() == 0 && known != Val::NONE;
         let again = atom && done.waits() && self.header(done) == self.header(v);
-        if again && self.cell(done) == Val::NONE && !cfg!(antt_plain_way) {
+        if again && self.cell(done) == Val::NONE && !cfg!(feature = "plain-way") {
             self.set_cell(done, known);
         }
         done

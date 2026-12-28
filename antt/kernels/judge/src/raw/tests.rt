@@ -3,8 +3,6 @@
 
 #![conditional]
 
-//! Small enough for Miri (miri.sh), which judges each access; those named `threads` run under many schedules.
-
 use super::*;
 use crate::term::Tm;
 use crate::value::{Kind, Val};
@@ -178,9 +176,9 @@ fn a_machine_outlives_all_other_holders_of_its_tables() {
     assert_eq!(ended.join().expect("it ends"), Val::nat(2).0);
 }
 
-/// (Miri maps nothing at a given address, and other systems need not.)
+/// (Other systems need not map at a given address.)
 #[test]
-#[cfg(all(target_os = "linux", not(miri)))]
+#[cfg(target_os = "linux")]
 fn words_grow_in_place_under_readers() {
     let (words, last) = (Words::begin(32 * FEW, true), AtomicU32::new(0));
     assert!(words.mask() < FEW && map(words.base.addr(), page()).is_none());
@@ -200,7 +198,7 @@ fn words_grow_in_place_under_readers() {
 
 /// Where memory is charged when it is committed, cells commit the pages that `ensure` names, and keep what they
 /// hold when more is named; their address space goes back whole, committed in part or not.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 #[test]
 fn cells_commit_what_is_named_and_go_back_whole() {
     let page = page();

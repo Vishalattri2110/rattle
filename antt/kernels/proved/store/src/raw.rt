@@ -12,14 +12,10 @@
 //! That is a FULL node. Most lasting nodes are SHORT: their aux and top are 0, the mask stands in top's place and gives loose, and
 //! they begin at the upper half of p[1], which is the link: the low 16 bits of its word, and how far ahead it lies in units of 4 bytes.
 
-#[cfg(miri)]
-mod miri;
 #[cfg(test)]
 mod tests;
 
 use super::hint;
-#[cfg(miri)]
-use miri::{madvise, mmap, munmap};
 
 const OPEN: u64 = 8 << 8;
 const FULL: u64 = 1 << 13;
@@ -58,11 +54,11 @@ pub struct Cells {
     clean: usize,
 }
 
-#[cfg(all(not(miri), not(windows), not(target_os = "macos")))]
+#[cfg(all(not(windows), not(target_os = "macos")))]
 use linux::{madvise, mmap, munmap};
 
 /// The three as libc has them, over addresses.
-#[cfg(all(not(miri), not(windows), not(target_os = "macos")))]
+#[cfg(all(not(windows), not(target_os = "macos")))]
 mod linux {
     use libc::c_void;
 
@@ -89,12 +85,12 @@ mod linux {
     }
 }
 
-#[cfg(all(target_os = "macos", not(miri)))]
+#[cfg(target_os = "macos")]
 use macos::{madvise, mmap, munmap};
 
 /// macOS has these three, with numbers of its own, and its MADV_DONTNEED may leave the bytes as they were.
 /// A cell that a past task wrote must read as zero, or it could serve a new task's key, so those pages are mapped afresh.
-#[cfg(all(target_os = "macos", not(miri)))]
+#[cfg(target_os = "macos")]
 mod macos {
     unsafe extern "C" {
         #[link_name = "mmap"]
@@ -129,15 +125,15 @@ mod macos {
     }
 }
 
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 pub use windows::room;
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 use windows::{madvise, mmap, munmap};
 
 /// Windows has not these three: what this file asks of them is done here with its own, as in the judge's `raw.rt`.
 /// Memory is committed when it is mapped, so `map`'s mappings are counted at once, not as they are touched. So `hint::room` is
 /// always limited, and a heap begins small and grows in place, as under `ulimit`.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 mod windows {
     use std::ffi::c_void;
 
@@ -337,8 +333,6 @@ impl Drop for Arena {
 pub fn reset(a: &mut Arena, c: &mut Cells, bytes: usize) {
     const KEPT: usize = 1 << 24;
     assert!(c.to == a.base + a.most);
-    #[cfg(miri)]
-    miri::move_away(a, c);
     // SAFETY: the range is within the mapping, and `reserve`'s caller reads no node in it from now on.
     if a.grows && a.size > KEPT && unsafe { munmap(a.base + KEPT, a.size - KEPT) } == 0 {
         a.size = KEPT;

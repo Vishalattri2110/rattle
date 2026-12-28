@@ -6,7 +6,7 @@
 
 A debug-only place is a line of code that mentions debug_assert!, debug_assert_eq!, debug_assert_ne!
 or debug_assertions. Places are counted by file and enclosing item, not by line, so that an edit
-elsewhere in the file changes nothing. It reads src and build.rt of each crate under crates/ and kernels/, but
+elsewhere in the file changes nothing. It reads src of each crate under crates/ and kernels/, but
 for folders that hold a file NOT-LISTED, and except the files of a module declared under #[cfg(test)]. A test inside another file is read like any other code:
 to skip it the program would have to find where it ends, and a slip there would hide real code.
 
@@ -155,7 +155,7 @@ def found():
     """({(file, item): places}, [what is wrong]) for the tree, but for folders that hold a file NOT-LISTED."""
     files = [
         p
-        for part in ("src/**/*.rt", "build.rt")
+        for part in ("src/**/*.rt",)
         for at in ("crates/*", "kernels/*", "kernels/*/*")
         for p in sorted(ROOT.glob(f"{at}/{part}"))
         if not any((it / "NOT-LISTED").exists() for it in p.parents)

@@ -326,7 +326,7 @@ fn a_body_that_comes_later_is_waited_for_and_closes_no_circle() {
 /// `f` is sealed over `holder *`, whose body never comes, and `g` is `f`. (The plain way unfolds what it meets.)
 #[test]
 #[cfg_attr(
-    antt_plain_way,
+    feature = "plain-way",
     ignore = "the plain way unfolds what this asks to be left"
 )]
 fn an_open_seal_is_its_term_though_the_holder_has_no_body() {
@@ -722,7 +722,7 @@ fn ranks_declarations_and_native_answers_are_read() {
     assert_eq!(caller.define(3, &Data(NAT), &nat(1)), Answer::Yes);
     assert_eq!(caller.define(4, &Data(NAT), &Def(3)), Answer::Yes);
     assert_eq!(caller.equal(&Def(4), &Def(3)), Answer::Yes);
-    if !cfg!(antt_plain_way) {
+    if !cfg!(feature = "plain-way") {
         caller.read(&[(RANK_OF, 3), (RANK_OF, 4)]);
     }
     // record R where x : ℕ, and an axiom of it

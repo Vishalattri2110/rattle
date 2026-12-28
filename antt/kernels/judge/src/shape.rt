@@ -67,7 +67,7 @@ impl DefRow {
     }
 
     pub fn alias(self) -> bool {
-        self.flags & ALIAS != 0 && self.op == 0 && !cfg!(antt_plain_way)
+        self.flags & ALIAS != 0 && self.op == 0 && !cfg!(feature = "plain-way")
     }
 
     pub fn late(self) -> bool {
@@ -172,7 +172,7 @@ fn spine(terms: &Terms, mut t: Tm) -> (Vec<Result<u32, Tm>>, Tm) {
                 binders.push(Ok(takes));
                 (t, takes) = (body, takes + 1);
             }
-            Node::Let(_, x, body) if is_closure(terms, x) && !cfg!(antt_plain_way) => {
+            Node::Let(_, x, body) if is_closure(terms, x) && !cfg!(feature = "plain-way") => {
                 binders.push(Err(x));
                 t = body;
             }

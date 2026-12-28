@@ -1687,7 +1687,7 @@ pub enum Data<'a> {
 /// its advice and all else that a message holds, and its own matter, entries and marks, where it had any ([`crate::message::Message::matter`]).
 ///
 /// TWO LEVELS AND NO MORE: a message whose own matter holds a message in its turn is held with its words alone ([`HeldMessage::of`]). So a matter's depth is bounded, however often a refusal is told anew.
-/// That rests on the field's being private, so that the one maker fills it (`tools/recursion-audit/allowed.txt` leans on it):
+/// That rests on the field's being private, so that the one maker fills it:
 ///
 /// ```compile_fail,E0603
 /// let kind = antt_elab::elab::error::ElabErrorKind::Internal;

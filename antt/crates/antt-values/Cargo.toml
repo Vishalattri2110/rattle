@@ -24,6 +24,3 @@ path = "tests/machine.rt"
 [[test]]
 name = "antt_values_places"
 path = "tests/places.rt"
-
-[lints]
-workspace = true

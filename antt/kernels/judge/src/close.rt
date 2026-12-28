@@ -173,7 +173,7 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     pub fn trim(lv: Lenv, flags: u8) -> Lenv {
         let levels = if flags & term::LEVEL != 0
-            && (!lv.levels().stand_for_themselves() || cfg!(antt_plain_way))
+            && (!lv.levels().stand_for_themselves() || cfg!(feature = "plain-way"))
         {
             lv.levels()
         } else {

@@ -10,6 +10,3 @@ publish.workspace = true
 [dependencies]
 # mmap, munmap and madvise on Linux. Nothing else.
 libc.workspace = true
-
-[lints]
-workspace = true

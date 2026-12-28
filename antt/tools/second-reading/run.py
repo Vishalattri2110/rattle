@@ -4,7 +4,7 @@
 
 """run.py ANTT OUT [-j N] [--flips SETS] [--twin K/N] [--texts LIST --cache DIR] [PROJECT…]
 
-Reads each text twice with ANTT, a build with tools/cfg/second-reading.toml, and has the kernel hold the two readings together.
+Reads each text twice with ANTT, a build with pinned.sh --with second-reading, and has the kernel hold the two readings together.
 README.md beside this file says what the flips and the lines mean. The lines go to OUT/lines.tsv.
 
   PROJECT      a folder with an antt-project.json: it is checked whole, with no cache, plainly and then under each set of flips

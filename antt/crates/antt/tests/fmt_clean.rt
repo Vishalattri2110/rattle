@@ -118,7 +118,7 @@ fn library_sources_are_formatted() {
     let mut msg = String::new();
     if !unformatted.is_empty() {
         msg.push_str(&format!(
-            "{} library file(s) are not in `antt fmt`'s canonical form; from antt's folder run:\n  cargo run -p antt -- fmt {}\n",
+            "{} library file(s) are not in `antt fmt`'s canonical form; from antt's folder run:\n  antt fmt {}\n",
             unformatted.len(),
             unformatted.join(" ")
         ));

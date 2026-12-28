@@ -62,26 +62,24 @@ jobs:
     # 13 minutes in December 2026. Over two hours it would be a long job,
     # which a push may not start (.github/ci-budget.yaml).
     timeout-minutes: 60
-    defaults:
-      run:
-        working-directory: antt
+    permissions:
+      contents: read
+      actions: read   # the Rattle compiler is an artifact of bootstrap.yml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install the pinned toolchain
-        run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: antt
-          key: slow-kernel
-      - name: Build
-        run: cargo build --release -p antt -p antt-core
+      - name: Build with the pinned Rattle compiler
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/antt-rattle/pinned.sh build antt antt-core
       - name: Check the standard library into an empty cache
+        working-directory: antt
         run: |
           echo "ANTT_CACHE_DIR=$RUNNER_TEMP/fresh-cache" >> "$GITHUB_ENV"
           mkdir "$RUNNER_TEMP/fresh-cache"
-          ANTT_CACHE_DIR="$RUNNER_TEMP/fresh-cache" ./target/release/antt check lib
+          ANTT_CACHE_DIR="$RUNNER_TEMP/fresh-cache" ../rattle/build/antt/antt check lib
       - name: Check every item again with the proved kernel
+        working-directory: antt
         run: |
           set -o pipefail
-          ./target/release/antt-core -j 4 --show std.Nat.add_comm "$ANTT_CACHE_DIR" | tee recheck.txt
+          ../rattle/build/antt/antt-core -j 4 --show std.Nat.add_comm "$ANTT_CACHE_DIR" | tee recheck.txt
           tail -1 recheck.txt | grep -x passed > /dev/null

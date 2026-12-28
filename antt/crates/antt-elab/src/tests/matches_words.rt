@@ -9,7 +9,7 @@
 //! command's lines put advice that bears FIRST (`report::laid_out`), so the first line, of `report::LINE` characters, says the kind, the place and what to write; and so such advice
 //! stands by itself: it names what it speaks of, and does not point back to a sentence that comes after it ("that argument", "take it out").
 //!
-//! To renew the goldens: `ANTT_BLESS_MATCHES_WORDS=1 cargo test -p antt-elab --lib matches_words`; then READ THE DIFF.
+//! To renew the goldens: `ANTT_BLESS_MATCHES_WORDS=1 ../tools/antt-rattle/pinned.sh test antt-elab:unit --named matches_words`; then READ THE DIFF.
 
 use std::collections::{BTreeMap, BTreeSet};
 

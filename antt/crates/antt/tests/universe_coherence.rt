@@ -35,7 +35,7 @@
 //! and vins the rules build) must pass the rules' premises again. The default test runs every V
 //! configuration and a deterministic 1-in-101 stride of the composite families (about a thousand
 //! configurations, seconds); the #[ignore]d one runs all of them (about a hundred thousand,
-//! several minutes: cargo test -p antt --test universe_coherence -- --ignored).
+//! several minutes: ../tools/antt-rattle/pinned.sh test antt:universe_coherence --long).
 
 mod core_text;
 

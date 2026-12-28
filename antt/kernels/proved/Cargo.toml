@@ -28,6 +28,3 @@ path = "tests/threads.rt"
 [[test]]
 name = "antt_proved_ulimit"
 path = "tests/ulimit.rt"
-
-[lints]
-workspace = true

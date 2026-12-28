@@ -257,6 +257,6 @@ A problem holds values with all faces put in, so no face is ever current.
 
 The finished term has each solution in its blank's place, with the β, projection, path and `out` redexes that this makes reduced, nothing unfolded, and levels in normal form.
 What is written is *held* to what it was written from (a term to its value, the finished term to the one with blanks), so that no variable stands where another was found.
-Every build asks that of what typing does not force, of which the kernel would take another (what a look-up found, what a `use` line passes, what is closed over its context, the call that is put for a twin); builds that test AnTT (debug assertions, `tools/cfg/`) ask it of all.
+Every build asks that of what typing does not force, of which the kernel would take another (what a look-up found, what a `use` line passes, what is closed over its context, the call that is put for a twin); builds that test AnTT (debug assertions, `pinned.sh --with NAME`) ask it of all.
 That has an allowance of its own, past which the rest is passed over; it counts for no limit, and a difference is `Internal`.
 A break inside the hold refuses nothing: that term counts as not held, and the report lists the break (s7 §7.1).

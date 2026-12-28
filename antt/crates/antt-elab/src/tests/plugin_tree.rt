@@ -2180,7 +2180,7 @@ fn what_stopped_a_module_is_read_off_its_errors_marks() {
 }
 
 /// A caller tries to nest one [`crate::message::Bottom`] in another, each in the error of the next, by every kind of place in which an error can hold a part. Each comes out flat, and keeps its
-/// kind, place, limit and words (`tools/recursion-audit/allowed.txt` rests on this).
+/// kind, place, limit and words (The words of a message are rendered by a recursion that is this deep and no deeper.)
 #[test]
 fn where_a_stop_began_holds_no_other_such_place() {
     use crate::elab::error::{ElabError, ElabErrorKind, Limit, Related, Sides};

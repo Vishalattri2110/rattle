@@ -8,8 +8,4 @@ edition = "2021"
 
 [dependencies]
 
-[profile.release]
-opt-level = 3
-panic = "unwind"
-
 [workspace]

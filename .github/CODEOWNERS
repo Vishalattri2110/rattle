@@ -61,8 +61,6 @@
 /antt/lib/                     @noler-projects @openrattleorg/core-maintainers
 /antt/tools/                   @noler-projects @openrattleorg/core-maintainers
 /antt/devloop.sh               @noler-projects @openrattleorg/core-maintainers
-/antt/Cargo.lock               @noler-projects @openrattleorg/core-maintainers
-/antt/rust-toolchain.toml      @noler-projects @openrattleorg/core-maintainers
 /rattle/logic/                 @noler-projects @openrattleorg/core-maintainers
 /rattle/library/               @noler-projects @openrattleorg/core-maintainers
 /rattle/compiler/              @noler-projects @openrattleorg/core-maintainers

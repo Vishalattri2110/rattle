@@ -67,11 +67,11 @@ and no per-run judgment; and a fixture joins the gate in the same change that ma
 kernel agree with it, so the gate is green at every commit and a fixture, once in, never
 regresses.
 
-The gate is `crates/antt/tests/fixture_gate.rt` (`cargo test -p antt --test fixture_gate`,
+The gate is `crates/antt/tests/fixture_gate.rt` (`../tools/antt-rattle/pinned.sh test antt:fixture_gate`,
 and part of `./devloop.sh`): it walks this directory in sorted order, loads every fixture into a
 fresh session on the kernel's large stack, and reports every failure at the end. It refuses to
 pass vacuously: an accept fixture that admits no definition fails, and so does an empty tree. To try one
-file by hand: `cargo run -p antt -- check fixtures/reject/core/Russell.core.antt`.
+file by hand: `antt check fixtures/reject/core/Russell.core.antt`.
 
 In our own tests every core fixture is also held to its header by the reference checker, which is not published,
 within 20 million of its steps for a declaration.
@@ -126,7 +126,7 @@ a `.nf` sidecar work as above (the file is plain `.antt`, so the editor front en
 surface language; the `-- expect:` line pins the verdict only). `<area>` follows the elaborator specification's
 topics (core, records, signatures, clauses, cubical, …).
 To try one by hand:
-`cargo run -p antt -- check fixtures/surface/reject/core/TypeMismatch.antt`.
+`antt check fixtures/surface/reject/core/TypeMismatch.antt`.
 
 `surface/accept`, `surface/reject` and `surface/report` are three libraries, each with its project file
 (docs/packaging.md §2.2), so `surface/reject/core/TypeMismatch.antt` is the module `reject.core.TypeMismatch`, and its items'
@@ -137,7 +137,7 @@ What AnTT prints about a fixture still writes the fixture's own items bare, exce
 `native/accept/<Name>.antt` and `native/reject/<Name>.antt` are surface fixtures read the same way
 (`native_fixture_gate`, in the same file) in a run that enables the `nat`, `char` and `string` extensions
 (`--allow-native-ext nat,char,string`). They have a tree of their own because the other tests that walk `surface/`
-enable nothing. To try one: `cargo run -p antt -- check --allow-native-ext nat
+enable nothing. To try one: `antt check --allow-native-ext nat
 fixtures/native/accept/Arithmetic.antt`.
 
 `surface/report/<Name>.antt` are programs whose point is the REPORT they produce — holes with
@@ -149,7 +149,7 @@ and step counts zeroed (`crates/antt/tests/report.rt` `report_goldens`; the verd
 does not walk this tree, since a file with holes is neither an accept nor a reject fixture). A few
 accept/reject fixtures carry such a golden too (an obligation's `decided_by`, a skipped
 dependent, an error's `related`, the notes on an accepted declaration, which no header line can pin). A golden is expected output like any fixture: renewing one
-(`ANTT_BLESS_REPORT_GOLDENS=1 cargo test -p antt --test antt_report`) means reading the new report
+(`ANTT_BLESS_REPORT_GOLDENS=1 ../tools/antt-rattle/pinned.sh test antt:antt_report`) means reading the new report
 against the program's comments before committing it, never pinning whatever was printed.
 
 `surface/libraries/<lib>/` are LIBRARY fixtures (docs/packaging.md §2.2): a tree with a
@@ -161,7 +161,7 @@ that holds `mod` lines alone is no fixture: it has no `-- expect:` header and mu
 import-related scope errors) and the gate checks it exactly as `antt check` would: through the
 project file above it, its imports read and elaborated first — `session::check_path`, the same
 call the accept/reject fixtures go through. Every library fixture, accept or reject, also requires the modules it imports to be admitted (the reject is about a declaration of the file itself). To try
-one: `cargo run -p antt -- check fixtures/surface/libraries/basic/src/App/Main.antt`.
+one: `antt check fixtures/surface/libraries/basic/src/App/Main.antt`.
 A library may carry a `README.md`
 beside its project file saying what it is for; `libraries/incr/` is the one whose modules exist
 for INCREMENTAL checking — each depends on the others in one stated way, and its README tabulates

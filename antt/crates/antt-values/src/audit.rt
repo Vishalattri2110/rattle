@@ -66,7 +66,7 @@ impl<'h> Machine<'h> {
                 matches!(m.view(x), View::Var(k) | View::Dim(k) | View::CofVar(k) if k == l)
             }
         };
-        if cfg!(antt_audit_read_back)
+        if cfg!(feature = "audit-read-back")
             && r.way != Way::Scan
             && self.count(r.env) == r.dst
             && r.extra
@@ -107,7 +107,7 @@ impl<'h> Machine<'h> {
 
     /// The value is one of the blank's own context.
     pub(crate) fn audit_scope(&mut self, id: BlankId, v: Val) {
-        if cfg!(antt_audit_read_back) && !self.audit.busy {
+        if cfg!(feature = "audit-read-back") && !self.audit.busy {
             let (cx, ty, stamp) = (self.row(id).cx, self.row(id).ty, self.stamp());
             let (occurs, bars) = (Some(id), Some(Vec::new()));
             let r = Ren {
@@ -142,7 +142,7 @@ impl<'h> Machine<'h> {
         sides: impl FnOnce(&mut Self) -> [Val; 2],
         shown: &[Tm],
     ) {
-        if !cfg!(antt_audit_read_back) || self.audit.busy || self.audit.failed.is_some() {
+        if !cfg!(feature = "audit-read-back") || self.audit.busy || self.audit.failed.is_some() {
             return;
         }
         let felt = self.felt();
@@ -188,7 +188,7 @@ impl<'h> Machine<'h> {
             })
         });
         // (a panic counts against the first side if the second can be gone through by itself)
-        if cfg!(antt_audit_read_back) && equal == Err(Stopped::Broke) && old != Val::NONE {
+        if cfg!(feature = "audit-read-back") && equal == Err(Stopped::Broke) && old != Val::NONE {
             self.audit.alone = true;
             self.audit.texts.clear();
             let whole = |m: &mut Self| m.same_untyped(old, old, depth, &mut Map::default());
@@ -255,7 +255,7 @@ impl<'h> Machine<'h> {
             .into_iter()
             .filter(|v| v.neutral())
             .find_map(|v| self.type_of(v).some());
-        if let (View::Call(f, _, args), true) = (self.view(a), cfg!(antt_audit_read_back)) {
+        if let (View::Call(f, _, args), true) = (self.view(a), cfg!(feature = "audit-read-back")) {
             let mut ty = self.type_text(f);
             for x in args.iter() {
                 let Node::Pi(dom, cod) = self.node(ty) else {

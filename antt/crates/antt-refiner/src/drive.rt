@@ -318,7 +318,7 @@ fn runs(
         second.stop = Some(no.clone().moved_to(stood).and_also(also));
         return second;
     }
-    if cfg!(antt_audit_read_back) && second.stop.is_none() && !cut {
+    if cfg!(feature = "audit-read-back") && second.stop.is_none() && !cut {
         (second.broke).push("the second pass didn't find the error that the first reported".into());
     }
     if !cut && first.untold.is_some() {

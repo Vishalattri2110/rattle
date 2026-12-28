@@ -31,6 +31,7 @@ EXAMPLES = frozenset({
     "deploy.sh", "old.sh",  # fake files in test_no_secrets
     "desktop.py",  # a file that must not exist in the stats job
     "gate.py", "gone.py", "gone.sh", "test_gate.py",  # test_floor_docs' fake tree
+    "miri.sh",  # a banned name in source_language.py
 })
 # A name no file has, kept in two pieces so this file names no script itself.
 NO_SUCH = "no-such-script"

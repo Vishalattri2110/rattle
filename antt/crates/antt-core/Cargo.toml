@@ -28,6 +28,3 @@ path = "tests/core/main.rt"
 [[test]]
 name = "antt_core_with_elab"
 path = "tests/with_elab/main.rt"
-
-[lints]
-workspace = true

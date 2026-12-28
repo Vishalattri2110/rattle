@@ -15,6 +15,3 @@ antt-appendvec = { path = "../antt-appendvec" }
 [[test]]
 name = "no_room_for_the_large_stack"
 harness = false
-
-[lints]
-workspace = true

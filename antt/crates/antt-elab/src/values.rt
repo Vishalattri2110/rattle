@@ -92,7 +92,7 @@ fn renewed(now: &Now) -> Arc<Loaded> {
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let (words, mut before) = (now.0.session.words(), None);
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     if crate::second_reading::acts(crate::second_reading::Flip::Fresh) {
         now.0 = Loaded::new();
     }

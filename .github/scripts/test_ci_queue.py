@@ -988,14 +988,6 @@ class Workflows(unittest.TestCase):
         for name in ("antt.yml", "trusted-base.yml"):
             for job, text in jobs(self.texts[name]).items():
                 self.assertNotRegex(text, r"(?i)runs-on:.*macos", f"{name}: {job}")
-        # The Mac build still runs, by the clock and for a release that calls it.
-        self.assertLessEqual({"schedule", "workflow_call"}, set(self.on["macos-build.yml"]))
-        mac = jobs(self.texts["macos-build.yml"])["macos"]
-        self.assertIn("    runs-on: macos-latest\n", mac)
-        linux = jobs(self.texts["antt.yml"])["antt"]
-        steps = re.compile(r"(?m)^        run: (.+)$")
-        self.assertEqual(steps.findall(mac), steps.findall(linux))
-        self.assertGreaterEqual(len(steps.findall(mac)), 4)
 
     def test_the_repo_checks_job_runs_these_tests(self):
         repo = jobs(self.texts["antt.yml"])["repo"]

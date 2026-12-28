@@ -89,7 +89,7 @@ pub fn split<S: Sem>(
     }
 
     let mut methods = Vec::with_capacity(declared.cons.len());
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     crate::flip::last_case_first(
         s,
         (f, &st),

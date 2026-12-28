@@ -10,7 +10,7 @@
 #[cfg(panic = "abort")]
 compile_error!("a limit unwinds to the door: antt-judge needs panic = \"unwind\"");
 
-#[cfg(antt_lower_at_once)]
+#[cfg(feature = "lower-at-once")]
 mod audit;
 mod bind;
 mod check;

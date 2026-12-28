@@ -680,10 +680,10 @@ impl Sem for Judge<'_, '_, '_> {
         self.drive.cases_of = Some(c);
     }
     fn checks_what_computes(&self) -> bool {
-        cfg!(antt_audit_read_back)
+        cfg!(feature = "audit-read-back")
     }
     fn debug_check(&mut self, subject: Subject<V>, gone: &Segment<K>) -> Ask<()> {
-        if !cfg!(antt_audit_read_back) || self.stopped {
+        if !cfg!(feature = "audit-read-back") || self.stopped {
             return Ok(());
         }
         let value = match subject {
@@ -729,7 +729,7 @@ impl Sem for Judge<'_, '_, '_> {
         subject: impl FnOnce(&mut Self) -> Ask<Option<Subject<V>>>,
         gone: &Segment<K>,
     ) -> Ask<()> {
-        match cfg!(antt_audit_read_back) {
+        match cfg!(feature = "audit-read-back") {
             true => subject(self)?.map_or(Ok(()), |it| self.debug_check(it, gone)),
             false => Ok(()),
         }

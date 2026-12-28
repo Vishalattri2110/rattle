@@ -4,8 +4,8 @@ What a text means must not turn on how AnTT happens to read it.
 `run.py` reads each text twice, the second time with some of those accidents turned the other way, and asks the kernel whether the two readings convert.
 
 ```
-cargo build --release -p antt --config tools/cfg/second-reading.toml &&
-  python3 tools/second-reading/run.py "${CARGO_TARGET_DIR:-target}/release/antt" /tmp/second-reading lib lib/native-text port/cubical port/seplogic
+../tools/antt-rattle/pinned.sh --with second-reading build antt &&
+  python3 tools/second-reading/run.py ../rattle/build/antt-second-reading/antt /tmp/second-reading lib lib/native-text port/cubical port/seplogic
 ```
 
 The whole gate runs the controls alone. A nightly job that is not in this tree runs the rest.

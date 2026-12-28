@@ -175,8 +175,7 @@ impl Walk<'_> {
     /// The places at which `a` and `b`, which stand beneath `under` binders, look unlike, in the order of the text ([`unlike`] has the
     /// rules).
     fn go(&mut self, a: TmId, b: TmId, under: u32) -> Vec<Pair> {
-        // ([`Walk::look`] asks this too, but tools/recursion-audit does not see through that helper: so it is asked here by name, first.
-        // Here it also stops a walk that runs out of stack at two parts that are one node, which never came to `look`.)
+        // ([`Walk::look`] asks this too. Asked here, first, it also stops a walk that runs out of stack at two parts that are one node, which never came to `look`.)
         if self.stack.exhausted() {
             self.cut = true;
         }

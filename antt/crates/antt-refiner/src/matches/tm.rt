@@ -469,7 +469,7 @@ impl Judge<'_, '_, '_> {
         let written = self.el.matches.store.written.get(&t.0);
         match written.map_or(self.read(t), |&it| E::At(it, Val::NONE)) {
             E::Quote(v, k) => {
-                if cfg!(antt_audit_read_back)
+                if cfg!(feature = "audit-read-back")
                     && let Ok(tm) = self.el.m.unaudited(|m| m.read(&Ren::own(k), v))
                 {
                     self.names_its_binders(At { tm, cx: k });
@@ -488,7 +488,7 @@ impl Judge<'_, '_, '_> {
                 self.or_none(tm)
             }
             E::At(At { tm, cx }, _) => {
-                if cfg!(antt_audit_read_back) {
+                if cfg!(feature = "audit-read-back") {
                     self.names_its_binders(At { tm, cx });
                 }
                 let (from, front) = (cx.depth, self.el.matches.store.front);

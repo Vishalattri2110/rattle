@@ -855,7 +855,7 @@ impl Builder<'_> {
     pub(crate) fn again(&mut self, key: [u32; 3], make: impl FnOnce(&mut Self) -> u32) -> u32 {
         self.pen.seen.resize(512, ([0; 3], 0));
         let row = step(step(key[0], key[1]), key[2]) as usize % 512;
-        if self.pen.seen[row].0 != key || cfg!(antt_plain_way) {
+        if self.pen.seen[row].0 != key || cfg!(feature = "plain-way") {
             self.pen.seen[row] = (key, make(self));
         }
         self.pen.seen[row].1

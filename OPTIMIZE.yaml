@@ -77,7 +77,7 @@ rulings:
         ruling: "change (merge)"
         status: overtaken
         summary: "`antt.yml` job `macos` + `platforms.yml` matrix"
-        enforced_by: "the macOS build is macos-build.yml now, which runs four times a day and before a release; no pull request waits for a Mac"
+        enforced_by: "both are gone: AnTT is built by the Rattle compiler alone, which makes Linux programs so far (#21, #289, #290)"
         revisit_when: "layout or CI structure changes"
       - id: OPT-OR-021
         ruling: "keep"
@@ -179,7 +179,7 @@ rulings:
         ruling: "change"
         status: implemented
         summary: "'Check it again from the cache' (`antt.yml:88-92`, `platforms.yml:58-62`) fails only if stderr has one sentence. A cache that silently rechecks everything, or a reworded message, passes"
-        enforced_by: ["test:.github/scripts/test_antt_std_check.py::test_a_reworded_or_missing_line_is_told", "workflow:.github/workflows/platforms.yml::Check the standard library, then again from the cache"]
+        enforced_by: ["test:.github/scripts/test_antt_std_check.py::test_a_reworded_or_missing_line_is_told", "workflow:.github/workflows/antt.yml::Check the standard library, then again from the cache"]
         revisit_when: "layout or CI structure changes"
       - id: OPT-OR-042
         ruling: "change"

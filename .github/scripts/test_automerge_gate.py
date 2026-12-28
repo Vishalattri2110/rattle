@@ -281,7 +281,7 @@ class Gate(Judging):
 
     def test_advisory_checks_do_not_gate(self):
         extra = [{"name": n, "status": s, "conclusion": c, "app": "github-actions"}
-                 for n, s, c in (("release build (Windows arm64)", "completed", "failure"),
+                 for n, s, c in (("devloop --landing (Linux x86-64)", "completed", "failure"),
                                  ("devloop --landing (Linux x86-64)", "in_progress", None))]
         self.assertEqual(self.judge({"docs/a.md": "a\n"}, checks=GOOD_CHECKS + extra), ("auto", []))
 

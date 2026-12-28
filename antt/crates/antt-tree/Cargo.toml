@@ -14,6 +14,3 @@ antt-matches = { path = "../antt-matches" }
 [[test]]
 name = "antt_tree_tree"
 path = "tests/tree.rt"
-
-[lints]
-workspace = true

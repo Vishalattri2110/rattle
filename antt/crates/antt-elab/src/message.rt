@@ -553,7 +553,7 @@ pub enum PathCame {
 /// (`session::not_importable`).
 ///
 /// An error holds a message, a message may hold the refusal of an import or a module that bars a path ([`NotHad`]), and the reason of either holds a `Bottom`. So that this goes two levels deep and no deeper, whoever builds the values
-/// (with no `unsafe`), the fields are private and [`Bottom::new`] alone fills them (`tools/recursion-audit/allowed.txt` rests on that). To write one by hand does not compile:
+/// (with no `unsafe`), the fields are private and [`Bottom::new`] alone fills them. To write one by hand does not compile:
 /// ```compile_fail,E0451
 /// # fn f(b: antt_elab::message::Bottom) {
 /// let _ = antt_elab::message::Bottom { module: String::new(), ..b };
@@ -588,8 +588,8 @@ impl Bottom {
         &self.error
     }
 
-    /// [`ElabError::words`](crate::elab::error::ElabError::words) of the error. (A function of its own, and not written out in [`WhyNot::finding`]: it is the one step in the cycle of
-    /// the functions that render words which `tools/recursion-audit/allowed.txt` can name by itself.)
+    /// [`ElabError::words`](crate::elab::error::ElabError::words) of the error. (A function of its own, and not written out in [`WhyNot::finding`]: it is the one step that closes the cycle of
+    /// the functions that render words.)
     fn words(&self) -> String {
         self.error.words().into_owned()
     }

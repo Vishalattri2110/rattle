@@ -187,7 +187,7 @@ impl<'h> Machine<'h> {
         let next = self.finish(next, Mode::Folded);
         self.sp = mark;
         kept(v.flags(), next);
-        #[cfg(antt_lower_at_once)]
+        #[cfg(feature = "lower-at-once")]
         self.audit(v, crate::held::Held::NONE, next);
         self.stepped(v).set(next.0);
         next
@@ -544,7 +544,7 @@ impl<'h> Machine<'h> {
                             cases = self.close(Kind::Cases, env, text);
                         }
                         hypothesis = match info {
-                            Ok(_) if row.sort < 4 && !cfg!(antt_plain_way) => {
+                            Ok(_) if row.sort < 4 && !cfg!(feature = "plain-way") => {
                                 Val::unmade(cases, row.sort)
                             }
                             _ => self.hypothesis(

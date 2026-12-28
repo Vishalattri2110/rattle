@@ -26,6 +26,3 @@ antt-text = { path = "../antt-text" }
 
 [lib]
 doctest = false
-
-[lints]
-workspace = true

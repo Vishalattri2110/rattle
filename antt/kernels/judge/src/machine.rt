@@ -652,7 +652,7 @@ impl<'h> Machine<'h> {
     pub fn set_cell(&self, v: Val, to: Val) {
         assert!(v.tag() >= Tag::Pi);
         kept(v.flags(), to);
-        #[cfg(antt_lower_at_once)]
+        #[cfg(feature = "lower-at-once")]
         self.audit(v, Held::NONE, to);
         self.word(v.payload().wrapping_sub(3)).set(to.0);
     }
@@ -830,7 +830,7 @@ impl<'h> Machine<'h> {
             first.set(first.get() | h & BRIEF | at as u64);
         } else if let Some(known) = self.is(first.get(), BRIEF, h, header, parts) {
             return new.moved_to(known);
-        } else if !cfg!(antt_plain_way) {
+        } else if !cfg!(feature = "plain-way") {
             let row = match self.in_tables(first.get(), youngest, h, header, parts) {
                 Ok(known) => return new.moved_to(known),
                 Err(row) => row,
@@ -863,7 +863,7 @@ impl<'h> Machine<'h> {
         let same = (row ^ h) & told == 0
             && self.word(at - 1).get() == header.0
             && parts.same(Run(&self.heap.all()[at..at + parts.len()]));
-        (same && !cfg!(antt_plain_way)).then_some(at)
+        (same && !cfg!(feature = "plain-way")).then_some(at)
     }
 
     /// The object's offset, or the row where it belongs.
@@ -974,7 +974,7 @@ impl<'h> Machine<'h> {
         for _ in 0..=cost / 1024 {
             let Some(v) = work.pop() else { break };
             let own = self.first_over(v.payload());
-            if own.replace(own.get() | LASTS) & LASTS != 0 || cfg!(antt_plain_way) {
+            if own.replace(own.get() | LASTS) & LASTS != 0 || cfg!(feature = "plain-way") {
                 continue;
             }
             self.lasts(v);
@@ -1053,7 +1053,7 @@ impl<'h> Machine<'h> {
         Run(all)
     }
 
-    #[cfg(all(test, target_pointer_width = "64", not(antt_plain_way)))]
+    #[cfg(all(test, target_pointer_width = "64", not(feature = "plain-way")))]
     pub(crate) fn zeros_unwritten(&mut self, n: usize) {
         self.top += n;
     }

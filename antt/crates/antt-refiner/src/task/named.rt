@@ -12,7 +12,7 @@ use antt_values::{At, Entry, Map, Name, Node, Open, Tm, Val};
 use std::ops::Range;
 
 /// From so many nodes on.
-const LARGE: u64 = if cfg!(antt_all_shared) { 4 } else { 128 };
+const LARGE: u64 = if cfg!(feature = "all-shared") { 4 } else { 128 };
 
 /// A recursive call in the text of a tactic's call: the values among which it stands (`DEAD`: it is gone), its term, its type, and whether it is in a form.
 pub type Served = (Val, Tm, Val, bool);

@@ -190,7 +190,7 @@ class CoreSelfMerge(unittest.TestCase):
 
     def test_what_cannot_take_the_org_over_is_the_core_teams(self):
         files = ["AGENTS.md", "CLAUDE.md", "SECURITY.yaml", "NOTICE", "skills/a/SKILL.md",
-                 "antt/Cargo.lock", "antt/rust-toolchain.toml", "antt/devloop.sh", "rattle/bazel/a.bzl",
+                 "antt/tools/x.py", "antt/devloop.sh", "rattle/bazel/a.bzl",
                  "x86-model/lakefile.lean", "win-model/win-user/lean/lean-toolchain", "win-model/new.antt"]
         self.assertEqual(T.owner_only(files), [])
 

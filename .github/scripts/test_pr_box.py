@@ -188,11 +188,9 @@ class Workflows(unittest.TestCase):
 
     def test_every_long_workflow_starts_with_the_box(self):
         for name, first, then in (("antt.yml", "changes", ("antt", "stack")),
-                                  ("platforms.yml", "gate", ("build",)),
                                   ("x86-run.yml", "ready", ("host-tests",)),
                                   ("models.yml", "ready", ("lean",)),
                                   ("model-hardware.yml", "ready", ("compare",)),
-                                  ("windows-tests.yml", "ready", ("test",)),
                                   ("stack-cloud.yml", "ready", ("container",)),
                                   ("slow-kernel.yml", "ready", ("recheck",))):
             found = jobs(self.texts[name])

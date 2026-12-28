@@ -46,7 +46,7 @@ To regenerate and re-check everything:
 ```
 python3 bench/workload/assemble.py
 python3 bench/workload/gen/fan.py 16 > bench/workload/gen/Fan16.core.antt
-for f in bench/workload/*.antt bench/workload/gen/*.antt; do cargo run --release -p antt -- check "$f"; done
+for f in bench/workload/*.antt bench/workload/gen/*.antt; do antt check "$f"; done
 ```
 
 ## Conventions

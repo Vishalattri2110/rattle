@@ -188,17 +188,14 @@ pub fn no_room() -> ! {
 }
 
 /// The bytes that the process may still commit, which Windows always limits.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 fn room() -> Option<usize> {
     Some(raw::room())
 }
 
 /// The bytes that `ulimit -v` and `ulimit -d` still allow, if either is set.
-#[cfg(not(all(windows, not(miri))))]
+#[cfg(not(windows))]
 fn room() -> Option<usize> {
-    if cfg!(miri) {
-        return None;
-    }
     let number = |file: &str, name: &str| -> Option<usize> {
         std::fs::read_to_string(file)
             .ok()?

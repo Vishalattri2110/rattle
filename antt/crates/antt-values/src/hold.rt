@@ -17,7 +17,7 @@ use crate::term::{Binder, BlankId, Labels, Name, Node, Tm, tag};
 use crate::value::*;
 use crate::view::View;
 
-pub const HOLDS: bool = cfg!(any(debug_assertions, antt_audit_read_back));
+pub const HOLDS: bool = cfg!(any(debug_assertions, feature = "audit-read-back"));
 
 /// The work for each, and for a closed term that is finished.
 const WORK: [u64; 2] = [1 << 16, u64::MAX];
@@ -205,7 +205,7 @@ impl Machine<'_> {
         if self.broke.len() > broke {
             self.audit.broke_the_hold = self.broke.drain(broke..).next();
             self.audit.spoiled = true;
-            if cfg!(antt_audit_read_back) {
+            if cfg!(feature = "audit-read-back") {
                 self.fail_the_audit("the hold has broken", &[]);
             }
         }

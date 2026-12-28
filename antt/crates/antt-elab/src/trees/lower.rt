@@ -786,7 +786,7 @@ impl<'a, 't> Lowering<'a, 't> {
 
     fn arguments_of_a_call(&mut self, all: &[TmRef]) -> R<List<TmId>> {
         let args = self.tms(all)?;
-        #[cfg(antt_second_reading)]
+        #[cfg(feature = "second-reading")]
         if let Some(&first) = self.tree[args].first()
             && let Tm::Tuple(list) = self.tree[first]
         {

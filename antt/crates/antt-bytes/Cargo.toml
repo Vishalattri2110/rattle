@@ -10,6 +10,3 @@ publish.workspace = true
 [dependencies]
 # (for the CPU's SHA instructions alone, which need `unsafe`: src/hash.rt)
 antt-appendvec = { path = "../antt-appendvec" }
-
-[lints]
-workspace = true

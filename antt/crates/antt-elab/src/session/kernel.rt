@@ -30,9 +30,9 @@ pub fn judge() -> Box<dyn Kernel> {
     Box::new(Judge(antt_judge::Kernel::open()))
 }
 
-#[cfg(not(antt_recheck))]
+#[cfg(not(feature = "recheck"))]
 pub type Decides = Client<Judge<antt_judge::Kernel>>;
-#[cfg(antt_recheck)]
+#[cfg(feature = "recheck")]
 pub use recheck::Decides;
 
 /// [`TrustReport::is_clean`], with the judge's word for the session's own.
@@ -166,13 +166,13 @@ fn unknown(natives: NativeSet) -> Option<&'static str> {
 
 fn chosen(_: Limits, _: NativeSet) -> Decides {
     let client = Client::of(Box::new(Judge(antt_judge::Kernel::open())));
-    #[cfg(antt_recheck)]
+    #[cfg(feature = "recheck")]
     let client = recheck::seconded(client);
     client
 }
 
-/// `tools/cfg/recheck.toml`
-#[cfg(antt_recheck)]
+/// `pinned.sh --with recheck`
+#[cfg(feature = "recheck")]
 mod recheck {
     use super::{Client, Door, Judge, Kernel};
     use antt_text::door::two::Two;

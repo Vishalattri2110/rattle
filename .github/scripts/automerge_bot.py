@@ -559,7 +559,7 @@ def dispatch_main_gates(paths):
     """A merge by GITHUB_TOKEN starts no push runs; start main's gates by hand."""
     wanted = ["antt.yml"]
     if any(p.startswith("antt/") for p in paths):
-        wanted += ["platforms.yml", "landing.yml"]
+        wanted.append("landing.yml")
     if any(p.startswith("stack/") for p in paths):
         wanted.append("stack-cloud.yml")
     for wf in wanted:

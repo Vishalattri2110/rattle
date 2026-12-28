@@ -23,8 +23,8 @@ TOKEN = re.compile(
     re.S,
 )
 TEST = re.compile(
-    r"#\[cfg\((test|antt_second_reading)\)\]"
-    r"|#\[cfg\(any\((?:test,\s*antt_\w+|antt_\w+,\s*test)\)\)\]"
+    r'#\[cfg\((test|feature = "second-reading")\)\]'
+    r'|#\[cfg\(any\((?:test,\s*feature = "[\w-]+"|feature = "[\w-]+",\s*test)\)\)\]'
     r"|#\[cfg\(all\(test\b[^\]]*\)\]"
 )
 ITEM = re.compile(

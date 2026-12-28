@@ -240,7 +240,7 @@ impl<'a> El<'a, '_> {
         put?;
         // (the kernel holds a holder's type to that of the constant that follows)
         let stated = (role != Role::Holder).then_some((levels.len() as u32, rank, kind, ty));
-        let shut = role == Role::Holder && !cfg!(any(debug_assertions, antt_audit_read_back));
+        let shut = role == Role::Holder && !cfg!(any(debug_assertions, feature = "audit-read-back"));
         self.is_kept(at, |m| {
             let body = body.filter(|_| !(shut && m.ends_in_a_path(ty)));
             m.definition_is_kept(id, stated, body)

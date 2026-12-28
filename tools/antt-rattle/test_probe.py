@@ -1,6 +1,8 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
 """Tests of probe.py that need no compiler: python3 -B -m unittest discover -s tools/antt-rattle"""
+import re
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -35,6 +37,14 @@ class Order(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "needs itself"):
             probe.crates(workspace('["a"]', a='b = { path = "../b" }', b='a = { path = "../a" }'))
 
+    def test_a_folder_that_is_one_package_of_its_own_is_found(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        (root / "src").mkdir()
+        (root / "src/main.rt").write_text("fn main() {}\n")
+        (root / "Cargo.toml").write_text('[package]\nname = "x-one"\n\n[dependencies]\n\n[workspace]\n')
+        self.assertEqual([c.package for c in probe.crates(root)], ["x-one"])
+
     def test_the_real_crates_are_all_found(self):
         if not (probe.ANTT / "Cargo.toml").is_file():
             self.skipTest("a copy without antt/")
@@ -42,6 +52,35 @@ class Order(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertLess(names.index("antt-elab"), names.index("antt"))
         self.assertIn("antt-proved-kernel", names)
+
+
+class Variants(unittest.TestCase):
+    def tearDown(self):
+        probe.WITH = ""
+
+    def test_each_crate_is_told_the_feature_of_the_build_that_was_asked_for(self):
+        self.assertEqual(probe.variant_flags("antt_x"), [])
+        probe.WITH = "recheck"
+        self.assertEqual(probe.variant_flags("antt_x"), ["--feature", "antt_x/recheck"])
+        probe.WITH = "release"
+        self.assertEqual(probe.variant_flags("antt_x"), ["--no-debug-assertions", "antt_x"])
+
+    def test_what_only_such_a_build_needs_is_below_a_crate_in_that_build_alone(self):
+        table = "[target.'cfg(feature = \"recheck\")'.dependencies]\nb = { path = \"../b\" }"
+        root = workspace('["a"]', a=table, b="")
+        self.assertEqual([c.package for c in probe.crates(root)], ["x-a"])
+        probe.WITH = "recheck"
+        self.assertEqual([c.package for c in probe.crates(root)], ["x-b", "x-a"])
+
+    @unittest.skipUnless((probe.ANTT / "Cargo.toml").is_file(), "a copy without antt/")
+    def test_antt_names_each_build_and_no_other(self):
+        named = set()
+        for path in probe.ANTT.rglob("*"):
+            if path.suffix in (".rt", ".toml") and path.is_file():
+                for line in path.read_text().splitlines():
+                    if re.search(r"cfg!?\(", line) and not line.lstrip().startswith("//"):
+                        named |= set(re.findall(r'feature = "([\w-]+)"', line))
+        self.assertEqual(named, set(probe.VARIANTS) - {"release"})
 
 
 class Known(unittest.TestCase):

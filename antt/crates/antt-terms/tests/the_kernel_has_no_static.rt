@@ -9,7 +9,7 @@
 use std::fs;
 use std::path::Path;
 
-const FOR_TESTS: [&str; 2] = ["#[cfg(test)]", "#[cfg(any(test, antt_plain_way))]"];
+const FOR_TESTS: [&str; 2] = ["#[cfg(test)]", "#[cfg(any(test, feature = \"plain-way\"))]"];
 
 /// The numbers of the lines that declare a `static`. An item under an attribute of [`FOR_TESTS`] is passed over; rustfmt's layout tells where it ends.
 fn statics(text: &str) -> Vec<usize> {

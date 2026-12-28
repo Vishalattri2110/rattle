@@ -43,7 +43,6 @@ scripts:
   landing_proofs.py: Says which crates' proofs a pull request needs before it lands, which of them have passed, and which are due on main at night.
   nightly.py: Keeps one issue for each scheduled workflow while its newest run on main is red, and tells a long daily job whether main has a commit it has not passed on (nightly.yml).
   no_secrets.py: Refuses a change that adds a key, token or key file.
-  platform_lanes.py: Decides whether a pull request builds the Linux arm64 and Windows lanes (main always does).
   pr_box.py: Holds a pull request, and every long CI job, until its description has the line tools/check.py prints.
   project_yaml.py: Keeps the project YAML templates, their samples and antt's copy in step.
   rattle_compiler.py: Gets the pinned Rattle compiler for a runner's system, names the systems the stack is built for with it, checks .github/rattle-compiler.json, and moves its pin by a pull request.

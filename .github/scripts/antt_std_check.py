@@ -5,7 +5,7 @@
 
 The second run must say that it loaded every module of std from the cache, so
 a cache that quietly checks everything again fails here. One recipe for each
-workflow that builds a release binary (antt.yml, macos-build.yml, platforms.yml)
+workflow that builds a release binary (antt.yml)
 and for tools/check.py.
 
     antt_std_check.py ANTT_BINARY

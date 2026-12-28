@@ -217,21 +217,19 @@ class Release(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "just rattle"):
                 comparison.unpack(archive, hashlib.sha256(archive.read_bytes()).hexdigest(), binary)
 
-    def test_sign_waits_for_both_workflows_before_the_release_environment(self):
+    def test_sign_waits_for_the_outside_projects_before_the_release_environment(self):
         release = (WORKFLOWS / "release.yml").read_text()
         self.assertIn("source_run: ${{ steps.source.outputs.run }}", release)
         self.assertIn("compiler_sha256: ${{ steps.inputs.outputs.compiler_sha256 }}", release)
-        mac, rest = release.split("\n  macos:\n")[1].split("\n  outside:\n")
-        outside, sign = rest.split("\n  sign:\n")
-        for name, job in (("macos-build", mac), ("outside-projects", outside)):
-            self.assertIn(f"uses: ./.github/workflows/{name}.yml", job)
-            self.assertIn("needs: package", job)
-            for word in ("secrets", "environment:", "write"):
-                self.assertNotIn(word, job)
+        outside, sign = release.split("\n  outside:\n")[1].split("\n  sign:\n")
+        self.assertIn("uses: ./.github/workflows/outside-projects.yml", outside)
+        self.assertIn("needs: package", outside)
+        for word in ("secrets", "environment:", "write"):
+            self.assertNotIn(word, outside)
         self.assertIn("for_release: true", outside)
         self.assertIn("new: ${{ needs.package.outputs.source_run }}", outside)
         self.assertIn("compiler_sha256: ${{ needs.package.outputs.compiler_sha256 }}", outside)
-        self.assertIn("needs: [package, trial, macos, outside]", sign)
+        self.assertIn("needs: [package, trial, outside]", sign)
         self.assertIn("environment: release", sign)
 
     def test_who_looked_is_read_from_main(self):

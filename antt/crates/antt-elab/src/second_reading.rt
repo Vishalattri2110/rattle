@@ -3,7 +3,7 @@
 
 #![conditional]
 
-//! Two readings of one text, held together by the kernel: for a build that tests antt (`tools/cfg/second-reading.toml`).
+//! Two readings of one text, held together by the kernel: for a build that tests antt (`pinned.sh --with second-reading`).
 //! `tools/second-reading/README.md` has the variables and the lines of the report.
 //!
 //! The first run writes the items that it admitted. The second, under flips, has the kernel check those that differ beside its own,

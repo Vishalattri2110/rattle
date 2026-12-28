@@ -30,14 +30,6 @@ pub(crate) const CHUNK: usize = 64 << 20;
 /// never more than twice what was written, until `CHUNK`.
 pub(crate) const FIRST_CHUNK: usize = 256 << 10;
 
-/// True only under Miri (`cargo miri` alone sets `cfg(miri)`), which checks the crate's `unsafe`
-/// against Rust's aliasing and memory models (docs/parallelism.md, "Tested how"). Miri models an
-/// anonymous mapping only as readable and writable, and has no `mprotect`; so under it a
-/// reservation is mapped accessible at once and [`Region::ensure_writable`] only moves the
-/// frontier. `false` in every other build, where its two uses fold away — and harmless were it
-/// ever true of one.
-const MIRI: bool = cfg!(miri);
-
 /// Why a reservation failed.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ReserveError {
@@ -133,21 +125,15 @@ mod sys {
         errno == libc::ENOMEM
     }
 
-    /// Map `len` bytes anonymous and private, readable-writable if `accessible`, else with no
-    /// access; `Err(errno)` if refused.
-    pub(super) fn reserve(len: usize, accessible: bool) -> Result<*mut u8, i32> {
-        let access = if accessible {
-            libc::PROT_READ | libc::PROT_WRITE
-        } else {
-            libc::PROT_NONE
-        };
+    /// Map `len` bytes anonymous and private, with no access; `Err(errno)` if refused.
+    pub(super) fn reserve(len: usize) -> Result<*mut u8, i32> {
         // SAFETY: an anonymous private mapping at an address of the kernel's choosing; it
         // aliases nothing. The arguments are valid for mmap(2).
         let p = unsafe {
             libc::mmap(
                 std::ptr::null_mut(),
                 len,
-                access,
+                libc::PROT_NONE,
                 libc::MAP_PRIVATE | libc::MAP_ANONYMOUS,
                 -1,
                 0,
@@ -185,7 +171,7 @@ mod sys {
 
     /// The bytes of `[p, p + len)` that the process may read and write, from the kernel's list of
     /// its mappings.
-    #[cfg(all(test, not(miri), target_os = "linux"))]
+    #[cfg(all(test, target_os = "linux"))]
     pub(super) fn committed_in(p: *mut u8, len: usize) -> usize {
         let (lo, hi) = (p as usize, p as usize + len);
         let maps = std::fs::read_to_string("/proc/self/maps").expect("/proc/self/maps");
@@ -244,12 +230,12 @@ mod sys {
         fn VirtualAlloc(address: *mut c_void, size: usize, kind: u32, protect: u32) -> *mut c_void;
         fn VirtualFree(address: *mut c_void, size: usize, kind: u32) -> i32;
         fn GetSystemInfo(info: *mut SystemInfo);
-        #[cfg(all(test, not(miri)))]
+        #[cfg(test)]
         fn VirtualQuery(address: *const c_void, info: *mut MemoryInfo, length: usize) -> usize;
     }
 
     /// `MEMORY_BASIC_INFORMATION`, which `VirtualQuery` fills.
-    #[cfg(all(test, not(miri)))]
+    #[cfg(test)]
     #[repr(C)]
     struct MemoryInfo {
         base_address: *mut c_void,
@@ -270,16 +256,10 @@ mod sys {
         errno == ERROR_NOT_ENOUGH_MEMORY || errno == ERROR_COMMITMENT_LIMIT
     }
 
-    /// Reserve `len` bytes of address space (committed too, readable-writable, if `accessible`);
-    /// `Err(GetLastError())` if refused.
-    pub(super) fn reserve(len: usize, accessible: bool) -> Result<*mut u8, i32> {
-        let (kind, protect) = if accessible {
-            (MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE)
-        } else {
-            (MEM_RESERVE, PAGE_NOACCESS)
-        };
+    /// Reserve `len` bytes of address space; `Err(GetLastError())` if refused.
+    pub(super) fn reserve(len: usize) -> Result<*mut u8, i32> {
         // SAFETY: a fresh reservation at an address of the system's choosing; it aliases nothing.
-        let p = unsafe { VirtualAlloc(std::ptr::null_mut(), len, kind, protect) };
+        let p = unsafe { VirtualAlloc(std::ptr::null_mut(), len, MEM_RESERVE, PAGE_NOACCESS) };
         if p.is_null() {
             return Err(super::errno());
         }
@@ -311,7 +291,7 @@ mod sys {
     }
 
     /// The bytes of `[p, p + len)` that are committed, from `VirtualQuery`'s walk over the pages.
-    #[cfg(all(test, not(miri)))]
+    #[cfg(test)]
     pub(super) fn committed_in(p: *mut u8, len: usize) -> usize {
         let (mut at, end, mut committed) = (p as usize, p as usize + len, 0);
         while at < end {
@@ -348,7 +328,7 @@ mod sys {
 
 /// One anonymous private mapping: `len` bytes (whole pages) from `start`, of which the first
 /// `writable` (whole pages) are `PROT_READ | PROT_WRITE` and the rest
-/// `PROT_NONE` (under Miri all of it is accessible: see `MIRI`). Unmapped on drop.
+/// `PROT_NONE`. Unmapped on drop.
 pub(crate) struct Region {
     start: NonNull<u8>,
     len: usize,
@@ -387,10 +367,9 @@ impl Region {
         if len > isize::MAX as usize {
             return Err(ReserveError::TooLarge);
         }
-        // no access rights, so touching it before ensure_writable faults (which is the point) —
-        // except under Miri, where it is accessible at once (see MIRI)
+        // no access rights, so touching it before ensure_writable faults (which is the point)
         let p =
-            sys::reserve(len, MIRI).map_err(|errno| ReserveError::Refused { bytes: len, errno })?;
+            sys::reserve(len).map_err(|errno| ReserveError::Refused { bytes: len, errno })?;
         let start =
             NonNull::new(p).expect("the system returned a null reservation without failing");
         Ok(Region {
@@ -439,19 +418,17 @@ impl Region {
             "asked to make bytes writable past the reservation's end"
         );
         let want = upto.div_ceil(step).saturating_mul(step).min(self.len);
-        if !MIRI {
-            // SAFETY: [start + have, start + want) lies inside this mapping (want <= len) and is
-            // page-aligned at both ends: have is the want of an earlier call (or 0), and each want
-            // is a multiple of a step or equal to len, where every step and len are whole pages.
-            unsafe { sys::commit(self.start.as_ptr().add(have), want - have) }?;
-        }
+        // SAFETY: [start + have, start + want) lies inside this mapping (want <= len) and is
+        // page-aligned at both ends: have is the want of an earlier call (or 0), and each want
+        // is a multiple of a step or equal to len, where every step and len are whole pages.
+        unsafe { sys::commit(self.start.as_ptr().add(have), want - have) }?;
         self.writable.store(want, Ordering::Relaxed);
         Ok(())
     }
 
     /// How many bytes of this reservation the system has committed, by asking it (the tests'
     /// way to see what the code above does).
-    #[cfg(all(test, not(miri), any(windows, target_os = "linux")))]
+    #[cfg(all(test, any(windows, target_os = "linux")))]
     pub(crate) fn committed_bytes(&self) -> usize {
         sys::committed_in(self.start.as_ptr(), self.len)
     }

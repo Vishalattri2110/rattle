@@ -114,7 +114,7 @@ const ENOUGH: usize = 1 << 18;
 /// How often what follows a case is copied on one path.
 const COPIES: u32 = 6;
 /// How often eval.rt runs a text before it gets an entry, in a warm task and before. What code calls gets one at once.
-const FEW: u64 = if cfg!(antt_lower_at_once) { 0 } else { 2 };
+const FEW: u64 = if cfg!(feature = "lower-at-once") { 0 } else { 2 };
 const MANY: u64 = 16;
 
 /// An entry is [how its calls were remembered (run.rt); aux, flag and kind of their keys; the argument that a closure

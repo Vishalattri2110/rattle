@@ -37,6 +37,3 @@ harness = false
 [[test]]
 name = "antt_report"
 path = "tests/report.rt"
-
-[lints]
-workspace = true

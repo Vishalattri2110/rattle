@@ -7,7 +7,7 @@
 
 use crate::unify::{self, Asked, Compared, Problem};
 use crate::{Cx, El, Out, Res};
-#[cfg(antt_second_reading)]
+#[cfg(feature = "second-reading")]
 use antt_matches::flip::{Flip, turn};
 use antt_tree::finding::parts::ForTheKernel;
 use antt_tree::finding::{BlankOrigin, Blocked, CannotInfer, LevelOrigin, Why};
@@ -689,7 +689,7 @@ impl El<'_, '_> {
         let repeated = repeated && self.is_all_put(site.cx);
         let closed = !a.meta() && !b.meta() || self.nothing_open();
         if repeated && closed && !self.wording && self.may_leave() {
-            if cfg!(antt_audit_comparisons) {
+            if cfg!(feature = "audit-comparisons") {
                 self.audit_what_is_left(site.cx.depth(), [ty.unwrap_or(Val::NONE), a, b]);
             }
             self.m.a_rule();
@@ -749,7 +749,7 @@ impl El<'_, '_> {
         let outer = replace(&mut self.w.asked, Account::new(Some(site), repeated));
         let found = self.walking(|el| unify::compare(el, pair, leave));
         self.w.asked = outer;
-        if cfg!(antt_audit_comparisons)
+        if cfg!(feature = "audit-comparisons")
             && !leave
             && pair.depth == cx.depth()
             && self.nothing_open_in(pair)
@@ -820,7 +820,7 @@ impl El<'_, '_> {
         let pair = unify::Pair::at(cx, ty, a, b);
         let found = (self.if_closed(cx, pair)).unwrap_or_else(|| unify::ask(self, pair));
         self.w.stage = stage;
-        if cfg!(antt_audit_comparisons) && a != b && self.nothing_open_in(pair) {
+        if cfg!(feature = "audit-comparisons") && a != b && self.nothing_open_in(pair) {
             self.audit_comparison((cx, Val::TOP), pair, found == Asked::Yes);
         }
         found
@@ -1133,7 +1133,7 @@ impl El<'_, '_> {
     pub fn run_woken(&mut self) -> Res {
         loop {
             self.wake_solved();
-            #[cfg(antt_second_reading)]
+            #[cfg(feature = "second-reading")]
             turn(Flip::Waits, self.w.woken.make_contiguous());
             let Some(job) = self.w.woken.pop_front() else {
                 return Ok(());
@@ -1169,7 +1169,7 @@ impl El<'_, '_> {
         }
         loop {
             self.run_woken()?;
-            #[cfg(antt_second_reading)]
+            #[cfg(feature = "second-reading")]
             turn(Flip::Waits, self.w.woken_terms.make_contiguous());
             let Some(job) = self.w.woken_terms.pop_front() else {
                 return Ok(());
@@ -1315,7 +1315,7 @@ impl El<'_, '_> {
     /// Whether a comparison that the kernel repeats may be left to it, as far as nothing in it is open.
     pub fn may_leave(&self) -> bool {
         let may = self.leaves && self.reads() == Reads::Nothing && self.w.tries != 1;
-        #[cfg(antt_second_reading)]
+        #[cfg(feature = "second-reading")]
         let may = may && !antt_matches::flip::acts(Flip::Leave);
         may
     }

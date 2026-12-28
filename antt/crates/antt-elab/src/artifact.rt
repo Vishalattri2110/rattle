@@ -416,21 +416,15 @@ use serde_json::{Value, json};
 /// ([`Header::states_holes`]): the file is not parsed, digested or used for anything. It is left alone while it is of the module's text.
 pub const HOLED_FILE: &str = "its artifact states declarations with holes, admitted by their signatures, which only a run that allows holes takes";
 
-/// A hash of the sources this crate was compiled from. `build.rt` makes it, but a Bazel build runs no build
-/// script: there a rule writes it into the crate `antt_source_stamp`.
-#[cfg(not(bazel_build))]
+/// A hash of the sources this crate was compiled from. What builds the crate gives it (`antt_env` of tools/antt-rattle/probe.py).
 const SOURCE_STAMP: &str = env!("ANTT_SOURCE_STAMP");
-#[cfg(bazel_build)]
-const SOURCE_STAMP: &str = antt_source_stamp::SOURCE_STAMP;
 
 /// The crates whose sources [`SOURCE_STAMP`] covers.
-#[cfg(all(test, not(bazel_build), any(target_os = "linux", target_os = "macos")))]
+#[cfg(all(test, any(target_os = "linux", target_os = "macos")))]
 const SOURCE_STAMP_CRATES: &str = env!("ANTT_SOURCE_STAMP_CRATES");
-#[cfg(all(test, bazel_build, any(target_os = "linux", target_os = "macos")))]
-const SOURCE_STAMP_CRATES: &str = antt_source_stamp::SOURCE_STAMP_CRATES;
 
 /// Which build this process is, for the cache, and why it could not be told if it could not: a
-/// hash of the sources this crate was compiled from (`build.rt`) joined with the LINKER'S BUILD ID
+/// hash of the sources this crate was compiled from (`antt_env` in tools/antt-rattle/probe.py makes it) joined with the LINKER'S BUILD ID
 /// of the running executable ([`linker_build_id`]), so that no program linked
 /// from other code shares it, and every copy of one executable does. When there is no build id
 /// to read, a stamp of this one process. Computed once per process.
@@ -461,7 +455,7 @@ fn linker_build_id() -> Result<String, String> {
         format!("it cannot open its own executable to read the build id (/proc/self/exe: {e}). antt finds its executable through /proc, as on Linux: on a system without it there is no cache")
     })?;
     build_id_of(&mut exe).ok_or_else(|| {
-        "its executable has no build id that antt can read, which is the one a linker writes into a 64-bit little-endian ELF file. antt's cargo build asks for one on Linux (crates/antt/build.rt); under another build system, pass -Wl,--build-id to the compiler driver that links".to_string()
+        "its executable has no build id that antt can read, which is the one a linker writes into a 64-bit little-endian ELF file. Rattle's linker writes one; where another program links, pass --build-id to it".to_string()
     })
 }
 
@@ -516,7 +510,7 @@ fn uuid_among(commands: &[u8]) -> Option<String> {
 #[cfg(windows)]
 fn linker_build_id() -> Result<String, String> {
     repro_hash_of(antt_process_sys::own_image).ok_or_else(|| {
-        "its executable has no build id that antt can read, which is the hash that Microsoft's linker writes into a 64-bit program under /Brepro. antt's cargo build asks for it (crates/antt/build.rt); under another build system, pass /Brepro to link.exe".to_string()
+        "its executable has no build id that antt can read, which is the hash that Microsoft's linker writes into a 64-bit program under /Brepro. pass /Brepro to link.exe".to_string()
     })
 }
 
@@ -6713,7 +6707,7 @@ mod header_tests {
     }
 
     /// The build's stamp joins a hash of the sources with the executable's build id, and
-    /// the hash covers this crate and the workspace crates it depends on, as `build.rt` reads
+    /// the hash covers this crate and the workspace crates it depends on, as tools/antt-rattle/probe.py reads
     /// them off the manifests: a new one changes this list, to be renewed knowingly.
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[test]
@@ -6742,7 +6736,7 @@ mod header_tests {
             format!(
                 "antt-appendvec,antt-bytes,antt-elab,antt-formats,antt-ide,antt-judge,antt-matches,{sys}antt-refiner,antt-tactics,antt-terms,antt-text,antt-tree,antt-values"
             ),
-            "the crates build.rt hashed: this crate and its workspace dependencies, transitively, by the manifests"
+            "the crates that tools/antt-rattle/probe.py hashed: this crate and its workspace dependencies, transitively, by the manifests"
         );
     }
 

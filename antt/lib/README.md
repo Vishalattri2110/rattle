@@ -4,7 +4,7 @@ The first library tree in the sense of `docs/packaging.md` §2.2: a project file
 (`antt-project.json`, naming the one library `std`) at its root and modules under `src/`,
 their names their paths below it (`Path`, `Circle.Winding`), each named by a `mod` line of its parent,
 from the root module `src/Lib.antt` down. Check a module the way any file is
-checked — `cargo run -p antt -- check lib/src/Circle.antt` — its imports are read through the
+checked — `antt check lib/src/Circle.antt` — its imports are read through the
 project file; a client mounts this folder as `std` and writes `from std.Path use ◌≡◌, refl, sym`.
 
 Every module here must be admitted in full: the `library_gate` test in
@@ -148,7 +148,7 @@ Modules, in dependency order. Those that follow Lean's core library keep its nam
 
 A second library, `native`, with a project file of its own (`native/antt-project.json`, which mounts `std` from `..`), because it is checked with a native extension on.
 That project file names it itself, `"native-extensions": ["nat"]`,
-so `cargo run -p antt -- check lib/native` needs no flag. It needs `nat` alone. What needs another extension went into a library of its own, `native-text/` below.
+so `antt check lib/native` needs no flag. It needs `nat` alone. What needs another extension went into a library of its own, `native-text/` below.
 Nothing that reads
 `lib/antt-project.json` meets `native`, and `std` never meets a native numeral. The `native_library_gate` test, beside
 `library_gate`, holds it to the same rule: every declaration admitted.
@@ -185,7 +185,7 @@ A carried lemma does not RUN in a user's proof: it is shut, so a `subst` along i
 ## `native-text/`: texts
 
 A third library, `text`, with a project file of its own (`native-text/antt-project.json`), which mounts `native` and `std` and names the extensions `nat`, `char` and `string`.
-So `cargo run -p antt -- check lib/native-text` needs no flag.
+So `antt check lib/native-text` needs no flag.
 It stands apart from `native` so that a project that reaches `native` needs `nat` alone.
 The `native_text_library_gate` test holds it to the same rule as the others: every declaration admitted.
 Its modules are for the texts of the `string` extension what those of `native` are for the native ℕ. `from text.TextLemmas use append_assoc, …`.

@@ -977,7 +977,7 @@ fn native_library_gate() {
     // debug assertions does.)
     if !antt_terms::DEBUG_ASSERTIONS {
         panic!(
-            "run this gate with debug assertions on, as plain `cargo test` does: without them the kernel does not check again what it derives for a data declaration"
+            "run this gate with debug assertions on, as plain `../tools/antt-rattle/pinned.sh test` does: without them the kernel does not check again what it derives for a data declaration"
         );
     }
     antt_terms::with_large_stack(|stack| {
@@ -1253,7 +1253,7 @@ fn library_gate() {
     // debug assertions does.)
     if !antt_terms::DEBUG_ASSERTIONS {
         panic!(
-            "run this gate with debug assertions on, as plain `cargo test` does: without them the kernel does not check again what it derives for a data declaration"
+            "run this gate with debug assertions on, as plain `../tools/antt-rattle/pinned.sh test` does: without them the kernel does not check again what it derives for a data declaration"
         );
     }
     antt_terms::with_large_stack(|stack| {
@@ -1430,7 +1430,7 @@ fn items_of(
 /// be outside the decoder: the library is not accepted, the cache folder cannot be written. It may also be the decoder: as
 /// antt loads a module it makes anew the hashes of what the module read of its imports and holds them to those that the
 /// cached file records; a file that fails this is set aside, and its module is elaborated again. In a build with debug
-/// assertions, as `cargo test` makes, that failure is a panic, which ends the second check before this test compares anything.
+/// assertions, as `../tools/antt-rattle/pinned.sh test` makes, that failure is a panic, which ends the second check before this test compares anything.
 /// Both were seen with the decoder made to copy one node of each application.
 ///
 /// Both checks ask for the session (`CheckOptions::session_wanted`), so every cached file is opened, in the import graph's

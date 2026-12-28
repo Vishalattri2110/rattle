@@ -965,7 +965,7 @@ impl ElabError {
     }
 
     /// This refusal, with `others` of the same declaration to be listed after it. What the others hold is listed after each, so that none in the list
-    /// holds a list itself: nothing else puts a refusal into [`Self::also`], and `tools/recursion-audit/allowed.txt` goes by that.
+    /// holds a list itself: nothing else puts a refusal into [`Self::also`], so the walks over a refusal go one level deep.
     pub(crate) fn and_also(mut self, others: impl IntoIterator<Item = ElabError>) -> ElabError {
         let mut others = (others.into_iter().flat_map(ElabError::with_the_others)).peekable();
         if others.peek().is_some() {

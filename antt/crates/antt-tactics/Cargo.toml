@@ -20,6 +20,3 @@ antt-judge = { path = "../../kernels/judge" }
 [[test]]
 name = "antt_tactics_calls"
 path = "tests/calls.rt"
-
-[lints]
-workspace = true

@@ -16,9 +16,9 @@ name: landing
 on:
   push:
     branches: [main]
-    paths: ["antt/**", ".github/workflows/landing.yml"]
+    paths: ["antt/**", "tools/antt-rattle/**", ".github/workflows/landing.yml"]
   pull_request:
-    paths: ["antt/**", ".github/workflows/landing.yml"]
+    paths: ["antt/**", "tools/antt-rattle/**", ".github/workflows/landing.yml"]
   workflow_dispatch:
 
 permissions:
@@ -36,9 +36,9 @@ jobs:
     if: github.event_name != 'pull_request' || github.triggering_actor == 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    defaults:
-      run:
-        working-directory: antt
+    permissions:
+      contents: read
+      actions: read   # the Rattle compiler is an artifact of bootstrap.yml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # The gate checks its table of invisible characters against Python's
@@ -47,16 +47,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Install the pinned toolchain
-        run: rustup show active-toolchain || rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          # devloop builds in DEVLOOP_TARGET_DIR, not in antt/target
-          workspaces: antt -> target/devloop/target
       - name: Gate
         env:
-          FMT_CHECK: "1"
-          DEVLOOP_TARGET_DIR: target/devloop
-          # One lane at a time: all at once peaked at 38 GB; the runner has 16.
-          DEVLOOP_SERIAL: "1"
-        run: ./devloop.sh --landing
+          GH_TOKEN: ${{ github.token }}
+        run: antt/devloop.sh --landing

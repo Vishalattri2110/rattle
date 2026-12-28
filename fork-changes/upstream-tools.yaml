@@ -14,7 +14,6 @@ files:
   - {"path": "antt/tools/second-reading/fresh.sh", "change": "edited", "why": "second-reading fresh.sh: two failed checks could pass the gate (anthropics/rattle#297)"}
   - {"path": "antt/tools/call-twins/tree.py", "change": "edited", "why": "call-twins/tree.py: refuse a DST that is, holds, or stands inside SRC (anthropics/rattle#290)"}
   - {"path": "antt/port/cubical/regen.sh", "change": "edited", "why": "port/cubical regen.sh: a relative WORKDIR was resolved (and rm -rf'd) in the tree (anthropics/rattle#298)"}
-  - {"path": "antt/tools/par-tests/par_tests.py", "change": "edited", "why": "par-tests: reject non-ASCII digits in --pool and leading-dash LIST (anthropics/rattle#139)"}
   - {"path": "antt/tools/front-page/counts.py", "change": "edited", "why": "front-page/counts: match cfg(test) with word boundary and either any() order (anthropics/rattle#140)"}
   - {"path": "antt/tools/nesting-floor/floor.py", "change": "edited", "why": "nesting-floor: let floor.py --cases pass in an Ubuntu 26.04 desktop session (anthropics/rattle#361)"}
   - {"path": "antt/bench/cross/real.sh", "change": "edited", "why": "antt: print the usage text again, not the license header (anthropics/rattle#1427)"}

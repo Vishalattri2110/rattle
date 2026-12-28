@@ -1072,7 +1072,7 @@ pub(super) fn check_modules_on(
         Ok(Some([n, steps])) => crate::report::say(format_args!(
             "KERNELS agree on {n} checks; the second took {steps} steps"
         )),
-        Ok(None) if cfg!(antt_recheck) => {
+        Ok(None) if cfg!(feature = "recheck") => {
             crate::report::say(format_args!("KERNELS: nothing was checked twice"))
         }
         _ => {}
@@ -1900,7 +1900,7 @@ fn check_modules_once(
     let rows = (modules.iter()).map(|m| (format!("{}.", m.name), m.decls.as_slice()));
     hold_the_rows_to_the_kernel(&globals, 0, rows);
     audit_what_came_on_trust(&globals, &table);
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     let globals = crate::second_reading::modules_are_checked(globals, &table, &modules);
     // (nothing more is loaded, and the record's lines need the room)
     #[cfg(not(test))]
@@ -2387,7 +2387,7 @@ fn check_faulted(
     let rows = (checked.modules.iter()).map(|m| (format!("{}.", m.name), m.decls.as_slice()));
     hold_the_rows_to_the_kernel(&checked.globals, 0, rows.chain([own]));
     audit_what_came_on_trust(&checked.globals, &checked.table);
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     crate::second_reading::a_file_is_checked(&mut checked);
     let idle = graph.here_for_nothing(graph.entry_imports());
     (checked.opened_for_nothing, checked.modules) = (std::mem::take(&mut checked.modules)

@@ -3,14 +3,17 @@
 # SPDX-License-Identifier: Apache-2.0
 """Builds programs of antt/ with the Rattle compiler alone, and the checker that the compiler itself holds.
 
-  build.py RATTLE OUT PROGRAM... [--dev] [--library FOLDER] [--jobs N]
+  build.py RATTLE OUT PROGRAM... [--dev] [--with VARIANT] [--tree ANTT] [--library FOLDER] [--jobs N]
   build.py RATTLE OUT --checker SHIMS [--jobs N]
 
-RATTLE is the compiler, PROGRAM the package of a program (antt, antt-core). Each comes out as OUT/PROGRAM.
+RATTLE is the compiler, PROGRAM the package of a program (antt, antt-core), or PACKAGE:EXAMPLE for the program
+examples/EXAMPLE.rt of a package. Each comes out as OUT/PROGRAM, or as OUT/EXAMPLE.
 
 Of every crate that they need, the standard library included, the interface and the bodies are made first. All of a
 program is then optimized as one: that takes about an hour and 11 GB for antt. With --dev each crate is compiled by
 itself instead, without the optimizer, which takes minutes and makes a program several times slower.
+
+--with builds antt/ in one of the ways that probe.py lists under VARIANTS. --tree builds another copy of antt/.
 
 --checker writes OUT/checker.object: what rattle/compiler/antt imports, with all that it needs of antt/, optimized as
 one. SHIMS is what `rattle shims` wrote of that crate. The standard library is not in it, as the compiler
@@ -98,20 +101,22 @@ class Checker(Whole):
 
 
 class Program:
-    """The program beside a package's library (src/main.rt), as a crate of its own that needs the library."""
-    def __init__(self, library):
-        self.folder, self.version = library.folder, library.version
-        self.package, self.name = f"{library.package}, the program", f"{library.name}_program"
-        self.root, self.flags = library.folder / "src/main.rt", []
+    """A program beside a package's library, as a crate of its own that needs the library."""
+    def __init__(self, library, name, root):
+        self.folder, self.version, self.of = library.folder, library.version, library.package
+        self.package, self.name = f"{library.package}, the program{name and ' ' + name}", f"{library.name}_{name or 'program'}"
+        self.root, self.flags = root, []
         self.deps = [*library.deps, library]
 
 
-def program(crate):
-    if not crate.library:
+def program(crate, example=""):
+    """The program of a package, or one of its examples."""
+    if not crate.library and not example:
         return crate
-    if not (crate.folder / "src/main.rt").is_file():
-        raise SystemExit(f"build.py: {crate.package} has no program: no src/main.rt")
-    return Program(crate)
+    root = f"examples/{example}.rt" if example else "src/main.rt"
+    if not crate.library or not (crate.folder / root).is_file():
+        raise SystemExit(f"build.py: {crate.package} has no such program: no {root} beside a library")
+    return Program(crate, example, crate.folder / root)
 
 
 def checker(known, shims, out):
@@ -171,20 +176,23 @@ def main(args):
     parser.add_argument("programs", nargs="*")
     parser.add_argument("--checker", type=Path, metavar="SHIMS")
     parser.add_argument("--dev", action="store_true")
+    parser.add_argument("--tree", type=Path, default=probe.ANTT)
     parser.add_argument("--library", type=Path, default=probe.LIBRARY)
     parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--with", dest="variant", choices=probe.VARIANTS, default="")
     asked = parser.parse_args(args)
     if asked.jobs < 1:
         parser.error("--jobs has to be at least 1")
     if bool(asked.programs) == bool(asked.checker) or asked.checker and asked.dev:
         parser.error("name programs, with --dev or without, or give --checker its SHIMS")
-    probe.LIBRARY = asked.library.resolve()
+    probe.ANTT, probe.LIBRARY, probe.WITH = asked.tree.resolve(), asked.library.resolve(), asked.variant
     order, out = probe.crates(), asked.out.resolve()
     known = {crate.package: crate for crate in order}
-    if unknown := [name for name in asked.programs if name not in known]:
+    programs = [name.partition(":") for name in asked.programs]
+    if unknown := [name for name, _, _ in programs if name not in known]:
         parser.error(f"antt/ has no package {', '.join(unknown)}")
     build = (Checker if asked.checker else Dev if asked.dev else Whole)(asked.rattle.resolve(), out, asked.jobs)
-    tops = {out / name: program(known[name]) for name in asked.programs}
+    tops = {out / (example or name): program(known[name], example) for name, _, example in programs}
     probe.set_flags(order + [it for it in tops.values() if isinstance(it, Program)], build.compiler)
     if asked.checker:
         tops = {out / "checker.object": checker(known, asked.checker, out)}

@@ -3,7 +3,7 @@
 
 //! The findings of the compiler of matches, each on a real text: its kind, its place, and its data as the report's `matter` has them, pinned in the golden text beside this file
 //! (`matter_matches.golden.txt`). Nothing else reads the fields that no word prints. WHAT IT DOES NOT PIN: a term that no word of the message prints, which the report writes as `{"term": null}`
-//! whatever the term is; the fields of the codes in [`NOT_DRAWN`]; what a field holds elsewhere, where it is absent in its row; and a form of a small enum that no row reaches. To make it anew: `ANTT_BLESS_MATTER_MATCHES=1 cargo test -p antt-elab --lib tests::matter_matches::`; then READ its
+//! whatever the term is; the fields of the codes in [`NOT_DRAWN`]; what a field holds elsewhere, where it is absent in its row; and a form of a small enum that no row reaches. To make it anew: `ANTT_BLESS_MATTER_MATCHES=1 ../tools/antt-rattle/pinned.sh test antt-elab:unit --named tests::matter_matches::`; then READ its
 //! difference: each datum is to be true of its text. (The words of these findings are pinned on samples built by hand, in `matches_words`, and on texts in `matches_words_of_texts`.)
 
 use super::matter_decl::{first_error, in_the_report};

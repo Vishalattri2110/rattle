@@ -76,10 +76,6 @@ fn capacity_is_a_refusal_not_growth() {
 /// The reservation is address space, not memory: gigabytes reserve instantly on a machine that
 /// would refuse to commit them, and only what is written is ever made writable.
 #[test]
-#[cfg_attr(
-    miri,
-    ignore = "to Miri a mapping is memory: it would allocate the 8 GiB"
-)]
 fn a_large_reservation_costs_nothing_until_written() {
     let (v, mut w) = AppendVec::<u64>::with_capacity(1 << 30).unwrap(); // 8 GiB of address space
     assert_eq!(v.capacity(), 1 << 30);
@@ -122,8 +118,7 @@ fn a_live_reader_reads_what_has_been_published_since() {
 /// backward, and at the end everyone sees everything.
 #[test]
 fn readers_chasing_a_publishing_writer_see_only_written_values() {
-    // (under Miri, which interprets every access: sixteen publications, not minutes of them)
-    const N: usize = if cfg!(miri) { 3_000 } else { 200_000 };
+    const N: usize = 200_000;
     let f = |i: usize| (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0xABCD;
     let (v, mut w) = AppendVec::<u64>::with_capacity(N).unwrap();
     let readers: Vec<_> = (0..4)
@@ -247,7 +242,7 @@ fn the_index_finds_what_was_inserted_and_confirms_candidates() {
 /// table and no read ever reaches an unpublished slot; at the end everything is found.
 #[test]
 fn an_index_probed_while_written_never_yields_an_unpublished_id() {
-    const N: u64 = if cfg!(miri) { 1_000 } else { 20_000 };
+    const N: u64 = 20_000;
     let h = |k: u64| (k ^ 0x5555).wrapping_mul(0x9E37_79B9_7F4A_7C15);
     let (table, mut tw) = AppendVec::<u64>::with_capacity(N as usize).unwrap();
     let (ix, mut iw) = AtomicIndex::with_capacity(4 * N as usize).unwrap();
@@ -323,7 +318,7 @@ fn a_slot_written_before_its_entry_is_published_is_invisible_until_it_is() {
 /// reached without a node (as a prober of the interner's index reaches one), to be readable.
 #[test]
 fn a_reader_that_takes_the_node_length_first_can_read_whatever_a_visible_node_names() {
-    const SETTLES: usize = if cfg!(miri) { 80 } else { 20_000 };
+    const SETTLES: usize = 20_000;
     const READERS: usize = 3;
     fn word(k: usize) -> u64 {
         (k as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1
@@ -405,10 +400,7 @@ fn a_reader_that_takes_the_node_length_first_can_read_whatever_a_visible_node_na
 /// and none above 64 MiB: writing across a chunk's end commits the next one, from the frontier on,
 /// while readers read what is published below it. (Here the chunk that ends at 64 MiB is the last
 /// small one, and the next is a whole 64 MiB.)
-/// (Not under Miri, which has no page protections to advance and would interpret nine million
-/// pushes.)
 #[test]
-#[cfg_attr(miri, ignore = "Miri has no page protections, and this writes 72 MiB")]
 fn writing_across_a_chunk_boundary_commits_the_next_chunk() {
     const N: usize = 9 << 20; // 72 MiB of u64: one boundary crossed
     let f = |i: usize| (i as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ 0x5A5A;
@@ -516,7 +508,7 @@ fn grow_an_index_under_readers(cap: usize, n: usize) {
         assert!(r.join().unwrap() > 0);
     }
     assert_eq!(iw.len(), n);
-    for k in (0..n as u64).step_by(if cfg!(miri) { 1 } else { 997 }) {
+    for k in (0..n as u64).step_by(997) {
         assert_eq!(
             ix.find(h(k), u32::MAX, |id| u64::from(id) == k),
             Some(k as u32)
@@ -526,16 +518,11 @@ fn grow_an_index_under_readers(cap: usize, n: usize) {
 
 #[test]
 fn an_index_grows_over_every_tier_boundary_with_readers_probing() {
-    if cfg!(miri) {
-        // (tiers of 16, 256 and 4096 slots: boundaries at 8 and 128 entries)
-        grow_an_index_under_readers(1 << 12, 1 << 11);
-    } else {
-        // tiers of 16 Ki and 64 Ki slots; of 16 Ki, 256 Ki and 1 Mi; of 16 Ki, 256 Ki, 4 Mi and 16 Mi
-        // (past the last boundary, at 2 Mi + 128 Ki + 8 Ki entries, the tier that is most of the index)
-        grow_an_index_under_readers(1 << 16, 1 << 15);
-        grow_an_index_under_readers(1 << 20, 1 << 19);
-        grow_an_index_under_readers(1 << 24, (2 << 20) + (136 << 10) + 1000);
-    }
+    // tiers of 16 Ki and 64 Ki slots; of 16 Ki, 256 Ki and 1 Mi; of 16 Ki, 256 Ki, 4 Mi and 16 Mi
+    // (past the last boundary, at 2 Mi + 128 Ki + 8 Ki entries, the tier that is most of the index)
+    grow_an_index_under_readers(1 << 16, 1 << 15);
+    grow_an_index_under_readers(1 << 20, 1 << 19);
+    grow_an_index_under_readers(1 << 24, (2 << 20) + (136 << 10) + 1000);
 }
 
 /// A full index refuses by capacity, keeps what it holds and still answers.
@@ -552,7 +539,7 @@ fn a_full_index_stays_readable() {
 
 /// What a table commits, as the system says (Windows: the pages in the state `MEM_COMMIT`; Linux:
 /// the ranges that can be read and written).
-#[cfg(all(not(miri), any(windows, target_os = "linux")))]
+#[cfg(any(windows, target_os = "linux"))]
 mod committed {
     use super::*;
 
@@ -620,7 +607,7 @@ mod committed {
 
 /// `make_room` does the head of `insert` ahead of it: at a tier boundary it commits the next
 /// tier and lets readers probe it, twice is once, and the `insert` after it cannot be refused.
-#[cfg(all(not(miri), any(windows, target_os = "linux")))]
+#[cfg(any(windows, target_os = "linux"))]
 #[test]
 fn make_room_moves_to_the_next_tier_before_the_insert_and_only_once() {
     let (ix, mut iw) = AtomicIndex::with_capacity(1 << 20).unwrap();

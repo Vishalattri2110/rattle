@@ -1,4 +1,4 @@
-"""Tests for antt_std_check.py; the real antt runs in antt.yml, macos-build.yml and platforms.yml."""
+"""Tests for antt_std_check.py; the real antt runs in antt.yml."""
 import contextlib
 import io
 import subprocess

@@ -92,10 +92,6 @@ jobs:
             echo "::error::The branch does not merge cleanly into main, so nothing was checked. Merge main into it first."
             exit 1
           fi
-      - name: Install the pinned toolchain
-        working-directory: antt
-        run: |
-          rustup show active-toolchain || rustup toolchain install
       - name: The check
         id: check
         env:

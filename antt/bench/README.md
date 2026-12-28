@@ -184,7 +184,7 @@ N=1,000: 119,326 / 150,524; N=3,000: 357,348 / 450,546; N=10,000: 1,190,349 / 1,
 - `cross/` — the cross-system comparison: smalltt's `conv_eval` (Church-numeral and Church-tree
   conversion, tree forcing), its elaboration benchmarks (`stlc_small`, `stlc_lessimpl`,
   `asymptotics`) and cctt's negPath, generated per case for AnTT, smalltt, Agda, Lean 4 and cctt and run as fresh processes under `/usr/bin/time` (`cross/README.md` has the method).
-  Medians of 5 runs of AnTT and 3 of the others, on eight quiet cores of a Xeon at 2.6 GHz, start-up taken off, with the new kernel and elaborator as built by `tools/pgo/build.sh` (smalltt ea99b0f4 under GHC 9.10.3, Agda 2.8.0, Lean 4.33.1):
+  Medians of 5 runs of AnTT and 3 of the others, on eight quiet cores of a Xeon at 2.6 GHz, start-up taken off, with the new kernel and elaborator as built by rustc with counts of its own runs (a script that is gone: Rattle builds AnTT now; smalltt ea99b0f4 under GHC 9.10.3, Agda 2.8.0, Lean 4.33.1):
 
   | case | AnTT | smalltt (one core) | Agda | Lean |
   |---|---|---|---|---|

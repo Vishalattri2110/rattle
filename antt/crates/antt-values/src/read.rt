@@ -1608,7 +1608,7 @@ impl<'h> Machine<'h> {
 
     fn recalled(&mut self, kept: u64) -> Option<Read> {
         self.reading.is_local(kept >= LOCAL);
-        let kept = if cfg!(antt_plain_way) {
+        let kept = if cfg!(feature = "plain-way") {
             0
         } else {
             kept % LOCAL
@@ -1677,7 +1677,7 @@ impl<'h> Machine<'h> {
         let anywhere = anywhere && self.reading.faces.is_empty() && !self.reading.shows;
         let anywhere = anywhere.then_some([v.0, r.anywhere.into(), b | u64::from(u32::MAX)]);
         let moved = anywhere.and_then(|key| self.read_elsewhere(r, key, d));
-        if let Some(t) = moved.filter(|_| !cfg!(antt_audit_read_back)) {
+        if let Some(t) = moved.filter(|_| !cfg!(feature = "audit-read-back")) {
             self.reading.by(b).put([v.0, a, b], t.0.into());
             return Ok(t);
         }
@@ -1738,7 +1738,7 @@ impl<'h> Machine<'h> {
     /// What was read at another depth, or in another context with the variables that it names, as it is written here.
     fn read_elsewhere(&mut self, r: &Ren, key: [u64; 3], d: u32) -> Option<Tm> {
         let kept = self.reading.anywhere.get(key);
-        (kept != 0 && !cfg!(antt_plain_way)).then_some(())?;
+        (kept != 0 && !cfg!(feature = "plain-way")).then_some(())?;
         let (t, then) = (Tm(kept as u32), (kept >> 32) as u32);
         let named = then - self.terms.least(t).min(then);
         let front = self.reading.anywhere.get([key[0], key[1], key[2] - 1]);
@@ -3066,7 +3066,7 @@ impl<'h> Machine<'h> {
         if terms.children(t).is_empty() && !is_zero {
             return t;
         }
-        if let (known @ 1.., false) = (self.reading.moved.get(key), cfg!(antt_plain_way)) {
+        if let (known @ 1.., false) = (self.reading.moved.get(key), cfg!(feature = "plain-way")) {
             return Tm(known as u32);
         }
         self.deeper();
@@ -3303,7 +3303,7 @@ impl<'h> Machine<'h> {
         }
         let under = self.terms.innermost_named(t, under);
         let key = [t.0.into(), u64::from(by) << 32 | u64::from(under)];
-        if let (known @ 1.., false) = (self.reading.moved.get(key), cfg!(antt_plain_way)) {
+        if let (known @ 1.., false) = (self.reading.moved.get(key), cfg!(feature = "plain-way")) {
             return Tm(known as u32);
         }
         self.deeper();

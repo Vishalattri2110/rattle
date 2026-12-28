@@ -29,6 +29,3 @@ path = "tests/parts.rt"
 [[test]]
 name = "antt_export_vectors"
 path = "tests/vectors.rt"
-
-[lints]
-workspace = true

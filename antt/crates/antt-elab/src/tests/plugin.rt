@@ -7897,8 +7897,8 @@ fn the_cost_of_a_file_grows_with_its_uses_and_no_faster() {
     );
 }
 
-/// antt and a plug-in call each other once per level of a nest, through a `dyn Plugin` that
-/// tools/recursion-audit cannot follow. antt asks for stack at each level, so a nest deeper than the
+/// antt and a plug-in call each other once per level of a nest, through a `dyn Plugin`,
+/// so no list of calls shows the cycle. antt asks for stack at each level, so a nest deeper than the
 /// stack is refused at a place by the checker and by the formatter, and ends neither.
 #[test]
 fn a_nest_deeper_than_the_stack_is_refused() {

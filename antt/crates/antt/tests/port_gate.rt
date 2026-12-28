@@ -49,7 +49,7 @@ fn port_gate() {
     // debug assertions does.)
     if !antt_terms::DEBUG_ASSERTIONS {
         panic!(
-            "run this gate with debug assertions on, as plain `cargo test` does: without them the kernel does not check again what it derives for a data declaration"
+            "run this gate with debug assertions on, as plain `../tools/antt-rattle/pinned.sh test` does: without them the kernel does not check again what it derives for a data declaration"
         );
     }
     let port = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../port");

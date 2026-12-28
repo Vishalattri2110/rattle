@@ -29,7 +29,7 @@
 //!
 //! **The gate runs a sample:** of each kind of edit the first, and every twentieth after it, in both ways; and every edit of a module that
 //! another holds by a `use` line alone. No gate runs the whole set. It is for a run by hand after a change to the cache, the loader or
-//! what a checked file holds: `cargo test -p antt-elab --lib -- --ignored tests::filled`. (Three of its four tests took 11 minutes together
+//! what a checked file holds: `../tools/antt-rattle/pinned.sh test antt-elab:unit --named tests::filled`. (Three of its four tests took 11 minutes together
 //! on a quiet box, and 24 on a busy one.) That command also runs the two samples that a landing's gate leaves out.
 //!
 //! # What it does not hold
@@ -2372,7 +2372,7 @@ fn every_third_edit_with_tables_taken_only_where_cited() {
 }
 
 /// Every edit. For whoever changes the cache, the loader or what a checked file holds:
-/// `cargo test -p antt-elab --lib -- --ignored tests::filled`.
+/// `../tools/antt-rattle/pinned.sh test antt-elab:unit --named tests::filled`.
 #[test]
 #[ignore = "minutes: run it by hand after a change to the cache (see the doc comment)"]
 fn every_edit_with_a_ticket_for_each_place() {

@@ -103,7 +103,7 @@ impl<'h> Machine<'h> {
     /// Has the task done this part of that work?
     #[inline(always)]
     pub(crate) fn warm(&self, part: u64) -> bool {
-        !cfg!(antt_plain_way) && (cfg!(antt_lower_at_once) || self.meter.spent() >= WARM / part)
+        !cfg!(feature = "plain-way") && (cfg!(feature = "lower-at-once") || self.meter.spent() >= WARM / part)
     }
 
     /// Of the records that one result ends, the first few and the last; of a nest of calls that end one after the
@@ -316,7 +316,7 @@ impl<'h> Machine<'h> {
         let (on, lv, second) = (part(0), Lenv::of(part(0)), part(1));
         self.sp = self.r.floor;
         let entry = match header.kind() {
-            _ if cfg!(antt_plain_way) => 0,
+            _ if cfg!(feature = "plain-way") => 0,
             Kind::Thunk => self.hot(Entry::Thunk, header.aux(), lv, 0),
             Kind::Call => {
                 let (d, args) = (DefId(header.aux()), self.parts(v).from(1));

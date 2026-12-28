@@ -10,8 +10,8 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   Read the file you need, not the directory.
 - `crates/` and `kernels/` — shared crates, the elaborator, the programs, and a folder for each kernel. The kernels take frames of bytes and answer yes or no (`docs/kernel/wire.md`); the two that are published link no other crate of AnTT.
   - `kernels/judge/` — the main kernel, which decides in `antt check` (`docs/kernel/judge.md`); `unsafe` code in one file and four calls of it;
-  - `kernels/proved/` — the kernel with a proof, in four crates, which rechecks in `antt-core` and in a build by `tools/cfg/recheck.toml` (`docs/kernel/proved.md`); the proof is not published;
-  - `crates/antt-appendvec/` — the append-only reserved tables under the session's term arena, and SHA-256's compression function by the CPU's instructions: a dozen small `unsafe` blocks, each with its SAFETY argument, checked under Miri (`crates/antt-appendvec/miri.sh`; the gate holds the crate to what Miri last passed; `docs/parallelism.md` "The session arena");
+  - `kernels/proved/` — the kernel with a proof, in four crates, which rechecks in `antt-core` and in a build by `pinned.sh --with recheck` (`docs/kernel/proved.md`); the proof is not published;
+  - `crates/antt-appendvec/` — the append-only reserved tables under the session's term arena, and SHA-256's compression function by the CPU's instructions: a dozen small `unsafe` blocks, each with its SAFETY argument (`docs/parallelism.md` "The session arena" says how they were tested);
   - `crates/antt-bytes/`, `crates/antt-formats/` — the bytes in which builds of AnTT meet: terms, names, places, sums, the kernels' one interface and the rewriting of a file's items for it (`straight.rt`) in the first, checked files, parts and interfaces in the second;
   - `crates/antt-terms/` — a session's terms, levels, declarations and tables, which admit, name and order items; it has no checker, no `unsafe`, and the gate checks what it links;
   - `crates/antt-text/` — the textual core format (its grammar is in that crate's `lib.rt` doc):
@@ -63,8 +63,7 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   mathlib re-written in the surface language, on no axiom (`port/collections/README.md`), and `port/seplogic/`,
   an Iris-style separation-logic framework, re-stated from Lean over
   that slice, which it mounts (`port/seplogic/README.md`).
-- `tools/par-tests/` — runs the workspace's test programs side by side for `devloop.sh`, which `cargo test` runs in a row
-  (its header says what it does as cargo does and what otherwise).
+- `tools/par-tests/` — the list of long tests that a landing's gate leaves out, which `devloop.sh` hands to `../tools/antt-rattle/run_tests.py`.
 - `tools/private-exposure/` — the gate's warn-only audit of private names (those without `pub`) that `pub` signatures mention
   (its docstring says why that matters and how it counts).
 - `tools/invisible-characters/` — writes `crates/antt-text/src/invisible_table.rt`, the table of
@@ -74,9 +73,6 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   which runs `tools/antt_words.py`: several Python tools import that, and it writes the grammar `editors/antt.tmLanguage.json`. The gate runs `words.py --check`.
 - `editors/tree-sitter/` — a tree-sitter grammar of tokens, brackets and declarations, which reads `words.json`. No gate builds or runs it.
 - `tools/match-laws/` — generated texts that ask the two laws of the compiler of matches (one verdict at types that convert; stability under substitution), and their scorers; run by hand.
-- `tools/recursion-audit/` — lists the recursions, in the crates that its README names, that neither check the stack budget
-  nor are excused with a reason, from the compiler's own call graph (its README says what it cannot see); the
-  gate runs it.
 - `tools/debug-only-places/` — lists every `debug_assert!` and `debug_assertions` in the crates and
   checks that `docs/debug-only-checks.md` has a row for each; the gate runs it with `--check`.
 - `tools/nesting-floor/` — checks that a build of AnTT admits a nest of 56,000 recursive calls: a floor, with
@@ -98,25 +94,22 @@ Paths are from AnTT's folder. What AnTT has today is in `docs/overview.md`.
   `--check` over AnTT's folder except `mathlib/`.
 - `tools/american/` — checks that the spelling is American, and rewrites files and patches that are not.
 - `tools/front-page/` — counts the lines, fixtures and faults that `docs/overview.md` quotes, and writes them there (`--write`).
-- `tools/cfg/` — one file for each build that tests AnTT: `cargo build --config tools/cfg/NAME.toml`.
-- `tools/pgo/` — `build.sh` makes a faster build: it builds AnTT with counters, has it check `lib` and the ports, and builds again with the counts.
+- `tools/dependencies/` — checks which crate may depend on which, and that nothing else comes in.
+- `../tools/antt-rattle/pinned.sh --with NAME` — makes one of the builds that test AnTT; `probe.py` beside it lists them under `VARIANTS`.
 - `tools/second-reading/` — reads texts twice, the second time with accidents of reading turned, and has the kernel hold the two together.
-- `tools/workspace/` — where AnTT's crates are members of a larger Cargo workspace, put `tools/workspace/run` before the cargo commands below and before a tool that calls cargo: it gives them AnTT's own profiles, lints and lock. The gate does so by itself.
 - The other folders of `tools/` say what they do in a README or at the head of their script.
-- `Cargo.toml` — the manifest of AnTT's own Cargo workspace. Where a larger workspace holds AnTT's crates, it is
-  `tools/workspace/workspace.toml`. Its `[workspace.dependencies]` table is the third-party allowlist.
+- `Cargo.toml` — names AnTT's crates and their versions; `../tools/antt-rattle/probe.py` reads it. Its `[workspace.dependencies]` table is the third-party allowlist.
 - `NOTICE.md`, `third_party/` — the list of work by others that AnTT ports, follows or links, the license texts, and the files that are ported or copied; a link to each stands at its place in `lib/`, `port/`, `bench/`, `fixtures/`, `crates/` and `tools/`.
   Most sources of `lib` and the ports lie there: check a file by the link's path, and copy with `cp -rL`.
 
 ## Build, test, try
 
 ```
-./devloop.sh               # the whole gate: fmt → clippy -D warnings → the release profile compiles → test (incl. fixtures) → antt-appendvec and the kernels' unsafe code are unchanged since Miri last passed them → dependency checks → private-name audit (warn-only)
+./devloop.sh               # the whole gate: dependency checks → the tools' own cases → private-name audit (warn-only) → tests (incl. fixtures) → the builds that test AnTT
 ./devloop.sh --landing     # an ordinary landing's gate (some minutes shorter than the whole gate): the same, leaving out what the top of the script lists: the long test programs, the long tests that tools/par-tests/landing-skip-tests.txt names, antt-elab's audit builds, antt-judge's three test builds and the steps for a change to a kernel; its last line says what it left out; the top of the script names the changes for which the whole gate is the gate
 ./devloop.sh --landing --kernel   # the same, and the steps for a change to a kernel
 ./devloop.sh antt-terms   # one crate
-FMT_CHECK=1 ./devloop.sh   # check formatting instead of rewriting it (reviewers)
-tools/nesting-floor/floor.py BINARY 112000 --edge   # on a RELEASE build, which the gate does not make: how deep a nest of recursive calls it admits (a minute or two)
+tools/nesting-floor/floor.py BINARY 112000 --edge   # on an optimized build, which the gate does not make: how deep a nest of recursive calls it admits (a minute or two)
 tools/paste-back/paste_back.py --antt BINARY --tree . --out OUT_DIR signatures goals refusals   # not part of the gate: what antt prints, pasted back where it was printed (tools/paste-back/README.md; ten minutes at 12 jobs)
 tools/long-mismatches/long_mismatches.py --antt BINARY --whole-antt UNCAPPED --tree . --out OUT_DIR plant   # not part of the gate: long type mismatches, made by planted slips, and whether each refusal shows where its sides differ (tools/long-mismatches/README.md)
 tools/limit-ladder/limit_ladder.py fixtures --antt BINARY --work OUT_DIR   # not part of the gate: every accept fixture under a ladder of step limits; `projects` in its place: lib, the ports and Rattle's logic under ladders of three limits (tools/limit-ladder/README.md)
@@ -140,7 +133,6 @@ antt --version           # the version and the build's stamp, for a bug report
 
 `README.md`, "Getting started", builds `antt`: with `--dev` in some minutes, for a first try, and without it optimized, for long checks.
 
-Where the repository has a `rust-toolchain.toml` at its root, it pins the toolchain, and plain `cargo` inside this
-directory uses it. The green of `./devloop.sh` is what green means.
-The script needs Linux, a C compiler, Python 3.13 (one step compares its Unicode tables) and the nightly that `crates/antt-appendvec/miri-checked` names (another step compares the compiler's version).
-The crates themselves use no unstable feature of Rust 1.99; we have not built them on a stable release.
+The green of `./devloop.sh` is what green means.
+It builds with the Rattle compiler that `.github/rattle-compiler.json` names, and `../tools/antt-rattle/pinned.sh` fetches it.
+The script needs Linux, a C compiler and Python 3.13 (one step compares its Unicode tables).

@@ -121,7 +121,7 @@ Taken from the pages named in each row. The numbers are those of the day they we
 
 Other pieces that run on Windows:
 
-- **AnTT** is being ported. Its CI lanes build it on Windows and run its tests there every day (`platforms.yml`, `windows-tests.yml`). They are experimental and not required checks. The checklist lists "AnTT runs on Windows" as `No` ([#289](https://github.com/openrattleorg/rattle/issues/289)). [How its cache tells builds apart on Windows](../../antt/docs/windows-build-id.md).
+- **AnTT** does not run on Windows yet. Only the Rattle compiler builds it now, and so far for Linux alone. The checklist lists "AnTT runs on Windows" as `No` ([#289](https://github.com/openrattleorg/rattle/issues/289)). [How its cache is to tell builds apart on Windows](../../antt/docs/windows-build-id.md).
 - **`cargo rattle`** is a Python script. Cargo looks for `cargo-rattle.exe` on Windows, so run it as `python path\to\cargo-rattle`. [Its README](../../stack/cargo-rattle/README.md#install) says how. Its `test` and `install` commands need Bazel and a Linux compiler.
 
 ## Where to read more

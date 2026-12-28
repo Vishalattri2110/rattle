@@ -33,7 +33,7 @@
 //!
 //! # What rustc refuses
 //!
-//! Each of these texts tries what the design forbids, from outside the crate, and `cargo test` holds
+//! Each of these texts tries what the design forbids, from outside the crate, and `../tools/antt-rattle/pinned.sh test` holds
 //! that it does not compile. (The error's number is checked on a nightly toolchain alone; so each
 //! stands beside a text of the same shape that does compile.) The same attempts, and those that can
 //! only be made inside the crate or by an implementation, are the specification's eleven texts
@@ -188,7 +188,7 @@ pub mod why;
 
 pub mod elim;
 pub mod faces;
-#[cfg(antt_second_reading)]
+#[cfg(feature = "second-reading")]
 pub mod flip;
 pub mod lower;
 pub mod rec;

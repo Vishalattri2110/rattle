@@ -1063,7 +1063,7 @@ fn what_a_block_says_of_unfolding_is_rebuilt_the_same() {
 /// modules import one another deeply, so the runs share a cache directory: a module's imports are
 /// elaborated once and loaded from their checked form after that (the module driven is itself
 /// never cached, so each is scoped, rebuilt and elaborated in full both times). 48 minutes: not part of every run; run it by name when `build.rt` or the scoped tree changes
-/// (`cargo test -p antt-elab --lib -- --ignored every_group_of_the_ported`).
+/// (`../tools/antt-rattle/pinned.sh test antt-elab:unit --named every_group_of_the_ported`).
 #[test]
 #[ignore = "about 48 minutes: run by name when build.rt or the scoped tree changes"]
 fn every_group_of_the_ported_libraries_is_rebuilt_the_same() {

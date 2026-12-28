@@ -177,9 +177,7 @@ mod tests {
             ),
             (&million, "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"),
         ];
-        // (Miri would take minutes over the last. The two before it show it two blocks in a call)
-        let vectors = &vectors[..if cfg!(miri) { 4 } else { 5 }];
-        for &(message, expected) in vectors {
+        for &(message, expected) in &vectors {
             for at_once in [1, 3, 1 << 20] {
                 match digest(message, at_once) {
                     Some(found) => assert_eq!(found, expected, "{} bytes", message.len()),

@@ -10,6 +10,3 @@ publish.workspace = true
 # libc: mmap/mprotect/munmap for the lazily committed reservation. Nothing else.
 [target.'cfg(unix)'.dependencies]
 libc.workspace = true
-
-[lints]
-workspace = true

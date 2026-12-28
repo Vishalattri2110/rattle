@@ -22,7 +22,7 @@ impl Scratch {
     pub fn put(&self, path: &str, bytes: impl AsRef<[u8]>) -> String {
         let at = self.0.join(path);
         std::fs::create_dir_all(at.parent().expect("a folder")).expect("a folder");
-        std::fs::write(&at, bytes).expect("a file");
+        std::fs::write(&at, bytes.as_ref()).expect("a file");
         self.at(path)
     }
 

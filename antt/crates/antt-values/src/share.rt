@@ -17,7 +17,7 @@ use crate::value::*;
 use crate::view::Sort;
 
 /// In the build that tries them, all ways of sharing are taken at once.
-pub const ALWAYS: bool = cfg!(antt_all_shared);
+pub const ALWAYS: bool = cfg!(feature = "all-shared");
 /// So many blanks make a chain; from this weight on a solution is large.
 const MANY: usize = if ALWAYS { 1 } else { 8 };
 const LARGE: u32 = if ALWAYS { 4 } else { 64 };

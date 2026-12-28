@@ -16,6 +16,3 @@ antt-terms = { path = "../antt-terms" }
 antt-text = { path = "../antt-text" }
 # large integers for `nat`
 num-bigint.workspace = true
-
-[lints]
-workspace = true

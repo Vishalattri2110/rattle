@@ -222,7 +222,7 @@ fn is_type(ty: Tm) -> impl Fn(&mut Machine) -> Res<bool> {
 fn past_faces(g: &Globals, mut ty: Tm) -> Tm {
     while let Node::Pi(phi, rest) = g.terms.node(ty)
         && let Node::PrfSort(_) = g.terms.node(phi)
-        && !cfg!(antt_plain_way)
+        && !cfg!(feature = "plain-way")
     {
         ty = rest;
     }
@@ -615,7 +615,7 @@ impl Hand {
             (Body::Defined(t), _) => self.task(&[], cost, |m| {
                 check::definition(m, ty, Some(t)).map(|()| true)
             }),
-            _ if cfg!(antt_plain_way) => self.task(&[], cost, is_type(ty)),
+            _ if cfg!(feature = "plain-way") => self.task(&[], cost, is_type(ty)),
             (Body::Late, _) if holds => {
                 let (said, alone) = self.stated([past_faces(g, ty), ty], false, cost);
                 let own = &self.own;

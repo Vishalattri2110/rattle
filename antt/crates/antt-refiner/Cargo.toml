@@ -19,6 +19,3 @@ antt-judge = { path = "../../kernels/judge" }
 [[test]]
 name = "antt_refiner_groups"
 path = "tests/groups.rt"
-
-[lints]
-workspace = true

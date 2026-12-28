@@ -258,7 +258,7 @@ impl<'h> Host<'h> for El<'_, 'h> {
     }
 
     fn keeps(c: &mut Conv<'_, 'h, Self>, j: Judgment) -> bool {
-        if cfg!(antt_audit_comparisons) && !c.host.wording {
+        if cfg!(feature = "audit-comparisons") && !c.host.wording {
             let ty = c.type_of_pair(j).unwrap_or(Val::NONE);
             c.host.audit_what_is_left(j.cx.depth, [ty, j.a, j.b]);
         }

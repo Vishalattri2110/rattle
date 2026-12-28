@@ -1023,7 +1023,7 @@ fn fillings_oracle_lib() {
     fail_with(over("lib", (24_000, 3), 2, LIB_WITH_A_TEXT));
 }
 
-/// All of `lib`, and the ports (`cargo test --test fillings_oracle -- --ignored --nocapture`), one tree after another.
+/// All of `lib`, and the ports (`../tools/antt-rattle/pinned.sh test antt:fillings_oracle --long`), one tree after another.
 #[test]
 #[ignore = "it elaborates four trees many times over"]
 fn fillings_oracle_ports() {

@@ -389,7 +389,7 @@ impl<'h> Machine<'h> {
                 let dom = self.pi_dom(ty);
                 let dom = along(self, dom);
                 let (rule, rest) = match self.terms.node(Tm(self.aux(ty))) {
-                    Node::Pi(_, b) if self.terms.mask(b) & 1 == 0 && !cfg!(antt_plain_way) => {
+                    Node::Pi(_, b) if self.terms.mask(b) & 1 == 0 && !cfg!(feature = "plain-way") => {
                         (Rule::CoeArrow, self.pi_cod(ty, Val::NONE))
                     }
                     _ => (Rule::CoePi, ty),
@@ -429,7 +429,7 @@ impl<'h> Machine<'h> {
                 });
                 match self.part(ty, 0) {
                     j if j == Val::dim(z) => {
-                        let rule = if s == Val::ONE && !cfg!(antt_plain_way) {
+                        let rule = if s == Val::ONE && !cfg!(feature = "plain-way") {
                             Rule::CoeVToOne
                         } else {
                             Rule::CoeVAlong
@@ -579,7 +579,7 @@ impl<'h> Machine<'h> {
     fn computed_tree(&mut self, v: Val) -> Option<Val> {
         self.meter.probe();
         let (from, worth) = self.conv.trees;
-        if self.conv.grounding || self.meter.spent() < from || cfg!(antt_plain_way) {
+        if self.conv.grounding || self.meter.spent() < from || cfg!(feature = "plain-way") {
             return None;
         }
         let worth = worth.max(1 << 14);
@@ -605,7 +605,7 @@ impl<'h> Machine<'h> {
         assert!(self.g.con(c).data.0 == self.aux(ty));
         // a ground tree that the cap and all tubes are is what the rule gives in the end
         let mut nodes = match self.conv.grounding {
-            _ if cfg!(antt_plain_way) => 0,
+            _ if cfg!(feature = "plain-way") => 0,
             true => u32::MAX,
             false => 512,
         };
@@ -632,7 +632,7 @@ impl<'h> Machine<'h> {
         }
         let (which, mark) = (self.g.con(c).at, self.sp);
         // (under its clause a tube may name variables at other types, or more symbols: then it stays as it is written)
-        if gains || cfg!(antt_plain_way) {
+        if gains || cfg!(feature = "plain-way") {
             let [phi, n] = self.phi_n(tubes);
             for k in 0..fields.len() {
                 let field = self.filler(ty, which, k, [r, s, phi, n, cap]);

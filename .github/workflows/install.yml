@@ -23,7 +23,6 @@ on:
       - ".github/workflows/release.yml"
       - ".github/workflows/bootstrap.yml"
       - ".github/workflows/last-compiler.yml"
-      - ".github/workflows/macos-build.yml"
       - ".github/workflows/outside-projects.yml"
       - ".github/scripts/compiler_key.py"
       - ".github/scripts/outside_projects.py"

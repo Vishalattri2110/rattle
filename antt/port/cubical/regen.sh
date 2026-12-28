@@ -9,7 +9,7 @@
 # Run from anywhere on a machine with agda + cubical-0.9 (see
 # tools/agda2antt/README.md):
 #   port/cubical/regen.sh [WORKDIR]
-# Uses $CARGO_TARGET_DIR if set, else target/ under the antt directory; takes
+# Builds antt and agda2antt with Rattle into rattle/build/antt; takes
 # the cubical library from $CUBICAL_AGDA_LIB if set. WORKDIR keeps a copy of the library under the
 # name of the library's directory: give a fresh WORKDIR when that directory's contents change.
 set -euo pipefail
@@ -35,8 +35,8 @@ if [[ ! -d "$LIB" ]]; then
   chmod -R u+w "$LIB.partial"
   mv "$LIB.partial" "$LIB"
 fi
-BIN=${CARGO_TARGET_DIR:-target}/release
-tools/workspace/run cargo build --release -q -p antt -p agda2antt
+BIN=$PWD/../rattle/build/antt
+bash ../tools/antt-rattle/pinned.sh build antt agda2antt
 # sorted: the order in which the dumps are read decides the order of a module's declarations
 mapfile -t ROOTS < <(grep -v '^#' port/cubical/ROOTS | grep . | LC_ALL=C sort)
 # the tree begins with what is written by hand

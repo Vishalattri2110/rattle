@@ -1883,22 +1883,16 @@ rows:
     area: platform
     feature: "AnTT runs on Linux ARM64"
     rust: "Tier 1"
-    openrattle: "Yes"
-    origin: fork
-    evidence: [.github/workflows/platforms.yml]
-    test_file: .github/workflows/platforms.yml
-    test_name: ubuntu-24.04-arm
-    achieved_at: 2026-12-20
+    openrattle: "No"
+    issue: 21
+    reason: "AnTT is built by the Rattle compiler alone, which does not make ARM64 programs yet."
   - id: platform-antt-macos
     area: platform
     feature: "AnTT runs on macOS on Apple silicon"
     rust: "Tier 1"
-    openrattle: "Yes"
-    origin: fork
-    evidence: [.github/workflows/macos-build.yml]
-    test_file: .github/workflows/macos-build.yml
-    test_name: macos-latest
-    achieved_at: 2026-12-20
+    openrattle: "No"
+    issue: 290
+    reason: "AnTT is built by the Rattle compiler alone, which does not make macOS programs yet."
   - id: platform-antt-windows
     area: platform
     feature: "AnTT runs on Windows x86-64 and ARM64"

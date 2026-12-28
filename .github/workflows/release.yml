@@ -15,9 +15,8 @@
 #   trial    downloads that upload on a fresh runner and records the hash
 #            of the archive it is about to test. It signs with a temporary
 #            key, installs and runs hello world. Both jobs can only read.
-#   macos    runs AnTT's release checks on a Mac.
 #   outside  compares this compiler with an earlier one on public projects.
-#   sign     waits for all four checks and the owner's approval, then downloads the same upload
+#   sign     waits for all three checks and the owner's approval, then downloads the same upload
 #            by ID. It checks the tested archive's hash, the compiler
 #            against the original build and cargo-rattle against the tag.
 #            It signs SHA256SUMS, installs the signed files with the tag's
@@ -47,7 +46,7 @@
 # such job on a branch. On a tag it refuses nothing, and a tag v* can sit on
 # any commit, so the approval decides each run: the owner approves only after
 # seeing that the run is on the tag they pushed and at the commit they tagged,
-# and that package, trial, macos and outside passed. Approval comes before the first
+# and that package, trial and outside passed. Approval comes before the first
 # step of the sign job. A secret stored before both limits are set can be
 # read by a run on any branch until they are.
 #
@@ -319,12 +318,6 @@ jobs:
           HOME=$trial/home bash tools/install/hello.sh
           echo "Installed the package with install.sh and a key made for this run, then built and ran hello world." >> "$GITHUB_STEP_SUMMARY"
 
-  macos:
-    needs: package
-    uses: ./.github/workflows/macos-build.yml
-    permissions:
-      contents: read
-
   outside:
     needs: package
     uses: ./.github/workflows/outside-projects.yml
@@ -338,7 +331,7 @@ jobs:
 
   sign:
     name: sign the package and draft the release
-    needs: [package, trial, macos, outside]
+    needs: [package, trial, outside]
     if: github.repository == 'openrattleorg/rattle'
     runs-on: ubuntu-24.04
     # The wait for approval is not counted.

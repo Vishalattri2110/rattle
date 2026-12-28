@@ -20,36 +20,9 @@ use std::sync::{Arc, Mutex};
 #[cfg(test)]
 mod tests;
 
-/// Miri has not these three: what the system may do is done here.
-#[cfg(miri)]
-mod libc {
-    pub use ::libc::*;
-
-    pub const MAP_NORESERVE: c_int = 0;
-
-    pub unsafe fn getrlimit(_: __rlimit_resource_t, limit: *mut rlimit) -> c_int {
-        // SAFETY: the caller's.
-        unsafe { (*limit).rlim_cur = RLIM_INFINITY };
-        0
-    }
-
-    /// Of pages that are free to be taken, every other one is.
-    pub unsafe fn madvise(at: *mut c_void, len: usize, how: c_int) -> c_int {
-        let (page, step) = (super::page(), if how == MADV_FREE { 2 } else { 1 });
-        for k in (0..len / page)
-            .step_by(step)
-            .filter(|_| how != MADV_POPULATE_WRITE)
-        {
-            // SAFETY: the caller's.
-            unsafe { at.byte_add(k * page).write_bytes(0, page) };
-        }
-        0
-    }
-}
-
 /// Windows has not these five: what they do is done here with its own. It counts memory when it is committed, touched or
 /// not, so the limit on that stands for the limit on address space, and all that can grow begins small, as under one.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 mod libc {
     pub use ::libc::{c_int, c_void};
 
@@ -281,14 +254,14 @@ fn roomy(k: usize) -> Option<usize> {
 
 /// What Linux alone offers: a mapping at one address or none, pages that read as zero once they are given back, and
 /// pages asked for ahead.
-#[cfg(all(target_os = "linux", not(antt_any_unix)))]
+#[cfg(all(target_os = "linux", not(feature = "any-unix")))]
 mod os {
     pub const THERE: i32 = libc::MAP_FIXED_NOREPLACE;
     pub const ZEROED: Option<i32> = Some(libc::MADV_DONTNEED);
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
-#[cfg(not(all(target_os = "linux", not(antt_any_unix))))]
+#[cfg(not(all(target_os = "linux", not(feature = "any-unix"))))]
 mod os {
     pub const THERE: i32 = 0;
     pub const ZEROED: Option<i32> = None;
@@ -326,7 +299,7 @@ fn map(at: usize, bytes: usize) -> Option<*mut u8> {
 
 /// Where memory is charged when it is committed (`LAZY`): address space for `total` bytes at an address of the system's choosing, of
 /// which the first `first` are committed. None elsewhere, and where there is no such space.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 fn reserved(first: usize, total: usize) -> Option<*mut u8> {
     // SAFETY: a fresh reservation aliases nothing.
     let p = unsafe { libc::reserve(total) };
@@ -342,19 +315,19 @@ fn reserved(first: usize, total: usize) -> Option<*mut u8> {
     Some(p.cast())
 }
 
-#[cfg(not(all(windows, not(miri))))]
+#[cfg(not(windows))]
 fn reserved(_: usize, _: usize) -> Option<*mut u8> {
     None
 }
 
 /// The bytes from `at` on, which lie in what `reserved` made (`LAZY`) or are free (else), are committed, or mapped there.
 fn grown(at: usize, bytes: usize) -> bool {
-    #[cfg(all(windows, not(miri)))]
+    #[cfg(windows)]
     {
         // SAFETY: the range lies in a reservation of this process, past what is committed.
         unsafe { libc::commit(std::ptr::without_provenance_mut(at), bytes) == 0 }
     }
-    #[cfg(not(all(windows, not(miri))))]
+    #[cfg(not(windows))]
     {
         map(at, bytes).is_some()
     }
@@ -610,7 +583,7 @@ impl Words {
     }
 }
 
-/// For the tests, in which Miri judges each call.
+/// For the tests.
 #[cfg(test)]
 impl Words {
     fn pushed<const N: usize>(&self, c: &mut Chunk, head: &[u32; N], tail: &[u32]) -> u32 {
@@ -678,38 +651,38 @@ impl Cells {
 }
 
 /// Address space for `len` values of `T` where it is charged only when committed, else as [`reserve`].
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 fn reserve_lazily<T>(len: usize) -> Option<*mut T> {
     // SAFETY: a fresh reservation aliases nothing.
     let p = unsafe { libc::reserve(len.checked_mul(size_of::<T>())?) };
     (p != libc::MAP_FAILED).then_some(p.cast())
 }
 
-#[cfg(not(all(windows, not(miri))))]
+#[cfg(not(windows))]
 fn reserve_lazily<T>(len: usize) -> Option<*mut T> {
     reserve(len)
 }
 
 /// The bytes of these words that the system has committed (the tests' way to see what `ensure` does).
-#[cfg(all(test, windows, not(miri)))]
+#[cfg(all(test, windows))]
 fn committed_in(words: &[Cell<u64>]) -> usize {
     // SAFETY: it reads the system's list of pages, not the pages.
     unsafe { libc::committed(words.as_ptr().cast(), size_of_val(words)) }
 }
 
 /// Whether nothing is mapped where these words began.
-#[cfg(all(test, windows, not(miri)))]
+#[cfg(all(test, windows))]
 fn freed(words: *const Cell<u64>) -> bool {
     // SAFETY: it asks the system about the place, and reads none of it.
     unsafe { libc::is_free(words.cast()) }
 }
 
 /// Whether memory is charged when it is committed, so that [`Cells::new`] commits nothing, and [`ensure`] does.
-pub const LAZY: bool = cfg!(all(windows, not(miri)));
+pub const LAZY: bool = cfg!(windows);
 
 /// Makes the pages of these words of a [`Cells::new`] ready to be read and written, and keeps what they hold. False if the
 /// system will not commit them: the limit on memory. Where memory is charged when it is touched, there is nothing to do.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 #[must_use]
 pub fn ensure(words: &[Cell<u64>]) -> bool {
     let all = words.as_ptr_range();
@@ -718,7 +691,7 @@ pub fn ensure(words: &[Cell<u64>]) -> bool {
     bytes == 0 || unsafe { libc::commit(all.start.cast_mut().cast(), bytes) } == 0
 }
 
-#[cfg(not(all(windows, not(miri))))]
+#[cfg(not(windows))]
 #[inline(always)]
 #[must_use]
 pub fn ensure(_: &[Cell<u64>]) -> bool {

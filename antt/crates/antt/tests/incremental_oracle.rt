@@ -98,7 +98,7 @@
 //!
 //! It prints a table, one row per scenario (an edit, or a chain of two): the edited module and site, its fresh outcome, how many
 //! modules the warm run re-elaborated and how many the edit changed (the gap between the two is
-//! what a finer-grained reuse can win), and the counts behind any failure. `cargo test` shows
+//! what a finer-grained reuse can win), and the counts behind any failure. `../tools/antt-rattle/pinned.sh test` shows
 //! it only with `-- --nocapture` or on failure.
 //!
 //! Deterministic: each scenario draws from its own stream seeded by ANTT_ORACLE_SEED (default
@@ -4290,7 +4290,7 @@ impl Bench {
             None => format!("ANTT_ORACLE_N={} ", self.n.max(repetition + 1)),
         };
         let rerun = format!(
-            "{} [{label}] — re-run: ANTT_ORACLE_SEED={} ANTT_ORACLE_KINDS={spec} {n}cargo test --test incremental_oracle -- --nocapture {test}",
+            "{} [{label}] — re-run: ANTT_ORACLE_SEED={} ANTT_ORACLE_KINDS={spec} {n}../tools/antt-rattle/pinned.sh test antt:incremental_oracle --named {test}",
             self.tree.label, self.seed,
         );
         let state = self.dir("state");
@@ -5380,7 +5380,7 @@ fn the_edits_of_the_fixture_are_written_down() {
     let written = std::fs::read_to_string(&at).unwrap_or_default();
     assert!(
         written == lines,
-        "{} does not hold today's edits of the fixture ({summary}): the fixture or a kind of edit has changed. Write it anew: ANTT_ORACLE_REWRITE=1 cargo test -p antt --test incremental_oracle the_edits_of_the_fixture_are_written_down",
+        "{} does not hold today's edits of the fixture ({summary}): the fixture or a kind of edit has changed. Write it anew: ANTT_ORACLE_REWRITE=1 ../tools/antt-rattle/pinned.sh test antt:incremental_oracle --named the_edits_of_the_fixture_are_written_down",
         at.display()
     );
 }
@@ -5444,7 +5444,7 @@ fn incremental_oracle_every_edit_under_grind() {
     );
 }
 
-/// The ports and lib/native (`cargo test --test incremental_oracle -- --ignored --nocapture`): N edits of
+/// The ports and lib/native (`../tools/antt-rattle/pinned.sh test antt:incremental_oracle --long`): N edits of
 /// every kind per tree and N random chains (or the chains named). The trees share ANTT_ORACLE_THREADS threads
 /// (default 16) equally, at least one each; each thread has its own copy of its tree. The number of threads does
 /// not change which edits are drawn.

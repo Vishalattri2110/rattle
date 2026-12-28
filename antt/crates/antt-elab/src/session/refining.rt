@@ -484,7 +484,7 @@ impl Elaborating {
                 let holds = matches!(part.what, What::Def(Role::Holder | Role::HolderOfAForm));
                 let how = [holds, std::mem::replace(&mut self.door.held, holds)];
                 let shares = matches!(part.what, What::Def(_));
-                #[cfg(antt_second_reading)]
+                #[cfg(feature = "second-reading")]
                 let shares =
                     shares && !crate::second_reading::acts(crate::second_reading::Flip::Share);
                 let shares = (shares && !self.ahead.is_drawn()).then_some((&mut self.shares, how));
@@ -521,7 +521,7 @@ impl Elaborating {
         // (a tactic goes on from a no, whose reads are listed)
         // (and nothing goes on from the audit's question, whatever the answer; that build takes a tactic's for one too, and the other builds hold what is cached after those)
         let audits =
-            cfg!(antt_audit_comparisons) && matches!(part.what, What::Question(About::Proof));
+            cfg!(feature = "audit-comparisons") && matches!(part.what, What::Question(About::Proof));
         if !audits
             && !matches!(
                 (&said, &part.what),
@@ -903,13 +903,13 @@ impl Elaborating {
         let mut probes = Probes::of(&[group]);
         let functions = matches!(members_of(group)[0].kind, ScopedKind::Function { .. });
         let judges = functions && ask == Ask::Whole && !probes.at.is_empty();
-        #[cfg(antt_second_reading)]
+        #[cfg(feature = "second-reading")]
         let alone = self.read_alone(tk, (group, ask));
         let mut ran = match judges {
             true => self.with_bare_probes((tk, group), &mut probes, None).1,
             false => self.run(tk, group, ask, self.allow_holes),
         };
-        #[cfg(antt_second_reading)]
+        #[cfg(feature = "second-reading")]
         self.read_without_flips(tk, (group, ask), &mut ran, alone);
         if judges {
             self.judge_by_the_core(tk, scope, group, &mut probes, &mut ran);
@@ -921,7 +921,7 @@ impl Elaborating {
     }
 
     /// A function's signature, read with no body in sight, or why it is refused so. (Not one with an `unfold … in`, whose constants are its run's.)
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     fn read_alone(
         &mut self,
         tk: Toks<'_>,
@@ -955,7 +955,7 @@ impl Elaborating {
     }
 
     /// If only a run without the flips ends clean, that one is kept, so that one fall does not hide what rests on it.
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     fn read_without_flips(
         &mut self,
         tk: Toks<'_>,
@@ -1004,7 +1004,7 @@ impl Elaborating {
         tk: Toks<'_>,
         group: &Scoped,
     ) -> FunctionOutcome {
-        #[cfg(not(antt_second_reading))]
+        #[cfg(not(feature = "second-reading"))]
         assert!(
             self.allow_holes,
             "a signature stands where holes are allowed"

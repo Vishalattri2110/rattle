@@ -302,7 +302,7 @@ fn the_two_large_ports_check_the_same_at_every_thread_count() {
 /// `lib/native` and `lib/native-text`, which no tree above checks: lib's project file lists neither. Their project files enable native
 /// extensions, and a module of the first calls `omega`, a tactic that keeps tables for the length of a call. Each lists `std`
 /// too, and each cold run elaborates what it imports of them again, which takes minutes. So no gate runs this:
-/// `cargo test -p antt --test schedule_oracle -- --ignored`.
+/// `../tools/antt-rattle/pinned.sh test antt:schedule_oracle --long`.
 #[test]
 #[ignore = "minutes: each cold run elaborates the imports; run with --ignored"]
 fn the_native_libraries_check_the_same_at_every_thread_count() {

@@ -405,7 +405,7 @@ fn answer_by(req: &Request<'_>, runs: &mut Runs<'_, '_>) -> Answer {
     );
     blanks.settle(runs, &syntax, &before);
     let (fillings, changes) = blanks.finish(&syntax);
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     crate::second_reading::twin(&base, &fillings, || {
         runs.check(&edited(req.text, &changes), Gather::Names)
     });
@@ -746,7 +746,7 @@ impl World {
                 put(rest, walk.record(r));
             }
         }
-        #[cfg(antt_second_reading)]
+        #[cfg(feature = "second-reading")]
         crate::second_reading::statuses_alone(items.values_mut());
         World {
             decls: c.decls.iter().map(|d| (d.name.clone(), d.status)).collect(),

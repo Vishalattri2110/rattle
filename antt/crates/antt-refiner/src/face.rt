@@ -239,7 +239,7 @@ impl El<'_, '_> {
                     let mut others = less.iter().take_while(|it| it.0 < own);
                     !others.any(|it| self.m.lies_within(s, it.1))
                 });
-                #[cfg(antt_second_reading)]
+                #[cfg(feature = "second-reading")]
                 antt_matches::flip::turn(antt_matches::flip::Flip::Faces, &mut all);
                 all
             }
@@ -317,7 +317,7 @@ impl El<'_, '_> {
     ) -> Res {
         // The kernel makes this comparison, so the sides are not built.
         let left = repeated && self.may_leave() && self.is_all_put(cx);
-        if left && !self.wording && self.nothing_open() && !cfg!(antt_audit_comparisons) {
+        if left && !self.wording && self.nothing_open() && !cfg!(feature = "audit-comparisons") {
             return Ok(());
         }
         for s in self.branches(phi) {

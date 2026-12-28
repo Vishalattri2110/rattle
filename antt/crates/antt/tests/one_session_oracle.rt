@@ -23,7 +23,7 @@
 //! extension is taken away over the cache that was filled with it, put back, and enabled over a cache that was filled without it.
 //!
 //! `ANTT_BOTH_WAYS`, a list of folders with a colon between them, adds trees to those of the repository. It is for the large
-//! ones, with `cargo test --release`. Such a tree is edited where it lies, and put back: its project file may list
+//! ones, with `../tools/antt-rattle/pinned.sh test`. Such a tree is edited where it lies, and put back: its project file may list
 //! libraries beside it. One that is written `nat=FOLDER` is checked with that extension enabled.
 //!
 //! A program of its own, not a libtest harness: its cases run one after another, each on many threads.

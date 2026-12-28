@@ -16,15 +16,14 @@ python3 tools/statement-faults/run.py --self-test
 `TREE` is an AnTT tree, which is only read.
 Everything is written under `DIR`, which must lie outside `TREE`.
 A run first empties `DIR/tree`, `DIR/texts`, `DIR/out`, `DIR/target` and `DIR/antt-with-faults`.
-A whole run takes two to five minutes with 12 jobs on a shared machine, nearly all of it the build.
-It takes about 1.2 GB of disk while it builds, of which about 80 MB stay.
-The build is `--offline`: it fetches nothing, so the machine must have built AnTT at this `Cargo.lock` before, or the run ends `COULD NOT RUN`.
+Nearly all of a run is the build.
+AnTT is built by the Rattle compiler that CI uses (`../tools/antt-rattle/pinned.sh`), which is fetched the first time.
 
-1. It copies `Cargo.toml`, `Cargo.lock`, `crates/`, `kernels/` and `tools/` to `DIR/tree`.
+1. It copies `Cargo.toml`, `crates/`, `kernels/` and `tools/` to `DIR/tree`.
 2. It plants every fault of `faults.py` in the copy, all at once.
    Each sleeps until the environment variable `ANTT_STATEMENT_FAULTS` names it, so one build serves every run.
    No file of `TREE` changes, and AnTT itself has no such switch.
-3. It builds the copy (`cargo build -p antt`, the dev profile, so debug assertions are on) and keeps the program as `DIR/antt-with-faults`.
+3. It builds the copy (without the optimizer, so debug assertions are on) and keeps the program as `DIR/antt-with-faults`.
 4. It writes each text of `texts/` to `DIR/texts`, with `texts/PRELUDE` in front, and runs `antt report --no-cache` on it for each row of `expected.tsv`.
    Each run has 120 seconds and 30 GB of address space.
 5. It holds what it found against `expected.tsv`, writes `DIR/out/`, removes `DIR/tree` and `DIR/target`, and prints one last line.

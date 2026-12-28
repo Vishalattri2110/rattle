@@ -31,9 +31,9 @@ import review_hold
 REQUIRED = ("antt.yml", "trusted-base.yml")  # their own checks, ci-ok and trusted-base, are what a merge asks for
 EVENTS = ("pull_request", "workflow_dispatch")
 PASSING = {"success", "skipped", "neutral"}
-# Jobs that report but do not gate, exactly as ci-ok treats them: the Windows lanes are known red until #16, and the
-# landing gate joins ci-ok once it has passed three times in a row (#5). Move a name out of here when it joins ci-ok.
-ADVISORY = {"release build (Windows x86-64)", "release build (Windows arm64)", "devloop --landing (Linux x86-64)"}
+# The job that reports but does not gate, exactly as ci-ok treats it: the landing gate joins ci-ok once it has passed
+# three times in a row (#5). Take it out of here then.
+ADVISORY = {"devloop --landing (Linux x86-64)"}
 RED, GOING, NO_MACHINE = "red", "going", "no machine"
 EVERY = int(os.environ.get("CI_OK_EVERY", "60"))  # seconds between two questions, as in ci_ok.py
 LONGEST = 6 * 3600

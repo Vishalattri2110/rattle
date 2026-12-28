@@ -860,7 +860,7 @@ impl El<'_, '_> {
 
     /// A finished body that is very long as a tree, with names for the large closed types that it holds twice. It stands under `symbols`.
     pub fn with_types_named(&mut self, symbols: &[SymId], body: Tm, at: Place) -> Res<Tm> {
-        const LONG: u64 = if cfg!(antt_all_shared) { 300 } else { 100_000 };
+        const LONG: u64 = if cfg!(feature = "all-shared") { 300 } else { 100_000 };
         type Met = values::Map<Tm, (u64, u32)>;
         fn size(m: &mut values::Machine, t: Tm, met: &mut Met, order: &mut Vec<Tm>) -> u64 {
             if m.terms.weight(t) < u8::MAX {

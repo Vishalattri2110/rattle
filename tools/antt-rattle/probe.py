@@ -53,6 +53,29 @@ def shown(path):
     return os.path.relpath(path, RATTLE)
 
 
+# The builds that test antt: what each changes. Its name holds as a feature in every crate of antt/, but for "release", which
+# leaves out what only debug assertions do. WITH is the one that was asked for, or "".
+VARIANTS = {
+    "all-shared": "antt-values and antt-refiner share terms from very small sizes on, so that small texts take the ways of large ones.",
+    "any-unix": "antt-judge and antt-values make none of the calls that Linux alone has.",
+    "audit-comparisons": "The kernel is asked too about each comparison with nothing open that the elaborator decided (antt-refiner's audit.rt).",
+    "audit-read-back": "Each term that is read back is evaluated again, and is to be the value that it was read from (antt-values' audit.rt).",
+    "lower-at-once": "antt-judge lowers a text to code the first time that it runs, so that small tests go through the code.",
+    "plain-way": "The devices for which docs/kernel/judge.md names a plain way are off, and in antt-values the tables that only spare work.",
+    "recheck": "The proved kernel checks too whatever the new one accepts, and its refusal counts (antt-elab's session/kernel.rt).",
+    "release": "No debug assertion runs.",
+    "second-reading": "A run can turn the other way what no meaning may depend on (antt/tools/second-reading/README.md).",
+}
+WITH = ""
+
+
+def variant_flags(name):
+    """What the compiler is told of a crate of antt/ for the build that was asked for."""
+    if not WITH:
+        return []
+    return ["--no-debug-assertions", name] if WITH == "release" else ["--feature", f"{name}/{WITH}"]
+
+
 class Ours:
     """A crate of rattle/library."""
     def __init__(self, path):
@@ -79,9 +102,11 @@ class Crate:
         self.paths, self.outside = [], []
         # Its files may include any of antt/, and read of its package what Cargo says.
         self.version, self.flags = manifest["package"].get("version", "0.0.0"), []
-        # Of the tables under [target], the one of every Unix counts. The rest are for macOS, Windows and builds that test antt.
-        unix = manifest.get("target", {}).get("cfg(unix)", {}).get("dependencies", {})
-        for package, how in (manifest.get("dependencies", {}) | unix).items():
+        # Of the tables under [target], the one of every Unix counts, and the one of the build that was asked for. The rest are for macOS and Windows.
+        needs = dict(manifest.get("dependencies", {}))
+        for condition in ("cfg(unix)", f'cfg(feature = "{WITH}")'):
+            needs |= manifest.get("target", {}).get(condition, {}).get("dependencies", {})
+        for package, how in needs.items():
             if isinstance(how, dict) and "path" in how:
                 self.paths.append((folder / how["path"]).resolve())
             elif package in OUTSIDE:
@@ -90,9 +115,9 @@ class Crate:
                 raise SystemExit(f"probe.py: {self.package} needs {package}, which is not in OUTSIDE")
 
 
-def crates(antt=ANTT):
+def crates(antt=None):
     """Every member of the workspace and each crate below one, those that a crate needs before it."""
-    found, order = {}, []
+    antt, found, order = antt or ANTT, {}, []
 
     def visit(folder, above=()):
         if folder in above:
@@ -112,7 +137,10 @@ def crates(antt=ANTT):
         found[folder] = crate
         order.append(crate)
 
-    for pattern in tomllib.loads((antt / "Cargo.toml").read_text())["workspace"]["members"]:
+    manifest = tomllib.loads((antt / "Cargo.toml").read_text())
+    if "package" in manifest:  # a folder that is one package, as the tools of mathlib are
+        visit(antt.resolve())
+    for pattern in manifest["workspace"].get("members", []):
         folders = sorted(p.parent for p in antt.glob(pattern + "/Cargo.toml"))
         if not folders:
             raise SystemExit(f"probe.py: {pattern} in antt/Cargo.toml names no crate")
@@ -171,12 +199,12 @@ def read_known(text):
 def antt_env(crate, compiler):
     """What a crate reads of its package as it is compiled. antt-elab also reads which sources and which compiler made it:
     its cache keeps nothing that another build wrote."""
-    env = {"CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": shown(crate.folder)}
-    if crate.package == "antt-elab":
-        made_of, told = [*below(crate), crate], hashlib.sha256(compiler)
+    env = {"CARGO_PKG_NAME": getattr(crate, "of", crate.package), "CARGO_PKG_VERSION": crate.version, "CARGO_MANIFEST_DIR": shown(crate.folder)}
+    if crate.name == "antt_elab":
+        made_of, told = [*below(crate), crate], hashlib.sha256(compiler + WITH.encode())
         for each in made_of:
             told.update(each.package.encode() + sources(each))
-        packages = sorted(each.package for each in made_of if isinstance(each, Crate))
+        packages = sorted(getattr(each, "of", each.package) for each in made_of if not isinstance(each, Ours))
         env |= {"ANTT_SOURCE_STAMP": told.hexdigest(), "ANTT_SOURCE_STAMP_CRATES": ",".join(packages)}
     return env
 
@@ -184,7 +212,7 @@ def antt_env(crate, compiler):
 def set_flags(order, compiler):
     """What the compiler is told of each crate of antt/, beside the crates below it."""
     for crate in order:
-        crate.flags += ["--source-folder", f"{crate.name}/{shown(ANTT)}"]
+        crate.flags += ["--source-folder", f"{crate.name}/{shown(ANTT)}", *variant_flags(crate.name)]
         for name, value in antt_env(crate, compiler).items():
             crate.flags += ["--env", f"{crate.name}/{name}={value}"]
 
@@ -233,7 +261,8 @@ class Build:
 
     def step(self, crate, step, *args):
         """One step of the compiler. Its output and what it cost go to the logs. The answer is why it failed, or None."""
-        cost, log = self.log / f"{crate.name}.{step}.cost", self.log / f"{crate.name}.{step}"
+        log = self.log / getattr(crate, "place", "") / f"{crate.name}.{step}"
+        cost = f"{log}.cost"
         with open(log, "wb") as output:
             done = subprocess.run(
                 ["/usr/bin/time", "-o", cost, "-f", "%e s %M KiB", self.rattle, step, "--library-crates", LIBRARIES,
@@ -244,7 +273,7 @@ class Build:
         return first_error(log.read_text(errors="replace")) or f"{step} ended with {done.returncode} and named no error"
 
     def files(self, crate, kind):
-        return self.lib / f"{crate.name}.{kind}"
+        return self.lib / getattr(crate, "place", "") / f"{crate.name}.{kind}"
 
     def interfaces(self, deps):
         for dep in deps:

@@ -68,7 +68,7 @@ fn claim(name: &str, pairs: &[(&str, &str)]) -> String {
 }
 
 /// Definitions d0 to d40 of this type, each made of the one before.
-#[cfg(not(antt_plain_way))]
+#[cfg(not(feature = "plain-way"))]
 fn tower(ty: &str, first: &str, next: &str) -> String {
     let one = |k: usize, body: &str| format!("d{k} : {ty}\nd{k} = {body}\n\n");
     let rest = (1..=40).map(|k| one(k, &next.replace('#', &format!("d{}", k - 1))));
@@ -89,7 +89,7 @@ fn answers(text: &str, bytes: u64) -> Vec<u8> {
 }
 
 /// The function is the identity, and is called often enough.
-#[cfg(not(antt_plain_way))]
+#[cfg(not(feature = "plain-way"))]
 fn is_identity(defined: &str, f: &str) {
     let calls = ["t", "f", "(spin (s z) t)", "(spin (s (s z)) t)"].map(|x| format!("{f} {x}"));
     let pairs = Vec::from_iter(calls.iter().map(|it| &it[..]).zip(["t", "f", "t", "t"]));
@@ -145,7 +145,7 @@ fn each_unit_of(file: &'static str) {
 }
 
 #[test]
-#[cfg_attr(antt_plain_way, ignore = "the plain way is too slow for it")]
+#[cfg_attr(feature = "plain-way", ignore = "the plain way is too slow for it")]
 fn the_length_of_each_tail_of_a_long_list_is_found_once() {
     let below = include_str!("long_runs.core.antt").split("\n\n-- ").next();
     let sucs = |n, x: &str| format!("{}{x}{}", "(suc ".repeat(n), ")".repeat(n));
@@ -174,7 +174,7 @@ fn the_length_of_each_tail_of_a_long_list_is_found_once() {
 
 /// Recursions that call themselves twice at an argument made of a link of a long run.
 #[test]
-#[cfg_attr(antt_plain_way, ignore = "the plain way is too slow for it")]
+#[cfg_attr(feature = "plain-way", ignore = "the plain way is too slow for it")]
 fn a_link_of_a_long_run_takes_nothing_from_dear_calls() {
     let below = include_str!("long_runs.core.antt").split("\n\n-- ").next();
     let sucs = |n, x: &str| format!("{}{x}{}", "(suc ".repeat(n), ")".repeat(n));
@@ -406,7 +406,7 @@ fn an_argument_that_nothing_needs_is_not_forced() {
 }
 
 /// Each of these takes 2⁴⁰ steps if a call that is met again is run again.
-#[cfg(not(antt_plain_way))]
+#[cfg(not(feature = "plain-way"))]
 mod shared {
     use super::*;
 
@@ -618,7 +618,7 @@ fst : P → N\nfst = λ p. elim P {0} (λ _. N) (λ a _. a) (λ a. a) p";
 
     /// A tube that was compared with the cap, a numeral, is computed when the composition is.
     #[test]
-    #[cfg_attr(antt_lower_at_once, ignore = "this build meets the limit")]
+    #[cfg_attr(feature = "lower-at-once", ignore = "this build meets the limit")]
     fn a_tube_that_comes_to_a_numeral() {
         let defined = "mk : N → N\nmk = λ n. elim N {0} (λ _. N) (\\nat 0) (λ _ r. suc r) n
 
@@ -660,7 +660,7 @@ inc : L → L\ninc = λ l. elim L {{0}} (λ _. L) (cons t nil) (λ b r h. elim B
 
 /// The attempt on `second` is taken up again and ends; to unfold is shorter; another comparison follows.
 #[test]
-#[cfg_attr(antt_plain_way, ignore = "the plain way is too slow for it")]
+#[cfg_attr(feature = "plain-way", ignore = "the plain way is too slow for it")]
 fn what_passes_within_a_limit_passes_within_a_greater_one() {
     let spin = |n: usize| format!("(spin {} t)", num(n));
     let text = format!(

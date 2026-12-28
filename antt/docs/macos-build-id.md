@@ -10,7 +10,7 @@ This page argues that the key does this on macOS. Open Rattle added macOS suppor
 
 | Part | What it covers | Where it comes from |
 |---|---|---|
-| `src-<hash>` | The sources of `antt-elab` and the workspace crates it depends on by path | `build.rt`, at compile time |
+| `src-<hash>` | The sources of `antt-elab` and the workspace crates it depends on by path | `antt_env` in `tools/antt-rattle/probe.py`, before the crate is compiled |
 | `bid-<uuid>` | The whole linked executable | The linker's build id, read at run time |
 
 On Linux the build id is the GNU build-id note, read through `/proc/self/exe`. macOS has no `/proc`, so there it is the UUID that Apple's linker writes into the executable's `LC_UUID` load command.
@@ -21,7 +21,7 @@ On Linux the build id is the GNU build-id note, read through `/proc/self/exe`. m
 - **It is read from the running image, not from the file.** `own_load_commands()` in `antt-process-sys` returns the load commands of image 0, the main executable as dyld mapped it (`_dyld_get_image_header(0)`). It checks the 64-bit magic and `MH_EXECUTE` first. A rebuild that replaces the file at the same path while `antt` runs cannot change the id it reports. Linux gets the same property from `/proc/self/exe`.
 - **The parser refuses what doesn't hold together.** `uuid_among` returns nothing for a truncated command list, a command size under 8 or past the end, a short `LC_UUID`, or an all-zero UUID. Its unit test `a_build_id_is_read_from_an_lc_uuid_command_and_from_nothing_else` covers each case.
 - **No id means no cache.** If there is no readable UUID, the stamp becomes unique to the process (`unidentified-<pid>-<time>`). Nothing is shared between runs, so a missing id cannot cause a stale hit. Verdicts stay the same; the run is only slower.
-- **The source part does not depend on the OS.** `build.rt` counts the macOS-only dependency (`antt-process-sys`) in the source hash only when the target is macOS. Linux and Bazel stamps are unchanged.
+- **The source part does not depend on the OS.** The source hash counts the crates that the build for its target depends on. The macOS-only dependency (`antt-process-sys`) is not in the Linux stamp.
 
 ## Linker flags and later edits
 

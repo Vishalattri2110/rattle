@@ -33,6 +33,3 @@ path = "tests/runs.rt"
 [[test]]
 name = "antt_judge_sessions"
 path = "tests/sessions.rt"
-
-[lints]
-workspace = true

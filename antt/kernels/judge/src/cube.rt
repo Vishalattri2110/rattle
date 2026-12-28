@@ -523,7 +523,7 @@ impl<'h> Machine<'h> {
                     p.get(3),
                     Val::NONE,
                 ];
-                if !constant || cfg!(antt_plain_way) {
+                if !constant || cfg!(feature = "plain-way") {
                     return self.rule(Rule::ElimFHCom, &args[..7]);
                 }
                 let ty = self.app(motive, Val::NONE);
@@ -700,7 +700,7 @@ impl<'h> Machine<'h> {
         } else {
             self.conv.types.get(n, n).unwrap_or(Val::NONE)
         };
-        if known != Val::NONE && !cfg!(antt_plain_way) {
+        if known != Val::NONE && !cfg!(feature = "plain-way") {
             return known;
         }
         self.meter.probe();
@@ -743,7 +743,7 @@ impl<'h> Machine<'h> {
         match n.stuck() {
             true => self.set_cell(n, ty),
             false => {
-                #[cfg(antt_lower_at_once)]
+                #[cfg(feature = "lower-at-once")]
                 self.audit(n, crate::held::Held::NONE, ty);
                 self.conv.types.put(n, n, ty)
             }

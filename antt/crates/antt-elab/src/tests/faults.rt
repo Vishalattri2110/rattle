@@ -2034,7 +2034,7 @@ fn what_blames_antt_by_its_words_alone_is_found() {
 }
 
 /// For a reader who wants the reports as data: every break, one line each and its messages
-/// (`cargo test -p antt-elab --lib print_the_reports -- --nocapture`).
+/// (`../tools/antt-rattle/pinned.sh test antt-elab:unit --named print_the_reports`).
 #[test]
 fn print_the_reports_of_every_break() {
     for (declaration, at) in [

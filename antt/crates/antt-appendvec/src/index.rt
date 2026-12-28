@@ -55,8 +55,8 @@ use crate::reserve::{Region, ReserveError};
 /// most non-matching slots are rejected without reading the table); bits 31..0 = the id.
 const OCCUPIED: u64 = 1 << 63;
 
-/// The slots of the first tier. (Few under Miri, so that its small tests reach the others.)
-const FIRST_TIER: usize = if cfg!(miri) { 16 } else { 1 << 14 };
+/// The slots of the first tier.
+const FIRST_TIER: usize = 1 << 14;
 
 /// Where each tier of an index of `cap` slots begins, and its size.
 fn tiers(cap: usize) -> impl Iterator<Item = (usize, usize)> {
@@ -154,13 +154,13 @@ impl AtomicIndex {
     }
 
     /// How many tiers are probed (the tests' way to see it).
-    #[cfg(all(test, not(miri), any(windows, target_os = "linux")))]
+    #[cfg(all(test, any(windows, target_os = "linux")))]
     pub(crate) fn tiers_in_use(&self) -> usize {
         self.in_use.load(Ordering::Relaxed)
     }
 
     /// How many bytes of the index the system has committed (the tests' way to see it).
-    #[cfg(all(test, not(miri), any(windows, target_os = "linux")))]
+    #[cfg(all(test, any(windows, target_os = "linux")))]
     pub(crate) fn committed_bytes(&self) -> usize {
         self.region.committed_bytes()
     }

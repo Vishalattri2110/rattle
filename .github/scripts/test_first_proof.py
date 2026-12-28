@@ -1,4 +1,4 @@
-"""Tests for first_proof.py's matching; the antt runs themselves are in antt.yml and macos-build.yml."""
+"""Tests for first_proof.py's matching; the antt runs themselves are in antt.yml."""
 import json
 import tempfile
 import unittest

@@ -20,7 +20,7 @@ type Map<X> = HashMap<u64, X, std::hash::BuildHasherDefault<advice::cof::Mix>>;
 pub type Held = Board<AtomicU32>;
 
 /// The fewest nodes that are worth packing: of a definition, which is unpacked once it is named, and of a late body.
-const LARGE: [usize; 2] = if cfg!(miri) { [16, 1] } else { [8192, 32] };
+const LARGE: [usize; 2] = [8192, 32];
 /// A task that has stopped for so many bodies gets all on which it rests.
 const TRIES: usize = 8;
 

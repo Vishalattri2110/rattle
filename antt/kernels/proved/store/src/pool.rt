@@ -9,7 +9,7 @@
 use super::{NONE, T, hint, raw};
 use std::sync::{Arc, Mutex, PoisonError};
 
-const SHARDS: usize = if cfg!(miri) { 4 } else { 1 << 12 };
+const SHARDS: usize = 1 << 12;
 const RECENT: usize = SHARDS;
 
 /// A clone has the same nodes. The default is that of a heap which looks in none.

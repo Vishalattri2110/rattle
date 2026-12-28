@@ -57,7 +57,7 @@ impl Pairs {
     /// The same of a table that only spares work.
     #[inline]
     fn recall(&self, a: Val, b: Val) -> Option<Val> {
-        self.get(a, b).filter(|_| !cfg!(antt_plain_way))
+        self.get(a, b).filter(|_| !cfg!(feature = "plain-way"))
     }
 
     pub fn put(&mut self, a: Val, b: Val, v: Val) {

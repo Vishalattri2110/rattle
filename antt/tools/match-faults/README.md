@@ -17,14 +17,14 @@ python3 tools/match-faults/run.py --self-test
 `TREE` is an AnTT tree, which is only read.
 Everything is written under `DIR`, which must lie outside `TREE`.
 A run first empties `DIR/tree`, `DIR/texts`, `DIR/out` and `DIR/target`.
-The build is `--offline`: it fetches nothing, so the machine must have built AnTT at this `Cargo.lock` before, or the run ends `COULD NOT RUN`.
+AnTT is built by the Rattle compiler that CI uses (`../tools/antt-rattle/pinned.sh`), which is fetched the first time.
 The build and every run of AnTT are at `nice 19`, and `--jobs` bounds both.
 
-1. It copies `Cargo.toml`, `Cargo.lock`, `crates/`, `kernels/` and `tools/` to `DIR/tree`.
+1. It copies `Cargo.toml`, `crates/`, `kernels/` and `tools/` to `DIR/tree`.
 2. It makes every edit of `faults.py` in the copy, all at once.
    Each fault sleeps until the environment variable `ANTT_MATCH_FAULTS` names it, so one build serves every run.
    No file of `TREE` changes, and AnTT itself has no such switch.
-3. It builds the copy (`cargo build -p antt`, the dev profile) and keeps the program as `DIR/antt-with-faults`.
+3. It builds the copy (without the optimizer, so debug assertions are on) and keeps the program as `DIR/antt-with-faults`.
 4. It writes each text of `texts/` to a folder under `DIR/texts`, with `texts/PRELUDE` in front, and runs `antt report --no-cache` on it.
    Each text runs with no fault on, and with each set of faults that its header names, once for each guard.
 5. It holds what it found against `expected.tsv`, writes `DIR/out/`, removes `DIR/tree` and `DIR/target`, and prints one last line.

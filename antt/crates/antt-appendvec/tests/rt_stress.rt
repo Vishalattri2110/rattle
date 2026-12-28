@@ -9,9 +9,6 @@
 //! the index; every value is a function of its index, so any torn/stale/misdirected read is caught.
 //! Runs for RT_STRESS_SECS seconds (env, default 1) or until the vector's 2^RT_STRESS_CAP_LOG2
 //! slots (default 2²²) are nearly full, whichever is first; RT_STRESS_READERS sets the readers.
-//! Under Miri (which interprets every access, on a virtual clock) the defaults are 2¹² slots,
-//! three readers and no time bound: the run ends when the vector is nearly full. The RT_STRESS_*
-//! variables have no effect there: Miri hides the host's environment from the program.
 use antt_appendvec::{AppendVec, AtomicIndex};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -32,18 +29,18 @@ fn append_while_read_stress() {
     let secs: Option<u64> = std::env::var("RT_STRESS_SECS")
         .ok()
         .and_then(|s| s.parse().ok())
-        .or(if cfg!(miri) { None } else { Some(1) });
+        .or(Some(1));
     let nreaders: usize = std::env::var("RT_STRESS_READERS")
         .ok()
         .and_then(|s| s.parse().ok())
-        .unwrap_or(if cfg!(miri) { 3 } else { 8 });
+        .unwrap_or(8);
     let cap: usize = std::env::var("RT_STRESS_CAP_LOG2")
         .ok()
         .and_then(|s| s.parse().ok())
         .map(|b: u32| 1usize << b)
-        .unwrap_or(if cfg!(miri) { 1 << 12 } else { 1 << 22 });
+        .unwrap_or(1 << 22);
     // how many checks a reader makes between two looks at the published length
-    let round = if cfg!(miri) { 16 } else { 256 };
+    let round = 256;
     let (vec, mut w) = AppendVec::<u64>::with_capacity(cap).expect("reserve");
     let (index, mut iw) = AtomicIndex::with_capacity(cap * 2).expect("index");
     let stop = Arc::new(AtomicBool::new(false));
@@ -151,7 +148,7 @@ fn append_while_read_stress() {
         nreaders
     );
     assert!(
-        reads.load(Ordering::Relaxed) > if cfg!(miri) { 100 } else { 1000 },
+        reads.load(Ordering::Relaxed) > 1000,
         "readers did almost nothing"
     );
 }

@@ -77,13 +77,13 @@ The step shows that the code compiles without a warning where the debug-only pla
 
 ## What the tool reads, and what it cannot see
 
-It reads `src` and `build.rt` of each crate under `crates/` and of each published kernel under `kernels/`, except the files of a module that is declared under `#[cfg(test)]`.
+It reads `src` of each crate under `crates/` and of each published kernel under `kernels/`, except the files of a module that is declared under `#[cfg(test)]`.
 It does not read `crates/*/tests`, `examples` or `benches`, or `tools/`, which is not part of the checker.
 It cannot see the following, so a reviewer must check them:
 
 - a call of a function whose body is debug-only, such as `Whnf::assert`: the row is the function's, and a new call needs no row;
 - `debug_assert!` under another name (`use std::debug_assert as …`), and the uses of a macro that wraps it;
-- a check that runs only under a `--cfg` name of `tools/cfg/`, without mentioning `debug_assertions`;
+- a check that runs only in a build of `pinned.sh --with NAME`, without mentioning `debug_assertions`;
 - a place removed and another added in the same item: the count does not change;
 - two items of one name in one file, such as `f` in two trait impls for one type, or `g` in two modules: they share a row, so a place moved between them passes;
 - whether a row marked T is really test code;
@@ -171,7 +171,7 @@ Run `python3 tools/debug-only-places/places.py --check` from AnTT's directory: i
 | `crates/antt-lsp/src/server.rt` | `Server::semantic_tokens` | 1 | N | It is only a tripwire on a path every build already handles: an overlapping token is dropped from the editor's coloring, and nothing else happens. |
 | `crates/antt-matches/src/deriv.rt` | `Solution::new` | 1 | K | Two yeses about two different variables would make one solution step of mixed data. The J that is emitted from it is ill typed, and the kernel's check of the finished term refuses it. |
 | `crates/antt-matches/src/judge.rt` | `handed_over` | 1 | K | What a wrapper of a judgment is about to ask of (the type and both sides of a conversion; the subject of "lives before") is handed to `Sem::debug_check` first, which has it typed. An ill-typed value there is a fault of the compiler of matches: an answer about it can send the derivation a wrong way, the term that comes of that is ill typed, and the kernel's check of the finished term refuses it. |
-| `crates/antt-matches/src/judge.rt` | `witness` | 1 | K | The witness's second property: it converts with the value that it stands for. It costs steps, so it is asked only of an implementation that says so (`Sem::checks_what_computes`): the crate's own model does, and `antt-refiner` under `tools/cfg/audit-read-back.toml`. One that does not puts another value into the state, the emitted term no longer fits its equation's type, and the kernel refuses it. |
+| `crates/antt-matches/src/judge.rt` | `witness` | 1 | K | The witness's second property: it converts with the value that it stands for. It costs steps, so it is asked only of an implementation that says so (`Sem::checks_what_computes`): the crate's own model does, and `antt-refiner` under `pinned.sh --with audit-read-back`. One that does not puts another value into the state, the emitted term no longer fits its equation's type, and the kernel refuses it. |
 | `crates/antt-matches/src/state.rt` | `State::bind_again` | 1 | N | No check: it keeps the list of what has left the state, which the debug-only check of the state's invariants alone reads. Other builds keep no such list. |
 | `crates/antt-matches/src/state.rt` | `State::columns_now` | 1 | K R | Every step brings the columns' own slots up to date (`State::through`), so a node's record takes their values as they are held. Were one owed a substitution, a recursion node's record would hold a column as it stood some steps before, and a call served there would be compared with that: it is refused though it is right, or the served term is ill typed and the kernel's check of the finished term refuses it. |
 | `crates/antt-matches/src/state.rt` | `State::take_out` | 1 | N | As `State::bind_again`: it adds to the list that the debug-only check of the state's invariants alone reads. |

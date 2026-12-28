@@ -972,7 +972,7 @@ impl El<'_, '_> {
         };
         let new = self.written_by(&mut p, weakened, 0);
         if let Some((h, values::Cx { env, depth, .. })) = handed.and_then(|h| Some((h, h.at?)))
-            && cfg!(antt_audit_read_back)
+            && cfg!(feature = "audit-read-back")
             && p.lost.is_none()
         {
             let levels = [&h.levels[..], &own.levels].concat();

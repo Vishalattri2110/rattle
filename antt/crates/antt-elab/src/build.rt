@@ -162,7 +162,7 @@ use std::marker::PhantomData;
 ///
 /// What a walker would refuse later the bound refuses early: where the tree is made, and with the
 /// place of the misuse. It is not what keeps a walker from overflowing the stack: each checks the
-/// budget as it descends or is a loop (`tools/recursion-audit`, whose list names the exceptions).
+/// budget as it descends or is a loop, which no tool checks now: whoever adds a walker sees to it.
 ///
 /// The six walkers below are those that runs met under the default step limit, measured before any of
 /// them checked the stack or became a loop. The constant is nearly twice what the hungriest of them took
@@ -1278,7 +1278,7 @@ impl<'t> Builder<'t> {
         let mut misuse = None;
         let mut ast = Ast::default();
         ast.set_tree(self.entry.next_arena());
-        #[cfg(antt_second_reading)]
+        #[cfg(feature = "second-reading")]
         crate::second_reading::begin_with_idle_nodes(&mut ast);
         let mut mods = Vec::with_capacity(modules.len());
         for m in modules {

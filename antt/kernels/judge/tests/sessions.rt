@@ -63,7 +63,7 @@ fn sessions() {
 
 #[test]
 #[cfg_attr(
-    any(antt_plain_way, antt_lower_at_once),
+    any(feature = "plain-way", feature = "lower-at-once"),
     ignore = "these builds meet other limits"
 )]
 fn each_frame_gets_the_answer_that_is_due() {

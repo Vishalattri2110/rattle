@@ -4,7 +4,9 @@
 files:
   - {"path": "antt/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/bench/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/crates/antt-appendvec/miri.sh", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/bench/measure.sh", "change": "edited", "why": "It builds the program with the Rattle compiler, no longer with cargo (#2138)"}
+  - {"path": "antt/bench/workload/README.md", "change": "edited", "why": "It builds the program with the Rattle compiler, no longer with cargo (#2138)"}
+  - {"path": "antt/crates/antt-appendvec/miri.sh", "change": "deleted", "why": "Miri reads Rust only, and the checker is Rattle now (#2138)"}
   - {"path": "antt/crates/antt-appendvec/src/sha_ni.rs", "change": "renamed to antt/crates/antt-appendvec/src/sha_ni.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-appendvec/tests/rt_stress.rs", "change": "renamed to antt/crates/antt-appendvec/tests/rt_stress.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-bytes/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
@@ -16,10 +18,11 @@ files:
   - {"path": "antt/crates/antt-bytes/src/made.rs", "change": "renamed to antt/crates/antt-bytes/src/made.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-bytes/src/span.rs", "change": "renamed to antt/crates/antt-bytes/src/span.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-bytes/src/straight.rs", "change": "renamed to antt/crates/antt-bytes/src/straight.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-cli/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/crates/antt-cli/src/progress.rs", "change": "renamed to antt/crates/antt-cli/src/progress.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-cli/src/sweep.rs", "change": "renamed to antt/crates/antt-cli/src/sweep.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-core/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/crates/antt-core/build.rs", "change": "renamed to antt/crates/antt-core/build.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-core/build.rs", "change": "deleted", "why": "Cargo's build script; tools/antt-rattle hands the source stamp to the compiler itself (#2138)"}
   - {"path": "antt/crates/antt-core/built-in/char.core.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/crates/antt-core/built-in/string.core.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/crates/antt-core/src/built_in.rs", "change": "renamed to antt/crates/antt-core/src/built_in.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -510,11 +513,15 @@ files:
   - {"path": "antt/crates/antt-export/tests/common/reader.rs", "change": "renamed to antt/crates/antt-export/tests/common/reader.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-export/tests/other_sessions.rs", "change": "renamed to antt/crates/antt-export/tests/other_sessions.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-export/tests/reads_back.rs", "change": "renamed to antt/crates/antt-export/tests/reads_back.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-formats/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/crates/antt-formats/src/directory.rs", "change": "renamed to antt/crates/antt-formats/src/directory.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-formats/src/envelope.rs", "change": "renamed to antt/crates/antt-formats/src/envelope.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-formats/src/lib.rs", "change": "renamed to antt/crates/antt-formats/src/lib.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-ide/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
+  - {"path": "antt/crates/antt-lsp/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/crates/antt-lsp/src/framing.rs", "change": "renamed to antt/crates/antt-lsp/src/framing.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-lsp/src/lib.rs", "change": "renamed to antt/crates/antt-lsp/src/lib.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-matches/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/crates/antt-matches/src/elim.rs", "change": "renamed to antt/crates/antt-matches/src/elim.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-matches/src/elim/tests.rs", "change": "renamed to antt/crates/antt-matches/src/elim/tests.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-matches/src/faces/fixtures.rs", "change": "renamed to antt/crates/antt-matches/src/faces/fixtures.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -558,6 +565,7 @@ files:
   - {"path": "antt/crates/antt-matches/src/unify/solve.rs", "change": "renamed to antt/crates/antt-matches/src/unify/solve.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-matches/src/unify/tests.rs", "change": "renamed to antt/crates/antt-matches/src/unify/tests.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-matches/src/wait.rs", "change": "renamed to antt/crates/antt-matches/src/wait.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-native/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/crates/antt-native/src/char.rs", "change": "renamed to antt/crates/antt-native/src/char.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-native/src/lib.rs", "change": "renamed to antt/crates/antt-native/src/lib.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-native/src/list.rs", "change": "renamed to antt/crates/antt-native/src/list.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -565,6 +573,7 @@ files:
   - {"path": "antt/crates/antt-native/src/string.rs", "change": "renamed to antt/crates/antt-native/src/string.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-native/tests/nat_second_oracle/big.rs", "change": "renamed to antt/crates/antt-native/tests/nat_second_oracle/big.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/crates/antt-native/tests/nat_second_oracle/main.rs", "change": "renamed to antt/crates/antt-native/tests/nat_second_oracle/main.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/crates/antt-process-sys/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/crates/antt-refiner/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/crates/antt-refiner/clippy.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/crates/antt-refiner/src/audit.rs", "change": "renamed to antt/crates/antt-refiner/src/audit.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1181,6 +1190,7 @@ files:
   - {"path": "antt/docs/elaborator/codes/types-type-mismatch.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/codes/types-unreachable-clause.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/crates.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/docs/elaborator/matches/s03.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/matches/s04.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/matches/s06.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/matches/s07.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
@@ -1191,6 +1201,7 @@ files:
   - {"path": "antt/docs/elaborator/messages-as-data.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/s1-pipeline.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/s2-lexing-layout-mixfix.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/docs/elaborator/s5-metavariables.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/elaborator/s6-what-the-kernel-is-asked.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/kernel/cubical.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/docs/kernel/extension-types.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
@@ -1318,7 +1329,7 @@ files:
   - {"path": "antt/fixtures/surface/reject/clauses/WhereHelperRefusedThoughItsFunctionIsWithheld.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/fixtures/surface/reject/hits/FaultOnlyTheKernelSeesInAPathCaseBeneathARecursiveMatch.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/kernels/judge/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/kernels/judge/miri.sh", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/kernels/judge/miri.sh", "change": "deleted", "why": "Miri reads Rust only, and the checker is Rattle now (#2138)"}
   - {"path": "antt/kernels/judge/src/audit.rs", "change": "renamed to antt/kernels/judge/src/audit.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/judge/src/bind.rs", "change": "renamed to antt/kernels/judge/src/bind.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/judge/src/check.rs", "change": "renamed to antt/kernels/judge/src/check.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1352,6 +1363,7 @@ files:
   - {"path": "antt/kernels/judge/tests/runs.rs", "change": "renamed to antt/kernels/judge/tests/runs.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/judge/tests/sessions.rs", "change": "renamed to antt/kernels/judge/tests/sessions.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/Cargo.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/kernels/proved/kernel/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/admit.rs", "change": "renamed to antt/kernels/proved/kernel/src/admit.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/advice/check.rs", "change": "renamed to antt/kernels/proved/kernel/src/advice/check.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/advice/code.rs", "change": "renamed to antt/kernels/proved/kernel/src/advice/code.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1407,7 +1419,7 @@ files:
   - {"path": "antt/kernels/proved/kernel/src/tag.rs", "change": "renamed to antt/kernels/proved/kernel/src/tag.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/twins.rs", "change": "renamed to antt/kernels/proved/kernel/src/twins.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/kernel/src/type_of.rs", "change": "renamed to antt/kernels/proved/kernel/src/type_of.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
-  - {"path": "antt/kernels/proved/miri.sh", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/kernels/proved/miri.sh", "change": "deleted", "why": "Miri reads Rust only, and the checker is Rattle now (#2138)"}
   - {"path": "antt/kernels/proved/src/census.rs", "change": "renamed to antt/kernels/proved/src/census.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/src/share.rs", "change": "renamed to antt/kernels/proved/src/share.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/src/shelf.rs", "change": "renamed to antt/kernels/proved/src/shelf.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1415,17 +1427,21 @@ files:
   - {"path": "antt/kernels/proved/store/src/lib.rs", "change": "renamed to antt/kernels/proved/store/src/lib.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/store/src/life.rs", "change": "renamed to antt/kernels/proved/store/src/life.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/store/src/pool.rs", "change": "renamed to antt/kernels/proved/store/src/pool.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
-  - {"path": "antt/kernels/proved/store/src/raw/miri.rs", "change": "renamed to antt/kernels/proved/store/src/raw/miri.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/kernels/proved/store/src/raw/miri.rs", "change": "deleted", "why": "Miri reads Rust only, and the checker is Rattle now (#2138)"}
   - {"path": "antt/kernels/proved/tests/far.rs", "change": "renamed to antt/kernels/proved/tests/far.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/kernels/proved/tests/threads.rs", "change": "renamed to antt/kernels/proved/tests/threads.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
+  - {"path": "antt/kernels/proved/wide/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/kernels/proved/wide/src/lib.rs", "change": "renamed to antt/kernels/proved/wide/src/lib.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/third_party/lean4/kernel/port/kernel.rs", "change": "renamed to antt/mathlib/third_party/lean4/kernel/port/kernel.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/third_party/lean4/kernel/translate/kernel.rs", "change": "renamed to antt/mathlib/third_party/lean4/kernel/translate/kernel.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/third_party/mathlib/overrides/TrOvDirect.lean", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/mathlib/tools/port/Cargo.lock", "change": "deleted", "why": "The checker has no outside Rust packages and cargo no longer builds it, so nothing reads a lock file (#2138)"}
+  - {"path": "antt/mathlib/tools/port/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/mathlib/tools/port/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/mathlib/tools/port/base/inst/TrVia.lean", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/mathlib/tools/port/base/notation/TrNote.lean", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/mathlib/tools/port/base/solve/TrOmega.lean", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/mathlib/tools/port/over.sh", "change": "edited", "why": "It builds the program with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "antt/mathlib/tools/port/src/base.rs", "change": "renamed to antt/mathlib/tools/port/src/base.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/tools/port/src/big.rs", "change": "renamed to antt/mathlib/tools/port/src/big.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/tools/port/src/cases.rs", "change": "renamed to antt/mathlib/tools/port/src/cases.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1474,6 +1490,8 @@ files:
   - {"path": "antt/mathlib/tools/port/src/wf.rs", "change": "renamed to antt/mathlib/tools/port/src/wf.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/tools/port/src/wrap.rs", "change": "renamed to antt/mathlib/tools/port/src/wrap.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/tools/port/tables.sh", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/mathlib/tools/translate/Cargo.lock", "change": "deleted", "why": "The checker has no outside Rust packages and cargo no longer builds it, so nothing reads a lock file (#2138)"}
+  - {"path": "antt/mathlib/tools/translate/Cargo.toml", "change": "edited", "why": "The lint tables and build profiles only cargo read are gone; Rattle's build reads the names and dependencies (#2138)"}
   - {"path": "antt/mathlib/tools/translate/base/REPAIR.txt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/mathlib/tools/translate/base/src/Base/Cases.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/mathlib/tools/translate/base/src/Base/Inductive.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
@@ -1503,6 +1521,7 @@ files:
   - {"path": "antt/mathlib/tools/translate/src/util.rs", "change": "renamed to antt/mathlib/tools/translate/src/util.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/mathlib/tools/translate/src/wrap.rs", "change": "renamed to antt/mathlib/tools/translate/src/wrap.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/port/seplogic/src/Sem/SmokeFUpd.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/rustfmt.toml", "change": "deleted", "why": "Settings of the Rust formatter; the files are Rattle now (#2138)"}
   - {"path": "antt/third_party/agda/crates/antt-core/built-in/nat.core.antt", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/third_party/agda/crates/antt-elab/src/scope/blocks.rs", "change": "renamed to antt/third_party/agda/crates/antt-elab/src/scope/blocks.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/third_party/cctt/crates/antt-terms/src/interval.rs", "change": "renamed to antt/third_party/cctt/crates/antt-terms/src/interval.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
@@ -1539,6 +1558,7 @@ files:
   - {"path": "antt/tools/agda2antt/fixtures/ownership/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/agda2antt/fixtures/passed/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/agda2antt/fixtures/passed/agda/UnderAField.agda", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/agda2antt/fixtures/redump.sh", "change": "edited", "why": "It builds the program with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "antt/tools/agda2antt/fixtures/slips/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/agda2antt/fixtures/slips/agda/HiddenLambda.agda", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/agda2antt/fixtures/slips/agda/PairArg.agda", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
@@ -1591,17 +1611,36 @@ files:
   - {"path": "antt/tools/agda2antt/tests/deep_terms.rs", "change": "renamed to antt/tools/agda2antt/tests/deep_terms.rt", "why": "Every file is Rattle: the checker, written in the Rust dialect, is .rt files that say so in the first line of each crate (#2138)"}
   - {"path": "antt/tools/agda2antt/values.py", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/call-twins/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/tools/cfg/audit-comparisons.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/tools/cfg/audit-read-back.toml", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/cfg/all-shared.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/any-unix.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/audit-comparisons.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/audit-read-back.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/lower-at-once.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/plain-way.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/recheck.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
+  - {"path": "antt/tools/cfg/second-reading.toml", "change": "deleted", "why": "Cargo settings for one variant of the checker; tools/antt-rattle builds the variants with --with (#2138)"}
   - {"path": "antt/tools/codes-page/codes.py", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/debug-only-places/places.py", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/invisible-characters/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/limit-ladder/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/long-mismatches/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/match-faults/README.md", "change": "edited", "why": "It builds and runs the checker's tests with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "antt/tools/match-faults/faults.py", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/match-faults/run.py", "change": "edited", "why": "It builds and runs the checker's tests with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "antt/tools/no-default-stack/rewrite.py", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
   - {"path": "antt/tools/own-library-paths/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/par-tests/landing-skip-tests.txt", "change": "edited", "why": "Its header names the tool that reads it now, tools/antt-rattle/run_tests.py (#2138)"}
+  - {"path": "antt/tools/par-tests/slow-first.txt", "change": "deleted", "why": "It ran the test programs cargo had built; tools/antt-rattle/run_tests.py builds and runs them now (#2138)"}
   - {"path": "antt/tools/paste-back/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
-  - {"path": "antt/tools/recursion-audit/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/pgo/build.sh", "change": "deleted", "why": "Profile-guided build by the Rust compiler, which no longer builds the checker (#2138)"}
+  - {"path": "antt/tools/pgo/train.sh", "change": "deleted", "why": "Profile-guided build by the Rust compiler, which no longer builds the checker (#2138)"}
+  - {"path": "antt/tools/recursion-audit/README.md", "change": "deleted", "why": "It read the call graph that the Rust compiler wrote, and the checker is Rattle now (#2138)"}
+  - {"path": "antt/tools/recursion-audit/audit.sh", "change": "deleted", "why": "It read the call graph that the Rust compiler wrote, and the checker is Rattle now (#2138)"}
+  - {"path": "antt/tools/second-reading/README.md", "change": "edited", "why": "It builds and runs the checker's tests with the Rattle compiler, no longer with cargo (#2138)"}
+  - {"path": "antt/tools/second-reading/run.py", "change": "edited", "why": "It builds and runs the checker's tests with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "antt/tools/sketch-sweep/README.md", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/statement-faults/README.md", "change": "edited", "why": "It builds and runs the checker's tests with the Rattle compiler, no longer with cargo (#2138)"}
   - {"path": "antt/tools/statement-faults/faults.py", "change": "edited", "why": "It names a file of the checker that became .rt (#2138)"}
+  - {"path": "antt/tools/statement-faults/run.py", "change": "edited", "why": "It builds and runs the checker's tests with the Rattle compiler, no longer with cargo (#2138)"}
+  - {"path": "antt/tools/workspace/own-workspace.sh", "change": "deleted", "why": "It gave each checkout its own cargo workspace; nothing builds with cargo any more (#2138)"}
+  - {"path": "antt/tools/workspace/run", "change": "deleted", "why": "It gave each checkout its own cargo workspace; nothing builds with cargo any more (#2138)"}

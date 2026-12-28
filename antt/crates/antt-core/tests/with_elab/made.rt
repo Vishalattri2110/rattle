@@ -150,7 +150,7 @@ fn the_built_in_items_are_the_elaborators() {
             }
             assert!(
                 text == below,
-                "{at} is not what the elaborator makes of its source. To write it anew: ANTT_WRITE_BUILT_IN=1 cargo test -p antt-core built_in"
+                "{at} is not what the elaborator makes of its source. To write it anew: ANTT_WRITE_BUILT_IN=1 ../tools/antt-rattle/pinned.sh test antt-core --named built_in"
             );
         }
         if std::env::var_os("ANTT_WRITE_BUILT_IN").is_some() {

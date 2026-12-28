@@ -284,6 +284,11 @@ def say_misfits(misfits):
         )
 
 
+PINNED = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "../../../tools/antt-rattle/pinned.sh"
+)
+
+
 def copy_plant_build(tree, work, target, jobs, score):
     score.reached = True
     planted, misfits = fits(tree)
@@ -293,30 +298,23 @@ def copy_plant_build(tree, work, target, jobs, score):
         raise CouldNotRun("a fault could not be planted")
     copy = os.path.join(work, "tree")
     os.makedirs(copy)
-    for f in ("Cargo.toml", "Cargo.lock"):
-        shutil.copy(os.path.join(tree, f), copy)
+    shutil.copy(os.path.join(tree, "Cargo.toml"), copy)
     for d in ("crates", "kernels", "tools"):  # the workspace's members
         shutil.copytree(os.path.join(tree, d), os.path.join(copy, d))
     for path, text in planted.items():
         open(os.path.join(copy, path), "w", encoding="utf-8").write(text)
-    env = dict(os.environ, CARGO_TARGET_DIR=target)
-    env.pop(
-        "CARGO_BUILD_BUILD_DIR", None
-    )  # else part of the build would be written outside DIR
     log = os.path.join(work, "out", "build.log")
     with open(log, "wb") as out:
         built = subprocess.run(
-            # --offline: the copy lies outside the checkout, whose .cargo/config.toml says where crates may be fetched from
-            ["cargo", "build", "--locked", "--offline", "-p", "antt", "-j", str(jobs)],
-            cwd=copy,
-            env=env,
+            ["bash", PINNED, "--tree", copy, target, "build", "antt"],
+            env=dict(os.environ, JOBS=str(jobs)),
             stdout=out,
             stderr=subprocess.STDOUT,
         )
     if built.returncode != 0:
         raise CouldNotRun("the build failed (out/build.log)")
     kept = os.path.join(work, "antt-with-faults")
-    shutil.copy(os.path.join(target, "debug", "antt"), kept)
+    shutil.copy(os.path.join(target, "antt"), kept)
     return kept
 
 
@@ -746,11 +744,11 @@ def main():
         "--jobs",
         type=int,
         default=4,
-        help="cargo's jobs, and how many runs of antt at a time",
+        help="how many compilers, and how many runs of antt at a time",
     )
     p.add_argument(
         "--target-dir",
-        help="cargo's target directory; default: DIR/target, removed at the end",
+        help="the folder for the build; default: DIR/target, removed at the end",
     )
     p.add_argument(
         "--antt", help="run this program, which an earlier run built, and build nothing"

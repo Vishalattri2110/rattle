@@ -2,14 +2,14 @@
 # Copyright 2026 Anthropic PBC
 # SPDX-License-Identifier: Apache-2.0
 
-"""Rewrites Rust sources from the makers that took no stack budget, which are gone, to those that take one.
+"""Rewrites sources from the makers that took no stack budget, which are gone, to those that take one.
 
 `Limits::DEFAULT`, `Globals::new()`, `CheckOptions::default()`, `check_file(src)` and antt-text's `Session::new()` meant
 "no stack check": a caller who forgot the budget got a process that aborts on deep input. Their successors take a
 `StackBudget`, and "none" has to be written out. This program makes the mechanical part of the move, on whatever files it
 is given:
 
-    tools/no-default-stack/rewrite.py [--check] FILE.rt|DIR ...     then: cargo fmt
+    tools/no-default-stack/rewrite.py [--check] FILE.rt|DIR ...     then format them
     tools/no-default-stack/rewrite.py --cases                       its own cases alone (every run begins with them)
 
     Limits::DEFAULT.with_stack(s)                    Limits::on(s)
@@ -27,7 +27,7 @@ put the thread's real budget there by hand.
 
 It rewrites the names in `//` comments too, for the sake of doc tests: read those changes. It takes every
 `Session::new()` for antt-text's. It takes out a `use …::store::Limits;` that is left with no use. A `limits:` value
-moves into `..under(…)`, which Rust evaluates after the other fields, and takes the comment before it along.
+moves into `..under(…)`, which Rattle evaluates after the other fields, and takes the comment before it along.
 
 It leaves alone: strings and `/* */` comments; a `CheckOptions { … }` in a comment; one with `//` in the value of its
 `limits` (it says where) or a comment after its `..Default::default()`; a `check_file(src)` in a comment; a method call `x.check_file(src)`;

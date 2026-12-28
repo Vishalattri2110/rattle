@@ -23171,7 +23171,7 @@ fn the_rejected_class_looks_through_imports() {
 /// surface fixture (accepted, rejected, and the report fixtures with their holes) and every library
 /// module is checked with a cache: no declaration anywhere is refused as malformed (a checked
 /// file's own groups), and a key is taken for each group of the modules it imports: in a build with
-/// debug assertions, which `cargo test` is, `session/recorded.rt` `admit_recorded` stops on a group that
+/// debug assertions, which `../tools/antt-rattle/pinned.sh test` is, `session/recorded.rt` `admit_recorded` stops on a group that
 /// gets none. The three ported libraries are not swept here
 /// (each file would be checked with its imports); a library check of each with a cache and
 /// `ANTT_CACHE_DEBUG=1` asks the same of their groups, and its notes say if one got no key.

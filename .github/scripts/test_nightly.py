@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ci_slots as S  # noqa: E402
 import nightly as N  # noqa: E402
 
-NAME = "windows-tests.yml"
+NAME = "crypto-proofs.yml"
 TEXTS = {p.name: p.read_text(encoding="utf-8") for p in S.WORKFLOWS.glob("*.yml")}
 
 
@@ -85,7 +85,7 @@ class Watch(unittest.TestCase):
         self.assertEqual(self.after(run(3, "success"), run(2, "success")), [])
 
     def test_a_cancelled_run_opens_nothing_and_closes_nothing(self):
-        self.hub.jobs = [job("cargo test (Windows x86-64)", 10)]
+        self.hub.jobs = [job("stack/crypto proofs", 10)]
         self.assertEqual(self.after(run(1, "cancelled")), [])
         self.after(run(1, "failure"))
         self.assertEqual(self.after(run(2, "cancelled")), [])
@@ -94,7 +94,7 @@ class Watch(unittest.TestCase):
         self.assertIn("since the last one that passed: 1", self.hub.issues[0]["body"])
 
     def test_a_run_its_time_limit_ended_is_red(self):
-        self.hub.jobs = [job("cargo test (Windows x86-64)", 240)]
+        self.hub.jobs = [job("stack/crypto proofs", 55)]
         self.after(run(1, "cancelled"))
         self.assertEqual(len(self.hub.issues), 1)
 
@@ -146,7 +146,7 @@ class Workflows(unittest.TestCase):
 
     def test_a_long_daily_job_asks_whether_it_is_needed(self):
         found = list(self.long_daily_jobs())
-        self.assertGreater(len(found), 1)
+        self.assertTrue(found)
         for name, blocks, condition in found:
             self.assertIn("needs.ready.outputs.go", condition, name)
             self.assertIn(f"nightly.py needed {name} | tee -a \"$GITHUB_OUTPUT\"\n", blocks["ready"])

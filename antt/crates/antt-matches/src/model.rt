@@ -494,7 +494,7 @@ impl Model {
             said_outside: None,
             refused_call: None,
             bodies: Vec::new(),
-            // (`ANTT_MODEL_STATES=1 cargo test` runs every test of the crate with each clause stated.)
+            // (`ANTT_MODEL_STATES=1 ../tools/antt-rattle/pinned.sh test` runs every test of the crate with each clause stated.)
             states: std::env::var_os("ANTT_MODEL_STATES").is_some(),
             opaque: Vec::new(),
             reading_opaque: false,

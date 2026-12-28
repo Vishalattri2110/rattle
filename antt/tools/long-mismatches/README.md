@@ -62,7 +62,7 @@ A refusal that tells two sides (its error has `expected` and `actual`, or its se
 
 AnTT's own prints cannot say what they leave out. Two things can.
 
-**The uncapped build** (`--whole-antt`): the same source with six constants raised, so that a message's terms are printed to 256 KiB and nothing is taken out of them, and one held where it was. It is an instrument, and is never to land. `cargo build --release -p antt` takes nine and a half minutes at 12 jobs.
+**The uncapped build** (`--whole-antt`): the same source with six constants raised, so that a message's terms are printed to 256 KiB and nothing is taken out of them, and one held where it was. It is an instrument, and is never to land. `../tools/antt-rattle/pinned.sh --tree COPY OUT build antt` builds it from a copy of `antt/` with those constants.
 
 ```
 crates/antt-elab/src/report.rt     SHOWN_CAP 4096 -> 1 << 18;  SPAN_CAP 1200 -> 1 << 20;  DIFFERENCE_CAP (160, 60) and SHORTER_PART_CAP (400, 60) -> (1 << 20, 60)

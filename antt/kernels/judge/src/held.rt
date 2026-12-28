@@ -144,7 +144,7 @@ impl Machine<'_> {
         match *self.terms.list(List(held.0)) {
             ref few if few.len() <= 4 => few.iter().any(|&p| g.entails(SymId(p), q)),
             _ => {
-                if !self.spans.contains_key(&held) || cfg!(antt_plain_way) {
+                if !self.spans.contains_key(&held) || cfg!(feature = "plain-way") {
                     let mut span = Span::default();
                     for p in g.greatest(held) {
                         let below = g.symbol_info(p).below.iter().map(|row| row[1].count_ones());
@@ -169,7 +169,7 @@ impl Machine<'_> {
             _ if held == part => true,
             ..=4 => all(self),
             wide => {
-                if self.included.get(key) == 0 || cfg!(antt_plain_way) {
+                if self.included.get(key) == 0 || cfg!(feature = "plain-way") {
                     self.meter.tick(wide as u64 / 16);
                     let it = all(self);
                     self.included.put(key, 1 + u64::from(it));
@@ -184,7 +184,7 @@ impl Machine<'_> {
             return Held(a.0.max(b.0));
         }
         let (g, key) = (self.g, [u64::from(a.0) << 32 | u64::from(b.0)]);
-        if self.joined.get(key) == 0 || cfg!(antt_plain_way) {
+        if self.joined.get(key) == 0 || cfg!(feature = "plain-way") {
             let all = Vec::from_iter(g.greatest(a).chain(g.greatest(b)));
             self.meter.tick(64 * all.len() as u64);
             let both = self

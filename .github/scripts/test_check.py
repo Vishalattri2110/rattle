@@ -117,7 +117,7 @@ class SameAsCi(unittest.TestCase):
 
     def test_every_command_of_the_build_job_runs_here(self):
         here = words(C.antt_steps([]))
-        for cmd in ("cargo build --release -p antt -p antt-core", "antt_std_check.py", "first_proof.py"):
+        for cmd in ("tools/antt-rattle/pinned.sh build antt antt-core", "antt_std_check.py", "first_proof.py"):
             self.assertIn(cmd, self.jobs["antt"])
             self.assertIn(cmd, here)
 
@@ -145,13 +145,13 @@ class Scope(unittest.TestCase):
         self.assertEqual(self.names("docs/a.md"), [s.name for s in C.repo_steps("BASE", "UP")])
 
     def test_antt_and_stack_changes_add_their_own(self):
-        self.assertIn("release build", self.names("antt/lib/x.antt"))
-        self.assertIn("cargo test -p antt-text", self.names("antt/crates/antt-text/src/lib.rt"))
-        self.assertNotIn("release build", self.names("stack/ui/src/lib.rt"))
+        self.assertIn("build of antt", self.names("antt/lib/x.antt"))
+        self.assertIn("tests of antt-text", self.names("antt/crates/antt-text/src/lib.rt"))
+        self.assertNotIn("build of antt", self.names("stack/ui/src/lib.rt"))
         self.assertIn("stack crate tests", self.names("stack/ui/src/lib.rt"))
 
     def test_quick_leaves_the_builds_out(self):
-        self.assertNotIn("release build", self.names("antt/lib/x.antt", quick=True))
+        self.assertNotIn("build of antt", self.names("antt/lib/x.antt", quick=True))
 
     def test_the_long_test_programs_are_named_and_not_run(self):
         step = [s for s in C.antt_steps(["antt/crates/antt-elab/src/lib.rt"]) if "antt-elab" in s.name][0]
@@ -167,11 +167,11 @@ class Report(unittest.TestCase):
         C.os.environ.pop("CHECK_HAS_EVERY_TOOL", None)
 
     def test_a_step_that_a_runner_of_ci_could_not_start_fails_there(self):
-        steps = [C.Step("a", ["a"]), C.Step("b", ["b"], missing="cargo is not installed"),
+        steps = [C.Step("a", ["a"]), C.Step("b", ["b"], missing="bash is not installed"),
                  C.Step("c", ["c"], missing="long; run it yourself", left_out=True)]
         said = []
         self.assertEqual(C.report(steps, lambda s: (0, "", 0), said.append, equipped=True), (["b"], ["c"]))
-        self.assertTrue(any(line.startswith("FAILED   b: cargo is not installed") for line in said), said)
+        self.assertTrue(any(line.startswith("FAILED   b: bash is not installed") for line in said), said)
         self.assertEqual(C.report(steps, lambda s: (0, "", 0), said.append, equipped=False), ([], ["b", "c"]))
 
     def test_the_workflow_that_installs_the_tools_says_so(self):
@@ -182,7 +182,7 @@ class Report(unittest.TestCase):
 
     def test_only_the_long_tests_are_left_out_by_choice(self):
         # (the names are given, so the test is the same in a tree without antt/)
-        with mock.patch.object(C.shutil, "which", lambda name: None), \
+        with mock.patch.object(C, "has_compiler", lambda: False), \
                 mock.patch.object(C, "antt_crates", lambda files: ["antt-elab", "antt-text"]):
             steps = C.antt_steps([])
         crates = {s.name.split()[-1]: s.left_out for s in steps}
@@ -256,11 +256,12 @@ class Report(unittest.TestCase):
         self.assertRegex(said, "left to the pull request's CI: stack crate tests, .*cargo rattle")
 
     def test_before_ci_runs_what_no_job_of_ci_runs(self):
-        with mock.patch.object(C.shutil, "which", lambda name: name), mock.patch.object(C.tree_checks, "missing", lambda *_: None):
+        with mock.patch.object(C, "has_compiler", lambda: True), mock.patch.object(C.tree_checks, "missing", lambda *_: None), \
+                mock.patch.object(C, "antt_crates", lambda files: ["antt-text"]):
             self.run_main(0, "--before-ci", files="antt/lib/x.antt\n.github/scripts/plan.py")
-        self.assertIn("format of antt", self.ran)
+        self.assertIn("tests of antt-text", self.ran)
         self.assertIn("planted CI bugs are caught", self.ran)
-        self.assertNotIn("release build", self.ran)
+        self.assertNotIn("build of antt", self.ran)
 
     def test_a_branch_that_conflicts_with_main_gets_no_line(self):
         for argv in ([], ["--before-ci"]):

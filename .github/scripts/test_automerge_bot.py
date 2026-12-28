@@ -238,7 +238,7 @@ class RefusedChecklist(unittest.TestCase):
 class MainGates(unittest.TestCase):
     """merge(): a merged pull request starts main's push gates, stale checklist or not.
 
-    A merge through GITHUB_TOKEN starts no push runs, so platforms.yml, landing.yml
+    A merge through GITHUB_TOKEN starts no push runs, so landing.yml
     and stack-cloud.yml only run if dispatch_main_gates() is called for it.
     """
 

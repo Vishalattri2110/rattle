@@ -16,7 +16,7 @@ A test runner executes the assertions someone wrote. Red testing shows that a sp
 |---|---|
 | Rattle tests | [Testing](../../rattle/README.md#testing) |
 | `stack/` tests | `stack/test.sh`, built with Rattle by `stack/rattle.sh` |
-| Unsafe code | In `rattle/` a contract and its proof; some `antt/` crates still keep a `miri-checked` record, which `devloop.sh` compares with the tree |
+| Unsafe code | In `rattle/` a contract and its proof; in `antt/` a SAFETY argument beside each block and native tests, since no tool judges it there |
 | AnTT tests | `FMT_CHECK=1 ./devloop.sh --landing` in `antt/` (Linux): the last part that is not built with Rattle yet |
 | CI | `ci-ok` (everything) and `trusted-base` (a trusted-path change must have a `## Soundness` section) |
 | Lessons | `MISTAKES.yaml`: each lesson names the check that fails if the mistake returns |

@@ -279,7 +279,7 @@ impl<'h> Machine<'h> {
     /// The bytes of the text between these places; many are not copied.
     fn slice(&mut self, v: Val, from: usize, to: usize) -> Val {
         let all = self.bytes(v);
-        if to < from + LONG || cfg!(antt_plain_way) {
+        if to < from + LONG || cfg!(feature = "plain-way") {
             return self.text(&all.between(from, to));
         }
         let whole = if self.kind(v) == Kind::Slice {
@@ -418,7 +418,7 @@ impl<'h> Machine<'h> {
     #[inline(always)]
     pub(crate) fn fold(&self, c: ConId, fields: Run) -> Option<Val> {
         match c.0.wrapping_sub(self.zero.0) {
-            _ if cfg!(antt_plain_way) => None,
+            _ if cfg!(feature = "plain-way") => None,
             0 => Some(Val::nat(0)),
             1 => fields
                 .get(0)
@@ -515,7 +515,7 @@ impl<'h> Machine<'h> {
             let n = self.arithmetic(ADD, v, Val::nat(sucs - above));
             self.literals.put([link.0], n.0);
         }
-        if sucs >= LONG_RUN && !cfg!(antt_plain_way) {
+        if sucs >= LONG_RUN && !cfg!(feature = "plain-way") {
             makers.into_iter().for_each(|it| self.keep_row(it));
         }
         if sucs > 0 {
@@ -777,7 +777,7 @@ impl<'h> Machine<'h> {
     /// The answer, if the arguments are known to be numerals and it costs next to nothing.
     #[inline(always)]
     pub(crate) fn answer_at_sight(&mut self, op: u8, d: DefId, args: Run) -> Option<Val> {
-        if op >= LOG2 || cfg!(antt_plain_way) {
+        if op >= LOG2 || cfg!(feature = "plain-way") {
             return None;
         }
         let mut known = |v| self.at_hand(v).filter(|&v| self.short(v));

@@ -94,4 +94,4 @@ antt report --goals --allow-holes --no-cache -j 1 faces > ../faces.json   # exit
 
 The `STATUS` table in `test_reader.py` holds the exit status of each.
 
-The projects and the exercises have holes on purpose, so the project gate leaves them to `cargo test -p antt --test proof_bench`, which holds each to its holes and to nothing else, and each exercise filled with its solution to being admitted in full.
+The projects and the exercises have holes on purpose, so the project gate leaves them to `../tools/antt-rattle/pinned.sh test antt:proof_bench`, which holds each to its holes and to nothing else, and each exercise filled with its solution to being admitted in full.

@@ -48,6 +48,7 @@ import tree_checks  # noqa: E402  (the list of the quick checks)
 # Their tests need more memory or time than a check before each push should
 # take, and no required job runs them.
 LONG_TESTS = {"antt", "antt-elab"}
+NO_COMPILER = "there is no Rattle compiler for this system yet; --before-ci leaves it to the pull request's CI"
 # How much of a failed step's output is shown: its end, and before that the lines that name what failed.
 END, NAMED = 40, 30
 # (stack/controls.py says on the lines after its FAIL what went wrong, and what the tests that failed said)
@@ -97,18 +98,17 @@ def antt_crates(files):
 
 
 def antt_steps(files):
-    cargo = None if shutil.which("cargo") else "cargo is not installed (rustup.rs)"
-    exe = "target/release/antt" + (".exe" if os.name == "nt" else "")
+    rattle = None if has_compiler() else NO_COMPILER
+    pinned, exe = ["bash", "tools/antt-rattle/pinned.sh"], "rattle/build/antt/antt"
     steps = [
-        Step("format of antt", ["cargo", "fmt", "--all", "--check"], "antt", cargo),
-        Step("release build", ["cargo", "build", "--release", "-p", "antt", "-p", "antt-core"], "antt", cargo, job="antt"),
-        Step("antt check lib", PY + [f"../{SCRIPTS}/antt_std_check.py", exe], "antt", cargo, job="antt"),
-        Step("first-proof tutorial", PY + [f"../{SCRIPTS}/first_proof.py", exe], "antt", cargo, job="antt"),
+        Step("build of antt", [*pinned, "build", "antt", "antt-core"], missing=rattle, job="antt"),
+        Step("antt check lib", script("antt_std_check.py", exe), missing=rattle, job="antt"),
+        Step("first-proof tutorial", script("first_proof.py", exe), missing=rattle, job="antt"),
     ]
     for crate in antt_crates(files):
         # antt-export and the like build in seconds; the two long ones are named, never run unasked.
         long = f"long; run (cd antt && ./devloop.sh {crate}) if you changed how it behaves" if crate in LONG_TESTS else None
-        steps.append(Step(f"cargo test -p {crate}", ["cargo", "test", "-p", crate], "antt", long or cargo, left_out=bool(long)))
+        steps.append(Step(f"tests of {crate}", [*pinned, "test", crate], missing=long or rattle, left_out=bool(long)))
     return steps
 
 
@@ -137,7 +137,7 @@ def stack_scope(files, base):
 def stack_steps(files, base):
     scope = stack_scope(files, base)
     crates = scope["stack_crates"].split()
-    rattle = None if has_compiler() else "there is no Rattle compiler for this system yet; --before-ci leaves it to the pull request's CI"
+    rattle = None if has_compiler() else NO_COMPILER
     bash = None if shutil.which("bash") else "test.sh needs bash (Git for Windows has one)"
     web = None if has_chrome() else "no Chrome or Chromium found; set CHROME to one"
     steps = [Step("stack crate tests", ["bash", "stack/test.sh", *crates], missing=rattle or bash, job="stack-rattle")]

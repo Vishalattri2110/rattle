@@ -92,7 +92,7 @@ impl<'h> Machine<'h> {
     /// The value of a term, with calls folded.
     #[inline]
     pub fn eval(&mut self, env: Env, t: Tm) -> Val {
-        if self.terms.closed(t) && !cfg!(antt_plain_way) {
+        if self.terms.closed(t) && !cfg!(feature = "plain-way") {
             return self.eval_closed(env.lv, t);
         }
         let mark = self.sp;
@@ -105,7 +105,7 @@ impl<'h> Machine<'h> {
     pub(crate) fn principal(&mut self, env: Env, t: Tm) -> Val {
         let closure = |m: &mut Self, f| {
             let f = m.fetch(env, m.terms.var(f)?);
-            (f.tag() == Tag::Lam && m.kind(f) == Kind::Clo && !cfg!(antt_plain_way)).then_some(f)
+            (f.tag() == Tag::Lam && m.kind(f) == Kind::Clo && !cfg!(feature = "plain-way")).then_some(f)
         };
         let Some((f, args)) = self
             .terms
@@ -137,7 +137,7 @@ impl<'h> Machine<'h> {
                 let v = self.run(Env { top: mark, lv }, t, Mode::Folded);
                 self.sp = mark;
                 kept(SYM, v);
-                #[cfg(antt_lower_at_once)]
+                #[cfg(feature = "lower-at-once")]
                 self.audit(Val::NONE, lv.held(), v);
                 self.closed_values.put(key, v.0);
                 v
@@ -267,7 +267,7 @@ impl<'h> Machine<'h> {
                     return self.call(d, lv, Run::EMPTY);
                 }
                 Node::Let(_, x, body) => {
-                    let x = match self.terms.mask(body) & 1 == 0 && !cfg!(antt_plain_way) {
+                    let x = match self.terms.mask(body) & 1 == 0 && !cfg!(feature = "plain-way") {
                         true => Val::NONE,
                         false => self.later(env, x),
                     };
@@ -341,7 +341,7 @@ impl<'h> Machine<'h> {
 
     /// A reference at arguments, folded.
     pub fn call(&mut self, d: DefId, lv: Lenv, args: Run<'h>) -> Val {
-        if !args.is_empty() || cfg!(antt_plain_way) {
+        if !args.is_empty() || cfg!(feature = "plain-way") {
             return self.call_anew(d, lv, args);
         }
         let key = [lv.word().0, 1 << 32 | u64::from(d.0)];

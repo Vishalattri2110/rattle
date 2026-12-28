@@ -115,7 +115,7 @@ impl El<'_, '_> {
                 });
                 Err(KernelRejected::RefusedByTheKernel { refused }.at(at))
             }
-            Some((Answer::No(kind, ..), terms)) if cfg!(antt_audit_comparisons) => {
+            Some((Answer::No(kind, ..), terms)) if cfg!(feature = "audit-comparisons") => {
                 let what = format!("the kernel refuses a long comparison ({kind:?})");
                 self.m.fail_the_audit(&what, &terms);
                 Ok(None)

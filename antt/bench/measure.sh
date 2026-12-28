@@ -16,12 +16,9 @@
 # cpu and admit all move with the machine's load, so measure the two binaries being compared
 # back to back and quote ranges; peak RSS barely moves.
 #
-# To compare a change: build base and change into two binaries (separate CARGO_TARGET_DIRs,
-# same flags — the repo's .cargo/config.toml sets -Ctarget-cpu for x86-64, so build both from
-# inside the checkout) and run this on each. Paths must not contain spaces or quotes. If the base
-# tree comes from `git archive`, touch its sources before building into a target directory that
-# has built anything before: archive stamps every file with the commit time, and cargo then takes
-# an older build for fresh — the "base" binary silently stays whatever was built there last.
+# To compare a change: build base and change from two copies of antt/, each into a folder of its own
+# (../tools/antt-rattle/pinned.sh --tree COPY OUT build antt), and run this on each. Paths must not
+# contain spaces or quotes.
 set -euo pipefail
 shopt -s inherit_errexit # the $(…) re-runs below fail the script too, not just the timed runs
 BIN=$(realpath -e "${1:?usage: bench/measure.sh BIN [RUNS]}")

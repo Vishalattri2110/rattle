@@ -166,7 +166,7 @@ pub(super) fn prelude_over(
     let opts = opts.over(project).map_err(PreludeError::Project)?;
     let file = project.map(|project| project.file.as_path());
     // (the files of a cache hold the prelude's hashes)
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     let _as_ever = crate::second_reading::off();
     // (The editor wants the signatures as they are written, so it elaborates.)
     let cache = (opts.cache.as_ref())

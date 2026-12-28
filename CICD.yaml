@@ -112,7 +112,6 @@ enforcement:
   - workflow:.github/workflows/landing.yml::devloop --landing (Linux x86-64)
   no-merge-waits-for-a-mac:
   - test:.github/scripts/test_ci_queue.py::test_no_merge_waits_for_a_mac
-  - workflow:.github/workflows/macos-build.yml::release build (macOS arm64)
   main-is-red-only-on-a-real-failure:
   - gate:.github/scripts/automerge_gate.py
   - test:.github/scripts/test_automerge_gate.py::test_a_job_that_got_no_machine_says_nothing

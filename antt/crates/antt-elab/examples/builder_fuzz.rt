@@ -6,9 +6,9 @@
 //! A random driver of the surface builder (`antt_elab::build`), for anyone who changes the builder or the session's checks.
 //!
 //! ```text
-//! cargo run -p antt-elab --example builder_fuzz -- --seed 7 --sequences 2000
-//! cargo run -p antt-elab --example builder_fuzz -- --seed 7 --only 1311     # replay one
-//! cargo run -p antt-elab --example builder_fuzz -- --self-test              # must FAIL
+//! builder_fuzz --seed 7 --sequences 2000
+//! builder_fuzz --seed 7 --only 1311     # replay one
+//! builder_fuzz --self-test              # must FAIL
 //! ```
 //!
 //! A SEQUENCE opens one session entry and submits a few declaration groups to it, each made by a
@@ -807,7 +807,7 @@ fn main() {
             failures += 1;
             println!("FAILED: seed {seed} sequence {number}: {what}");
             println!(
-                "replay: cargo run -p antt-elab --example builder_fuzz -- --seed {seed} --only {number}{}",
+                "replay: builder_fuzz --seed {seed} --only {number}{}",
                 if self_test { " --self-test" } else { "" }
             );
             println!("{}", log.join("\n"));

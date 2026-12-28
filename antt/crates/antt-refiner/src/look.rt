@@ -99,7 +99,7 @@ mod unread {
 
 /// The rule alone: each candidate is applied to blanks and unified in a trial, no try is spared by the goal's heads, and no answer is
 /// kept beyond one look-up.
-pub const PLAIN: bool = cfg!(antt_plain_way);
+pub const PLAIN: bool = cfg!(feature = "plain-way");
 
 /// Marks the level of a candidate variable that an `elim` with no motive takes apart.
 const TAKEN_APART: u32 = 1 << 31;

@@ -321,7 +321,7 @@ impl Scope {
             }
             _ => [list.into(), u64::MAX],
         };
-        if key == [0; 2] && g.terms.flags(t) & DIM == 0 && !cfg!(antt_plain_way) {
+        if key == [0; 2] && g.terms.flags(t) & DIM == 0 && !cfg!(feature = "plain-way") {
             return Ok(());
         }
         // (as the line of a `tcoe`, an application takes no dimension; this bit is free in every key)
@@ -882,7 +882,7 @@ impl<'a, 'b> Loader<'a, 'b> {
                         ref all if all.contains(&u32::MAX) => u32::MAX,
                         ref all => {
                             let row = all.iter().fold(0, |h, &l| step(h, l)) as usize % SEEN;
-                            if g.terms.list(List(lists[row])) != all || cfg!(antt_plain_way) {
+                            if g.terms.list(List(lists[row])) != all || cfg!(feature = "plain-way") {
                                 lists[row] = b.list(all).0;
                             }
                             lists[row]
@@ -902,7 +902,7 @@ impl<'a, 'b> Loader<'a, 'b> {
                     ) as usize
                         % SEEN];
                     let mut found = *row;
-                    if keyed && found.key == key && found.node.places != 0 && !cfg!(antt_plain_way)
+                    if keyed && found.key == key && found.node.places != 0 && !cfg!(feature = "plain-way")
                     {
                         kids.truncate(it.at as usize);
                         found.node.at = it.at;
@@ -1183,7 +1183,7 @@ impl<'a, 'b> Loader<'a, 'b> {
         )?;
         let t = Tm(it.tm);
         want(self.g.terms.loose(t) as usize <= depth, why(UNBOUND))?;
-        if self.cube || it.tag == VAR || cfg!(antt_plain_way) {
+        if self.cube || it.tag == VAR || cfg!(feature = "plain-way") {
             self.buf.scope.bound.truncate(depth);
             (self.buf.scope.bound.len()..depth).for_each(|_| self.buf.scope.push(Class::Term));
             let last = || self.buf.scope.bound.iter().rev().take(64).rev();

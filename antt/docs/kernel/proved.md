@@ -1,6 +1,8 @@
 # antt-proved
 
-`kernels/proved` and the three crates below it are the second kernel behind the wire (`wire.md`). `antt-core` runs it, and a build by `tools/cfg/recheck.toml` asks it after each yes of `antt-judge`.
+`kernels/proved` and the three crates below it are the second kernel behind the wire (`wire.md`). `antt-core` runs it, and a build by `pinned.sh --with recheck` asks it after each yes of `antt-judge`.
+
+In that build whatever the new kernel accepts the proved one checks too, with 100 times the steps and 4 times the memory, and its refusal counts. Lines that begin with KERNELS say where the two differ and, at the end of a check of modules, on how many checks they agree. A judgment that the elaborator asks for, which admits no item, stands if the proved kernel meets a limit on it, and is not among those agreed on. After a refusal a tactic may go on, so its term can differ from a plain build's. What a run loads is still on trust, so start from an empty cache. A promised body is judged by both and then handed over on trust, so this is a second opinion and not the run that the proof covers, which is `antt-core`'s. It runs on Linux alone.
 Charon and Aeneas translate its rules to Lean, where that translation is proved sound. The proof is not published, and is kept outside this tree. Paths of Lean files below are from the proof's folder `Antt`.
 
 ## What is proved
@@ -24,9 +26,9 @@ Charon and Aeneas translate its rules to Lean, where that translation is proved 
 
 ## What a yes rests on
 
-- `kernels/proved`, as the head of its `lib.rt` says; `knot.rt`; the store's `raw.rt`, `pool.rt` and `life.rt`, against `Refine/Store/Raw.lean`; `antt-proved-wide` and `num-bigint`, against `Refine/Std.lean`. Miri runs over the store and over small sessions (`kernels/proved/miri.sh`), but not over a heap that grows.
+- `kernels/proved`, as the head of its `lib.rt` says; `knot.rt`; the store's `raw.rt`, `pool.rt` and `life.rt`, against `Refine/Store/Raw.lean`; `antt-proved-wide` and `num-bigint`, against `Refine/Std.lean`. Miri passed the store and small sessions, but not a heap that grows, while rustc built the crates (21 December 2026); it cannot run what Rattle builds.
 - That each function under `advice/` and in the store's `hint.rt` depends on its arguments alone, but that `hint.rt` may unwind for lack of room and picks addresses at random; that neither advice nor `shelf.rt` keeps a tree past a task; that no tree of a draft heap outlives its part; and that each lasting heap lives as long as its session.
-- Charon, Aeneas and its models of std, both with patches of ours; the two scripts that drive them; Lean's kernel; rustc. Overflow checks must be on, which `Kernel::open` tests for the four crates and not for `num-bigint`.
+- Charon, Aeneas and its models of std, both with patches of ours; the two scripts that drive them; Lean's kernel; the Rattle compiler, which reads the sources that Charon read as Rust. Overflow checks must be on, which `Kernel::open` tests for the four crates and not for `num-bigint`.
 - The statements themselves: `Main`, `Session`, `Exchanges`, `Wire/`, `Rules/`, `Syntax/`, `Model/`, and the definitions that these take from `Refine/` (`StoreSpec`, `Store/Inst`, `Door/Abs`, `Data/Wire`) and `Meta/`. Read a change to them as a change to the claim.
 
 A script, which is not published, translates the crates, builds the proof from nothing, checks its axioms, has Lean's kernel check it again, and then records the sums of what it checked. A check of ours, which is not published, fails if the crates have changed since, or the proof where it is laid over this tree. The translation is made at each run and is not kept; the record has its sum and the proof's.

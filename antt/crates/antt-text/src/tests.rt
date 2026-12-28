@@ -1988,7 +1988,7 @@ fn constructors_are_written_by_their_sort_where_names_are_shared() {
     assert!(msg.contains("takes no level arguments"), "{msg}");
     // the editor: `.zero` after `Bin` is the constructor (colored so, and going to its line),
     // `Bin` before it the sort
-    antt_terms::with_large_stack(|_| {
+    antt_terms::with_large_stack(move |_| {
         use antt_ide::{Analysis, DefSite, TokenKind};
         let pool = crate::Pool::new(1);
         let src = base.to_string() + "b : Bin\nb = twice Bin.zero\n";

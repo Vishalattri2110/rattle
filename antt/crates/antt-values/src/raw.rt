@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 
 /// Windows has not these five: what they do is done here with its own. It counts memory when it is committed, touched or
 /// not, so the limit on that stands for the limit on address space, and all that can grow begins small, as under one.
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 mod libc {
     pub use ::libc::{c_int, c_void};
 
@@ -218,14 +218,14 @@ fn roomy(k: usize) -> Option<usize> {
 
 /// What Linux alone offers: a mapping at one address or none, pages that read as zero once they are given back, and
 /// pages asked for ahead.
-#[cfg(all(target_os = "linux", not(antt_any_unix)))]
+#[cfg(all(target_os = "linux", not(feature = "any-unix")))]
 mod os {
     pub const THERE: i32 = libc::MAP_FIXED_NOREPLACE;
     pub const ZEROED: Option<i32> = Some(libc::MADV_DONTNEED);
     pub const AHEAD: Option<i32> = Some(libc::MADV_POPULATE_WRITE);
 }
 
-#[cfg(not(all(target_os = "linux", not(antt_any_unix))))]
+#[cfg(not(all(target_os = "linux", not(feature = "any-unix"))))]
 mod os {
     pub const THERE: i32 = 0;
     pub const ZEROED: Option<i32> = None;
@@ -262,11 +262,11 @@ fn map(at: usize, bytes: usize) -> Option<*mut u8> {
 }
 
 /// Whether memory is charged when it is committed, as at Windows, so that what grows is reserved first and committed as it grows.
-const LAZY: bool = cfg!(all(windows, not(miri)));
+const LAZY: bool = cfg!(windows);
 
 /// Where memory is charged when it is committed (`LAZY`): address space for `total` bytes at an address of the system's choosing, of
 /// which the first `first` are committed. (Not at one of the few addresses of `roomy`, which a hundred sessions use up.)
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 fn reserved(first: usize, total: usize) -> Option<*mut u8> {
     // SAFETY: a fresh reservation aliases nothing.
     let p = unsafe { libc::reserve(total) };
@@ -282,19 +282,19 @@ fn reserved(first: usize, total: usize) -> Option<*mut u8> {
     Some(p.cast())
 }
 
-#[cfg(not(all(windows, not(miri))))]
+#[cfg(not(windows))]
 fn reserved(_: usize, _: usize) -> Option<*mut u8> {
     None
 }
 
 /// The bytes from `at` on, which lie in what `reserved` made (`LAZY`) or are free (else), are committed, or mapped there.
 fn grown(at: usize, bytes: usize) -> bool {
-    #[cfg(all(windows, not(miri)))]
+    #[cfg(windows)]
     {
         // SAFETY: the range lies in a reservation of this process, past what is committed.
         unsafe { libc::commit(std::ptr::without_provenance_mut(at), bytes) == 0 }
     }
-    #[cfg(not(all(windows, not(miri))))]
+    #[cfg(not(windows))]
     {
         map(at, bytes).is_some()
     }

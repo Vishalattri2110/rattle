@@ -18,7 +18,7 @@
 //!
 //! This uses the kernel's public interface only. What it keeps is what a telling shows, and goes to no
 //! front door. Against mistakes every build holds each copy to its
-//! original, form and children (the end of `copy_out`), and an AUDITED build ([`AUDITED`]: what `cargo test`
+//! original, form and children (the end of `copy_out`), and an AUDITED build ([`AUDITED`]: what `../tools/antt-rattle/pinned.sh test`
 //! runs) also compares every kept root as a tree before and after.
 
 use crate::fillings::tree::{TreeDigest, Walk, unrenamed};

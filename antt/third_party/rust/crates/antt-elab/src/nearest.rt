@@ -625,7 +625,7 @@ mod tests {
             fresh[0],
             percent(fresh[2], fresh[0]),
         );
-        // (`cargo test … -- --nocapture` shows them)
+        // (`../tools/antt-rattle/pinned.sh test antt-elab:unit --named NAME` shows them where the test fails)
         println!("{figures}");
         assert!(
             joined[0] > 550 && slipped[0] > 800 && twice[0] > 800,

@@ -60,7 +60,7 @@ const NO_TYPE: No = No("ExpectedType");
 pub fn named_later(terms: &term::Terms, tele: &[Tm], mut after: u64) -> Vec<bool> {
     let mut named = vec![false; tele.len()];
     for (k, &t) in tele.iter().enumerate().rev() {
-        named[k] = after & 1 == 1 || cfg!(antt_plain_way);
+        named[k] = after & 1 == 1 || cfg!(feature = "plain-way");
         // the last bit stands for all later variables
         after = (after as i64 >> 1) as u64 | terms.mask(t);
     }
@@ -114,7 +114,7 @@ pub fn definition(m: &mut Machine, ty: Tm, body: Option<Tm>) -> Res {
 
 /// Checks `t` against `ty`, which the caller knows to be a type or pretype.
 pub fn element(m: &mut Machine, ty: Tm, t: Tm) -> Res {
-    m.definition(EMPTY, ty, t, !cfg!(antt_plain_way))
+    m.definition(EMPTY, ty, t, !cfg!(feature = "plain-way"))
 }
 
 /// A subtype whose base is known to be a type or pretype is a pretype.
@@ -194,7 +194,7 @@ impl<'h> Machine<'h> {
     ) -> Res {
         let (terms, top, clauses) = (self.terms, cx.env.top, self.clauses(phi));
         let wide = |&(t, bound): &(Tm, bool)| match terms.flags(t) & term::FUZZY {
-            _ if cfg!(antt_plain_way) => top,
+            _ if cfg!(feature = "plain-way") => top,
             0 => 0,
             _ => terms.loose(t) as usize - usize::from(bound),
         };
@@ -213,7 +213,7 @@ impl<'h> Machine<'h> {
             self.meter.tick((named.len() + top - all_from) as u64 / 4);
             for k in named.iter().copied().chain(all_from..top) {
                 let was = [self.entries[k].ty, Val(self.slot(k).get())];
-                if (was[0].flags() | was[1].flags()) & s.dom == 0 && !cfg!(antt_plain_way) {
+                if (was[0].flags() | was[1].flags()) & s.dom == 0 && !cfg!(feature = "plain-way") {
                     continue;
                 }
                 let [ty, value] = was.map(|v| self.subst_later(v, s));
@@ -531,7 +531,7 @@ impl<'h> Machine<'h> {
         while let (Node::Pi(a, b), Node::Lam(binder, body)) =
             (self.terms.node(ty), self.terms.node(t))
             && binder == binder_for(self.terms, a)
-            && !cfg!(antt_plain_way)
+            && !cfg!(feature = "plain-way")
         {
             if let Binder::Proof(_) = binder {
                 self.meter.probe();
@@ -620,7 +620,7 @@ impl<'h> Machine<'h> {
                 (env, ty) = self.open_pi(more)?;
             };
             self.argument(cx, a, env, dom)?;
-            let named = self.terms.mask(cod) & 1 == 1 || cfg!(antt_plain_way);
+            let named = self.terms.mask(cod) & 1 == 1 || cfg!(feature = "plain-way");
             let a = if named {
                 self.later(cx.env, a)
             } else {
@@ -761,7 +761,7 @@ impl<'h> Machine<'h> {
         self.meter.probe();
         use Node::*;
         let found = match self.terms.node(t) {
-            Var(ix) if self.type_of_index(cx, ix) == ty && !cfg!(antt_plain_way) => return Ok(()),
+            Var(ix) if self.type_of_index(cx, ix) == ty && !cfg!(feature = "plain-way") => return Ok(()),
             Lam(..) | Let(..) | Con(..) | Rec(..) | ExtLam(_) | InS(_) | Sys(_) | VIn(_)
             | Box(..) => {
                 assert!(ty != Val::NONE && ty != Val::STAR, "no mark of a mode");

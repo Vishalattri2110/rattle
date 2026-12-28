@@ -3,8 +3,6 @@
 
 #![conditional]
 
-//! Small enough for Miri (miri.sh), which judges each access; those named `threads` run under many schedules.
-
 use super::*;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Mutex;
@@ -112,7 +110,6 @@ fn an_arena_is_filled_to_its_last_word_and_no_further() {
 }
 
 /// On Windows it grows in place, in steps, and a reset gives back those past the first 16 MiB.
-#[cfg(not(miri))]
 #[test]
 fn a_large_arena_is_filled_again_after_a_reset() {
     // SAFETY: no node is read after the reset that follows it.
@@ -135,7 +132,6 @@ fn a_large_arena_is_filled_again_after_a_reset() {
 }
 
 /// What a reset gives back reads as zero on every system, as a cell that a past task wrote must not serve a new one.
-#[cfg(not(miri))]
 #[test]
 fn what_a_reset_gives_back_reads_as_zero() {
     const KEPT: usize = 1 << 24;
@@ -156,7 +152,7 @@ fn what_a_reset_gives_back_reads_as_zero() {
     }
 }
 
-#[cfg(all(windows, not(miri)))]
+#[cfg(windows)]
 #[test]
 fn steps_are_taken_and_given_back_all_or_none() {
     const STEP: usize = 1 << 21;

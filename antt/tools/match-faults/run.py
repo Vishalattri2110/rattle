@@ -168,29 +168,16 @@ def planted(tree):
 def build(tree, work, target, jobs):
     copy = os.path.join(work, "tree")
     os.makedirs(copy)
-    for name in ("Cargo.toml", "Cargo.lock"):
-        shutil.copy(os.path.join(tree, name), copy)
+    shutil.copy(os.path.join(tree, "Cargo.toml"), copy)
     for name in ("crates", "kernels", "tools"):  # the workspace's members
         shutil.copytree(os.path.join(tree, name), os.path.join(copy, name))
     for path, text in planted(copy).items():
         open(os.path.join(copy, path), "w", encoding="utf-8").write(text)
-    env = dict(os.environ, CARGO_TARGET_DIR=target, CARGO_BUILD_JOBS=str(jobs))
-    # (the dev profile on purpose: its assertions count among the guards)
+    # (built without the optimizer on purpose: its debug assertions count among the guards)
+    pinned = os.path.join(HERE, "../../../tools/antt-rattle/pinned.sh")
     ran = subprocess.run(
-        [
-            "nice",
-            "-n",
-            "19",
-            "cargo",
-            "build",
-            "-p",
-            "antt",
-            "--offline",
-            "--color",
-            "never",
-        ],
-        cwd=copy,
-        env=env,
+        ["nice", "-n", "19", "bash", pinned, "--tree", copy, target, "build", "antt"],
+        env=dict(os.environ, JOBS=str(jobs)),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -201,7 +188,7 @@ def build(tree, work, target, jobs):
     if ran.returncode != 0:
         raise CouldNotRun("the build of the planted copy failed: DIR/out/build.log")
     program = os.path.join(work, "antt-with-faults")
-    shutil.copy(os.path.join(target, "debug", "antt"), program)
+    shutil.copy(os.path.join(target, "antt"), program)
     return program
 
 

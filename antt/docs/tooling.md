@@ -193,9 +193,7 @@ server now answers for both of AnTT's file formats:
   allowlist: `serde_json`, which `crates/antt`, `crates/antt-elab` and `crates/antt-formats` use too — LSP is JSON-RPC, and
   reading and writing JSON is the one thing the server cannot reasonably do by hand. What
   builds with it is `serde_core`, `itoa`,
-  `zmij` and `memchr` (the workspace `Cargo.lock` also lists `serde`, `serde_derive`, `syn`,
-  `quote`, `proc-macro2` and `unicode-ident` — version pins `serde_json` and `serde_core` declare
-  under a never-true `cfg`, never compiled).
+  `zmij` and `memchr`.
   Not taken: `lsp-types`
   (typed structs for every protocol message) and `lsp-server` (a crossbeam message loop) — the
   server answers six kinds of message, each built as a `json!` literal that mirrors the

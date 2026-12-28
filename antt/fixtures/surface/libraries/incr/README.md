@@ -21,7 +21,7 @@ oracle makes of this tree, a line an edit: the kind, the site, the file, the byt
 (`crates/antt-elab/src/tests/edits.rt`) makes those edits under a HOST, which builds these modules through the surface builder, at tickets
 and at ranges of the text, and holds a check from the groups' records to one from nothing. The oracle cannot do that itself: what turns a text into
 calls of the builder is private to antt-elab. The oracle's test `the_edits_of_the_fixture_are_written_down` fails if the file is not what it would write
-today, and says how to write it: `ANTT_ORACLE_REWRITE=1 cargo test -p antt --test incremental_oracle the_edits_of_the_fixture_are_written_down`.
+today, and says how to write it: `ANTT_ORACLE_REWRITE=1 ../tools/antt-rattle/pinned.sh test antt:incremental_oracle --named the_edits_of_the_fixture_are_written_down`.
 
 Rewrites, Eliminates, Matches, Opens and Searches (and Shapes and Hidden, which they import) have no rows in the table
 below. They are here for the oracle's test `incremental_oracle_every_edit_of_the_fixture`: the first five's declarations make the elaborator look into an IMPORT's

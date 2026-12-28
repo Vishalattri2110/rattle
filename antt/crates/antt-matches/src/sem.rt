@@ -380,8 +380,7 @@ pub trait Sem: Sized {
     /// index read down through constructors and records, 11.5; 6.3's reading; 7.4's search). The
     /// implementation answers with the kernel's own check of the stack: where too little is left it
     /// unwinds, the declaration's task catches that, and the declaration is refused for a limit. It
-    /// answers nothing, counts no step and picks no road. (The name is the one by which
-    /// tools/recursion-audit knows a function that checks the stack.)
+    /// answers nothing, counts no step and picks no road.
     fn probe_stack(&mut self);
     /// 17.5, tie (4): "a test runs the judgment and the walk together …; a disagreement is a bug that one
     /// text shows". Told of EVERY answer of "lives before" (6.2), the yes and the no, with what was

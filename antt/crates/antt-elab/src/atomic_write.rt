@@ -11,7 +11,7 @@
 /// directory that cannot be written) takes its temporary away again; one left by a process that
 /// died mid-write is swept when a later `antt check DIR` starts.
 pub(crate) fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
-    #[cfg(antt_second_reading)]
+    #[cfg(feature = "second-reading")]
     if crate::second_reading::the_cache_is_shut() {
         return Ok(());
     }
