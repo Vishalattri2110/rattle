@@ -64,10 +64,15 @@ items:
   done_when:
     owner: "each idea in #2207 is built or dropped with a reason"
   refs: ['#2207']
-- id: notice-files-name-renamed-files
-  task: The notice files name files that were renamed or deleted (#2138). Licence files are the owner's alone, so the lines change only after the owner's yes
+- id: ideas-for-tools-and-checks
+  task: Build the collected ideas for tools, checks and habits, such as trying a Rust project with one command, finding weak contracts, checking bounds in builds without proofs, and checks in two stages (#2214)
   done_when:
-    owner: "the owner has said yes or no to the proposed lines"
+    owner: "each idea in #2214 is built or dropped with a reason"
+  refs: ['#2214']
+- id: notice-files-name-renamed-files
+  task: The notice files name files that were renamed or deleted (#2138). The owner agreed to the 35 exact lines on 28 December 2026, and they are on the branch antt-rattle-files, which lands with the checker in Rattle
+  done_when:
+    command: "! grep -q bootstrap/image rattle/NOTICE"
   refs: ['#2138']
 - id: rattle-lint-as-a-gate
   task: rattle lint gets the rest of the usual lints (#878), our own code is cleared of what it finds, and CI runs it on every change (#880)
