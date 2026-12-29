@@ -110,7 +110,7 @@ So a program that uses one of these parts of `std` isn't built for a Mac yet:
 
 `std::env::current_exe` is built, but fails when it runs: it reads `/proc/self/exe`, which a Mac doesn't have.
 
-For both ARM64 targets, the `cfg` conditions in `.rs` files are still those of `x86_64-linux`: `target_arch` is `"x86_64"` and `target_os` is `"linux"`. `rattle --print cfg --target arm64-macos` shows them.
+`cfg` follows the target: for `arm64-macos`, `target_arch` is `"aarch64"`, `target_os` is `"macos"` and `target_vendor` is `"apple"`. `rattle --print cfg --target arm64-macos` shows all of them. `std` still makes Linux's system calls on a Mac, so a crate that makes its own needs its Linux code there too. The step `theorem` takes no ARM64 target and reads a program as x86-64 Linux does.
 
 ### Code that the generator can't make yet
 

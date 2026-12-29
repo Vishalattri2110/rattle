@@ -244,12 +244,14 @@ pub enum Target {
 }
 
 impl Target {
-    /// The source view. ARM64 builds use the same view as before the Web target was added.
+    /// What decides which files are read, and which conditions of `cfg` hold.
     pub(crate) fn platform(self) -> Platform {
         match self {
             Target::X86_64Windows => Platform::Windows,
             Target::Web => Platform::Web,
-            Target::X86_64Linux | Target::Arm64Macos | Target::Arm64Linux => Platform::Linux,
+            Target::X86_64Linux => Platform::Linux,
+            Target::Arm64Linux => Platform::Arm64Linux,
+            Target::Arm64Macos => Platform::Macos,
         }
     }
 }
@@ -697,7 +699,7 @@ impl<'a> Arguments<'a> {
             };
         }
         let name = match self.platform {
-            Platform::Linux => return Ok(()),
+            Platform::Linux | Platform::Arm64Linux | Platform::Macos => return Ok(()),
             Platform::Windows => {
                 if matches!(self.step, Step::Build) {
                     self.check_windows_build(links_windows)?;
