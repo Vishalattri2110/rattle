@@ -10,8 +10,10 @@ use std::os::linux;
 use std::process::ExitCode;
 
 const O_NONBLOCK: u32 = 0x800;
+const O_DIRECT: u32 = 0x4000;
 const O_CLOEXEC: u32 = 0x80000;
 const EAGAIN: isize = -11;
+const EINVAL: isize = -22;
 
 fn pipe(flags: u32) -> Option<[u32; 2]> {
     let mut ends = [0u8; 8];
@@ -33,6 +35,12 @@ fn main() -> ExitCode {
     };
     if !carries(plain) || !carries(closed) || !carries(both) {
         return ExitCode::from(2);
+    }
+    // A pipe of packets, which macOS doesn't have, and a flag that no system knows.
+    for flags in [O_DIRECT, 0x4000_0000] {
+        if linux::pipe2(&mut [0u8; 8], flags) != EINVAL {
+            return ExitCode::from(4);
+        }
     }
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let _client = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
