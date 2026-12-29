@@ -204,7 +204,7 @@ class BuildWork:
         mod_file = self.src_dir / f"{name}.antt"
         if not mod_file.exists():
             cleaned = re.sub(r" \{s = [^{}]*\}", "", val)
-            if typ in ("Parsed", "Part", "Named"):
+            if typ in ("Parsed", "Part", "Round", "Named"):
                 cleaned = with_strings(cleaned)
             self.define(name, typ, cleaned, [])
         return val
@@ -361,11 +361,24 @@ def run_stage0_mir(work: BuildWork, crates_spec: list[tuple[str, Path, list[str]
                 syn_names + parts + crate_mods,
             )
         else:
+            # Large crates resolve imports in separate Stage 0 rounds to bound memory.
+            rounds: list[str] = []
+            while True:
+                rname = f"Round{len(rounds) + 1}_{cname}"
+                val = work.step(
+                    rname,
+                    "Round",
+                    f"import_round {crate_expr} ({antt_list(parts)}) ({antt_list(rounds)})",
+                    syn_names + parts + rounds + crate_mods,
+                )
+                rounds.append(rname)
+                if not re.search(r"^record \{failures = \[\]; more = true", val, re.MULTILINE):
+                    break
             work.step(
                 f"Imported_{cname}",
                 "Named",
-                f"import_crate {crate_expr} ({antt_list(parts)})",
-                syn_names + parts + crate_mods,
+                f"import_crate {crate_expr} ({antt_list(parts)}) ({antt_list(rounds)})",
+                syn_names + parts + rounds + crate_mods,
             )
             work.step(
                 f"Crate_{cname}",

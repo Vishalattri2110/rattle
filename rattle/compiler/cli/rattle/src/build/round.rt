@@ -103,7 +103,7 @@ pub fn run(
 ) -> Result<Vec<Arc<Object>>, String> {
     look(listed, crates, true, pool);
     if update(&*listed, crates, bases, offered, pool)? {
-        objects_of(crates)
+        objects_of(crates, arguments.unwinds)
     } else {
         fresh::objects(listed, crates, arguments, pool)
     }
@@ -116,11 +116,12 @@ pub fn run_arm64(
     listed: &[Crate<'_>],
     crates: &mut Vec<Option<Kept>>,
     bases: &mut Bases,
+    arguments: &Arguments<'_>,
     pool: &Pool,
 ) -> Result<(Vec<Arc<Unit>>, Vec<Name>), String> {
     look(listed, crates, true, pool);
     settle(&*listed, crates, bases, Output::Arm64Unit, pool)?;
-    arm64_units_of(crates)
+    arm64_units_of(crates, arguments.unwinds)
 }
 
 /// Finds changed source files and, when asked, the files of built crates.
@@ -433,7 +434,7 @@ fn arm64_unit_at(position: usize, crates: &[Option<Kept>]) -> Option<Arc<Unit>> 
 }
 
 #[never_panics]
-fn arm64_units_of(crates: &[Option<Kept>]) -> Result<(Vec<Arc<Unit>>, Vec<Name>), String> {
+fn arm64_units_of(crates: &[Option<Kept>], unwinds: bool) -> Result<(Vec<Arc<Unit>>, Vec<Name>), String> {
     let (mut versions, mut units, mut foreign) = (Vec::new(), Vec::new(), Vec::new());
     for it in crates {
         if let Some(kept) = it
@@ -446,12 +447,12 @@ fn arm64_units_of(crates: &[Option<Kept>]) -> Result<(Vec<Arc<Unit>>, Vec<Name>)
         }
     }
 
-    steps::check_versions(&versions)?;
+    steps::check_versions(&versions, unwinds)?;
     Ok((units, foreign))
 }
 
 #[never_panics]
-fn objects_of(crates: &[Option<Kept>]) -> Result<Vec<Arc<Object>>, String> {
+fn objects_of(crates: &[Option<Kept>], unwinds: bool) -> Result<Vec<Arc<Object>>, String> {
     let (mut versions, mut objects) = (Vec::new(), Vec::new());
     for it in crates {
         if let Some(kept) = it
@@ -462,6 +463,6 @@ fn objects_of(crates: &[Option<Kept>]) -> Result<Vec<Arc<Object>>, String> {
         }
     }
 
-    steps::check_versions(&versions)?;
+    steps::check_versions(&versions, unwinds)?;
     Ok(objects)
 }

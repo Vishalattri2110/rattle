@@ -56,6 +56,16 @@ fn urls_split_into_host_port_and_target() {
 }
 
 #[test]
+fn only_tls_and_this_machine_are_private() {
+    for private in ["https://example.org/", "https://192.0.2.1/", "http://localhost/", "http://LocalHost:81/", "http://127.0.0.1/", "http://127.8.8.8/", "http://[::1]:81/"] {
+        assert!(url(private).is_private(), "{private}");
+    }
+    for open in ["http://example.org/", "http://localhost.example.org/", "http://127.0.0.1.example.org/", "http://notlocalhost/", "http://192.168.0.1/", "http://0.0.0.0/", "http://[::]/", "http://[::ffff:192.0.2.1]/"] {
+        assert!(!url(open).is_private(), "{open}");
+    }
+}
+
+#[test]
 fn urls_that_are_not_http_or_https_are_refused() {
     let bad = [
         "ftp://example.com/",
@@ -296,6 +306,9 @@ fn the_body_ends_where_the_status_method_and_fields_say() {
     // No body, whatever the fields say.
     assert_eq!(framed("HEAD", 200, &length), Ok(Framing::None));
     assert_eq!(framed("HEAD", 200, &chunked), Ok(Framing::None));
+    assert_eq!(framed("GET", 100, &length), Ok(Framing::None));
+    assert_eq!(framed("GET", 103, &chunked), Ok(Framing::None));
+    assert_eq!(framed("GET", 199, &[]), Ok(Framing::None));
     assert_eq!(framed("GET", 204, &length), Ok(Framing::None));
     assert_eq!(framed("GET", 304, &chunked), Ok(Framing::None));
     assert_eq!(framed("GET", 304, &[("Content-Length", "x"), ("Transfer-Encoding", "gzip")]), Ok(Framing::None));
@@ -711,7 +724,9 @@ fn a_peer_that_trickles_a_size_line_cannot_hold_a_read_of_an_opened_body() {
             std::thread::sleep(Duration::from_millis(20));
         }
     });
-    let mut opened = open(&get(&format!("http://{address}/s")), &Options { timeout: Duration::from_millis(300), ..options() }).unwrap();
+    // A timeout past a cold start on a busy machine, and still shorter than HOLD: a read that resets its deadline
+    // on every piece of the size line waits for the server to stop at HOLD, and fails on the kind below.
+    let mut opened = open(&get(&format!("http://{address}/s")), &Options { timeout: Duration::from_secs(3), ..options() }).unwrap();
     let start = Instant::now();
     let kind = opened.body.read(&mut [0u8; 8]).unwrap_err().kind();
     assert!(matches!(kind, std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock), "{kind:?}");
@@ -750,6 +765,24 @@ fn an_answer_sent_before_the_body_was_read_still_counts() {
     });
     let request = Request::new("POST", &format!("http://{address}/")).unwrap().body(&vec![b'x'; 64 << 20]);
     assert_eq!(send(&request, &options()).map(|r| r.status), Ok(413));
+    peer.join().unwrap();
+}
+
+#[test]
+// On macOS and Windows the reset that the close sends drops the answer the client had not read yet.
+#[cfg_attr(target_os = "macos", ignore = "macOS drops unread data when the peer resets")]
+#[cfg_attr(windows, ignore = "Windows drops unread data when the peer resets")]
+fn an_opened_answer_is_read_when_the_write_fails() {
+    let (listener, address) = bind();
+    let peer = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        stream.read_exact(&mut [0u8; 1]).unwrap();
+        stream.write_all(b"HTTP/1.1 413 Content Too Large\r\nContent-Length: 0\r\n\r\n").unwrap();
+        // Closes here, with most of the request unread: more than any socket buffers.
+    });
+    let request = Request::new("POST", &format!("http://{address}/")).unwrap().body(&vec![b'x'; 64 << 20]);
+    let opened = open(&request, &options()).unwrap();
+    assert_eq!(opened.head.status, 413);
     peer.join().unwrap();
 }
 
@@ -882,8 +915,11 @@ mod secure;
 // Their server listens on a Unix socket.
 #[cfg(all(unix, panic = "unwind"))]
 mod tls;
+#[cfg(all(unix, panic = "unwind"))]
+mod client_auth;
 mod expect100;
 mod cookie;
+mod public_suffix;
 mod websocket;
 mod pool;
 mod pooled_tls;

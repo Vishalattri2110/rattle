@@ -1,6 +1,6 @@
 # metrics
 
-Metrics and health checks for the Rattle back end: counters, gauges and histograms that many threads update without a lock, the text that Prometheus reads, two health questions (alive, ready), and a wrapper that counts and times requests by route. Tracking: [#288](https://github.com/openrattleorg/rattle/issues/288). Logs and traces are [#283](https://github.com/openrattleorg/rattle/issues/283) and not here.
+Metrics and health checks for the Rattle back end: counters, gauges and histograms that many threads update without a lock, the text that Prometheus reads, two health questions (alive, ready), and a wrapper that counts and times requests by route. Issue: [#288](https://github.com/openrattleorg/rattle/issues/288). Logs and traces are [#283](https://github.com/openrattleorg/rattle/issues/283) and not here.
 
 ```rust
 use http::router::Router;
@@ -53,6 +53,8 @@ let text = registry.render();          // the current Prometheus text as a Strin
 // Use CONTENT_TYPE as the Content-Type header for the /metrics response.
 ```
 
+For a sender that writes another format, `registry.snapshot()` gives the same metrics as values; [`telemetry`](../telemetry/README.md) uses it.
+
 `render()` returns the current Prometheus text (format version 0.0.4) as a `String`. `CONTENT_TYPE` is `"text/plain; version=0.0.4; charset=utf-8"`, the value to use in the `Content-Type` header of the `/metrics` response. As described above, a scrape is not one instant: each series is read on its own, but a histogram is always consistent with itself.
 
 | Rule | |
@@ -73,7 +75,7 @@ A check is your function, `Fn() -> Result<(), String>`. Each runs on its own thr
 
 ## Counting requests
 
-`Instrument::new(&registry)` makes `http_requests_total` and `http_request_duration_seconds`, by `method`, `route` and `status`. `instrument.route(router, "GET", "/users/:id", handler)` is `router.route(..)` with the handler wrapped; `instrument.wrap(pattern, handler)` wraps one. `http` and `server` are not changed: the pattern is known where the route is added, so it is given there. The label is that pattern, so `/users/1` and `/users/2` are one series. A handler that panics counts as 500 and the panic goes on, so the server still answers 500 (built with `rustc`; under Rattle the program ends). The time is until the handler returns its response, not until a streamed body is sent. A request that matches no route (404, 405) or is refused before routing reaches no handler and is not counted.
+`Instrument::new(&registry)` makes `http_requests_total` and `http_request_duration_seconds`, by `method`, `route` and `status`. `instrument.route(router, "GET", "/users/:id", handler)` is `router.route(..)` with the handler wrapped; `instrument.wrap(pattern, handler)` wraps one. `http` and `server` are not changed: the pattern is known where the route is added, so it is given there. The label is that pattern, so `/users/1` and `/users/2` are one series. A handler that panics counts as 500 and the panic goes on, so the server still answers 500 (once a panic can be caught; today the program ends). The time is until the handler returns its response, not until a streamed body is sent. A request that matches no route (404, 405) or is refused before routing reaches no handler and is not counted.
 
 ## Who may read it
 

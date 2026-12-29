@@ -231,7 +231,7 @@ fn rebuild_arm64(
     // A failed round leaves no executable of an earlier one.
     disk::remove_old(arguments.output)?;
 
-    let (units, foreign) = round::run_arm64(listed, crates, bases, pool)?;
+    let (units, foreign) = round::run_arm64(listed, crates, bases, arguments, pool)?;
     for unit in &units {
         crate::foreign::check_ids(unit, &foreign)?;
     }

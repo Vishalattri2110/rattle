@@ -6,7 +6,7 @@
 //! kept, so an answer split across the wait is still read whole.
 
 use crate::request::Request;
-use crate::{send, Error, Options, CONTINUE_WAIT};
+use crate::{send, Error, Options, CONTINUE_WAIT, MAX_INTERIM};
 use std::io::{Read, Write};
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::time::Duration;
@@ -34,6 +34,12 @@ enum Script {
     EarlyContinue(Vec<u8>),
     /// Send another interim (`103`) before a final status.
     EarlyFinal(u16),
+    /// Send `before` other interims, then `100 Continue`, read the body, then
+    /// `after` more interims before the final answer.
+    Interim { before: usize, after: usize },
+    /// Send `before` other interims without a `100 Continue`, read the body
+    /// once the wait ends, then `after` more interims and the final answer.
+    InterimTimeout { before: usize, after: usize },
 }
 
 /// A fake server: reads the request head, acts by `script`, and gives back
@@ -88,6 +94,31 @@ fn fake_server(script: Script) -> (SocketAddr, std::thread::JoinHandle<Vec<u8>>)
                 stream.write_all(b"HTTP/1.1 103 Early Hints\r\n\r\n").unwrap();
                 let answer = format!("HTTP/1.1 {status} Final\r\nContent-Length: 0\r\n\r\n");
                 stream.write_all(answer.as_bytes()).unwrap();
+            }
+            Script::Interim { before, after } => {
+                for _ in 0..before {
+                    stream.write_all(b"HTTP/1.1 103 Early Hints\r\n\r\n").unwrap();
+                }
+                stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n").unwrap();
+                let mut body = vec![0u8; length];
+                stream.read_exact(&mut body).unwrap();
+                received.extend_from_slice(&body);
+                for _ in 0..after {
+                    let _ = stream.write_all(b"HTTP/1.1 103 Early Hints\r\n\r\n");
+                }
+                let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
+            }
+            Script::InterimTimeout { before, after } => {
+                for _ in 0..before {
+                    stream.write_all(b"HTTP/1.1 103 Early Hints\r\n\r\n").unwrap();
+                }
+                let mut body = vec![0u8; length];
+                stream.read_exact(&mut body).unwrap();
+                received.extend_from_slice(&body);
+                for _ in 0..after {
+                    let _ = stream.write_all(b"HTTP/1.1 103 Early Hints\r\n\r\n");
+                }
+                let _ = stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok");
             }
         }
         received
@@ -173,8 +204,10 @@ fn no_answer_in_time_sends_the_body_anyway() {
     let started = std::time::Instant::now();
     let r = send(&post(address), &options()).unwrap();
     assert_eq!((r.status, r.body.as_slice()), (200, &b"ok"[..]));
-    // The client waited about CONTINUE_WAIT for the 100, then sent the body.
-    assert!(started.elapsed() >= CONTINUE_WAIT, "{:?}", started.elapsed());
+    // The client waited CONTINUE_WAIT for the 100, then sent the body. A 10 ms allowance covers the kernel timer's
+    // granularity; sending 40 ms early (at 460 ms) still fails. The server answers only after it has the body, so
+    // the 200 above already shows it was sent before the overall timeout.
+    assert!(started.elapsed() >= CONTINUE_WAIT - Duration::from_millis(10), "{:?}", started.elapsed());
     assert!(started.elapsed() < Duration::from_secs(5), "{:?}", started.elapsed());
     let received = String::from_utf8(thread.join().unwrap()).unwrap();
     let head_end = received.find("\r\n\r\n").unwrap() + 4;
@@ -199,6 +232,30 @@ fn other_interim_answers_are_skipped_on_the_way() {
     assert!(r.body.is_empty());
     let received = thread.join().unwrap();
     assert!(received.ends_with(b"\r\n\r\n"));
+}
+
+#[test]
+fn interim_answers_share_their_limit_across_the_expect_wait() {
+    // Eight before the 100 plus one after it is nine: over MAX_INTERIM.
+    let (address, thread) = fake_server(Script::Interim { before: MAX_INTERIM, after: 1 });
+    assert!(matches!(send(&post(address), &options()), Err(Error::TooLarge(_))));
+    thread.join().unwrap();
+    // Eight before the 100 and none after is exactly the limit.
+    let (address, thread) = fake_server(Script::Interim { before: MAX_INTERIM, after: 0 });
+    let r = send(&post(address), &options()).unwrap();
+    assert_eq!((r.status, r.body.as_slice()), (200, &b"ok"[..]));
+    thread.join().unwrap();
+    // Three before and four after is seven, under the limit, and the final
+    // answer still arrives whole.
+    let (address, thread) = fake_server(Script::Interim { before: 3, after: 4 });
+    let r = send(&post(address), &options()).unwrap();
+    assert_eq!((r.status, r.body.as_slice()), (200, &b"ok"[..]));
+    thread.join().unwrap();
+    // The same budget applies when the wait times out without a 100: eight
+    // before the wait and one after the body is nine.
+    let (address, thread) = fake_server(Script::InterimTimeout { before: MAX_INTERIM, after: 1 });
+    assert!(matches!(send(&post(address), &options()), Err(Error::TooLarge(_))));
+    thread.join().unwrap();
 }
 
 #[test]
@@ -292,35 +349,81 @@ fn the_wait_for_100_never_passes_the_overall_timeout() {
     server.join().unwrap();
 }
 
+/// A connection whose reads happen in a fixed order: the partial final head, the timeout that ends the wait,
+/// then the rest of the head once the body has been sent.
+struct SplitHead {
+    phase: u8,
+    written: Vec<u8>,
+    body_after_timeout: bool,
+    deadlines: usize,
+}
+
+impl Read for SplitHead {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let piece: &[u8] = match self.phase {
+            0 => {
+                self.phase = 1;
+                b"HTTP/1.1 417 Ex"
+            }
+            1 => {
+                self.phase = 2;
+                return Err(std::io::ErrorKind::TimedOut.into());
+            }
+            2 => {
+                self.phase = 3;
+                b"pectation Failed\r\nContent-Length: 0\r\n\r\n"
+            }
+            _ => return Ok(0),
+        };
+        let n = piece.len().min(buf.len());
+        buf[..n].copy_from_slice(&piece[..n]);
+        Ok(n)
+    }
+}
+
+impl Write for SplitHead {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        if buf.starts_with(b"some bytes") {
+            assert_eq!(self.phase, 2, "the body must be written only after the wait times out");
+            self.body_after_timeout = true;
+        }
+        self.written.extend_from_slice(buf);
+        Ok(buf.len())
+    }
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl crate::Explain for SplitHead {}
+
+impl crate::Link for SplitHead {
+    fn set_deadline(&mut self, deadline: std::time::Instant) {
+        let _ = deadline;
+        self.deadlines += 1;
+    }
+}
+
 #[test]
 fn a_final_head_split_across_the_wait_is_not_lost() {
-    // The server starts a final answer during the wait, pauses past
-    // `CONTINUE_WAIT`, then finishes it. The client sends the body after
-    // its wait, as RFC 9110 section 10.1.1 allows, and must still return
-    // the 417: the bytes read during the wait are the start of the answer.
-    let (listener, address) = bind();
-    let server = std::thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        stream.set_nodelay(true).unwrap();
-        let head = read_request_head(&mut stream);
-        let length = content_length(&head);
-        stream.write_all(b"HTTP/1.1 417 Ex").unwrap();
-        std::thread::sleep(CONTINUE_WAIT + Duration::from_millis(100));
-        stream.write_all(b"pectation Failed\r\nContent-Length: 0\r\n\r\n").unwrap();
-        let mut body = vec![0u8; length];
-        stream.read_exact(&mut body).unwrap();
-        let mut received = head;
-        received.extend_from_slice(&body);
-        received
-    });
-    let started = std::time::Instant::now();
-    let r = send(&post(address), &options()).unwrap();
-    assert_eq!(r.status, 417);
-    assert!(r.body.is_empty());
-    assert!(started.elapsed() >= CONTINUE_WAIT, "{:?}", started.elapsed());
-    let received = String::from_utf8(server.join().unwrap()).unwrap();
-    let head_end = received.find("\r\n\r\n").unwrap() + 4;
-    assert_eq!(&received[head_end..], "some bytes");
+    // The connection gives the start of a final answer during the wait, times out the wait, and gives the rest
+    // after the body is sent: the bytes read during the wait are kept as the start of the 417 head. The order is
+    // controlled by the link, not by a clock or scheduler.
+    let request = Request::new("POST", "http://127.0.0.1:1/upload").unwrap().body(b"some bytes").expect_continue();
+    let options = options();
+    let deadline = std::time::Instant::now() + options.timeout;
+    let mut link = SplitHead { phase: 0, written: Vec::new(), body_after_timeout: false, deadlines: 0 };
+    let (written, answer, withheld) = crate::converse(&mut link, &request, &options, deadline, false);
+    written.unwrap();
+    let answer = answer.unwrap();
+    assert_eq!((answer.response.status, answer.response.body.as_slice()), (417, &b""[..]));
+    assert!(!withheld);
+    let sent = String::from_utf8(link.written.clone()).unwrap();
+    let head_end = sent.find("\r\n\r\n").unwrap() + 4;
+    assert_eq!(&sent[head_end..], "some bytes");
+    assert!(link.body_after_timeout);
+    assert_eq!(link.phase, 3);
+    assert_eq!(link.deadlines, 2);
 }
 
 #[test]
