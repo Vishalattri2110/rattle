@@ -121,7 +121,7 @@ theorem rorWrapsBits :
       (fun s => readReg s 0 == 0x8800000000000000) = true := by decide
 -- SUBS X0, XZR, X2, ASR #63 subtracts -1 from 0: 1, with a borrow (C = 0).
 theorem subsAsrFlags :
-    check (runN 1 ((initSt 0) |> withReg 2 0x8000000000000008 |> withCode 0 (encode (.subsRegAsr 0 31 2 63))))
+    check (runN 1 (({ initSt 0 with flags := { n := true, z := true, c := true, v := true } }) |> withReg 2 0x8000000000000008 |> withCode 0 (encode (.subsRegAsr 0 31 2 63))))
       (fun s => readReg s 0 == 1 && flagsAre s false false false false) = true := by decide
 -- XZR discards the zero result, but the flags still change and SP is untouched.
 theorem bicsZeroToXzr :
