@@ -115,6 +115,9 @@ use x509::trust::RootVerifier;
 
 /// The protocol name that PostgreSQL 17 sends and expects in ALPN.
 const ALPN: &[u8] = b"postgresql";
+/// The pool's listener check is a small, internal query; it must not wait for
+/// the connection's full statement timeout when the server stops answering.
+const LISTENING_CHECK_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// Fills the buffer with random bytes. The caller can replace it, so a test
 /// can fix the nonce of SCRAM.
@@ -715,7 +718,7 @@ impl Connection {
     fn read_listening(&mut self) -> Result<Vec<String>, Error> {
         // Plain and unnamed: the internal check must not use or evict a kept statement.
         let bytes = frontend::query("SELECT pg_catalog.pg_listening_channels()", &[])?;
-        let rows = self.run(&bytes)?;
+        let rows = self.run_with_timeout(&bytes, LISTENING_CHECK_TIMEOUT)?;
         let mut channels = Vec::new();
         for row in rows.iter() {
             let name = row.get_text(0)?.ok_or(Error::Protocol("pg_listening_channels returned NULL"))?;
@@ -879,7 +882,11 @@ impl Connection {
     }
 
     fn run(&mut self, bytes: &[u8]) -> Result<Rows, Error> {
-        let deadline = Instant::now().checked_add(self.options.timeout).ok_or(Error::BadRequest("the timeout is too long"))?;
+        self.run_with_timeout(bytes, self.options.timeout)
+    }
+
+    fn run_with_timeout(&mut self, bytes: &[u8], timeout: Duration) -> Result<Rows, Error> {
+        let deadline = Instant::now().checked_add(timeout).ok_or(Error::BadRequest("the timeout is too long"))?;
         let mut exchange = Exchange::new(Limits { max_rows: self.options.max_rows, max_bytes: self.options.max_result_bytes });
         self.converse(bytes, &mut exchange, deadline)?.map_err(Error::Server)
     }

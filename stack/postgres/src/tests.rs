@@ -1550,7 +1550,7 @@ fn without_a_system_source_the_default_nonce_fails_with_a_clear_error() {
 // ---- the pool: its decisions on their own ----
 
 fn pool_options() -> PoolOptions {
-    PoolOptions { max_size: 4, checkout_timeout: Duration::from_secs(5), max_lifetime: Some(Duration::from_secs(100)), max_idle_age: Some(Duration::from_secs(10)) }
+    PoolOptions { max_size: 4, checkout_timeout: Duration::from_secs(5), max_lifetime: Some(Duration::from_secs(100)), max_idle_age: Some(Duration::from_secs(10)), check_listening: true }
 }
 
 #[test]
