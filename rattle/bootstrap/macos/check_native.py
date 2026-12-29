@@ -139,6 +139,21 @@ def check_program(compiler, folder, args, source, expected, *arguments):
     print(f'{name_of(source)} {args[0]} OK', flush=True)
 
 
+def check_extremes(compiler, folder, args):
+    """The operators `min` and `max` of floats, which only a library crate can name."""
+    core = TESTS.parents[2] / 'library/core/src/lib.rt'
+    tests = TESTS / 'extremes'
+    binary = folder / 'extremes'
+    sp.run([compiler, 'build', '--unproved', '--target', 'arm64-macos', *args,
+            '--crate-name', 'app', '--output', binary, '--library-crates', 'core,std',
+            f'core={core}', f'std={tests}/std/src/lib.rt,core',
+            f'app={tests}/app/src/main.rt,core,std'], cwd=folder, check=True, timeout=90)
+    run = sp.run([binary], cwd=folder, capture_output=True, timeout=30)
+    if run.returncode != 55:
+        raise SystemExit(f'extremes {args}: check {run.returncode} failed, {run.stderr!r}')
+    print(f'extremes {args[0]} OK', flush=True)
+
+
 def check_many_threads(compiler, folder, args):
     """The system frees a thread's stack when the thread ends. What is left of one is at least a page of 16 KiB."""
     source = 'many_threads/src/main.rt'
@@ -221,6 +236,7 @@ def main():
             check(compiler, Path(temp), 'registers', args, 0, b'')
             for source, expected in PROGRAMS.items():
                 check_program(compiler, Path(temp), args, source, expected)
+            check_extremes(compiler, Path(temp), args)
             check_many_threads(compiler, Path(temp), args)
             check_system_calls(compiler, Path(temp), args)
             check_generator(compiler, Path(temp), args)
