@@ -5,6 +5,8 @@
 // Each section folds the results of many numbers into a hash, which rustc gives the same: random sizes,
 // rounding ties, the ends of the ranges, NaNs and infinities. The expected hashes are rustc's.
 
+#![dialect(Rust)]
+
 use std::hint::black_box;
 use std::process::ExitCode;
 #[inline(never)]
