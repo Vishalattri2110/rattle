@@ -736,6 +736,7 @@ impl<'a, T, A: Allocator> IntoIterator for &'a mut Vec<T, A> {
 }
 
 impl<T: Drop, A: Allocator> Extend<T> for Vec<T, A> {
+    ghost extend_gives = { specs.lists.KeepsFront };
     ghost extend_one_gives = { λ before item after. after ≡ before ++ [ item ] };
 
     #[inline]
