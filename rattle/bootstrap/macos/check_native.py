@@ -23,7 +23,6 @@ PROGRAMS = {
     'thread_stack/src/main.rt': 42,
     'casts/src/main.rt': 55,
     'casts/src/rust.rs': 55,
-    'target_cfg/src/main.rt': 111,
     # Panics.
     SHARED / 'dialect/panics/add.rt': PANIC,
     # Polls a future that has finished.
@@ -35,6 +34,8 @@ PROGRAMS = {
     SHARED / 'library/formatting/failed_print.rt': PANIC,
     # Reads and writes lists of buffers, also empty ones.
     SHARED / 'buffer_lists/src/main.rt': 0,
+    # What `cfg` says about the target.
+    'target_cfg/src/main.rt': 111,
 }
 
 # An unproved build's `as` keeps the low bits, as in Rust, through these items of `core` (#943). The minimal
@@ -172,6 +173,27 @@ def check_system_calls(compiler, folder, args):
         print(f'refused calls {target} {args[0]} OK', flush=True)
 
 
+def check_no_follow(compiler, folder, args, durable=TESTS.parents[3] / 'stack/jobs/src/durable.rs'):
+    """`stack/jobs` picks a flag of `open` by the target, and Rattle passes Linux's numbers on macOS too."""
+    text = durable.read_text()
+    start = text.index('fn no_follow_flag() -> i32 {')
+    source, file, link = (folder / name for name in ('no_follow.rt', 'no_follow.file', 'no_follow.link'))
+    source.write_text('#![dialect(Rust)]\n#![conditional]\nuse std::os::unix::fs::OpenOptionsExt;\n'
+                      + text[start:text.index('\n}\n', start) + 3] + '''
+fn main() -> std::process::ExitCode {
+    let paths: Vec<String> = std::env::args().skip(1).collect();
+    let mut options = std::fs::OpenOptions::new();
+    options.write(true).custom_flags(no_follow_flag());
+    let opened = |path: &String| options.open(path).is_ok();
+    std::process::ExitCode::from(if opened(&paths[0]) { 1 } else { 0 } + if opened(&paths[1]) { 2 } else { 0 })
+}
+''')
+    file.write_text('x')
+    link.unlink(missing_ok=True)
+    link.symlink_to(file)
+    check_program(compiler, folder, args, str(source), 1, file, link)
+
+
 def check_generator(compiler, folder, args):
     """A program that needs code which the generator can't make is refused, and not built with something else there."""
     # This one has such code too, but `main` can't reach it.
@@ -224,6 +246,7 @@ def main():
                 check_program(compiler, Path(temp), args, source, expected)
             check_many_threads(compiler, Path(temp), args)
             check_system_calls(compiler, Path(temp), args)
+            check_no_follow(compiler, Path(temp), args)
             check_generator(compiler, Path(temp), args)
 
 
