@@ -22,7 +22,7 @@ PROGRAMS = {
     'sockets/src/main.rt': 42,
     'thread_stack/src/main.rt': 42,
     'casts/src/main.rt': 55,
-    'casts/src/rust.rs': 55,
+    'casts/src/rust.rt': 55,
     # Panics.
     SHARED / 'dialect/panics/add.rt': PANIC,
     # Polls a future that has finished.
