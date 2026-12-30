@@ -7,6 +7,9 @@ use ui::element::{Element, Node};
 use ui::render::render_to_string;
 use ui_native::{Kind, Layout, Page, Px, Rect, Sheet, layout};
 
+#[path = "flex_boxes.rt"]
+mod flex_boxes;
+
 fn node(tag: &str, id: &str, css: &str, children: Vec<Element>) -> Element {
     Element::node(Node::new(tag).unwrap().attr("id", id).unwrap().attr("style", css)
         .unwrap().with_children(children).unwrap())
@@ -46,9 +49,34 @@ fn show_refused_sheet(root: Element, picks: &[(&str, &[usize])], css: &str, equi
     trace(&root, picks, css, &found);
 }
 
+/// Collects IDs and input paths of nodes that generated boxes.
+fn flex_picks<'a>(element: &'a Element, path: &mut Vec<usize>, found: &Layout<'_>,
+                  picks: &mut Vec<(&'a str, Vec<usize>)>) {
+    let Element::Node(node) = element else { return; };
+    if found.find(path).is_none() { return; }
+    let name = node.attrs().iter().find(|(name, _)| name == "id").unwrap().1.as_str();
+    picks.push((name, path.clone()));
+    for (slot, child) in node.children().iter().enumerate() {
+        path.push(slot);
+        flex_picks(child, path, found, picks);
+        path.pop();
+    }
+}
+
+/// Emits a flex fixture with all visible nodes in tree order.
+fn show_flex(root: Element, css: &str) {
+    let sheet = Sheet::parse(css).unwrap();
+    let found = layout(&Page::new(&root, Px::whole(400), Px::whole(600)).sheet(&sheet)).unwrap();
+    let mut picks = Vec::new();
+    flex_picks(&root, &mut Vec::new(), &found, &mut picks);
+    let paths: Vec<(&str, &[usize])> = picks.iter().map(|(name, path)| (*name, path.as_slice())).collect();
+    trace(&root, &paths, css, &found);
+}
+
 fn main() {
     let mode = std::env::args().nth(1);
     match mode.as_deref() {
+        Some("flex") => flex_boxes::run(std::env::args().nth(2).unwrap().parse::<usize>().unwrap()),
         Some("tiny") => {
             let root = node("main", "page", "", vec![
                 node("div", "first", "height:0.99999999px", vec![]),

@@ -249,6 +249,7 @@ def run_native_boxes(directory):
             "sheet-unclosed-media", "sheet-at-rule-in-style",
             "sheet-long-fraction", "font-default-small", "font-default-code", "font-author-size",
         ))
+        cases.extend((400, ["flex", str(case)]) for case in range(98))
         for width, args in cases:
             output = subprocess.check_output([programs["boxes"], *args], text=True, encoding="utf-8")
             page, rows = output.split("\n\x1e\n", 1)
