@@ -192,6 +192,18 @@ impl Key {
         }))
     }
 
+    /// Identifies the length slots that this declaration replaces.
+    pub(super) fn length_slots(self) -> std::ops::Range<usize> {
+        match self {
+            Self::Basis | Self::Flex => 0..1,
+            Self::Gap => 1..3,
+            Self::GapSide(axis) => 1 + axis..2 + axis,
+            Self::Min(axis) => 3 + axis..4 + axis,
+            Self::Max(axis) => 5 + axis..6 + axis,
+            _ => 0..0,
+        }
+    }
+
     /// Reads the computed value for inheritance or a reset.
     pub(super) fn get(self, props: Properties) -> Setting {
         Setting(match self {
@@ -241,14 +253,18 @@ impl Properties {
         }
     }
 
-    /// Resolves the font-relative lengths in the winning declarations.
-    pub(super) fn computed(&mut self, font: Option<FontSize>, root: Px) -> Option<()> {
-        if let Basis::Length(value) = self.basis { self.basis = Basis::Length(value.computed(font, root)?); }
-        for value in self.min.iter_mut().chain(self.max.iter_mut()) {
-            if let Some(length) = *value { *value = Some(length.computed(font, root)?); }
+    /// Resolves font-relative lengths, returning the slot of any failed conversion.
+    pub(super) fn computed(&mut self, font: Option<FontSize>, root: Px) -> Result<(), usize> {
+        if let Basis::Length(value) = self.basis {
+            self.basis = Basis::Length(value.computed(font, root).ok_or(0usize)?);
         }
-        for value in &mut self.gap { *value = value.computed(font, root)?; }
-        Some(())
+        for (axis, value) in self.gap.iter_mut().enumerate() {
+            *value = value.computed(font, root).ok_or(1 + axis)?;
+        }
+        for (index, value) in self.min.iter_mut().chain(self.max.iter_mut()).enumerate() {
+            if let Some(length) = *value { *value = Some(length.computed(font, root).ok_or(3 + index)?); }
+        }
+        Ok(())
     }
 
     /// Resolves the minimum and maximum content sizes for an axis.
@@ -422,7 +438,8 @@ impl Plan {
         let mut children = Vec::new();
         for (index, item) in items.into_iter().enumerate() {
             let slot = node.children[index].0;
-            let natural = if item.align == Align::Stretch && item.auto_cross {
+            let stretches = item.align == Align::Stretch && item.auto_cross;
+            let natural = if stretches {
                 (cross_size - item.inset[cross]).max(0)
             } else {
                 item.cross.or(item.natural_cross).ok_or((Some(slot), "unresolved textless cross size"))?

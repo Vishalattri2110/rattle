@@ -45,13 +45,17 @@ impl PaintField {
 enum Property { Display, Width, Height, Padding, Side(usize), Font, Paint(PaintField), Flex(Key) }
 
 impl Property {
-    /// Identifies the width, height or padding slots that a declaration replaces.
-    fn box_slots(self) -> std::ops::Range<usize> {
+    /// Identifies the length slots that a declaration replaces.
+    fn length_slots(self) -> std::ops::Range<usize> {
         match self {
             Self::Width => 0..1,
             Self::Height => 1..2,
             Self::Padding => 2..6,
             Self::Side(side) => side + 2..side + 3,
+            Self::Flex(key) => {
+                let slots = key.length_slots();
+                slots.start + 6..slots.end + 6
+            }
             _ => 0..0,
         }
     }
@@ -389,13 +393,13 @@ impl<'a> Style<'a> {
         }
         candidates.sort_by(|a, b| a.rank.cmp(&b.rank));
         let mut display_set = false;
-        let mut sources = [None; 6];
+        let mut sources = [None; 13];
         let mut uncertain_font = None;
         for (index, candidate) in candidates.iter().enumerate() {
             if let Some(Value(property, _)) = candidate.value {
                 if matches!(property, Property::Display) { display_set = true; }
                 if matches!(property, Property::Font) { uncertain_font = None; }
-                for slot in property.box_slots() { sources[slot] = Some(index); }
+                for slot in property.length_slots() { sources[slot] = Some(index); }
             }
             match candidate.value {
                 Some(Value(property, Spec::Inherit)) => style.reset(property, inherited),
@@ -453,6 +457,14 @@ impl<'a> Style<'a> {
             refused.add(Kind::Geometry, Some(path), "length", "relative length exceeds the layout range");
             return None;
         }
+        if let Err(slot) = style.flex.computed(style.font_size, BASE_FONT) {
+            if let Some(index) = sources[6 + slot] {
+                refuse_declaration(&candidates[index], path, refused);
+            } else {
+                refused.add(Kind::Geometry, Some(path), "flex", "cannot resolve the computed length");
+            }
+            return None;
+        }
         Some(style)
     }
 
@@ -461,7 +473,7 @@ impl<'a> Style<'a> {
         if let Some(width) = self.width { self.width = Some(width.computed(self.font_size, BASE_FONT)?); }
         if let Some(height) = self.height { self.height = Some(height.computed(self.font_size, BASE_FONT)?); }
         for side in &mut self.padding { *side = side.computed(self.font_size, BASE_FONT)?; }
-        self.flex.computed(self.font_size, BASE_FONT)
+        Some(())
     }
 
     /// Reports whether the box lays out a flex line.
