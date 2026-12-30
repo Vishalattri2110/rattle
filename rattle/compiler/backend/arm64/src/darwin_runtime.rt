@@ -511,6 +511,7 @@ fn enter(b: &mut CodeBuf) {
     b.emit(mov_sp(FP, SP));
 }
 
+/// Undoes `enter`, and returns.
 fn leave(b: &mut CodeBuf) {
     b.emit(ldp_off(X21, X22, SP, 4));
     b.emit(ldp_off(X19, X20, SP, 2));
