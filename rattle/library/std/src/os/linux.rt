@@ -6263,7 +6263,7 @@ mod raw {
     #[system_call = "landlock_restrict_self"]
     pub unsafe fn landlock_restrict_self(number_1: u32, number_2: u32) -> isize;
 
-    /// Sets the calling thread's capability sets. `bytes_1` points to a `cap_user_header_t` and `bytes_2` points to the capability data.
+    /// Sets the calling thread's capability sets. `bytes_1` is a `cap_user_header_t` and `bytes_2` is a `cap_user_data_t`.
     #[system_call = "capset"]
     pub unsafe fn capset(bytes_1: *const u8, bytes_2: *const u8) -> isize;
 
@@ -6283,7 +6283,7 @@ mod raw {
     #[system_call = "setpriority"]
     pub unsafe fn setpriority(number_1: u32, number_2: u32, number_3: u32) -> isize;
 
-    /// Sets the time of a clock. `number_1` is the clock id and `bytes_2` points to a `timespec`, or may be null.
+    /// Sets the time of a clock. `number_1` is the clock id and `bytes_2` points to a `timespec`.
     #[system_call = "clock_settime"]
     pub unsafe fn clock_settime(number_1: u32, bytes_2: *const u8) -> isize;
 
