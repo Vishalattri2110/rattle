@@ -1,0 +1,29 @@
+# Copyright 2026 Open Rattle contributors
+# SPDX-License-Identifier: Apache-2.0
+
+files:
+  - {"path": "rattle/compiler/proving/descriptions/src/contents.rt", "change": "edited", "why": "Specialize derived pair termination to the fields visited"}
+  - {"path": "rattle/compiler/proving/goals/src/sizes.rt", "change": "edited", "why": "Infer the size of recursive derived equality; infer structural sizes for recursive Clone and Drop; resolve recursive measures from the impl self type; require a structural induction before inferring a measure"}
+  - {"path": "rattle/compiler/proving/proof-terms/src/callees/recursion.rt", "change": "edited", "why": "Infer the size of recursive derived equality; infer structural sizes for recursive Clone and Drop"}
+  - {"path": "rattle/compiler/proving/prover/src/theorem/sizes.rt", "change": "edited", "why": "Infer the size of recursive derived equality; infer structural sizes for recursive Clone and Drop"}
+  - {"path": "rattle/compiler/proving/statements/src/data/derived/recursive.rt", "change": "edited", "why": "Infer structural sizes for recursive Clone and Drop"}
+  - {"path": "rattle/compiler/proving/statements/src/data/rings/sizes.rt", "change": "edited", "why": "Infer structural sizes for recursive Clone and Drop"}
+  - {"path": "rattle/compiler/proving/statements/src/functions/contents.rt", "change": "edited", "why": "Specialize derived pair termination to the fields visited"}
+  - {"path": "rattle/compiler/proving/statements/src/traits.rt", "change": "edited", "why": "Infer structural sizes for recursive Clone and Drop"}
+  - {"path": "rattle/compiler/typeck/src/checker/closures/entry.rt", "change": "edited", "why": "Mark the main thread on Linux where `main` starts"}
+  - {"path": "rattle/library/alloc/proofs/Vec/Answers.antt", "change": "edited", "why": "Say when slice and Vec equality ends (issue 452 of the author's repository); `Vec::eq` no longer needs the allocator's condition"}
+  - {"path": "rattle/library/core/proofs/Sequences/Search.antt", "change": "edited", "why": "Say when slice and Vec equality ends (issue 452 of the author's repository)"}
+  - {"path": "rattle/library/std/proofs/System/Linux/Wrappers.antt", "change": "edited", "why": "Limit io::read to reads of its own descriptor, as io::write is"}
+  - {"path": "rattle/library/std/src/lang/rust/collections.rt", "change": "edited", "why": "Follow the slot of an Entry in the Rust dialect’s HashMap"}
+  - {"path": "rattle/library/std/tests/collections/hash_entries/proofs/Lib.antt", "change": "edited", "why": "Follow the slot of an Entry in the Rust dialect’s HashMap"}
+  - {"path": "rattle/library/std/tests/collections/hash_entries/src/lib.rt", "change": "edited", "why": "Follow the slot of an Entry in the Rust dialect’s HashMap"}
+  - {"path": "rattle/library/third_party/allocator-api2/alloc/src/boxed.rt", "change": "edited", "why": "Prove boxed equality for the two values compared"}
+  - {"path": "rattle/library/third_party/bstr/core/src/str/encodings.rt", "change": "edited", "why": "Correct the comment on `escape_debug`"}
+  - {"path": "rattle/library/third_party/hashbrown/std/src/collections/hash_map/methods.rt", "change": "edited", "why": "Follow the slot of an Entry in the Rust dialect’s HashMap"}
+  - {"path": "rattle/library/third_party/rust/core/src/cmp.rt", "change": "edited", "why": "Say when slice and Vec equality ends (issue 452 of the author's repository); preserve default guarantees for sequence equality"}
+  - {"path": "rattle/library/third_party/rust/std/src/io.rt", "change": "edited", "why": "Limit io::read to reads of its own descriptor, as io::write is"}
+  - {"path": "rattle/library/third_party/rust/std/src/thread/current.rt", "change": "edited", "why": "Name the main thread `main` on Linux; mark the main thread on Linux where `main` starts"}
+  - {"path": "rattle/logic/generated/src/Source.antt", "change": "edited", "why": "Specialize derived pair termination to the fields visited"}
+  - {"path": "rattle/tests/library/threads/BUILD.bazel", "change": "edited", "why": "Name the main thread `main` on Linux"}
+  - {"path": "rattle/tests/programs/BUILD.bazel", "change": "edited", "why": "Limit io::read to reads of its own descriptor, as io::write is"}
+  - {"path": "rattle/tests/programs/allowing/variants.sh", "change": "edited", "why": "Limit io::read to reads of its own descriptor, as io::write is"}
