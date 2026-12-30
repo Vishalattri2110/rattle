@@ -135,5 +135,6 @@ fn main() {
             }
         });
         println!("  after");
+        drop(value.second);
     }
 }
