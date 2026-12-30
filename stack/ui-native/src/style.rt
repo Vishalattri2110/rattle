@@ -99,11 +99,11 @@ pub(super) fn decimal(value: &str) -> Option<i64> {
 // Binary32 rounding for the nonnegative, normal ratios used by CSS lengths.
 // The significand and exponent keep the arithmetic in integers.
 /// A binary32 value represented as an integer significand and exponent.
-struct Binary32 { significand: u128, exponent: i32 }
+pub(super) struct Binary32 { pub(super) significand: u128, pub(super) exponent: i32 }
 
 impl Binary32 {
     /// Rounds a nonnegative rational value to binary32.
-    fn ratio(n: u128, d: u128) -> Self {
+    pub(super) fn ratio(n: u128, d: u128) -> Self {
         if n == 0 { return Self { significand: 0, exponent: 0 }; }
         let estimate = d.leading_zeros() as i32 - n.leading_zeros() as i32;
         let below = if estimate < 0 { (n << -estimate) < d } else { n < (d << estimate) };

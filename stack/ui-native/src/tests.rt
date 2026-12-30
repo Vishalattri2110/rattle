@@ -862,3 +862,28 @@ fn a_nested_definite_flex_can_use_an_explicit_minimum() {
     assert_eq!(boxes.border_box(boxes.find(&[0, 0]).unwrap()), rect(0, 16, 20, 8));
     assert_eq!(boxes.border_box(boxes.find(&[0, 1]).unwrap()), rect(20, 12, 20, 16));
 }
+
+/// Pins the binary32 rounding of grow and shrink factors before distribution.
+#[test]
+fn flex_factors_round_before_the_line_shares_out_space() {
+    for (box_css, a_css, b_css, split) in [
+        ("width:1000000px", "flex:1.000001 0 0px", "flex:1 0 0px", 32_000_015),
+        ("width:1000000px", "flex:0 1.000001 1000000px", "flex:0 1 1000000px", 31_999_985),
+    ] {
+        let root = node("main", &format!("display:flex;{box_css}"), vec![
+            node("div", a_css, vec![]), node("div", b_css, vec![]),
+        ]);
+        let boxes = layout(&page(&root)).unwrap();
+        assert_eq!(boxes.content_box(boxes.find(&[0]).unwrap()).width.units(), split);
+        assert_eq!(boxes.content_box(boxes.find(&[1]).unwrap()).x.units(), split);
+    }
+}
+
+/// Refuses a subunit factor cap that lands between layout units.
+#[test]
+fn a_fractional_flex_space_limit_is_diagnosed() {
+    let root = node("main", "display:flex;width:0.015625px", vec![node("div", "flex:.5 0 0px", vec![])]);
+    let error = layout(&page(&root)).unwrap_err();
+    assert_eq!(error.diagnostics()[0].at, At::Node(vec![]));
+    assert_eq!(error.diagnostics()[0].value, "fractional limit on free flex space");
+}

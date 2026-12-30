@@ -4,7 +4,11 @@
 #![dialect(Rust)]
 
 use super::{MAX, Px, Prepared, size};
-use crate::style::{FontSize, Length, SCALE, decimal, space};
+use crate::style::{Binary32, FontSize, Length, SCALE, decimal, space};
+
+// With six fractional digits, the smallest positive factor has exponent -43
+// in Binary32. Use that step as a common denominator for factor arithmetic.
+const ONE: i64 = 1 << 43;
 
 /// The input that supplies a flex item’s initial main size.
 #[derive(Clone, Copy)]
@@ -90,7 +94,7 @@ pub(super) struct Properties {
 
 impl Default for Properties {
     fn default() -> Self {
-        Self { main: 0, grow: 0, shrink: SCALE, basis: Basis::Auto, gap: [Length::default(); 2],
+        Self { main: 0, grow: 0, shrink: ONE, basis: Basis::Auto, gap: [Length::default(); 2],
                align: Align::Stretch, item_align: None, justify: Align::Start, min: [None; 2], max: [None; 2] }
     }
 }
@@ -98,27 +102,29 @@ impl Default for Properties {
 /// Reads a nonnegative flex factor.
 fn factor(value: &str) -> Option<i64> {
     let value = decimal(value)?;
-    (value <= 1_000 * SCALE).then_some(value)
+    if value > 1_000 * SCALE { return None; }
+    let binary = Binary32::ratio(value as u128, SCALE as u128);
+    Some((binary.significand << (binary.exponent + 43)) as i64)
 }
 
 /// Expands a flex shorthand into grow, shrink and basis.
 fn shorthand(text: &str) -> Option<Value> {
     match text {
         "none" => return Some(Value::Flex(0, 0, Basis::Auto)),
-        "auto" => return Some(Value::Flex(SCALE, SCALE, Basis::Auto)),
+        "auto" => return Some(Value::Flex(ONE, ONE, Basis::Auto)),
         _ => {}
     }
     let mut words = text.split(space).filter(|word: &&str| !word.is_empty());
     let first = words.next()?;
     let Some(grow) = factor(first) else {
-        return if words.next().is_none() { Some(Value::Flex(SCALE, SCALE, Basis::parse(first)?)) } else { None };
+        return if words.next().is_none() { Some(Value::Flex(ONE, ONE, Basis::parse(first)?)) } else { None };
     };
     let zero = Basis::Length(Length::Percent(0));
     let (shrink, basis) = match words.next() {
-        None => (SCALE, zero),
+        None => (ONE, zero),
         Some(word) => match factor(word) {
             Some(shrink) => (shrink, match words.next() { Some(word) => Basis::parse(word)?, None => zero }),
-            None => (SCALE, Basis::parse(word)?),
+            None => (ONE, Basis::parse(word)?),
         },
     };
     words.next().is_none().then_some(Value::Flex(grow, shrink, basis))
@@ -308,9 +314,12 @@ fn round(numerator: i128, denominator: i128) -> i64 {
     if numerator < 0 { -(magnitude as i64) } else { magnitude as i64 }
 }
 
-// Resolve the line against the original bases on each freeze pass.
 /// Resolves target main sizes for the items on the line.
-fn distribute(items: &mut [Item], room: i64) {
+fn distribute(items: &mut [Item], room: i64) -> Option<()> {
+    // CSS Flexbox 9.7. Choose grow or shrink from outer hypothetical sizes.
+    // Freeze inflexible items, then measure initial free space. On each pass,
+    // limit the available space for a subunit factor sum, distribute, clamp and
+    // freeze the sign of the total violation. Repeat from the original bases.
     let growing = items.iter().map(|item: &Item| item.target).sum::<i64>() < room;
     for item in items.iter_mut() {
         item.frozen = item.factor(growing) == 0
@@ -324,15 +333,19 @@ fn distribute(items: &mut [Item], room: i64) {
         let mut space = remaining(items);
         let factors = items.iter().filter(|item: &&Item| !item.frozen)
             .map(|item: &Item| item.factor(growing)).sum::<i64>();
-        if factors < SCALE {
-            let partial = (initial as i128 * factors as i128 / SCALE as i128) as i64;
-            if partial.abs() < space.abs() { space = partial; }
+        if factors < ONE {
+            let partial = initial as i128 * factors as i128;
+            if partial.abs() < space.abs() as i128 * ONE as i128 {
+                // Refuse a fractional cap before it can change a rounded share.
+                if partial % ONE as i128 != 0 { return None; }
+                space = (partial / ONE as i128) as i64;
+            }
         }
         let weight = |item: &Item| item.factor(growing) as i128 * if growing { 1 } else { item.basis as i128 };
         let mut weights = items.iter().filter(|item: &&Item| !item.frozen).map(weight).sum::<i128>();
         let mut violation = 0;
-        // Allocate each rounded share from the remaining units, in reverse
-        // order, so rounding cannot accumulate at the end of the line.
+        // Chrome stores the input factors as binary32. Each reverse share is
+        // rounded to a 1/64 px LayoutUnit before subtracting it from the remainder.
         for item in items.iter_mut().rev().filter(|item: &&mut Item| !item.frozen) {
             let weight = weight(item);
             let extra = if weights == 0 { 0 } else { round(space as i128 * weight, weights) };
@@ -347,6 +360,7 @@ fn distribute(items: &mut [Item], room: i64) {
             item.frozen = violation == 0 || item.violation.signum() == violation.signum();
         }
     }
+    Some(())
 }
 
 impl Plan {
@@ -391,7 +405,8 @@ impl Plan {
         let inset = items.iter().map(|item: &Item| item.inset[main]).sum::<i64>();
         let natural_main = items.iter().map(|item: &Item| item.target).sum::<i64>() + gaps + inset;
         let main_size = available[main].map_or(natural_main.clamp(height_bounds[0], height_bounds[1]), |px| px.units() as i64);
-        distribute(&mut items, main_size - gaps - inset);
+        distribute(&mut items, main_size - gaps - inset)
+            .ok_or((None, "fractional limit on free flex space"))?;
         let mut cross_size = available[cross].map_or(0, |px| px.units() as i64);
         if available[cross].is_none() {
             for (index, item) in items.iter().enumerate() {
