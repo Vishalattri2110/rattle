@@ -53,6 +53,7 @@ The first fails when a statement has no test, when a test names a statement that
 | [`while`, `loop` and `for`](loops.md) | the three loops, labels, and their invariants in a proof |
 | [Functions and contracts](functions.md) | calls, returns, what `main` returns, `requires` and `ensures` |
 | [Structs and enums](structs-and-enums.md) | fields, update syntax, methods, variants, discriminants, contracts over fields |
+| [Constants, statics and `const fn`](constants.md) | what a use of each is, what can run while compiling, faults, lengths, const parameters |
 | [References and borrowing](references.md) | `&`, `&mut`, reborrowing, lifetimes, `old`, `new` and `now` in a contract |
 | [`Option`, `Result` and `?`](option-and-result.md) | the two enums, their methods, `?` and `From`, panics of `unwrap` |
 | [Traits and generics](traits-and-generics.md) | impls, defaults, bounds, `dyn`, `impl Trait`, contracts of a trait's methods |
