@@ -196,8 +196,8 @@ tell another thread that other cells are ready. An atomic operation without a sc
 as the PTX manual says. Two atomic operations of which one has 32 bits and the other 64 are a data race when they have
 a byte in common: PTX lets them fit only when they overlap completely.
 
-`lake` doesn't watch the `.ptx` file, so build from clean after changing it. Nothing yet checks that the files are still
-what `emit_ptx` writes: those kernels are not on `main`.
+`lake` doesn't watch the `.ptx` file, so build from clean after changing it. The saved group fixture is checked by the
+model and the `block_sums` proof. The fresh-emission check below covers two elementwise examples.
 
 What the theorems do not say:
 
