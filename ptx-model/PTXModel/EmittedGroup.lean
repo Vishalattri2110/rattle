@@ -21,7 +21,7 @@ public section
 
 namespace PTXModel.EmittedGroup
 
-open PTXModel.Emitted (words register parameter special Special)
+open PTXModel.Emitted (words register registerDeclaration parameter special Special)
 
 /-- A 64-bit register. PTX has one number for each of these; keeping them apart assumes that the driver's window for
 shared memory holds no buffer. -/
@@ -201,15 +201,6 @@ private def spelling : List String → String
       | _ => args
     s!"{op} {String.intercalate ", " args};"
 
-private def registerClasses : List (String × String) :=
-  [(".pred", "%p"), (".u32", "%r"), (".u64", "%rd"), (".f32", "%f")]
-
-private def declaration (line : String) : Option (String × Nat) := do
-  let [head, suffix] := line.splitOn "<" | none
-  let [".reg", ty, cls] := head.splitOn " " | none
-  let n ← (suffix.dropEnd 2).toString.toNat?
-  if registerClasses.lookup ty == some cls && line == s!".reg {ty} {cls}<{n}>;" then some (cls, n) else none
-
 /-- A register that is declared, or no register. Numbers have one spelling: `4`, not `04`. -/
 private def wellNamed (regs : List (String × Nat)) (word : String) : Bool :=
   let w := if word.startsWith "@!" then (word.drop 2).toString else word
@@ -260,7 +251,7 @@ def read (text entry : String) (args : List Argument) : Except String (Array Ins
   let whole := body.takeWhile (· != "}")
   if whole.length == body.length then throw "invalid entry body"
   let decls := whole.takeWhile (·.startsWith ".reg")
-  let some regs := decls.mapM declaration | throw "unsupported register declaration"
+  let some regs := decls.mapM registerDeclaration | throw "unsupported register declaration"
   unless (regs.map Prod.fst).eraseDups.length == regs.length do throw "duplicate register declaration"
   let code := whole.drop decls.length
   let labels ← PTXModel.EmittedLaunch.checkedLabels code

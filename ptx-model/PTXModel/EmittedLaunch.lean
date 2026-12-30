@@ -56,16 +56,6 @@ def checkedLabels (lines : List String) : Except String (List (String × Nat)) :
   unless names.all identifier && names.eraseDups.length == names.length do throw "invalid or duplicate label"
   return labels
 
-private def registerClasses : List (String × String) :=
-  [(".pred", "%p"), (".u32", "%r"), (".u64", "%rd"), (".f32", "%f")]
-
-private def declaration (line : String) : Option (String × Nat) := do
-  let [head, suffix] := line.splitOn "<" | none
-  let [".reg", ty, cls] := head.splitOn " " | none
-  if registerClasses.lookup ty != some cls || !suffix.endsWith ">;" then none else
-    let n ← (suffix.dropEnd 2).toString.toNat?
-    if n > 0 && line == s!".reg {ty} {cls}<{n}>;" then some (cls, n) else none
-
 private def registered (regs : List (String × Nat)) (word : String) : Bool :=
   let w := if word.startsWith "@!" then (word.drop 2).toString else word
   !w.startsWith "%" || (special w).isSome ||
@@ -130,7 +120,8 @@ private def readEntry (text entry : String) (args : Array Argument) : Except Str
       else pure (0, body)
     | [] => pure (0, [])
   let decls := body.takeWhile (·.startsWith ".reg")
-  let some regs := decls.mapM declaration | throw "unsupported register declaration"
+  let some regs := decls.mapM registerDeclaration | throw "unsupported register declaration"
+  unless regs.all (fun (_, count) => count > 0) do throw "unsupported register declaration"
   unless (regs.map Prod.fst).eraseDups.length == regs.length do throw "duplicate register declaration"
   let body := body.drop decls.length
   let labels ← checkedLabels body

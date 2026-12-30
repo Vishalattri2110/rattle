@@ -189,6 +189,11 @@ private def cellsOf (count : Nat) (threadIdx : UInt32) (kind : CtaAccessKind) : 
 
 private def reductions := include_str "../emitted/reductions.ptx"
 
+-- Check the shared declaration reader against the register lines in the emitted module.
+#guard
+  let decls := (reductions.splitOn "\n").map (·.trimAscii.toString) |>.filter (·.startsWith ".reg")
+  !decls.isEmpty && (decls.mapM PTXModel.Emitted.registerDeclaration).isSome
+
 /-- The numbers of a launch, with `nothing` for the threads that have none, joined as the threads of each block do. -/
 private def halve (join : UInt32 → UInt32 → UInt32) : Nat → Array UInt32 → UInt32
   | 0, block => block[0]!
@@ -307,6 +312,7 @@ private def refuses (old new start : String) : Bool :=
   saved.contains old && failsWith (run (saved.replace old new) "block_sums" (sums 1 4)) start
 
 #guard refuses "ld.u32 %r13, [%rd2];" "ld.u32 %r13, %rd2;" "unsupported instruction"
+#guard refuses ".reg .u64 %rd<21>;" ".reg .u32 %rd<21>;" "unsupported register declaration"
 #guard refuses "ld.u32 %r13, [%rd2];" "ld.u32 %r99, [%rd2];" "unsupported instruction"
 #guard refuses "ld.u32 %r13, [%rd2];" "ld.u32 %r013, [%rd2];" "unsupported instruction"
 #guard refuses "ld.u32 %r13, [%rd2];" "ld.b32 %r13, [%rd2];" "unsupported instruction"

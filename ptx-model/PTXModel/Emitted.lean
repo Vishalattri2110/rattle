@@ -159,6 +159,14 @@ def words (line : String) : List String :=
 def register (cls word : String) : Option Nat :=
   if word.startsWith cls then (word.drop cls.length).toNat? else none
 
+/-- Reads an emitted `.reg` line as a register class prefix and a register count. -/
+def registerDeclaration (line : String) : Option (String × Nat) := do
+  let [head, suffix] := line.splitOn "<" | none
+  let [".reg", ty, cls] := head.splitOn " " | none
+  let n ← (suffix.dropEnd 2).toString.toNat?
+  let classes := [(".pred", "%p"), (".u32", "%r"), (".u64", "%rd"), (".f32", "%f")]
+  if classes.lookup ty == some cls && line == s!".reg {ty} {cls}<{n}>;" then some (cls, n) else none
+
 /-- The canonical decimal index in an emitted `_param_<index>` suffix. -/
 def parameter (word : String) : Option Nat := do
   let suffix ← (word.splitOn "_").getLast?

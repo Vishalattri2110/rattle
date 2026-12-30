@@ -121,6 +121,8 @@ private def branchOnTid (zero positive : String) : String :=
   "race at address 768: thread (0,0) write and thread (0,1) read"
 
 #guard errorIs (run (probe "bar.sync 0;") "probe" sample) "unsupported instruction: bar.sync 0;"
+#guard errorIs (run ((probe load).replace ".reg .pred %p<1>;" ".reg .pred %p<0>;") "probe" sample)
+  "unsupported register declaration"
 #guard errorStarts (run (probe "ld.f32 %f0, %rd0;") "probe" sample) "unsupported instruction"
 #guard errorStarts (run (probe "ld.f32 %f1, [%rd0];") "probe" sample) "unsupported instruction"
 #guard errorStarts (run (probe "ld.f32 %f00, [%rd0];") "probe" sample) "unsupported instruction"
