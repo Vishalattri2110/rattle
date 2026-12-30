@@ -935,13 +935,13 @@ fn flex_lengths_with_unknown_fonts_name_the_winning_declaration() {
 #[test]
 fn flex_shrink_subtracts_padding_without_weighting_it() {
     let root = node("main", "display:flex;gap:10px", vec![
-        node("div", "flex:0 1 80px;padding:0 10px", vec![]),
-        node("div", "flex:0 1 40px;padding:0 5px", vec![]),
+        node("div", "flex:0 1 80px;padding:0 5px", vec![]),
+        node("div", "flex:0 1 40px;padding:0 10px", vec![]),
     ]);
     let boxes = layout(&page(&root)).unwrap();
-    assert_eq!(boxes.content_box(boxes.find(&[0]).unwrap()), rect(10, 0, 40, 0));
-    assert_eq!(boxes.content_box(boxes.find(&[1]).unwrap()), rect(75, 0, 20, 0));
-    assert_eq!(boxes.border_box(boxes.find(&[1]).unwrap()), rect(70, 0, 30, 0));
+    assert_eq!(boxes.content_box(boxes.find(&[0]).unwrap()), rect(5, 0, 40, 0));
+    assert_eq!(boxes.content_box(boxes.find(&[1]).unwrap()), rect(70, 0, 20, 0));
+    assert_eq!(boxes.border_box(boxes.find(&[1]).unwrap()), rect(60, 0, 40, 0));
 }
 
 /// Checks that a hidden flex child contributes neither a box nor a gap.
