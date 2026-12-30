@@ -17336,6 +17336,22 @@ CONTROLS = [
      "let meets_threshold = total > 0 && unviable == 0 && score_bps >= threshold_bps;",
      "let meets_threshold = total > 0 && score_bps >= threshold_bps;",
      "mutate_generates_controls_scores_fail_closed_and_emits_json_sarif"),
+    ("port", "port/src/mcp.rt",
+     "if given != snapshot.handle {",
+     "if false && given != snapshot.handle {",
+     "mcp_reader_enforces_snapshot_budgets_pagination_and_errors"),
+    ("port", "port/src/mcp.rt",
+     "if limit == 0 || limit > MAX_PAGE_LIMIT {",
+     "if limit == 0 || limit > 100 {",
+     "mcp_reader_enforces_snapshot_budgets_pagination_and_errors"),
+    ("port", "port/src/mcp.rt",
+     "if text.len() > MAX_RESPONSE_BYTES {\n        return Err(\"structured payload exceeds 64 KiB budget\".to_string());",
+     "if false && text.len() > MAX_RESPONSE_BYTES {\n        return Err(\"structured payload exceeds 64 KiB budget\".to_string());",
+     "mcp_reader_enforces_snapshot_budgets_pagination_and_errors"),
+    ("port", "port/src/mcp.rt",
+     "// Notification: emit no response.\n        return None;",
+     "// Notification: broken reply.\n        return Some(String::new());",
+     "mcp_reader_enforces_snapshot_budgets_pagination_and_errors"),
 ]
 
 
