@@ -15,8 +15,8 @@ fn main() -> Result<(), ui_desktop::Error> {
 ```
 
 `Counter` is an ordinary app: the one in [examples/counter.rt](examples/counter.rt) would run in a browser through
-[`ui-web`](../ui-web/README.md) with only its `main` changed. It cannot be run yet: Rattle builds no
-programs for macOS or Windows so far.
+[`ui-web`](../ui-web/README.md) with only its `main` changed. The desktop example runs on [Linux](#on-linux)
+with WebKitGTK.
 
 | Setting | What |
 |---|---|
