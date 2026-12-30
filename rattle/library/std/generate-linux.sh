@@ -451,8 +451,23 @@ wrap() {
   write) limit='λ _ number_1 _. call_on "write" number_1' ;;
   esac
 
-  declarations+="
+  local doc=
+  case $call in
+  landlock_restrict_self) doc='    /// Enforces a Landlock ruleset on the calling thread. `number_1` is the ruleset file descriptor and `number_2` is flags.' ;;
+  capset) doc='    /// Sets the calling thread'\''s capability sets. `bytes_1` is a `cap_user_header_t` and `bytes_2` is a `cap_user_data_t`.' ;;
+  landlock_add_rule_path_beneath) doc='    /// Adds a path-beneath rule to a Landlock ruleset. `number_1` is the ruleset file descriptor, `number_2` is the rule type, `bytes_3` points to the rule attributes, and `number_4` is flags.' ;;
+  landlock_add_rule_net_port) doc='    /// Adds a network-port rule to a Landlock ruleset. `number_1` is the ruleset file descriptor, `number_2` is the rule type, `bytes_3` points to the rule attributes, and `number_4` is flags.' ;;
+  setsid) doc='    /// Creates a new session and makes the calling process its session leader.' ;;
+  setpriority) doc='    /// Sets the scheduling priority of a process, process group, or user. `number_1` selects the target kind, `number_2` is the target id, and `number_3` is the priority value.' ;;
+  clock_settime) doc='    /// Sets the time of a clock. `number_1` is the clock id and `bytes_2` points to a `timespec`.' ;;
+  settimeofday) doc='    /// Sets the system clock and timezone. `bytes_1` points to a `timeval` and `bytes_2` points to a `timezone`; either may be null.' ;;
+  adjtimex) doc='    /// Reads or adjusts the kernel clock. `buffer_1` points to a `timex` structure that Linux reads and updates.' ;;
+  clock_adjtime) doc='    /// Reads or adjusts a named clock. `number_1` is the clock id and `buffer_2` points to a `timex` structure that Linux reads and updates.' ;;
+  esac
 
+  declarations+="
+${doc:+$doc
+}
     #[system_call = \"$call\"]
     pub unsafe fn $call($(joined ', ' "${operands[@]}" "${last_operands[@]}")) -> isize;"
   wrappers+="
