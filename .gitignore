@@ -6,7 +6,13 @@ __pycache__/
 # The macOS bootstrap builds here (MISTAKES.yaml build-output-committed)
 /build/
 
+<<<<<<< HEAD
 # IDE / editor
 .vscode/
 .idea/
 .DS_Store
+=======
+# Nix build output links
+/result
+/result-*
+>>>>>>> cd389aa93 (nix: add compiler builds and a development shell)
