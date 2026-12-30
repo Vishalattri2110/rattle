@@ -253,6 +253,7 @@ pub(super) fn driver_status(call: &str) -> c_int {
     match call {
         "cuCtxSetCurrent" | "cuModuleLoadDataEx" | "cuModuleGetFunction" | "cuMemAlloc_v2"
         | "cuMemcpyHtoD_v2" | "cuStreamCreate" | "cuStreamSynchronize" | "cuStreamDestroy_v2"
+        | "cuEventCreate" | "cuEventDestroy_v2"
         | "cuMemFree_v2" | "cuModuleUnload" | "cuDevicePrimaryCtxRelease_v2" => 0,
         "cuLaunchKernel" => 701,
         "cuMemcpyDtoH_v2" => 700,
@@ -288,6 +289,23 @@ fn a_scope_reports_an_error_that_arrives_at_the_wait() {
     let stream = gpu.stream().unwrap();
     let waited = stream.scope(|_| Ok(()));
     assert!(matches!(waited, Err(Error::Driver { call: "cuStreamSynchronize", code: 719 })));
+}
+
+/// Checks that event timing returns the driver's value without relying on a device clock.
+#[test]
+fn event_timing_returns_the_elapsed_milliseconds() {
+    /// Writes a fixed duration to the output slot supplied by `Event::since`.
+    unsafe extern "system" fn fixed_elapsed(milliseconds: *mut f32, _: Handle, _: Handle) -> c_int {
+        // SAFETY: Event::since supplies a writable f32 slot for the duration.
+        unsafe { milliseconds.write(12.5) };
+        0
+    }
+
+    let mut api = Api::stub();
+    api.event_elapsed = fixed_elapsed;
+    let gpu = Gpu { api, device: 0, context: std::ptr::null_mut() };
+    let (earlier, later) = (gpu.event().unwrap(), gpu.event().unwrap());
+    assert_eq!(later.since(&earlier).unwrap(), 12.5);
 }
 
 #[test]
