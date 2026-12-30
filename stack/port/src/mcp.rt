@@ -70,12 +70,12 @@ fn json_obj(entries: Vec<(&str, Value)>) -> Value {
 fn ok_response(id: Value, result: Value) -> String {
     let text = encode(&json_obj(vec![
         ("jsonrpc", Value::String("2.0".to_string())),
-        ("id", id),
+        ("id", id.clone()),
         ("result", result),
     ]));
     if text.len() > MAX_RESPONSE_BYTES {
         return error_response(
-            Value::Null,
+            id,
             -32603,
             "response exceeds 64 KiB budget; inspect the saved snapshot directly",
         );
@@ -124,7 +124,9 @@ fn get_str<'a>(obj: &'a Object, key: &str) -> Option<&'a str> {
 
 fn get_usize(obj: &Object, key: &str) -> Option<usize> {
     match obj.get(key) {
-        Some(Value::Number(n)) if n.is_finite() && n.fract() == 0.0 && *n >= 0.0 => Some(*n as usize),
+        Some(Value::Number(n)) if n.is_finite() && n.fract() == 0.0 && *n >= 0.0 && *n <= 9_007_199_254_740_991.0 => {
+            Some(*n as usize)
+        }
         _ => None,
     }
 }
