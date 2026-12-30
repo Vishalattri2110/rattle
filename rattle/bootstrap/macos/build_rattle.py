@@ -246,7 +246,7 @@ pub mod shims;
     ]
     res = subprocess.run(cmd, cwd=REPO_DIR / "antt", capture_output=True, text=True)
     if res.returncode != 0:
-        raise RuntimeError(f"cargo build libantt_facade.dylib failed:\n{res.stdout}\n{res.stderr}")
+        raise RuntimeError(f"libantt_facade.dylib was not built:\n{res.stdout}\n{res.stderr}")
 
     built = target_dir / "release" / "libantt_facade.dylib"
     out_dylib.parent.mkdir(parents=True, exist_ok=True)
