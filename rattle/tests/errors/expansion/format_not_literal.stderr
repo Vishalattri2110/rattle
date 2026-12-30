@@ -1,0 +1,19 @@
+error: a format has to be a string literal, such as `"{}"`
+ --> format_not_literal.rs:9:5
+  |
+9 |     println!(text);
+  |     ^^^^^^^^^^^^^^
+
+error: a format has to be a string literal, such as `"{}"`
+  --> format_not_literal.rs:13:5
+   |
+13 |     format!(TEXT, 1)
+   |     ^^^^^^^^^^^^^^^^
+
+error: a format has to be a string literal, such as `"{}"`
+  --> format_not_literal.rs:17:5
+   |
+17 |     println!(count, "{}");
+   |     ^^^^^^^^^^^^^^^^^^^^^
+
+found 3 errors

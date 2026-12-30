@@ -1,0 +1,19 @@
+error: `concat!` takes strings, characters, numbers and booleans, as literals
+ --> concat_not_literal.rs:8:20
+  |
+8 | const NAME: &str = concat!("a", COUNT);
+  |                    ^^^^^^^^^^^^^^^^^^^
+
+error: `concat!` takes strings, characters, numbers and booleans, as literals
+ --> concat_not_literal.rs:9:19
+  |
+9 | const SUM: &str = concat!("a", 1 + 2);
+  |                   ^^^^^^^^^^^^^^^^^^^
+
+error: `concat!` takes strings, characters, numbers and booleans, as literals
+  --> concat_not_literal.rs:10:21
+   |
+10 | const BYTES: &str = concat!("a", b"b");
+   |                     ^^^^^^^^^^^^^^^^^^
+
+found 3 errors
