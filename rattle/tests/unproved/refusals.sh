@@ -122,12 +122,27 @@ target_os="unknown"
 target_pointer_width="64"
 target_vendor="unknown"
 END
-# The ARM64 targets have the conditions of x86-64 Linux so far.
-for name in arm64-macos aarch64-linux; do
-    says cfg --target "$name" --no-debug-assertions app --crate-name app << 'END'
+says cfg --target arm64-macos --no-debug-assertions app --crate-name app << 'END'
 panic="abort"
 target_abi=""
-target_arch="x86_64"
+target_arch="aarch64"
+target_endian="little"
+target_env=""
+target_family="unix"
+target_has_atomic="16"
+target_has_atomic="32"
+target_has_atomic="64"
+target_has_atomic="8"
+target_has_atomic="ptr"
+target_os="macos"
+target_pointer_width="64"
+target_vendor="apple"
+unix
+END
+says cfg --target aarch64-linux --no-debug-assertions app --crate-name app << 'END'
+panic="abort"
+target_abi=""
+target_arch="aarch64"
 target_endian="little"
 target_env=""
 target_family="unix"
@@ -141,7 +156,6 @@ target_pointer_width="64"
 target_vendor="unknown"
 unix
 END
-done
 says cfg --target windows <<< "error: unknown target \`windows\`"
 says sysroot <<< "error: \`--print\` takes \`target-list\`, \`cfg\` or \`compiler-path\`, and not \`sysroot\`"
 says target-list --tests <<< "error: this \`--print\` doesn't take \`--tests\`"
