@@ -51,7 +51,7 @@ The first fails when a statement has no test, when a test names a statement that
 | [`if` and `match`](if-and-match.md) | conditions, `if let`, arms, exhaustiveness, guards |
 | [Integers and overflow](integers.md) | ranges, the methods that wrap, division, shifts, casts, panics, proofs |
 | [`while`, `loop` and `for`](loops.md) | the three loops, labels, and their invariants in a proof |
-| [Functions and contracts](functions.md) | calls, returns, `requires` and `ensures` |
+| [Functions and contracts](functions.md) | calls, returns, what `main` returns, `requires` and `ensures` |
 | [Structs and enums](structs-and-enums.md) | fields, update syntax, methods, variants, discriminants, contracts over fields |
 | [References and borrowing](references.md) | `&`, `&mut`, reborrowing, lifetimes, `old`, `new` and `now` in a contract |
 | [`Option`, `Result` and `?`](option-and-result.md) | the two enums, their methods, `?` and `From`, panics of `unwrap` |
