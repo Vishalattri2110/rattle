@@ -94,8 +94,8 @@ impl Config {
         self
     }
 
-    /// `true` keeps the window in front of the one that opens it, as a dialog is: it moves and closes with that
-    /// one. Without an opener it changes nothing.
+    /// `true` keeps the window in front of its opener and closes it when the opener closes. On macOS the child
+    /// also moves with its opener. Without an opener it changes nothing.
     pub fn child(mut self, child: bool) -> Self {
         self.child = child;
         self

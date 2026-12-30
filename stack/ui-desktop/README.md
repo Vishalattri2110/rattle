@@ -24,7 +24,7 @@ with WebKitGTK.
 | `size`, `min_size`, `resizable` | Of the page, without the title bar |
 | `title_bar(false)` | No title bar and no buttons: a popup, or a page that draws its own |
 | `position(x, y)` | From the top left of the main screen; near its middle otherwise |
-| `child(true)` | For `open`: stays in front of the window that opens it, moves with it and closes with it, as a dialog does |
+| `child(true)` | For `open`: stays in front of the window that opens it and closes with it. On macOS it also moves with the opener |
 | `head(html)` | Styles, scripts and links for the page's `<head>`. Not escaped: never text from a user |
 | `asset(path, type, bytes)` | A file the page loads at `path`, kept in the program with `include_bytes!`. Write spaces and accents as they are |
 | `visible(false)` | Runs the page with no window on the screen, for a test |
