@@ -179,3 +179,20 @@ impl<'a> Style<'a> {
         Some(style)
     }
 }
+
+/// Checks the values saved for painting, including the identity of each side.
+#[test]
+fn paint_keeps_the_declared_values() {
+    let node = Node::new("div").unwrap().attr("style", "color: currentcolor; background-color: rgb(25, 35, 45); \
+        border-top-color: red; border-right-color: lime; border-bottom-color: blue; border-left-color: transparent; \
+        border-radius: 9px; opacity: .6; cursor: pointer").unwrap();
+    let mut refused = Refused::default();
+    let paint = Style::read(&node, &[], &mut refused).unwrap().paint;
+    assert!(refused.diagnostics().is_empty());
+    assert_eq!(paint.color, Some("currentcolor"));
+    assert_eq!(paint.background_color, Some("rgb(25, 35, 45)"));
+    assert_eq!(paint.border_color, [Some("red"), Some("lime"), Some("blue"), Some("transparent")]);
+    assert_eq!(paint.border_radius, Some("9px"));
+    assert_eq!(paint.opacity, Some(".6"));
+    assert_eq!(paint.cursor, Some("pointer"));
+}
