@@ -1,3 +1,4 @@
+// Copyright 2026 Rattle Foundation contributors
 // SPDX-License-Identifier: Apache-2.0
 
 //! Recursive binary tree through Box with only Drop and PartialEq.
@@ -23,11 +24,13 @@ fn main() -> u8 {
     let left = node(leaf(1), node(leaf(2), leaf(3)));
     let same = node(leaf(1), node(leaf(2), leaf(3)));
     let changed = node(leaf(1), node(leaf(2), leaf(4)));
+    let changed_left = node(leaf(4), node(leaf(2), leaf(3)));
     let flipped = node(node(leaf(2), leaf(3)), leaf(1));
     let deeper = node(node(leaf(1), leaf(2)), node(leaf(3), leaf(4)));
     let shallow = leaf(1);
     let equal = left == same && same == left;
     let unequal = left != changed && changed != left
+        && left != changed_left && changed_left != left
         && left != flipped && flipped != left
         && left != deeper && deeper != left
         && deeper != shallow && shallow != deeper;

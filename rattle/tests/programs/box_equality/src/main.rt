@@ -1,3 +1,4 @@
+// Copyright 2026 Rattle Foundation contributors
 // SPDX-License-Identifier: Apache-2.0
 
 //! Box equality needs evidence only for the two values being compared.
