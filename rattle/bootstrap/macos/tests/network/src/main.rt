@@ -167,7 +167,7 @@ fn failures() -> Result<(), u8> {
         _ => return Err(56),
     }
 
-    // The queue of this listener has room for one or two, and then no client is answered.
+    // The queue of this listener has room for one or two. Then no client is answered, or it is turned away: macOS 27 does that.
     let queue = linux::socket(2, 1, 0) as u32;
     let mut bytes = [0u8; 16];
     (bytes[0], bytes[4], bytes[7]) = (2, 127, 1);
@@ -185,10 +185,22 @@ fn failures() -> Result<(), u8> {
         match TcpStream::connect_timeout(&full, SHORT) {
             Ok(stream) => waiting.push(stream),
             Err(error) if error.kind() == ErrorKind::TimedOut && took(start, SHORT) => return Ok(()),
+            Err(error) if error.kind() == ErrorKind::ConnectionReset => return unanswered(),
             Err(_) => return Err(59),
         }
     }
     Err(60)
+}
+
+/// Giving up in time, at an address that is only for examples, so nobody answers. Without a network the system may refuse at once.
+fn unanswered() -> Result<(), u8> {
+    let nobody = SocketAddr::from((Ipv4Addr::new(192, 0, 2, 1), 80));
+    let start = Instant::now();
+    match TcpStream::connect_timeout(&nobody, SHORT) {
+        Err(error) if error.kind() == ErrorKind::TimedOut && !took(start, SHORT) => Err(61),
+        _ if start.elapsed() < SHORT + LATE => Ok(()),
+        _ => Err(62),
+    }
 }
 
 fn main() -> ExitCode {
