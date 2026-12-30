@@ -121,6 +121,11 @@ let stream = TlsStream::resume(socket2, session.unwrap(), deadline)?;
 stream.is_resumed();                                    // false: the handshake was a full one, and as good
 ```
 
+When a program replaces its trusted roots, drop the saved `Session` values from the old configuration and call
+`TlsStream::connect` with a `ClientConfig` built with the new verifier. A session keeps the verifier from the
+connection that created it. A new `x509::trust::RootVerifier` uses its own set of roots, and creating it leaves
+existing sessions tied to their original verifier.
+
 **How the keys for the tickets are made and changed** (`ticket.rt` has the format and the tests):
 
 | | |
@@ -142,7 +147,7 @@ What is checked, and where a choice was made:
 | No tickets, issued or taken, while `ServerConfig::client_auth` is not `Off`, and none over QUIC | A resumed handshake cannot ask for the client's certificate (section 4.4.2), so it would let in a client that nobody looked at. QUIC: left out on purpose, see "Not done" |
 | The application protocol is chosen anew in each handshake | The RFC ties it to the session only for early data |
 | A client's `Session` holds the configuration of its first connection (name, verifier, protocols) and `resume` takes no other; it cannot be copied and is used up | A session is never offered to another name or under other trust settings |
-| Before a session is offered, its ticket's age is checked against its lifetime (7 days at most, whatever the server said), by the clock of the configuration and by the time that the process has counted itself. The session ends 7 days after its full handshake, by the same two measures, whatever tickets came on resumed connections since. So a clock that was set back gains no more than the time that the machine slept, which the process may not count. And the verifier is asked again about the certificates of the first handshake (`CertVerifier::verify_again`, by default "no"; `x509::trust::RootVerifier` checks the chain, the name and the time again) | No session outlives its certificate or a change of the roots |
+| Before a session is offered, its ticket's age is checked against its lifetime (7 days at most, whatever the server said), by the clock of the configuration and by the time that the process has counted itself. The session ends 7 days after its full handshake, by the same two measures, whatever tickets came on resumed connections since. So a clock that was set back gains no more than the time that the machine slept, which the process may not count. The saved verifier checks the first handshake's certificates again (`CertVerifier::verify_again`, by default "no"; `x509::trust::RootVerifier` checks the chain, the name and the time against its own roots). If the verifier refuses, the session is discarded and the full handshake uses that same verifier | Resumption requires the saved verifier to accept the original chain when the session is offered |
 | After a HelloRetryRequest all of this is checked again, and the second hello has the age that the ticket has then. A session that may not be offered any more is left out of it, and the handshake goes on as a full one | Section 4.2.2 has the age computed again, and section 4.3.11.1 forbids to use a ticket after its lifetime |
 | A resumed connection remembers the certificates of the session's first handshake | A caller that reads the server's certificate after the handshake gets the one that was verified |
 

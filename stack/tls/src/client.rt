@@ -35,7 +35,8 @@
 //! also the first, since a server gives no ticket to a client that names none (section 4.3.9). The rules:
 //!
 //! - A session is its configuration: the name, the verifier and the protocols of the connection that it came from
-//!   are in it, and `resume` takes no others.
+//!   are in it, and `resume` takes no others. When replacing the verifier to use new trusted roots, drop sessions
+//!   saved under the old configuration and start a full handshake with the new one.
 //! - Before it is offered, the ticket's age is checked: under its lifetime, 7 days at most, by the clock of the
 //!   configuration and also by the time that this process has counted since the ticket came. A session ends 7 days
 //!   after its full handshake, by the same two measures, whatever tickets came on resumed connections since: the
@@ -267,9 +268,9 @@ pub trait CertVerifier: Send + Sync {
     fn verify(&self, presented: &Presented<'_>) -> std::result::Result<(), CertError>;
     /// Whether `chain`, which `verify` took for `name` in an earlier handshake, would still be taken now: asked before
     /// each hello that offers a session for resumption, where the server presents no certificate again. The chain (to a
-    /// root, for the name, at this time) and no signature: there is none. A session is offered only on `Ok`, so that none
-    /// outlives its certificate or a change of the roots. The default says no: a verifier that was not written with
-    /// resumption in mind resumes nothing.
+    /// root, for the name, at this time) and no signature: there is none. The verifier saved in the session must
+    /// return `Ok` for the session to be offered. The default says no: a verifier that was not written with resumption
+    /// in mind resumes nothing.
     fn verify_again(&self, _chain: &[&[u8]], _name: &ServerName) -> std::result::Result<(), CertError> {
         Err(CertError::Unknown)
     }
