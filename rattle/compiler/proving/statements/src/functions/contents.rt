@@ -43,6 +43,7 @@ fn pair_method(function: FunctionRef<'_>) -> Option<&'static str> {
     }
 }
 
+/// The argument that is the variable `local`, at `field` of its pair.
 fn pair_argument(local: usize, field: &str) -> Term {
     let value = Term::project(Term::project(Term::Local(local), "now"), field);
     Named::new().with("now", value).into_record()

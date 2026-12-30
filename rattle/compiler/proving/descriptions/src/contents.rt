@@ -9,6 +9,7 @@ use crate::traits::at_own_variables;
 use antt::Term;
 use types::{FunctionRef, Head, HeadRef, Implementation, LangItem, OwnerRef};
 
+/// The argument `name` of a pair's method, at `field` of the pair.
 fn pair_argument(name: &str, field: &str) -> Term {
     let value = Term::project(Term::project(variable(name), "now"), field);
     record(vec![("now", value)])
