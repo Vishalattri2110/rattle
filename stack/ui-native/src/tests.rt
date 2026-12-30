@@ -919,13 +919,13 @@ fn flex_globals_and_longhands_follow_the_winning_declarations() {
 #[test]
 fn flex_lengths_with_unknown_fonts_name_the_winning_declaration() {
     let root = node("main", "display:flex", vec![node("small", "", vec![])]);
-    let css = "small { gap:1em; gap:initial; flex:0 0 1em; flex-basis:3px } small { max-width:1em }";
+    let css = "small { gap:1em; gap:initial; flex:0 0 1em; flex-basis:3px } small { max-width:30px; max-width:1em }";
     let sheet = Sheet::parse(css).unwrap();
     let error = layout(&page(&root).sheet(&sheet)).unwrap_err();
     assert_eq!(error.diagnostics().len(), 1);
     let issue = &error.diagnostics()[0];
     assert_eq!(issue.name, "max-width");
-    assert_eq!(issue.at, At::Sheet { sheet: 0, offset: css.find("max-width").unwrap() });
+    assert_eq!(issue.at, At::Sheet { sheet: 0, offset: css.rfind("max-width").unwrap() });
     let sheet = Sheet::parse("small { gap:1em; gap:initial; flex:0 0 1em; flex-basis:3px }").unwrap();
     let boxes = layout(&page(&root).sheet(&sheet)).unwrap();
     assert_eq!(boxes.content_box(boxes.find(&[0]).unwrap()).width, Px::whole(3));
@@ -979,4 +979,17 @@ fn a_flex_item_keeps_its_minimum_when_the_maximum_is_smaller() {
     let boxes = layout(&page(&root)).unwrap();
     assert_eq!(boxes.content_box(boxes.find(&[0]).unwrap()), rect(0, 0, 30, 0));
     assert_eq!(boxes.content_box(boxes.find(&[1]).unwrap()), rect(30, 0, 20, 0));
+}
+
+/// Refuses an intrinsic basis outside the line solver's size range.
+#[test]
+fn an_oversized_intrinsic_flex_basis_is_diagnosed_at_the_item() {
+    let root = node("main", "display:flex;flex-direction:column;height:50px", vec![
+        node("div", "min-height:0", vec![
+            node("div", "height:500001px", vec![]), node("div", "height:500001px", vec![]),
+        ]),
+    ]);
+    let error = layout(&page(&root)).unwrap_err();
+    assert_eq!(error.diagnostics()[0].at, At::Node(vec![0]));
+    assert_eq!(error.diagnostics()[0].value, "intrinsic flex basis outside the layout range");
 }

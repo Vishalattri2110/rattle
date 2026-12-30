@@ -108,8 +108,8 @@ index and byte offset. An omitted element's descendants skip declaration
 matching. The structural HTML check still visits the entire tree.
 
 The probe also counts a fixed corpus of ten unchanged `ui-primitives`
-views inside a common utility-styled wrapper at 768 px in block and flex modes. It generates the
-sheet with `ui::utility::sheet` and checks the wrapper's responsive padding.
+views in block and flex wrappers at 768 px. It generates the sheet with
+`ui::utility::sheet` and checks the wrapper's responsive padding.
 The corpus comprises spinner, skeleton, progress, separator, empty badge,
 visible badge, avatar, breadcrumb, pagination and tabs. Five of the ten are expected to be accepted in this slice. The same command
 compares the stylesheet fixtures' content and border boxes in Chrome. It
@@ -127,12 +127,13 @@ participate in the same cascade.
 
 For textless block descendants, the intrinsic width is their largest
 outer width and the intrinsic height is their stacked outer height.
-Flex line adjustment distributes integer 1/64 px units and freezes items
-that hit their bounds. The available-size and freezing rules follow the
+Flex factors store the binary32 value of the CSS decimal. Line adjustment
+distributes rounded 1/64 px shares and freezes items that hit their bounds. The available-size and freezing rules follow the
 [flexible-length algorithm](https://www.w3.org/TR/css-flexbox-1/#resolve-flexible-lengths).
 
 The line is limited to 256 visible items. Wrapping, reverse directions,
-margins and unresolved intrinsic sizes are diagnosed. A nonempty nested
+`order`, margins and unresolved intrinsic sizes are diagnosed. When a
+subunit factor sum limits free space, the limit must be a whole layout unit. A nonempty nested
 flex container with definite dimensions can participate when its automatic
 minimum is available or it has an explicit main-axis minimum such as
 `min-width: 0` in a row. An unresolved cross-axis percentage uses the item's

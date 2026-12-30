@@ -403,6 +403,7 @@ impl Plan {
                 Basis::Length(value) => length(Some(value), available[main]).ok_or((Some(slot), "basis outside the layout range"))?,
             };
             let basis = preferred_basis.or(intrinsic).ok_or((Some(slot), "unresolved textless flex basis"))?;
+            if size(basis).is_none() { return Err((Some(slot), "intrinsic flex basis outside the layout range")); }
             let auto_min = intrinsic.map(|n| preferred.map_or(n, |value| value.min(n)));
             let [min, max] = style.flex.bounds(main, available[main], auto_min)
                 .ok_or((Some(slot), "unresolved automatic minimum"))?;

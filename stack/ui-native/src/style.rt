@@ -459,7 +459,8 @@ impl<'a> Style<'a> {
         }
         if let Err(slot) = style.flex.computed(style.font_size, BASE_FONT) {
             if let Some(index) = sources[6 + slot] {
-                refuse_declaration(&candidates[index], path, refused);
+                let source = &candidates[index];
+                refuse_declaration(source, path, refused);
             } else {
                 refused.add(Kind::Geometry, Some(path), "flex", "cannot resolve the computed length");
             }
