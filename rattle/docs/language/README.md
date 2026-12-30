@@ -50,6 +50,7 @@ The first fails when a statement has no test, when a test names a statement that
 | [`let` and patterns](let-and-patterns.md) | bindings, shadowing, late assignment, `let else`, the patterns |
 | [`if` and `match`](if-and-match.md) | conditions, `if let`, arms, exhaustiveness, guards |
 | [Integers and overflow](integers.md) | ranges, the methods that wrap, division, shifts, casts, panics, proofs |
+| [Floats](floats.md) | literals, NaN and infinity, comparing and sorting, printing and parsing, rounding, casts |
 | [`while`, `loop` and `for`](loops.md) | the three loops, labels, and their invariants in a proof |
 | [Functions and contracts](functions.md) | calls, returns, what `main` returns, `requires` and `ensures` |
 | [Structs and enums](structs-and-enums.md) | fields, update syntax, methods, variants, discriminants, contracts over fields |
