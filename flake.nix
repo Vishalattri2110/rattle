@@ -45,7 +45,13 @@
       bazel = (pkgs.bazel_9.override { version = bazelVersion; }).overrideAttrs (_: {
         src = pkgs.fetchzip {
           url = "https://github.com/bazelbuild/bazel/releases/download/${bazelVersion}/bazel-${bazelVersion}-dist.zip";
-          hash = "sha256-3+QcyQDRn7yG3Ug2uSHTMX3CKn1HgIK2EZf4mmNvGzo=";
+          # One hash for each version that rattle/.bazelversion names. This prints a new one:
+          # nix store prefetch-file --unpack https://github.com/bazelbuild/bazel/releases/download/VERSION/bazel-VERSION-dist.zip
+          hash =
+            {
+              "9.3.1" = "sha256-3+QcyQDRn7yG3Ug2uSHTMX3CKn1HgIK2EZf4mmNvGzo=";
+            }
+            .${bazelVersion} or (throw "flake.nix has no hash for Bazel ${bazelVersion}, which rattle/.bazelversion names");
           stripRoot = false;
         };
       });
