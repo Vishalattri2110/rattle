@@ -71,7 +71,8 @@ No `lakefile.lean` changes are needed to add `Barrier.lean` and
 
 On a 32-bit integer cell the CTA model has `atom.add.u32`, `atom.exch.b32`, `atom.min` and `atom.max` for `.u32` and
 `.s32`, `atom.and.b32`, `atom.or.b32`, `atom.xor.b32` (`CtaInstr.atomU32`) and `atom.cas.b32` (`CtaInstr.atomCasU32`).
-Each gives back what the cell held before. An operation of 64 bits or on floats is not modeled.
+Each gives back what the cell held before. These instructions in `Barrier.lean` operate on 32-bit integers. The
+[emitted group model](#kernels-whose-threads-work-together) also executes 64-bit integer atomics.
 
 `AtomOp.apply_right_comm` proves that the order of two threads does not change what they leave in a cell, for each of
 them but `exch`. The proof says nothing about compare-and-exchange, nor about the values that the threads get back: both
