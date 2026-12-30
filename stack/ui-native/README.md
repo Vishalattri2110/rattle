@@ -116,7 +116,6 @@ compares the stylesheet fixtures' content and border boxes in Chrome. It
 checks that Chrome drops the `s` rule and applies a rule matching U+FFFD
 after HTML rendering.
 
-
 ## Textless flex
 
 Use `display: flex` on a supported element. This slice lays out one line
@@ -128,13 +127,14 @@ participate in the same cascade.
 For textless block descendants, the intrinsic width is their largest
 outer width and the intrinsic height is their stacked outer height.
 Flex factors store the binary32 value of the CSS decimal. Line adjustment
-distributes rounded 1/64 px shares and freezes items that hit their bounds. The available-size and freezing rules follow the
+distributes rounded 1/64 px shares and freezes items that hit their bounds.
+The available-size and freezing rules follow the
 [flexible-length algorithm](https://www.w3.org/TR/css-flexbox-1/#resolve-flexible-lengths).
 
 The line is limited to 256 visible items. Wrapping, reverse directions,
 `order`, margins and unresolved intrinsic sizes are diagnosed. When a
-subunit factor sum limits free space, the limit must be a whole layout unit. A nonempty nested
-flex container with definite dimensions can participate when its automatic
+subunit factor sum limits free space, the limit must be a whole layout unit.
+A nonempty nested flex container with definite dimensions can participate when its automatic
 minimum is available or it has an explicit main-axis minimum such as
 `min-width: 0` in a row. An unresolved cross-axis percentage uses the item's
 intrinsic size. Stretch applies to computed `auto` cross sizes. An unresolved

@@ -7,7 +7,6 @@ use ui::element::{Element, Node};
 use ui::render::render_to_string;
 use ui_native::{Kind, Layout, Page, Px, Rect, Sheet, layout};
 
-#[path = "flex_boxes.rt"]
 mod flex_boxes;
 
 fn node(tag: &str, id: &str, css: &str, children: Vec<Element>) -> Element {
