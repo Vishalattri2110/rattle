@@ -56,6 +56,7 @@ The first fails when a statement has no test, when a test names a statement that
 | [References and borrowing](references.md) | `&`, `&mut`, reborrowing, lifetimes, `old`, `new` and `now` in a contract |
 | [`Option`, `Result` and `?`](option-and-result.md) | the two enums, their methods, `?` and `From`, panics of `unwrap` |
 | [Traits and generics](traits-and-generics.md) | impls, defaults, bounds, `dyn`, `impl Trait`, contracts of a trait's methods |
+| [When a value is dropped](drop.md) | the order at the end of a block, fields, temporaries, `forget`, a panic, what a destructor rules out |
 | [Closures](closures.md) | capture, `move`, the three traits, returning closures, contracts |
 | [Arrays, slices and `Vec`](slices-and-vectors.md) | indexing, ranges, `get`, the `Vec` methods, panics, bounds in a proof |
 | [Maps, sets, queues and heaps](collections.md) | what maps and sets share, the order of an iteration, the seed of a `HashMap`, ranges, `VecDeque`, `BinaryHeap`, `LinkedList` |
