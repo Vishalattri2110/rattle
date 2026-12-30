@@ -25,7 +25,7 @@ const LINUX_ERRORS: [u32; 27] = [
 fn map_errno(b: &mut CodeBuf) {
     let start = b.new_label();
     let done = b.new_label();
-    b.emit(cmp_imm(X0, 107));
+    b.emit(cmp_imm(X0, 106)); // Darwin's last
     b.b_cond(Cond::Hi, done);
     b.emit(adr(X9, 8)); // the table, after the next instruction
     b.b(start);
@@ -537,7 +537,12 @@ fn emit_sockaddr_result(b: &mut CodeBuf, imp: u32, addr: u32, len: u32) {
     b.emit(str_uoff(Width::B64, X9, SP, 2));
 
     b.call_import(imp);
-    check_posix_error(b);
+    // Only `recvfrom` returns a whole register.
+    if imp == IMP_RECVFROM {
+        check_posix_error(b);
+    } else {
+        check_int_error(b);
+    }
 
     b.emit(cmp_imm(X0, 0));
     b.b_cond(Cond::Lt, done);

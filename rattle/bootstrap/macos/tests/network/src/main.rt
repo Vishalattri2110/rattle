@@ -116,10 +116,11 @@ fn time_limits() -> Result<(), u8> {
     }
 
     // Without a limit, a read waits for what comes later.
-    stream.set_read_timeout(None).map_err(|_| 31)?;
     let mut late = TcpStream::connect(address).map_err(|_| 32)?;
     listener.set_nonblocking(false).map_err(|_| 33)?;
     let (mut other, _) = listener.accept().map_err(|_| 34)?;
+    other.set_read_timeout(Some(Duration::from_millis(1))).map_err(|_| 31)?;
+    other.set_read_timeout(None).map_err(|_| 31)?;
     let writer = thread::spawn(move || {
         thread::sleep(SHORT);
         late.write_all(b"late").is_ok()
@@ -197,8 +198,8 @@ fn unanswered() -> Result<(), u8> {
     let nobody = SocketAddr::from((Ipv4Addr::new(192, 0, 2, 1), 80));
     let start = Instant::now();
     match TcpStream::connect_timeout(&nobody, SHORT) {
-        Err(error) if error.kind() == ErrorKind::TimedOut && !took(start, SHORT) => Err(61),
-        _ if start.elapsed() < SHORT + LATE => Ok(()),
+        Err(error) if error.kind() == ErrorKind::TimedOut => if took(start, SHORT) { Ok(()) } else { Err(61) },
+        Err(error) if matches!(error.kind(), ErrorKind::NetworkUnreachable | ErrorKind::HostUnreachable) => Ok(()),
         _ => Err(62),
     }
 }
