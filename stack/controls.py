@@ -441,6 +441,9 @@ CONTROLS = [
     ("ui-native", "ui-native/src/flex.rt",
      "for item in items.iter_mut().rev().filter", "for item in items.iter_mut().filter",
      "rounded_flex_shares_keep_the_line_end_on_its_edge"),
+    ("ui-native", "ui-native/src/flex.rt",
+     "None => auto?.min(max),", "None => auto?,",
+     "an_automatic_minimum_stops_at_the_maximum"),
 
     ("ui", "ui/src/diff.rt",
      "chain(new.children()).any", "chain(new.children()).all",

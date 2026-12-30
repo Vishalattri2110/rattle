@@ -993,3 +993,17 @@ fn an_oversized_intrinsic_flex_basis_is_diagnosed_at_the_item() {
     assert_eq!(error.diagnostics()[0].at, At::Node(vec![0]));
     assert_eq!(error.diagnostics()[0].value, "intrinsic flex basis outside the layout range");
 }
+
+/// Checks that content can't push an item past its own maximum, and that a declared minimum still can.
+#[test]
+fn an_automatic_minimum_stops_at_the_maximum() {
+    for (css, size) in [("max-width:10px", 10), ("max-width:60px", 50), ("max-width:10px;min-width:30px", 30)] {
+        let root = node("main", "display:flex", vec![
+            node("div", css, vec![node("div", "width:50px;height:4px", vec![])]),
+            node("div", "width:20px", vec![]),
+        ]);
+        let boxes = layout(&page(&root)).unwrap();
+        assert_eq!(boxes.border_box(boxes.find(&[0]).unwrap()), rect(0, 0, size, 4), "{css}");
+        assert_eq!(boxes.border_box(boxes.find(&[1]).unwrap()), rect(size, 0, 20, 4), "{css}");
+    }
+}

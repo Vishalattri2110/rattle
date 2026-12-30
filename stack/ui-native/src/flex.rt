@@ -269,14 +269,15 @@ impl Properties {
 
     /// Resolves the minimum and maximum content sizes for an axis.
     pub(super) fn bounds(self, axis: usize, basis: Option<Px>, auto: Option<i64>) -> Option<[i64; 2]> {
+        let max = length(self.max[axis], basis)?.unwrap_or(MAX as i64);
         // An unresolved percentage minimum is zero, even when the item's
-        // automatic minimum would have a content-based size.
+        // automatic minimum would have a content-based size. A declared
+        // minimum beats the maximum, and the automatic one stops at it.
         let min = match self.min[axis] {
             Some(value) => length(Some(value), basis)?.unwrap_or(0),
-            None => auto?,
+            None => auto?.min(max),
         };
-        let max = length(self.max[axis], basis)?.unwrap_or(MAX as i64).max(min);
-        Some([min, max])
+        Some([min, max.max(min)])
     }
 
     /// Resolves bounds that can be used without a containing size.
