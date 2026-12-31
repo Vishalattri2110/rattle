@@ -3,9 +3,6 @@
 
 files:
   - {"path": "rattle/bazel/dev.bzl", "change": "edited", "why": "Prove the loops in Project::send and exercise the editor in Bazel"}
-  - {"path": "rattle/compiler/antt/proofs/Answers/Project.antt", "change": "edited", "why": "Prove the loops in Project::send and exercise the editor in Bazel"}
-  - {"path": "rattle/compiler/antt/proofs/Invariants.antt", "change": "edited", "why": "Prove the loops in Project::send and exercise the editor in Bazel"}
-  - {"path": "rattle/compiler/antt/proofs/Invariants/Project.antt", "change": "edited", "why": "Prove the loops in Project::send and exercise the editor in Bazel"}
   - {"path": "rattle/compiler/elaborate/lemmas/Waiting.antt", "change": "edited", "why": "Capture only what an `if let` binds"}
   - {"path": "rattle/compiler/elaborate/specs/Internal/Parts.antt", "change": "edited", "why": "Capture only what an `if let` binds"}
   - {"path": "rattle/compiler/elaborate/specs/Internal/Tasks.antt", "change": "edited", "why": "Capture only what an `if let` binds"}
