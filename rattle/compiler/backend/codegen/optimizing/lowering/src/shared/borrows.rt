@@ -591,6 +591,8 @@ impl Borrows {
             && self.bodies.get(definition.depth).copied() == Some(definition.body)
     }
 
+    /// Says whether the buffers are as they were when the definition was made, and memory too when
+    /// the loan comes from memory. A borrow hint stays only while this holds.
     fn is_unchanged(&self, definition: Definition) -> bool {
         definition.buffers == self.buffers
             && (!definition.loan.source.is_same(Source::Memory) || definition.memory == self.memory)

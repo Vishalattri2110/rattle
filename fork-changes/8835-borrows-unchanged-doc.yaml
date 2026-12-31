@@ -1,0 +1,2 @@
+files:
+  - {"path": "rattle/compiler/backend/codegen/optimizing/lowering/src/shared/borrows.rt", "change": "edited", "why": "Say what a still-unchanged borrow means for a definition (#8835)"}
