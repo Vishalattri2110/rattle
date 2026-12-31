@@ -21,5 +21,6 @@ body:
     reviews/: Full higher-model review reports.
     fork-changes/: Rows of the fork-change list that came in a file of their own.
     tools/: Local guards and git hooks.
+    flake.nix: A Nix build of the compiler and a development shell (rattle/docs/nix.md); flake.lock pins what it uses.
     .github/: Workflows and the check scripts they run.
   build_folder: One target folder per checkout; every workspace shares it.

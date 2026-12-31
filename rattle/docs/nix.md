@@ -8,7 +8,7 @@ nix build .
 nix develop
 ```
 
-The build uses the repository's pinned Rust nightly and musl target, vendors the dependencies in `antt/Cargo.lock`, and runs `rattle/bootstrap.sh` in the Nix sandbox. The bootstrap builds AnTT, builds the first Rattle compiler with AnTT, then rebuilds the compiler through stage 5 and checks that stages 4 and 5 match byte for byte. It takes hours on a cold build. Nix fetches the pinned dependencies before the sandboxed build, which runs offline. The compiler records version `0-unstable` and the flake's Git revision, including a dirty marker for an edited checkout.
+The build uses the repository's pinned Rust nightly and musl target, vendors the dependencies in `antt/Cargo.lock`, and runs `rattle/bootstrap.sh` in the Nix sandbox. The bootstrap builds AnTT, builds the first Rattle compiler with AnTT, then rebuilds the compiler through stage 5 and checks that stages 4 and 5 match byte for byte. It takes hours on a cold build. Nix fetches the pinned dependencies before the sandboxed build, which runs offline.
 
 The compiler is installed at `result/bin/rattle`. Its repository, Cargo dependency, and Rust runtime license notices are under `result/share/doc/rattle/`. This package contains the compiler; the source tree supplies the standard library, contracts, and examples used when developing Rattle projects.
 
@@ -19,7 +19,7 @@ nix build . --cores 20
 nix build .#rattle-parallel --cores 20 --out-link result-parallel
 ```
 
-Cargo uses Nix's allocated core count. The default package keeps the bootstrap's memory-based limit for AnTT workers. The optional `rattle-parallel` package sets `JOBS` to Nix's allocated core count instead, which is useful on machines with enough RAM or dynamically assigned memory. AnTT initially budgets 4 GiB per worker and retries failed jobs with fewer workers and larger memory limits. Twenty workers can therefore need around 80 GiB. This override applies to AnTT's bootstrap workers; the fork's later stages retain their own scheduling. `--cores` does not impose a global process limit. Use `--max-jobs` to limit how many Nix derivations run at once.
+Cargo uses Nix's allocated core count. The default package keeps the bootstrap's memory-based limit for AnTT workers. The optional `rattle-parallel` package sets `JOBS` to Nix's allocated core count instead, which is useful on machines with enough RAM or dynamically assigned memory. AnTT initially budgets 4 GiB per worker and retries failed jobs with fewer workers and larger memory limits. Twenty workers can therefore need around 80 GiB. This override applies to AnTT's bootstrap workers; the later stages retain their own scheduling. `--cores` does not impose a global process limit. Use `--max-jobs` to limit how many Nix derivations run at once.
 
 ## Development shell
 

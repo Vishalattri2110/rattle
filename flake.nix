@@ -11,13 +11,12 @@
 
   outputs =
     {
-      self,
       nixpkgs,
       rust-overlay,
       ...
     }:
     let
-      # This package uses the fork's x86-64 Linux bootstrap.
+      # This package runs rattle/bootstrap.sh, which is for x86-64 Linux.
       system = "x86_64-linux";
       pkgs = import nixpkgs {
         inherit system;
@@ -104,9 +103,6 @@
       rattle = pkgs.stdenv.mkDerivation {
         pname = "rattle";
         version = "0-unstable";
-        RATTLE_VERSION = "0-unstable";
-        # The source snapshot has no .git directory for the bootstrap to query.
-        RATTLE_COMMIT = self.rev or self.dirtyRev or "unknown";
         src = source;
 
         nativeBuildInputs = buildTools;
