@@ -1,6 +1,6 @@
 # `std::process::Command` on Windows
 
-`src/main.rs` starts itself as its own child (`--echo`, `--exit`, `--fill`, ...), so that what each child received is seen exactly:
+`src/main.rt` starts itself as its own child (`--echo`, `--exit`, `--fill`, ...), so that what each child received is seen exactly:
 
 - arguments with quotes, spaces, `%`, `^`, `&`, `|`, trailing backslashes, an empty one, a newline and Unicode;
 - a zero byte, a missing program, a directory, a file that is no program, a folder that is not there;
@@ -23,7 +23,7 @@ Windows package:
 It ends with `command: N of M lines as Rust prints them`, and the same for `lists`. A package whose `std` cannot start a program yet fails to build it or prints
 `Unsupported` lines.
 
-`lists/main.rs` gives random argument lists to a program (1000) and to a `.cmd` file (690, and 22 written by hand to make `cmd.exe` run
+`lists/main.rt` gives random argument lists to a program (1000) and to a `.cmd` file (690, and 22 written by hand to make `cmd.exe` run
 something). They come from fixed seeds. For the program it prints only the lists that did not arrive as they were, for the script every
 list, and at the end how many commands an argument could run, which has to be 0. `lists/expected.txt` is from rustc 1.98.1 on
 Windows 11. The child is the same program, so a mistake in how `std` writes a command line that its own `std::env::args` undoes would

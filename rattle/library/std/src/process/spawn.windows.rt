@@ -51,6 +51,7 @@ struct Stream {
     parent: Option<OwnedFd>,
 }
 
+/// The error with this number.
 #[partial]
 fn error_of(errno: u16) -> Error {
     Error::from_raw_os_error(errno as i32)
@@ -70,6 +71,7 @@ fn wide(bytes: &[u8]) -> io::Result<Vec<u16>> {
     }
 }
 
+/// The end of a stream that the child gets, and the one that this program keeps.
 #[partial]
 #[unconfined]
 fn stream_for(joined: Joined, which: u32) -> io::Result<Stream> {
@@ -324,6 +326,7 @@ pub(crate) fn start(command: &Command, capture: bool) -> io::Result<Child> {
     }
 }
 
+/// The kept end of the child's standard input, if there is one.
 #[partial]
 #[unconfined]
 fn take_writer(end: Option<OwnedFd>) -> Option<ChildStdin> {
@@ -333,6 +336,7 @@ fn take_writer(end: Option<OwnedFd>) -> Option<ChildStdin> {
     }
 }
 
+/// The kept end of the child's standard output, if there is one.
 #[partial]
 #[unconfined]
 fn take_output(end: Option<OwnedFd>) -> Option<ChildStdout> {
@@ -342,6 +346,7 @@ fn take_output(end: Option<OwnedFd>) -> Option<ChildStdout> {
     }
 }
 
+/// The kept end of the child's standard error, if there is one.
 #[partial]
 #[unconfined]
 fn take_errors(end: Option<OwnedFd>) -> Option<ChildStderr> {

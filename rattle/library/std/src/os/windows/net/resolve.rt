@@ -120,6 +120,7 @@ unsafe fn ask(name: &[u16], flags: i32) -> Result<*mut AddrInfo, i32> {
     if code == 0 { Ok(list) } else { Err(code) }
 }
 
+/// The error for a name that no address belongs to.
 fn unknown() -> Error {
     Error::with_message(message!(Uncategorized, "failed to lookup address information: the name isn't known"))
 }

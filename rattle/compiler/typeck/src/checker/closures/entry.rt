@@ -49,6 +49,7 @@ impl<'src> Checker<'src> {
         self.cx.add(ExprKind::Block(statements, leave), ty, span)
     }
 
+    /// Whether the start of the program calls `enter_main`: `main` may print, and `std` has the function.
     fn calls_enter_main(&self) -> bool {
         self.cx.main_may_print() && self.cx.lang(LangItem::EnterMain).is_some()
     }

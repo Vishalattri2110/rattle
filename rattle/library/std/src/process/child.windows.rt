@@ -3,7 +3,7 @@
 
 //! The twin of `child.rt` for `--target x86_64-windows`: a program that was started, and the ends of its pipes. No
 //! proof covers this module: it is an `unproved` module of `std` (see `spawn.windows.rt`), so a program that uses a
-//! `Child` gets no verdict, and `rattle build` without `--unproved` refuses it (issue 91). What the other program does,
+//! `Child` gets no verdict, and `rattle build` without `--unproved` refuses it. What the other program does,
 //! and when it ends, is outside every contract here.
 //!
 //! As in Rust, dropping a `Child` does nothing to the program: it is not waited for and not killed. Dropping it closes
@@ -42,6 +42,7 @@ pub struct ChildStdout(PipeReader);
 pub struct ChildStderr(PipeReader);
 
 impl ChildStdin {
+    /// The pipe end with this descriptor, which it now owns.
     #[partial]
     #[unconfined]
     pub(crate) fn from_raw(descriptor: i32) -> ChildStdin {
@@ -50,6 +51,7 @@ impl ChildStdin {
 }
 
 impl ChildStdout {
+    /// The pipe end with this descriptor, which it now owns.
     #[partial]
     #[unconfined]
     pub(crate) fn from_raw(descriptor: i32) -> ChildStdout {
@@ -58,6 +60,7 @@ impl ChildStdout {
 }
 
 impl ChildStderr {
+    /// The pipe end with this descriptor, which it now owns.
     #[partial]
     #[unconfined]
     pub(crate) fn from_raw(descriptor: i32) -> ChildStderr {
@@ -286,6 +289,7 @@ fn drain(number: u32, stream: &mut PipeReader, chunk: &mut [u8], bytes: &mut Vec
     }
 }
 
+/// Reads into `chunk` once, and again when the read was interrupted.
 #[partial]
 #[unconfined]
 fn read_some(stream: &mut PipeReader, chunk: &mut [u8]) -> io::Result<usize> {

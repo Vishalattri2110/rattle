@@ -27,6 +27,7 @@ use crate::os::linux;
 use crate::os::windows::{dirs, files};
 use crate::path::PathBuf;
 
+/// Gives the file `original` a second name, `link`.
 #[partial]
 #[never_panics]
 #[unconfined]
@@ -35,6 +36,7 @@ pub fn hard_link<P: AsPath + Drop, Q: AsPath + Drop>(original: P, link: Q) -> io
     to_unit(linux::linkat(AT_FDCWD, original.as_slice(), AT_FDCWD, link.as_slice(), 0))
 }
 
+/// Makes a symbolic link `link` to `original`.
 #[partial]
 #[never_panics]
 #[unconfined]

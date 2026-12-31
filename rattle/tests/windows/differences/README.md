@@ -1,6 +1,6 @@
 # Where `std` on Windows answers otherwise than Rust's
 
-On Windows Rattle's `std` gives the answers that it gives on Linux. Rust's gives Windows' own. `src/main.rs` asks both in 131 lines
+On Windows Rattle's `std` gives the answers that it gives on Linux. Rust's gives Windows' own. `src/main.rt` asks both in 131 lines
 about file names, files, renames, TCP, UDP, clocks and waiting:
 
 - `expected.txt` is what it prints when Rattle built it;

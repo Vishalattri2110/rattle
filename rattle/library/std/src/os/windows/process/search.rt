@@ -39,10 +39,12 @@ const COLON: u16 = 0x3A;
 const SEMICOLON: u16 = 0x3B;
 const QUOTE: u16 = 0x22;
 
+/// Whether the unit is a backslash or a slash.
 fn is_separator(unit: u16) -> bool {
     unit == BACKSLASH || unit == SLASH
 }
 
+/// A copy of `units` with room for `.exe` and a zero.
 #[partial]
 fn copy_of(units: &[u16]) -> Vec<u16> {
     let mut copy: Vec<u16> = Vec::with_capacity(units.len() + 5);
@@ -54,6 +56,7 @@ fn copy_of(units: &[u16]) -> Vec<u16> {
     copy
 }
 
+/// A copy of `units` with `.exe` behind it.
 #[partial]
 fn with_exe(units: &[u16]) -> Vec<u16> {
     let mut copy = copy_of(units);
@@ -64,12 +67,14 @@ fn with_exe(units: &[u16]) -> Vec<u16> {
     copy
 }
 
+/// The units with a zero behind them, as Windows reads a text.
 #[partial]
 fn terminated(mut units: Vec<u16>) -> Vec<u16> {
     units.push(0);
     units
 }
 
+/// Whether the name ends with `.exe`, in any case.
 #[partial]
 fn ends_with_exe(name: &[u16]) -> bool {
     if name.len() < 4 {
@@ -85,6 +90,7 @@ fn ends_with_exe(name: &[u16]) -> bool {
     lower[0] == DOT && lower[1] == 0x65 && lower[2] == 0x78 && lower[3] == 0x65
 }
 
+/// Whether the name has no separator, so that it names no folder.
 #[partial]
 fn is_file_name(name: &[u16]) -> bool {
     let mut at = 0;
@@ -97,6 +103,7 @@ fn is_file_name(name: &[u16]) -> bool {
     true
 }
 
+/// Whether a dot is in the name.
 #[partial]
 fn has_dot(name: &[u16]) -> bool {
     let mut at = 0;
@@ -231,6 +238,7 @@ fn try_directory(directory: &[u16], name: &[u16], has_extension: bool) -> Option
     if exists(path.as_slice()) { Some(terminated(path)) } else { None }
 }
 
+/// The first program with this name in the folders of `list`, which is written as `PATH` is.
 #[partial]
 #[unconfined]
 fn try_list(list: &[u16], name: &[u16], has_extension: bool) -> Option<Vec<u16>> {
@@ -359,6 +367,7 @@ pub fn without_prefix(path: &[u16]) -> Vec<u16> {
     if is_full(plain.as_slice()) { plain } else { copy_of(path) }
 }
 
+/// Whether both have the same units.
 #[partial]
 fn is_same(a: &[u16], b: &[u16]) -> bool {
     if a.len() != b.len() {

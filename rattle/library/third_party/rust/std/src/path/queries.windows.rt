@@ -180,6 +180,7 @@ impl RefPath<'_> {
         fs::read_dir(self)
     }
 
+    /// The path that this symbolic link leads to.
     #[partial]
     #[never_panics]
     #[unconfined]

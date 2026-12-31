@@ -28,24 +28,31 @@
 //!
 //! On Windows, `os/unproved.windows.rt` takes the place of this file, and every function answers -38 (`ENOSYS`).
 
+/// Copies the process.
 #[system_call = "fork"]
 unsafe fn raw_fork() -> isize;
 
+/// Runs another program in this process.
 #[system_call = "execve"]
 unsafe fn raw_execve(path: *const u8, argv: *const u8, envp: *const u8) -> isize;
 
+/// Waits for a child.
 #[system_call = "wait4"]
 unsafe fn raw_wait4(pid: i32, status: *mut u8, options: u32, usage: *mut u8) -> isize;
 
+/// Sends a signal to a process.
 #[system_call = "kill"]
 unsafe fn raw_kill(pid: i32, signal: u32) -> isize;
 
+/// Sets what a signal does.
 #[system_call = "rt_sigaction"]
 unsafe fn raw_rt_sigaction(signal: u32, action: *const u8, old: *mut u8, size: usize) -> isize;
 
+/// Sets which signals wait.
 #[system_call = "rt_sigprocmask"]
 unsafe fn raw_rt_sigprocmask(how: u32, set: *const u8, old: *mut u8, size: usize) -> isize;
 
+/// Ends the process with no output flushed.
 #[system_call = "exit_group_at_once"]
 unsafe fn raw_exit_group_at_once(status: u8) -> isize;
 

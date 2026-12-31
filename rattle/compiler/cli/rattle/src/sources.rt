@@ -416,7 +416,7 @@ fn copy_of(source: &SourceFile) -> SourceFile {
 #[never_panics]
 fn process_advice(name: &str) -> &'static str {
     if name.starts_with("std::process::") {
-        "\n    `Command` starts another program, which no proof covers yet, so only `rattle build --unproved` can build a program that does it (issue 91)"
+        "\n    `Command` starts another program, which no proof covers yet, so only `rattle build --unproved` can build a program that does it"
     } else {
         ""
     }

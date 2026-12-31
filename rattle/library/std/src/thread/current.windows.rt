@@ -16,6 +16,7 @@ use crate::string::String;
 use crate::sync::Arc;
 use crate::third_party::parker::token::Token;
 
+/// A handle on a thread, as `std::thread::Thread` is in Rust.
 #[derive(Clone, Drop)]
 pub struct Thread(Arc<State>);
 
@@ -43,6 +44,7 @@ impl Thread {
         self.0.id
     }
 
+    /// The name that the thread was given, if it was given one.
     pub fn name(&self) -> Option<&str> {
         match &self.0.name {
             Some(name) => Some(name.as_str()),

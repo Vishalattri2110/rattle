@@ -24,6 +24,7 @@ impl<'a> OsStrExt<'a> for &'a OsStr {
     }
 }
 
+/// Makes an `OsString` out of the UTF-16 units that Windows gives.
 pub trait OsStringExt {
     /// All of `wide`: a zero in it is a unit as any other, and doesn't end the text.
     fn from_wide(wide: &[u16]) -> Self;

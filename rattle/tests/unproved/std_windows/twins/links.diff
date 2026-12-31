@@ -14,7 +14,7 @@
 
 -use crate::env;
  use crate::fs::extended::{self, AT_SYMLINK_NOFOLLOW};
-@@ -15,14 +21,9 @@
+@@ -15,15 +21,11 @@
  use crate::fs::status::STATUS_BYTES;
 -use crate::fs::system::{PATH_BYTES, USUAL_PATH_BYTES, start_of, to_string, to_unit};
 +use crate::fs::system::{to_string, to_unit};
@@ -26,14 +26,20 @@
  use crate::os::linux;
 -use crate::path::{PathBuf, RefPath};
 -use crate::vec::Vec;
--
--/// Linux's own limit for one path.
--const MAX_LINKS: u32 = 40;
--const TOO_MANY_LINKS: i32 = 40;
 +use crate::os::windows::{dirs, files};
 +use crate::path::PathBuf;
 
-@@ -48,12 +49,7 @@
+-/// Linux's own limit for one path.
+-const MAX_LINKS: u32 = 40;
+-const TOO_MANY_LINKS: i32 = 40;
+-
++/// Gives the file `original` a second name, `link`.
+ #[partial]
+@@ -36,2 +38,3 @@
+
++/// Makes a symbolic link `link` to `original`.
+ #[partial]
+@@ -48,12 +51,7 @@
  pub fn read_link<P: AsPath + Drop>(path: P) -> io::Result<PathBuf> {
 -    let (path, mut usual) = (to_string(path)?, [0; USUAL_PATH_BYTES as usize]);
 -    let count = checked(linux::readlink(path.as_slice(), &mut usual, USUAL_PATH_BYTES))?;
@@ -50,7 +56,7 @@
 -    let count = checked(linux::readlink(path.as_slice(), &mut longest, PATH_BYTES))?;
 -    Ok(PathBuf::from(RefOsStr::from_bytes(start_of(&longest, count))))
  }
-@@ -86,3 +82,8 @@
+@@ -86,3 +84,8 @@
 
 -/// An absolute path to the same file, with no `..` or symbolic link.
 +/// The absolute path of the file, with no `.`, `..` or symbolic link, and each name in the case that its folder has it
@@ -60,7 +66,7 @@
 +/// prefix stays only on a name that Windows would read as another one without it, such as `C:\dir.`. A drive that
 +/// stands for a share or for another folder (`net use`, `subst`) is named by what it stands for.
  #[partial]
-@@ -91,35 +92,6 @@
+@@ -91,35 +94,6 @@
  pub fn canonicalize<P: AsPath + Drop>(path: P) -> io::Result<PathBuf> {
 -    // Components don't show that `file/` or `file/..` is an error.
 -    let path = path.as_ref();

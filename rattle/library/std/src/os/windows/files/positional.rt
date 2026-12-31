@@ -329,6 +329,7 @@ pub unsafe fn seek_read(file: u32, buffer: *mut u8, size: usize, offset: usize) 
     unsafe { read_at(file, buffer, size, offset, true) }
 }
 
+/// Reads at `offset` into `buffer`. The answer is the count, or minus the error number.
 #[partial]
 #[unconfined]
 unsafe fn read_at(file: u32, buffer: *mut u8, size: usize, offset: usize, is_own: bool) -> isize {
@@ -364,6 +365,7 @@ pub unsafe fn seek_write(file: u32, bytes: *const u8, size: usize, offset: usize
     unsafe { write_at(file, bytes, size, offset, true) }
 }
 
+/// Writes `bytes` at `offset`. The answer is the count, or minus the error number.
 #[partial]
 #[unconfined]
 unsafe fn write_at(file: u32, bytes: *const u8, size: usize, offset: usize, is_own: bool) -> isize {

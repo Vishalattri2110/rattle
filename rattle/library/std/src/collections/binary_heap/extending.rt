@@ -31,6 +31,7 @@ impl<T: Ord> BinaryHeap<T> {
     }
 }
 
+/// Pushes the element of each item behind `elements`. The heap order is the caller's work.
 #[inline]
 #[partial]
 #[never_panics]

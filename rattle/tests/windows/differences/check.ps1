@@ -1,7 +1,7 @@
 # Copyright 2026 Open Rattle contributors
 # SPDX-License-Identifier: Apache-2.0
 #
-# check.ps1: builds src\main.rs with the Windows package, runs it and compares what it prints with expected.txt. With -Rustc it
+# check.ps1: builds src\main.rt with the Windows package, runs it and compares what it prints with expected.txt. With -Rustc it
 # also builds it with that rustc and compares that with rust.txt, to see whether the list still holds for a newer Rust.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File check.ps1 -Package DIR [-Rustc rustc] [-Work DIR]
@@ -40,10 +40,13 @@ function Test-Program([string]$Name, [string]$Expected, [string]$Built) {
     if ($same -eq $total -and $run.ExitCode -eq 0) { return 0 } else { return 1 }
 }
 
-$built = & cmd /c ('"{0}\build.cmd" "{1}\src\main.rs" "{2}\rattle.exe" 2>&1' -f $pkg, $PSScriptRoot, $work) | Out-String
+$built = & cmd /c ('"{0}\build.cmd" "{1}\src\main.rt" "{2}\rattle.exe" 2>&1' -f $pkg, $PSScriptRoot, $work) | Out-String
 $code = Test-Program 'rattle' 'expected.txt' $built
 if ($Rustc) {
-    $built = & cmd /c ('"{0}" --edition 2024 "{1}\src\main.rs" -o "{2}\rust.exe" 2>&1' -f $Rustc, $PSScriptRoot, $work) | Out-String
+    # rustc doesn't know the line that names the dialect, so it gets the program without it
+    $text = [IO.File]::ReadAllText("$PSScriptRoot\src\main.rt").Replace('#![dialect(Rust)]', '')
+    [IO.File]::WriteAllText("$work\main.rs", $text)
+    $built = & cmd /c ('"{0}" --edition 2024 "{1}\main.rs" -o "{1}\rust.exe" 2>&1' -f $Rustc, $work) | Out-String
     $code = [Math]::Max($code, (Test-Program 'rust' 'rust.txt' $built))
 }
 exit $code

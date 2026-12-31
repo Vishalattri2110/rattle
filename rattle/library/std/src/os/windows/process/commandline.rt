@@ -39,6 +39,7 @@ const BATCH_PLAIN: &[u8] = b"#$*+-./:?@\\_";
 /// (the current directory, from the first character, none of them) is empty.
 const PERCENT_DEVICE: &[u8] = b"%%cd:~,";
 
+/// Puts each byte of `text`, which is ASCII, behind `to` as a unit.
 #[partial]
 fn push_ascii(to: &mut Vec<u16>, text: &[u8]) {
     let mut at = 0;
@@ -48,6 +49,7 @@ fn push_ascii(to: &mut Vec<u16>, text: &[u8]) {
     }
 }
 
+/// Puts `count` backslashes behind `to`.
 #[partial]
 fn push_backslashes(to: &mut Vec<u16>, count: usize) {
     let mut at = 0;

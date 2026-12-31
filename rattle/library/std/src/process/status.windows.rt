@@ -20,10 +20,12 @@ impl ExitStatus {
         ExitStatus(code)
     }
 
+    /// The status for the word that waiting for a child gave.
     pub(crate) fn from_wait(raw: i32) -> ExitStatus {
         ExitStatus(raw.cast_unsigned())
     }
 
+    /// The word that `from_wait` makes this status of.
     pub(crate) fn wait_word(self) -> i32 {
         self.0.cast_signed()
     }
@@ -39,18 +41,22 @@ impl ExitStatus {
         Some(self.0.cast_signed())
     }
 
+    /// None: Windows has no signals.
     pub(crate) fn terminating_signal(self) -> Option<i32> {
         None
     }
 
+    /// No: Windows has no signals.
     pub(crate) fn dumped_core(self) -> bool {
         false
     }
 
+    /// None: Windows has no signals.
     pub(crate) fn stopping_signal(self) -> Option<i32> {
         None
     }
 
+    /// No: Windows has no signals.
     pub(crate) fn did_continue(self) -> bool {
         false
     }
@@ -70,6 +76,7 @@ impl Debug for ExitStatus {
     }
 }
 
+/// The exit code, which `Debug` prints as Rust does.
 #[derive(Drop)]
 struct Inner(u32);
 

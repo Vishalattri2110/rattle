@@ -15,6 +15,7 @@ use core::iter_extending::extend_each;
 pub trait ItemFor<T> {
     ghost element: { Self → T };
 
+    /// The element that this item stands for: itself, or a copy of what it refers to.
     fn into_element(self) -> T
         ensures { result ≡ element self };
 }
@@ -22,6 +23,7 @@ pub trait ItemFor<T> {
 impl<T> ItemFor<T> for T {
     ghost element = { λ item. item };
 
+    /// The element that this item stands for: itself, or a copy of what it refers to.
     #[inline]
     fn into_element(self) -> T
         total_if { ⊤ }
@@ -34,6 +36,7 @@ impl<T> ItemFor<T> for T {
 impl<'a, T: Copy> ItemFor<T> for &'a T {
     ghost element = { λ item. item.now };
 
+    /// The element that this item stands for: itself, or a copy of what it refers to.
     #[inline]
     fn into_element(self) -> T
         total_if { ⊤ }
@@ -47,6 +50,7 @@ impl<'a, T: Copy> ItemFor<T> for &'a T {
 pub trait EntryFor<K, V> {
     ghost entry: { Self → K × V };
 
+    /// The key and the value that this item stands for: itself, or copies of what it refers to.
     fn into_entry(self) -> (K, V)
         ensures { result ≡ entry self };
 }
@@ -54,6 +58,7 @@ pub trait EntryFor<K, V> {
 impl<K, V> EntryFor<K, V> for (K, V) {
     ghost entry = { λ item. item };
 
+    /// The key and the value that this item stands for: itself, or copies of what it refers to.
     #[inline]
     fn into_entry(self) -> (K, V)
         total_if { ⊤ }
@@ -66,6 +71,7 @@ impl<K, V> EntryFor<K, V> for (K, V) {
 impl<'a, K: Copy, V: Copy> EntryFor<K, V> for (&'a K, &'a V) {
     ghost entry = { λ item. (item.0.now, item.1.now) };
 
+    /// The key and the value that this item stands for: itself, or copies of what it refers to.
     #[inline]
     fn into_entry(self) -> (K, V)
         total_if { ⊤ }
