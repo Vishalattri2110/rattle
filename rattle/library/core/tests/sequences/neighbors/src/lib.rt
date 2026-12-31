@@ -5,11 +5,11 @@
 
 use core::iter;
 
-ghost { from Rattle.core.specs.Lemmas.Traits.Sortedness use is_in_order };
+ghost { from Rattle.core.specs.Sequences.Search use AllNeighbors };
 
 #[partial]
 pub fn never_falls(prices: &[u32]) -> bool
-    ensures { result ≡ is_in_order leb prices.now }
+    ensures { (result ≡ true) ↔ AllNeighbors leb prices.now (length prices.now) }
 {
     prices.is_sorted_by(
         |earlier: &u32, later: &u32| -> bool

@@ -5,7 +5,6 @@
 pub mod Array
 pub mod Pairs
 pub mod Search
-pub mod Sortedness
 pub mod Slice
 pub mod Sort
 pub mod TwoWay

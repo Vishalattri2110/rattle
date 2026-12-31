@@ -21,9 +21,9 @@ from Prim.Native.Nat use ℕ
 from std.Path use ap, refl, subst, sym, ◌∙◌, ◌≡◌
 
 -- Only the initialized prefix is known after push_each. Mending can move it.
-pub collections-binary_heap-impl-Extend-T-for-BinaryHeap-T-extend-returns :
-    needs.collections-binary_heap-impl-Extend-T-for-BinaryHeap-T-extend-returns-goal
-collections-binary_heap-impl-Extend-T-for-BinaryHeap-T-extend-returns _ known =
+pub collections-binary_heap-impl-Extend-T-for-BinaryHeap-T-A-extend-returns :
+    needs.collections-binary_heap-impl-Extend-T-for-BinaryHeap-T-A-extend-returns-goal
+collections-binary_heap-impl-Extend-T-for-BinaryHeap-T-A-extend-returns _ known =
     let old = known.args.self.old in
     let both = known.borrow-push_each.new in
     let more = drop (length old) both in
@@ -56,9 +56,9 @@ one_more view old xs x _ _ so_far pushed =
     grind only (so_far, pushed, map-append view xs [ x ], append_assoc old (map view xs) [ view x ])
 
 -- The deque takes the elements that the items stand for, and these are the items.
-pub collections-vec_deque-extending-impl-VecDeque-T-extend-returns :
-    needs.collections-vec_deque-extending-impl-VecDeque-T-extend-returns-goal
-collections-vec_deque-extending-impl-VecDeque-T-extend-returns g known =
+pub collections-vec_deque-extending-impl-VecDeque-T-A-extend-returns :
+    needs.collections-vec_deque-extending-impl-VecDeque-T-A-extend-returns-goal
+collections-vec_deque-extending-impl-VecDeque-T-A-extend-returns g known =
     let (added, drains, is) = known.push_all.ensures.value in
     let (xs, rest, same) =
       maps_by g.I-Item-ItemFor.element g.I-IntoIter-Iterator.next_gives _ _ added

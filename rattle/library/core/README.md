@@ -281,7 +281,6 @@ The files in `specs/Lemmas/`, for other crates' proofs. A name that ends in `/` 
 | `Traits/Listing` | What a fold, a count, a search or `collect` returns, in terms of the list of items |
 | `Traits/PartialCmp` | Which comparisons have the laws of `PartialEq` and `PartialOrd` |
 | `Traits/Skipping` | For an impl that overrides `nth`, `nth_back`, `count` or `last` |
-| `Traits/Sortedness` | What a slice's `is_sorted_by` returns, as a function of the list |
 | `Unsafe/Allocator/` | For an allocator, and for code that is generic in one: ledgers, receipts, and what the trait rules out |
 | `Unsafe/Elements` | A list's elements, by index (`get_elem?`) |
 | `Unsafe/Holes` | Slots that hold runs of values, or a whole list but for one hole |

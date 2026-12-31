@@ -30,7 +30,6 @@ pub mod Scan
 pub mod Search
 pub mod Simd
 pub mod Slice
-pub mod Sortedness
 pub mod Sort
 pub mod Splitting
 pub mod Str
@@ -183,8 +182,6 @@ pub from Rattle.core.crate.invariants.Simd {𝓁} use
     simd-moves-impl-Simd-T-N-alternate, simd-moves-impl-Simd-T-N-resize,
     simd-moves-impl-Simd-T-N-reverse, simd-moves-impl-Simd-T-N-slid, simd-moves-impl-Simd-T-N-woven,
     simd-moves-impl-Simd-T-N-swizzle, simd-moves-impl-Simd-T-N-shuffle, simd-casts-by_lane
-pub from Rattle.core.crate.invariants.Sortedness {𝓁} use
-    slice-sortedness-impl-RefSlice-a-T-is_sorted_by, slice-sortedness-impl-RefSlice-a-T-is_sorted_by_key
 pub from Rattle.core.crate.invariants.Slice {𝓁} use
     slice-slots-fill_with_copies, slice-slots-put_clones_of, slice-slots-put_copies,
     slice-slots-put_blocks, slice-slots-put_clones, slice-edit-fill_each, slice-copying-fill_copies,
