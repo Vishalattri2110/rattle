@@ -1,0 +1,44 @@
+name: nix once
+# Temporary, on this branch only: tries flake.nix on a runner.
+on:
+  push:
+    branches: [check-nix]
+permissions:
+  contents: read
+jobs:
+  shell:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Nix from its own installer
+        run: |
+          curl -fsSL https://releases.nixos.org/nix/nix-2.31.2/install -o "$RUNNER_TEMP/install"
+          sh "$RUNNER_TEMP/install" --daemon --yes
+          echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+          echo "experimental-features = nix-command flakes" | sudo tee -a /etc/nix/nix.conf
+          sudo systemctl restart nix-daemon
+      - run: nix flake check --no-build --show-trace
+      - run: nix develop --command bash -c 'rustc --version; bazel --version; python3 --version; gdb --version | head -1; nixfmt --version'
+      - run: nix fmt -- --ci flake.nix || nix develop --command nixfmt --check flake.nix
+      - run: nix develop --command python3 tools/check.py --quick
+        if: always()
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Nix from its own installer
+        run: |
+          curl -fsSL https://releases.nixos.org/nix/nix-2.31.2/install -o "$RUNNER_TEMP/install"
+          sh "$RUNNER_TEMP/install" --daemon --yes
+          echo "/nix/var/nix/profiles/default/bin" >> "$GITHUB_PATH"
+          echo "experimental-features = nix-command flakes" | sudo tee -a /etc/nix/nix.conf
+          sudo systemctl restart nix-daemon
+      - run: nix build . -L 2>&1 | tail -n 300
+        shell: bash -o pipefail {0}
+      - run: ./result/bin/rattle --help | head -5; find -L result/share -type f | head -40
