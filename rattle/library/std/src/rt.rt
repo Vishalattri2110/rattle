@@ -4,18 +4,25 @@
 //! What the macros that print call, and what runs around `main`.
 
 mod ending;
-mod enter;
 mod expect;
 
 pub use ending::leave_main;
 pub(crate) use ending::{end_with, resume};
-pub use enter::enter_main;
 pub use expect::{Expect, ExpectErr, Unwrap, UnwrapErr};
 
 use crate::fmt::Debug;
 use crate::fmt::eager::Arguments;
 use crate::io::shared_stream::OUTPUT;
 use crate::panic::Location;
+use crate::thread::Thread;
+
+/// The compiler starts a `main` that may print with this, and ends it with `leave_main`. It marks the main thread first,
+/// so that this gets its name.
+#[lang = "enter_main"]
+pub fn enter_main(_: ()) {
+    Thread::mark_as_main();
+    OUTPUT.start_buffering();
+}
 
 #[partial]
 #[unconfined]
