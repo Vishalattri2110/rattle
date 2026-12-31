@@ -135,11 +135,10 @@ pub fn errno_of(code: u32) -> u16 {
         5910 | 7012 | 7040 | 8014 | 8226 | 9705 => ETIMEDOUT,
         // ERROR_IPSEC_IKE_TIMED_OUT, ERROR_RUNLEVEL_SWITCH_TIMEOUT, ERROR_RUNLEVEL_SWITCH_AGENT_TIMEOUT
         13805 | 15402 | 15403 => ETIMEDOUT,
-        // What `DuplicateHandle`, `CreateFileW` and `CreatePipe` answer when the process has all the handles that
-        // Windows gives one (about 16.7 million; measured on Windows Server 2025). Linux's word for that is `EMFILE`,
-        // which `std`'s callers (`try_clone_to_owned`, `File::open`, `pipe`) already expect. The code also names other
-        // shortages of the system's own resources, but a program meets it in this one.
-        // ERROR_NO_SYSTEM_RESOURCES
+        // ERROR_NO_SYSTEM_RESOURCES: what `DuplicateHandle`, `CreateFileW` and `CreatePipe` answer when the process has
+        // all the handles that Windows gives one (about 16.7 million; measured on Windows Server 2025). Linux's word for
+        // that is `EMFILE`, which `std`'s callers (`try_clone_to_owned`, `File::open`, `pipe`) already expect. The code
+        // also names other shortages of the system's own resources, but a program meets it in this one.
         1450 => EMFILE,
         // ERROR_INSUFFICIENT_BUFFER, ERROR_ARITHMETIC_OVERFLOW
         122 | 534 => ERANGE,

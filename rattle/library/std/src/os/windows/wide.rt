@@ -13,6 +13,9 @@
 use crate::vec::Vec;
 use crate::os::windows::error::EINVAL;
 
+/// What stands for a byte that starts no code point.
+const REPLACEMENT: u16 = 0xFFFD;
+
 /// The code point or lone surrogate that starts at `index`, and how many bytes it takes. `None` for anything else: a bad
 /// lead byte, a missing continuation byte, an overlong form, or a value above U+10FFFF.
 fn decode_one(bytes: &[u8], index: usize) -> Option<(u32, usize)> {

@@ -581,6 +581,9 @@ enforcement:
   watching-starts-after-what-it-watches-was-read:
   - test:stack/app/src/tests.rs::an_edit_before_the_page_asks_for_changes_reloads_it
   - gate:stack/app/test.py
+  windows-files-joined-and-never-read:
+  - test:.github/scripts/test_windows_twins.py::test_every_block_is_closed_once
+  - test:.github/scripts/test_windows_twins.py::test_the_sdk_comparison_reads_all_that_it_compares
   windows-reserved-path:
   - lint:.github/scripts/windows_paths.py
   - workflow:.github/workflows/antt.yml::The quick checks of the whole tree (tree_checks.py)
@@ -1242,6 +1245,10 @@ lessons:
     cause: 'app serve took its first look at the files when the script of the page connected, after the page had been read, so an edit in between was in neither and never showed; found while the browser test was made to work on a slow runner (24 Dec 2026)'
     prevention: Take the state to compare with before the thing is read, send its mark along, and let the watcher compare with that mark when it starts; the test makes its change exactly between the two
     guards: [early_edit in stack/app/test.py, the controls on watch::mark in stack/controls.py]
+  windows-files-joined-and-never-read:
+    cause: "A batch of taken commits was merged with main by hand on 31 Dec 2026. In the Windows files of std the merge left one brace too many and dropped a constant that was still used, and the bootstrap run on Linux passed, since it compiles none of them. An automatic review found both before the batch landed"
+    prevention: "A branch that touches std's Windows files gets a run of windows-compiler.yml on its last commit before it is queued, and two quick tests read the files in every pull request"
+    guards: [.github/scripts/test_windows_twins.py, .github/workflows/windows-compiler.yml]
   windows-reserved-path:
     cause: Upstream has con.rs and Names/Con.antt; CON is a reserved device name, so Windows cannot check them out (#33)
     prevention: Never add a path with a reserved name, a bad character, a trailing dot or space, or a case-only clash

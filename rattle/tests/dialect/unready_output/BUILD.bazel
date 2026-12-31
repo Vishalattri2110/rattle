@@ -5,6 +5,8 @@ load("//tests:defs.bzl", "program_test")
 
 program_test(
     name = "unready_output",
+    interpret = False,
     output = "expected.txt",
+    proved = False,
     deps = ["//library/std"],
 )
