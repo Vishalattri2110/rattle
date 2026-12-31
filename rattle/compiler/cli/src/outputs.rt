@@ -122,8 +122,9 @@ fn beside_inputs(arguments: &Arguments<'_>) -> Vec<String> {
 /// A step also reads source files that no argument names, and `build` a built crate's files beside its interface.
 fn may_be_unnamed_input(step: Step, path: &str) -> bool {
     match path.rsplit_once('.') {
-        Some((_, "rt" | "antt")) => true,
-        Some((_, "rs")) => !matches!(step, Step::Shims),
+        Some((_, "antt")) => true,
+        // Shims are source too. `disk::remove_old` keeps a file that isn't an earlier run's.
+        Some((_, "rt" | "rs")) => !matches!(step, Step::Shims),
         Some((_, "rti" | "rtc" | "rto" | "rtg" | "rts" | "rtb")) => matches!(step, Step::Build),
         _ => false,
     }
