@@ -321,6 +321,9 @@ fn ctor(name: &str) -> String {
     format!("Mir.{}", last)
 }
 
+/// Writes a parsed node of the kernel record as AnTT source text: an atom stays as it is, and a
+/// list becomes a record, a constructor application, a natural literal or a `∷` list. An unknown
+/// form stops the program with `fail`.
 fn conv(node: &Node) -> String {
     match node {
         Node::Atom(text) => text.clone(),
