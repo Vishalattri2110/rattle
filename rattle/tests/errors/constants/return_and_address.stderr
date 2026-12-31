@@ -1,0 +1,13 @@
+error: a constant or a `finally` block can't return
+  --> return_and_address.rt:10:9
+   |
+10 |         return;
+   |         ^^^^^^
+
+error: an address isn't known at compile time
+  --> return_and_address.rt:17:24
+   |
+17 | const ADDRESS: usize = &raw const START as usize;
+   |                        ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+found 2 errors

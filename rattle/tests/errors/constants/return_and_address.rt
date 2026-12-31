@@ -1,0 +1,17 @@
+// Copyright 2026 Open Rattle contributors
+// SPDX-License-Identifier: Apache-2.0
+
+#![dialect(Rust)]
+
+//! A constant that returns, and one that is an address. Errors in constants come alone: no function is checked after them.
+
+const EARLY: i32 = {
+    if true {
+        return;
+    }
+    4
+};
+
+static START: u8 = 1;
+
+const ADDRESS: usize = &raw const START as usize;
