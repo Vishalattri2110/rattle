@@ -10,7 +10,7 @@
 
 /// `(dll, function)`. A function is in one DLL only. The order of the table is this one
 /// (see `imports.rt`).
-pub const KNOWN_IMPORTS: [(&str, &str); 100] = [
+pub const KNOWN_IMPORTS: [(&str, &str); 102] = [
     ("bcryptprimitives.dll", "ProcessPrng"),
     ("iphlpapi.dll", "GetNetworkParams"),
     ("iphlpapi.dll", "GetAdaptersAddresses"),
