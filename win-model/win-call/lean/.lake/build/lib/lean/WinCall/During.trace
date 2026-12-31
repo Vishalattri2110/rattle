@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["129fe8f9dc11ce42.olean"],
+  "m": false,
+  "i": "045c9241a2d32dcd.ilean",
+  "c": "4298b1b5f1c90367.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/private/tmp/claude-501/s/220918739302/scratchpad/take/x86-model/x86/lean/.lake/build/lib/lean:/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-user/lean/.lake/build/lib/lean:/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/lib/lean /Users/noler/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/WinCall/During.lean -o /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/lib/lean/WinCall/During.olean -i /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/lib/lean/WinCall/During.ilean -c /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/ir/WinCall/During.c --setup /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/ir/WinCall/During.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["«win-call»/WinCall:extraDep",
+     [["@«win-call»:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["WinCall.Before transitive imports (legacy)", "72f0a2e65fbac844"],
+      ["WinCall.Before:importAllArts", "5a0996df858e204b"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+   "0051240b7c23c453"],
+  ["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/WinCall/During.lean",
+   "4a3c4fe841ac72ad"],
+  ["options", [["-DautoImplicit=false", "4a85acb881fd49d0"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: WinCall.During", "0a0aeb875e62bb46"],
+  ["Package.id?: (some win-call)", "c6544a8246fa8418"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "91b333d315f6ff33"}

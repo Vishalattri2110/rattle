@@ -1,0 +1,13 @@
+{"plugins": [],
+ "package": "win-call",
+ "options": {"autoImplicit": false},
+ "name": "WinCall.Widths",
+ "isModule": false,
+ "importArts":
+ {"WinUser.Signature":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-user/lean/.lake/build/lib/lean/WinUser/Signature.olean"]],
+  "WinUser.Bytes":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-user/lean/.lake/build/lib/lean/WinUser/Bytes.olean"]],
+  "WinUser.Api":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-user/lean/.lake/build/lib/lean/WinUser/Api.olean"]]},
+ "dynlibs": []}

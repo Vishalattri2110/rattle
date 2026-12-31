@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["a60ff96d32a8b8fe.olean"],
+  "m": false,
+  "i": "f4a6d1e86077caf7.ilean",
+  "c": "3ca3b7699b37ce80.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean /Users/noler/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/WinLoad/Image.lean -o /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Image.olean -i /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Image.ilean -c /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/ir/WinLoad/Image.c --setup /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/ir/WinLoad/Image.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["«win-load»/WinLoad:extraDep",
+     [["@«win-load»:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["WinLoad.Bytes transitive imports (legacy)", "00000000000006bb"],
+      ["WinLoad.Bytes:importAllArts", "73103bbfeb34cde9"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+   "0051240b7c23c453"],
+  ["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/WinLoad/Image.lean",
+   "b4029cd89e808d03"],
+  ["options", [["-DautoImplicit=false", "4a85acb881fd49d0"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: WinLoad.Image", "f0960279c83409cb"],
+  ["Package.id?: (some win-load)", "ee02845fdb924a0b"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "12bed8aa4b184cd2"}

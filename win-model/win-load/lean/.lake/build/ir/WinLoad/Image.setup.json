@@ -1,0 +1,9 @@
+{"plugins": [],
+ "package": "win-load",
+ "options": {"autoImplicit": false},
+ "name": "WinLoad.Image",
+ "isModule": false,
+ "importArts":
+ {"WinLoad.Bytes":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Bytes.olean"]]},
+ "dynlibs": []}

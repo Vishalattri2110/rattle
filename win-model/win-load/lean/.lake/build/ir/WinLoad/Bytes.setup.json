@@ -1,0 +1,7 @@
+{"plugins": [],
+ "package": "win-load",
+ "options": {"autoImplicit": false},
+ "name": "WinLoad.Bytes",
+ "isModule": false,
+ "importArts": {},
+ "dynlibs": []}

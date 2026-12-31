@@ -1,0 +1,33 @@
+{"synthetic": false,
+ "schemaVersion": "2025-09-10",
+ "outputs":
+ {"o": ["cc3ca829122a7f0a.olean"],
+  "m": false,
+  "i": "f3fd90174c5d34a6.ilean",
+  "c": "5ec2299d6442b996.c"},
+ "log":
+ [{"message":
+   ".> LEAN_PATH=/private/tmp/claude-501/s/220918739302/scratchpad/take/x86-model/x86/lean/.lake/build/lib/lean:/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-user/lean/.lake/build/lib/lean:/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/lib/lean /Users/noler/.elan/toolchains/leanprover--lean4---v4.33.1/bin/lean /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/WinCall/Faults.lean -o /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/lib/lean/WinCall/Faults.olean -i /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/lib/lean/WinCall/Faults.ilean -c /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/ir/WinCall/Faults.c --setup /private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/.lake/build/ir/WinCall/Faults.setup.json --json",
+   "level": "trace"}],
+ "inputs":
+ [["deps",
+   [["«win-call»/WinCall:extraDep",
+     [["@«win-call»:extraDep", "00000000000006bb"]]],
+    ["imports",
+     [["WinCall.Proofs transitive imports (legacy)", "58f6264700cc5db4"],
+      ["WinCall.Proofs:importAllArts", "9eaca16ae5688234"]]]]],
+  ["libs",
+   [["import dynlibs", "00000000000006bb"],
+    ["package external libraries", "00000000000006bb"],
+    ["module dynlibs", "00000000000006bb"],
+    ["module plugins", "00000000000006bb"]]],
+  ["Lean 4.33.1, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+   "0051240b7c23c453"],
+  ["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-call/lean/WinCall/Faults.lean",
+   "fad429e3b6e69eb1"],
+  ["options", [["-DautoImplicit=false", "4a85acb881fd49d0"]]],
+  ["isModule: false", "feefd2a0d3a1847e"],
+  ["Module.name: WinCall.Faults", "0b0cb0a4829ac24c"],
+  ["Package.id?: (some win-call)", "c6544a8246fa8418"],
+  ["Module.leanArgs: #[]", "00000000000006bb"]],
+ "depHash": "4e3054e1d3e3b2e1"}

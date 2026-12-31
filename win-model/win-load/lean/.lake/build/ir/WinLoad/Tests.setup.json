@@ -1,0 +1,17 @@
+{"plugins": [],
+ "package": "win-load",
+ "options": {"autoImplicit": false},
+ "name": "WinLoad.Tests",
+ "isModule": false,
+ "importArts":
+ {"WinLoad.Proofs":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Proofs.olean"]],
+  "WinLoad.Parse":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Parse.olean"]],
+  "WinLoad.Loading":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Loading.olean"]],
+  "WinLoad.Image":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Image.olean"]],
+  "WinLoad.Bytes":
+  [["/private/tmp/claude-501/s/220918739302/scratchpad/take/win-model/win-load/lean/.lake/build/lib/lean/WinLoad/Bytes.olean"]]},
+ "dynlibs": []}
