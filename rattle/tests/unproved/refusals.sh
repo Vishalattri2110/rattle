@@ -218,15 +218,9 @@ for extension in below records layouts; do
 done
 refuses 'writing absent would overwrite an input' theorem --spec app=./absent --output absent app.rt
 
-# The `--axiom` of a verdict is a function's path or a crate, so it may be spelled like the output.
-if step verdict app --image app.image --axiom app --output app app.rt 2> errors; then
-    echo 'the verdict should have failed, since there is no image'
-    exit 1
-fi
-if grep -F 'would overwrite' errors; then
-    echo 'the name of a crate was taken for a file'
-    exit 1
-fi
+# The `--axiom` of a verdict is a function's path or a crate, so it may be spelled like the output:
+# the step goes on to the next thing it lacks.
+refuses 'this step needs `--logic-hashes`' verdict --image app.image --axiom app --output app app.rt
 
 # Shims are source too, so the step that writes them replaces only its own earlier file.
 cp app.rt module.rt
