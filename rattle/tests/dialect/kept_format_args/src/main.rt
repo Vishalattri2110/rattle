@@ -1,6 +1,9 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
 
+#![dialect(Rust)]
+#![conditional]
+
 //! A `let` that holds a `format_args!` keeps the temporaries among its arguments, whether it uses them or not.
 //! They are made in the order of the arguments, and dropped in the opposite one. `expected.txt` is what a build
 //! with rustc 1.100.1 prints.

@@ -303,6 +303,7 @@ impl Writer<'_> {
         (is_used.iter().all(|it| *it) && !self.repeats_name).then_some(places)
     }
 
+    /// Writes the value with nothing around an argument but constructors, so that a `let` keeps its temporaries.
     fn kept(
         &mut self,
         start: &str,

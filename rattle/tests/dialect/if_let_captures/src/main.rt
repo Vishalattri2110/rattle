@@ -1,6 +1,8 @@
 // Copyright 2026 Open Rattle contributors
 // SPDX-License-Identifier: Apache-2.0
 
+#![dialect(Rust)]
+
 //! A closure captures the fields that an `if let` or a `while let` binds, as it does for a `match`, and not all of the value.
 //! So what is beside them stays outside, is dropped there, and can be used there. rustc captures this way from 1.100 on.
 
