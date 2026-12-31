@@ -1,0 +1,2 @@
+files:
+  - {"path": "rattle/compiler/backend/codegen/quick/src/from_mir.rt", "change": "edited", "why": "Say what the bulk statement's operand list is for (#8839)"}

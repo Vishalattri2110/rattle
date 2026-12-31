@@ -880,6 +880,9 @@ impl Reader<'_, '_> {
         self.l.tested(value)
     }
 
+    /// Reads each operand of a bulk statement and appends its value, with the convention it is
+    /// passed with, to the builder's argument list. `bulk_arguments` or `compare_arguments`
+    /// consumes them next, and both expect exactly three.
     fn list<level l>(&mut self, operands: List<'_, Operand>)
     where
         l >= 1,
