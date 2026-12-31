@@ -765,8 +765,8 @@ fn is_second(tokens: &Lexer<'_>, kind: TokenKind) -> bool
     tokens.second() == kind
 }
 
-/// Ends a bound list: eats a trailing `+`, and rejects a bound that follows without one,
-/// unless a clause starts here (so `T: A + requires` is fine).
+/// Ends a bound list: eats a trailing `+`. Without one, it rejects a bound that follows, unless
+/// a clause starts there, as in `T: A spec { .. }`.
 pub(super) fn plus(parser: &mut Parser<'_>)
     ensures { Parses plus parser.old parser.new }
 {
