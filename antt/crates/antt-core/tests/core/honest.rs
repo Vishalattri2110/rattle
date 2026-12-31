@@ -457,10 +457,6 @@ fn a_wrong_call_ends_with_2() {
         ends(args, 2, &[]);
     }
     for flag in ["--memory-limit", "--process-memory", "--stack-size"] {
-        ends(&[flag, "+1GiB", &dir.at("")], 2, &[flag, "MiB or GiB"]);
-    }
-
-    for flag in ["--memory-limit", "--process-memory", "--stack-size"] {
         for size in ["1GiB", "1024MiB"] {
             let plus = format!("+{size}");
             ends(&[flag, &plus, &dir.at("")], 2, &[flag, "MiB or GiB"]);

@@ -72,8 +72,7 @@ impl<'a> Bytes<'a> {
             }
             n |= u128::from(b & 0x7f) << shift;
             if b < 0x80 {
-                // (the nineteenth byte holds bits 126 and 127 alone: more is a number past `u128::MAX`, which the shift has cut short)
-                return T::try_from(n).ok().filter(|_| shift < 126 || b < 4);
+                return T::try_from(n).ok();
             }
         }
         None

@@ -73,7 +73,7 @@ r[drop.exit]
 `std::process::exit` ends the program at once, and nothing that is still there is dropped.
 
 r[drop.panic] differs
-A panic drops nothing either, as in Rust with `panic = "abort"`. By default Rust unwinds, and drops each variable on the way.
+A panic drops nothing either, as in Rust with `panic = "abort"`, unless a program with no verdict is built with [`--panic unwind`](../REFERENCE.md). By default Rust unwinds, and drops each variable on the way.
 
 ## What a destructor rules out
 

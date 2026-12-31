@@ -51,8 +51,7 @@ impl<'a> Reader<'a> {
             }
             v |= u128::from(b & 127) << shift;
             if b < 128 {
-                // (the nineteenth byte holds bits 126 and 127 alone, as in the judge's rank)
-                return want(shift < 126 || b < 4, CUT.0).map(|()| v);
+                return Ok(v);
             }
         }
         Err(CUT)

@@ -57,6 +57,14 @@ where
     item.map(&part)
 }
 
+/// Here that witness has the lifetime that the bound binds. It isn't one of the function's.
+#[derive(Drop)]
+pub struct Filter<F: Fn(&u8) -> bool + Drop>(pub F);
+
+pub fn filtering(test: fn(&u8) -> bool) -> Filter<fn(&u8) -> bool> {
+    Filter(test)
+}
+
 fn give<F: FnOnce(Filter<fn(&u8) -> bool>) + Unconditional + Drop>(f: F, test: fn(&u8) -> bool) {
     f(Filter(test))
 }
