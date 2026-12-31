@@ -18,7 +18,7 @@ intrinsics() {
 
 # The names in the lists after `calls_named`, which may go on over several lines.
 system_calls() {
-  tr '\n' ' ' < $allows | grep -oE 'calls_named *\[[^]]*\]' | grep -oE '"\w+"' | tr -d '"' | sort -u
+  tr '\n' ' ' < $allows | grep -oE 'calls_named[[:space:]]*\[[^]]*\]' | grep -oE '"\w+"' | tr -d '"' | sort -u
 }
 
 gaps() {

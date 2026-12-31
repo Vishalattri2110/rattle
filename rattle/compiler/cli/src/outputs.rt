@@ -26,6 +26,7 @@ pub fn begin(arguments: &Arguments<'_>) -> Result<(), String> {
     Ok(())
 }
 
+/// Every file that the step will write, also those that no argument names.
 fn written_by(arguments: &Arguments<'_>) -> Vec<String> {
     let mut written = Vec::new();
     written.push(String::from(arguments.output));
@@ -45,6 +46,7 @@ fn written_by(arguments: &Arguments<'_>) -> Vec<String> {
     written
 }
 
+/// Refuses an output that is an input, or that is also the other output.
 #[unconfined]
 fn check(arguments: &Arguments<'_>, written: &[String]) -> Result<(), String> {
     let mut read = Vec::new();
@@ -69,6 +71,7 @@ fn check(arguments: &Arguments<'_>, written: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// The paths of the files that the arguments give the step to read.
 fn named_inputs<'a>(arguments: &Arguments<'a>) -> Vec<&'a str> {
     let mut inputs = Vec::new();
     for &word in &arguments.inputs {
@@ -138,6 +141,7 @@ enum Place {
     Resolved(PathBuf),
 }
 
+/// Whether one of `places` is the same file as `place`.
 fn is_among(places: &[Place], place: &Place) -> bool {
     for it in places {
         let is_same = match (it, place) {
@@ -154,6 +158,7 @@ fn is_among(places: &[Place], place: &Place) -> bool {
     false
 }
 
+/// Where `path` leads now, through its links.
 #[unconfined]
 fn place_of(path: &str) -> Place {
     match fs::metadata(path) {
