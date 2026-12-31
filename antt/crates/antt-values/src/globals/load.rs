@@ -665,11 +665,6 @@ mod tests {
         let number = literal(b"nat", &[0x80]).map(|t| g.terms.node(t));
         assert!(matches!(number, Ok(Node::Nat(128))), "{number:?}");
     }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{CUT, Reader};
 
     /// Nineteen bytes whose last holds more than bits 126 and 127 are a number past `u128::MAX`: they are refused, as the judge refuses them, not read as what is left of it.
     #[test]
